@@ -104,10 +104,11 @@ export function Table(props: {
 }
 
 /**
- * A table while its rows load: its column names in place over `rows` rows, at most a page of
- * them as the Table it stands for shows, each holding the cells in `children` (TableCells of
- * Skeletons), the whole hidden from assistive technology. Where `rows` is how many are known
- * to come and may be none, it is then the card saying `empty`, as a Table with none is.
+ * A table while its rows load: its column names in place over `rows` rows, at most a screen's
+ * worth (a page of the smallest size, 10): all a Table that pages itself shows, and all that is
+ * seen of a longer page a list read a page at a time brings. Each holds the cells in `children`
+ * (TableCells of Skeletons), the whole hidden from assistive technology. Where `rows` is how many
+ * are known to come and may be none, it is then the card saying `empty`, as a Table with none is.
  */
 export function TableSkeleton(props: {
   head: React.ReactNode

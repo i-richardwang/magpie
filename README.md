@@ -8,13 +8,15 @@ standard it follows, and says what belongs here and what stays in an app.
 ## Installing into an app
 
 The app needs React 19, Tailwind CSS v4, TanStack Router, Vitest with Node's types, and a
-`components.json`. Name the registry in it, at the release the app takes (`CHANGELOG.md`):
+`components.json` (`fixture/components.json` is a whole one, reading the registry served
+locally). Name the registry in it, at the release the app takes, `vX.Y.Z` for the newest
+heading in `CHANGELOG.md`:
 
 ```json
 {
   "registries": {
     "@magpie": {
-      "url": "https://raw.githubusercontent.com/i-richardwang/magpie/v0.1.0/public/r/{name}.json",
+      "url": "https://raw.githubusercontent.com/i-richardwang/magpie/vX.Y.Z/public/r/{name}.json",
       "headers": { "Authorization": "Bearer ${MAGPIE_TOKEN}" }
     }
   }
@@ -96,5 +98,5 @@ ask an app to change its code; a patch never does.
 
 1. Set `version` in `package.json`, `bun run build`, and add the entry, in the change that
    makes the release.
-2. Once it is merged, tag `main` and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+2. Once it is merged, tag `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
    CI fails a tag that does not match `package.json`.

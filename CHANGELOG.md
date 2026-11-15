@@ -7,6 +7,12 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite
 ```
 
+## 0.2.1 — 2026-11-15
+
+- `TableSkeleton` says why it holds at most 10 rows: a screen's worth, which is also all that is
+  seen of a longer page read from the server. An app that capped its skeleton rows itself for
+  that passes the page's size instead.
+
 ## 0.2.0 — 2026-11-15
 
 - Noto Sans SC is served in its variable face, every weight in one file per unicode-range
