@@ -122,6 +122,9 @@ Rules:
 - What a search found last stays, faded, until the next results come (D33); while the first
   are on their way, skeleton rows stand where they will be. What the search matched is marked
   in each result.
+- A search of the server asks once typing has rested for 200ms (`TYPING_MS`), and a request
+  typed past is aborted: `useTypedSearch`. Emptying the field ends the search at once and asks
+  for nothing, so an earlier search's results never show under a new one.
 - Emptying a search-select's field only starts a new search: the choice, saved on change,
   changes on a pick or on Clear, and the field shows it again when it loses focus.
 - A choice in a page's header is a pill naming it, opening a card with the search at its head
@@ -174,6 +177,9 @@ Rules:
   A table whose rows change in number opens on its first page again.
 - A **list read a page at a time** keeps its page in the URL (PaginationLinks, as a Table's
   `foot`): each step is a link, a list of one page has no foot, and the page size is fixed.
+- A **log read from its newest end** (each page what came before the last entry shown) grows
+  downwards instead: a button under its last entry brings the next older ones, kept with those
+  shown. A new entry would move every page's numbers along, so it has none to link to.
 - The **phone drawer** ends with the account (avatar and name), with a sign-out button at its
   end when there is a session to end.
 
