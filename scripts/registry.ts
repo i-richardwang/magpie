@@ -2,9 +2,9 @@ import { Glob } from 'bun'
 
 // Writes registry.json from the sources, so an item's files and dependencies are what its
 // code says and never a list kept by hand. A style's stylesheets are one item (`styles`),
-// each primitive is an item named after its file, and the style's own name is an item that
-// brings all of it. A primitive depends on the stylesheets, on every primitive it imports,
-// and on every package it imports.
+// each file of its primitives is an item named after it, and the style's own name is an item
+// that brings all of them. A primitive depends on every primitive it imports and every
+// package it imports, and one that draws (a .tsx) on the stylesheets.
 
 const NAMESPACE = '@magpie'
 /** The one style there is. Its items carry no style in their names while it is the only one. */
@@ -15,8 +15,17 @@ const ROOT = `registry/${STYLE}`
 const FONTS = ['@fontsource/montserrat', '@fontsource/noto-sans-sc']
 const WEIGHTS = [300, 400, 500, 600, 700]
 
-/** What every app that installs a primitive already has. */
-const ASSUMED = new Set(['react', 'react-dom'])
+/** The package every app that installs a primitive already has. */
+const ASSUMED = 'react'
+
+/**
+ * Packages an app installs at the very version the primitives were built and tested on, the
+ * one package.json names: Base UI's parts and the reasons its events give change between
+ * releases, and the primitives are written against them.
+ */
+const PINNED = ['@base-ui/react']
+const { devDependencies }: { devDependencies: Record<string, string> } = await Bun.file('package.json').json()
+const versioned = (name: string) => (PINNED.includes(name) ? `${name}@${devDependencies[name]}` : name)
 
 interface RegistryFile {
   path: string
@@ -34,6 +43,8 @@ interface RegistryItem {
 }
 
 const sorted = (values: Iterable<string>) => [...new Set(values)].sort()
+
+const address = (name: string) => `${NAMESPACE}/${name}`
 
 async function list(pattern: string) {
   return sorted(await Array.fromAsync(new Glob(pattern).scan(ROOT)))
@@ -62,20 +73,28 @@ async function styles(): Promise<RegistryItem> {
   }
 }
 
-/** A primitive: its file, the primitives it imports and the packages it imports. */
+/**
+ * A primitive's file as an item. It may import the primitives beside it (`./name`) and
+ * packages, and nothing else: not a file elsewhere, and not an app's own modules.
+ */
 async function primitive(file: string): Promise<RegistryItem> {
   const source = await Bun.file(`${ROOT}/${file}`).text()
   const imports = [...source.matchAll(/^(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]/gm)].map((match) => match[1]!)
-  const outside = imports.filter((specifier) => !specifier.startsWith('.'))
-  const stray = outside.filter((specifier) => specifier.startsWith('#') || specifier.startsWith('@/'))
-  if (stray.length > 0) throw new Error(`${file} imports from an app: ${stray.join(', ')}`)
-  const local = imports.filter((specifier) => specifier.startsWith('./')).map((specifier) => specifier.slice(2))
-  const packages = sorted(outside.map(packageOf)).filter((name) => !ASSUMED.has(name))
+  const beside = imports.filter((specifier) => specifier.startsWith('./'))
+  const stray = imports.filter((specifier) => /^(\.\.|#|@\/)/.test(specifier))
+  if (stray.length > 0) throw new Error(`${file} imports from outside the primitives: ${stray.join(', ')}`)
+  const packages = imports.filter((specifier) => !specifier.startsWith('.')).map(packageOf)
+  const dependencies = sorted(packages)
+    .filter((name) => name !== ASSUMED)
+    .map(versioned)
   return {
     name: file.replace(/^ui\/|\.tsx?$/g, ''),
     type: 'registry:ui',
-    ...(packages.length > 0 && { dependencies: packages }),
-    registryDependencies: [`${NAMESPACE}/styles`, ...sorted(local).map((name) => `${NAMESPACE}/${name}`)],
+    ...(dependencies.length > 0 && { dependencies }),
+    registryDependencies: [
+      ...(file.endsWith('.tsx') ? [address('styles')] : []),
+      ...sorted(beside).map((specifier) => address(specifier.slice(2))),
+    ],
     files: [{ path: `${ROOT}/${file}`, type: 'registry:ui' }],
   }
 }
@@ -85,7 +104,7 @@ const primitives = await Promise.all(files.map(primitive))
 const everything: RegistryItem = {
   name: STYLE,
   type: 'registry:item',
-  registryDependencies: primitives.map((item) => `${NAMESPACE}/${item.name}`),
+  registryDependencies: ['styles', ...primitives.map((item) => item.name)].map(address),
 }
 
 const registry = {

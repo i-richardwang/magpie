@@ -1,11 +1,9 @@
-/* What opens from a control. Owned by the select, menu and colour picker primitives; tokens only this recipe needs are declared here. */
+/* What opens from a control. Owned by the select, combobox, popover, menu and colour picker primitives; tokens only this recipe needs are declared here. */
 @theme {
   /* Laper's shadow-lg, lifting a popup off the page. */
   --shadow-lg: 0 2px 4px 0 var(--color-shade), 0 4px 6px -1px var(--color-shade);
   /* The chosen segment, lifted off its track: Laper's, the same in either scheme. */
   --shadow-thumb: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  /* Laper's shadow-xl, under the colour picker's lens. */
-  --shadow-xl: 0 2px 4px 0 var(--color-shade), 0 8px 10px -1px var(--color-shade);
   /* The colour picker's lens: Laper's bg-black, in either scheme, for the colours to glow on. */
   --color-lens: #000;
 }

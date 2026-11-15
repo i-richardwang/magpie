@@ -1,252 +1,14 @@
-import { Button as BaseButton } from '@base-ui/react/button'
-import { Field as BaseField } from '@base-ui/react/field'
-import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
-import { Input } from '@base-ui/react/input'
-import { NumberField } from '@base-ui/react/number-field'
-import { Switch as BaseSwitch } from '@base-ui/react/switch'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { Button } from './button'
-import { CopyIcon } from './icons'
-import { useExplain } from './provider'
+import { useExplain } from './explain'
+import { useLabels } from './labels'
 import { useToast } from './toast'
 
-// What is typed into, switched and copied, how a field is labelled, and how a form saves:
-// docs/design-system.md → Saving. Typed values are a draft (useDraft) until the one Save, in
-// the form's footer (a dialog's DialogFooter or a PageForm's own), which is pressable only
-// once the draft has changed and every required field is filled; a toast confirms the save.
-
-/**
- * What is typed into, and the select and search drawn as one: edged in red once its field
- * finds it wrong, faded while disabled (the field utility).
- */
-export const FIELD_INPUT = 'field h-9 w-full rounded-xl px-3 text-body text-ink placeholder:text-ink-2'
-
-/** A line of text, labelled by the SettingRow or Field it is in. */
-export function TextInput(props: React.ComponentProps<'input'>) {
-  const { className = '', ...rest } = props
-  return <Input {...rest} className={`${FIELD_INPUT} ${className}`} />
-}
-
-/**
- * A number within a range, whole unless `decimals` allows places after the point, with its
- * unit set inside the field on the right. Arrow keys step it by one, or by its smallest
- * place; a value typed past either end is brought back to it on leaving.
- */
-export function NumberInput(props: {
-  value: number | null
-  onValueChange: (value: number | null) => void
-  min?: number
-  max?: number
-  unit?: string
-  required?: boolean
-  /** How many places after the point it takes; none unless said. */
-  decimals?: number
-}) {
-  const { value, onValueChange, min, max, unit, required, decimals = 0 } = props
-  return (
-    <NumberField.Root
-      value={value}
-      onValueChange={onValueChange}
-      min={min}
-      max={max}
-      required={required}
-      step={decimals === 0 ? 1 : 10 ** -decimals}
-      format={{ maximumFractionDigits: decimals, useGrouping: false }}
-    >
-      <NumberField.Group className="relative">
-        <NumberField.Input className={`${FIELD_INPUT} tabular-nums ${unit ? 'pr-12' : ''}`} />
-        {unit && (
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-caption text-ink-2">
-            {unit}
-          </span>
-        )}
-      </NumberField.Group>
-    </NumberField.Root>
-  )
-}
-
-/**
- * An on/off setting, as Laper's is: a squircle track, grey with a hairline edge, filled
- * brand green when on, its knob as tall as the track sliding across.
- */
-export function Switch(props: Omit<BaseSwitch.Root.Props, 'className'>) {
-  return (
-    <BaseSwitch.Root
-      {...props}
-      className="squircle relative inline-flex h-4.5 w-9 shrink-0 cursor-pointer bg-selected ring ring-line transition-colors duration-(--duration-fast) ease-out data-checked:bg-brand data-checked:ring-brand-edge data-disabled:cursor-not-allowed data-disabled:opacity-50"
-    >
-      <BaseSwitch.Thumb className="squircle absolute inset-y-0 left-0 w-4.5 bg-knob shadow-knob transition-[left,background-color] duration-(--duration-fast) ease-out data-checked:left-4.5 data-checked:bg-knob-on" />
-    </BaseSwitch.Root>
-  )
-}
-
-/**
- * The name of a field. It is not a native <label>: a click focuses the control
- * without pressing it, so a select does not open and a switch does not flip.
- */
-function FieldLabel(props: { className: string; children: React.ReactNode }) {
-  return (
-    <BaseField.Label nativeLabel={false} render={<div />} className={props.className}>
-      {props.children}
-    </BaseField.Label>
-  )
-}
-
-/** A line of help under a label or a control, set snug as Laper's are (leading-snug). */
-const HINT_LINE = 'text-caption leading-snug text-ink-2'
-/** What is wrong with a field, in its place. */
-const ERROR_LINE = 'text-caption leading-snug text-danger-fg'
-
-/**
- * A labelled control in a form laid out in columns, with an optional line of help
- * under it, or the error in its place. The control is checked as it is left.
- */
-export function Field(props: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
-  const { label, hint, error, children } = props
-  return (
-    <BaseField.Root invalid={error !== undefined} validationMode="onBlur" className="flex flex-col gap-2">
-      <FieldLabel className="text-caption font-medium text-ink">{label}</FieldLabel>
-      {children}
-      {error !== undefined ? (
-        <BaseField.Error match className={ERROR_LINE}>
-          {error}
-        </BaseField.Error>
-      ) : (
-        hint && <BaseField.Description className={HINT_LINE}>{hint}</BaseField.Description>
-      )}
-    </BaseField.Root>
-  )
-}
-
-/** How long the copy mark keeps the brand after a copy (Laper's share pill: 2000ms). */
-const COPIED_MS = 2000
-
-/**
- * A value to take elsewhere rather than type, such as a command to run on another computer,
- * set as Laper's share pill is: one line in a pill as wide as what it holds, up to 448px, cut
- * short where it does not fit, the whole of it the button that copies it. The copy mark at
- * its end takes the brand for two seconds and a toast says it is done.
- */
-export function CopyField({ label, value }: { label: string; value: string }) {
-  const toast = useToast()
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), COPIED_MS)
-    return () => clearTimeout(timer)
-  }, [copied])
-
-  const copy = () =>
-    navigator.clipboard.writeText(value).then(
-      () => {
-        setCopied(true)
-        toast({ title: '已复制', description: label })
-      },
-      () => toast({ tone: 'danger', title: '复制失败', description: label }),
-    )
-
-  return (
-    <Field label={label}>
-      <BaseButton
-        aria-label={`复制${label}`}
-        title={value}
-        onClick={() => void copy()}
-        className="flex w-fit max-w-[min(var(--container-md),100%)] min-w-0 items-center gap-2.5 rounded-full border border-line bg-page px-3 py-1.5 shadow-sm transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft"
-      >
-        <span className="min-w-0 flex-1 truncate text-left text-caption font-medium">{value}</span>
-        <CopyIcon
-          className={`size-3.5 shrink-0 transition-colors duration-(--duration-fast) ease-standard ${copied ? 'text-brand' : 'text-ink-2 opacity-70'}`}
-        />
-      </BaseButton>
-    </Field>
-  )
-}
-
-/**
- * How wide a control is beside its name, as Laper's pages set them: a text field 256px, a
- * select 240px, a few segments sharing 320px (its theme row). Beside its name (`beside`, once
- * the card is wide enough for the two, @sm) the control starts at that width and gives way to
- * its name on a narrow card; a SettingRow keeps its name at least 112px (ROW_LABEL).
- * An inline row stands side by side at every width, so its control takes up to the width,
- * and on a narrow card what its name leaves (`inline`). SettingRow and a Row with a control
- * share it.
- */
-export const CONTROL_WIDTH = {
-  input: { beside: '@sm:basis-64', inline: 'flex-1 max-w-64' },
-  select: { beside: '@sm:basis-60', inline: 'flex-1 max-w-60' },
-  segmented: { beside: '@sm:basis-80', inline: 'flex-1 max-w-80' },
-}
-
-export type ControlWidth = keyof typeof CONTROL_WIDTH
-
-/**
- * The name side of a row with a control beside it: it takes what the control leaves, up to
- * Laper's 240px, and never less than 112px, so the control gives way before the name does.
- */
-const ROW_LABEL = 'min-w-0 @sm:min-w-28 @sm:flex-1 @sm:max-w-60'
-
-/**
- * One setting in a card, as Laper's settings rows are: what it is on the left, the control on
- * the right, joined as one field, side by side whenever the card has room for both (@sm, a
- * dialog's card included) and stacked only on a phone's. Beside a field the label stands on
- * the field's middle (D1), and a hint under it keeps the row as compact as Laper's: label and
- * hint together sit level with the field. Once a required control has been left empty,
- * `missing` says so under it. An inline row centres the two.
- */
-export function SettingRow(props: {
-  label: string
-  hint?: string
-  /** What is said under a required control that has been left empty. */
-  missing?: string
-  /** The control's width: beside its name a text field's unless said; in an inline row, the control's own unless said. */
-  width?: ControlWidth
-  /** For a small control, a switch or a few segments, which stays beside its label on a phone too. */
-  inline?: boolean
-  children: React.ReactNode
-}) {
-  const { label, hint, missing, inline = false, children } = props
-  const layout = inline
-    ? 'flex-row items-center justify-between gap-6'
-    : 'flex-col gap-3 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-6 @lg:gap-20'
-  // A control of its own size (a switch) never gives way; one with a width gives way to the name beside it.
-  const control = inline
-    ? props.width
-      ? CONTROL_WIDTH[props.width].inline
-      : 'shrink-0'
-    : CONTROL_WIDTH[props.width ?? 'input'].beside
-  return (
-    <BaseField.Root validationMode="onBlur" className={`flex px-6 py-6 ${layout}`}>
-      {/* Beside a field, at least as tall as it, label and hint centred on it together. */}
-      <div
-        className={inline ? 'min-w-0 max-w-60' : `${ROW_LABEL} @sm:flex @sm:min-h-9 @sm:flex-col @sm:justify-center`}
-      >
-        <FieldLabel className="text-caption font-medium">{label}</FieldLabel>
-        {hint && <BaseField.Description className={`mt-1 ${HINT_LINE}`}>{hint}</BaseField.Description>}
-      </div>
-      <div className={`flex min-w-0 flex-col gap-2 ${control}`}>
-        {children}
-        {missing && (
-          <BaseField.Error match="valueMissing" className={ERROR_LINE}>
-            {missing}
-          </BaseField.Error>
-        )}
-      </div>
-    </BaseField.Root>
-  )
-}
-
-/**
- * SettingRows that are saved together, a line between each two. Disabling it disables every
- * control inside, Base UI ones included.
- */
-export function FieldGroup(props: { disabled?: boolean; children: React.ReactNode }) {
-  return (
-    <BaseFieldset.Root disabled={props.disabled} className="divide-y divide-line">
-      {props.children}
-    </BaseFieldset.Root>
-  )
-}
+// How a form saves: docs/design-system.md → Saving. Typed values are a draft (useDraft) until
+// the one Save, in the form's footer (a dialog's DialogFooter or a PageForm's own), which is
+// pressable only once the draft has changed and every required field is filled; a toast
+// confirms the save.
 
 /** Why a form's last action failed, set beside its Save. */
 function FormError({ children }: { children: React.ReactNode }) {
@@ -365,9 +127,10 @@ function Footer({ form, label, className }: { form: DraftState; label: React.Rea
   )
 }
 
-/** The foot of a form in a dialog (DialogForm), kept in view under its body, as Laper's settings Profile tab. `children` is Save's label. */
-export function DialogFooter({ form, children = '保存' }: { form: DraftState; children?: React.ReactNode }) {
-  return <Footer form={form} label={children} className="shrink-0" />
+/** The foot of a form in a dialog (DialogForm), kept in view under its body, as Laper's settings Profile tab. `children` is Save's label, where it is not Save. */
+export function DialogFooter({ form, children }: { form: DraftState; children?: React.ReactNode }) {
+  const labels = useLabels()
+  return <Footer form={form} label={children ?? labels.save} className="shrink-0" />
 }
 
 /**
@@ -380,10 +143,11 @@ export function PageForm(props: {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
   children: React.ReactNode
 }) {
+  const labels = useLabels()
   return (
     <form noValidate onSubmit={props.onSubmit} className={PAGE_FORM}>
       {props.children}
-      <Footer form={props.form} label="保存" className={PAGE_FOOTER} />
+      <Footer form={props.form} label={labels.save} className={PAGE_FOOTER} />
     </form>
   )
 }
@@ -396,10 +160,11 @@ const AT_REST: DraftState = { ready: false, saving: false, error: null }
  * place with Save disabled, so the page does not shift as the values come.
  */
 export function PageFormSkeleton({ children }: { children: React.ReactNode }) {
+  const labels = useLabels()
   return (
     <div aria-hidden="true" className={PAGE_FORM}>
       {children}
-      <Footer form={AT_REST} label="保存" className={PAGE_FOOTER} />
+      <Footer form={AT_REST} label={labels.save} className={PAGE_FOOTER} />
     </div>
   )
 }

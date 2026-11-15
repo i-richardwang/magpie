@@ -1,29 +1,27 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
-import { createContext, use } from 'react'
 
+import type { Explain } from './explain'
+import { EXPLAIN, UNEXPLAINED } from './explain'
+import type { Labels } from './labels'
+import { ENGLISH, LABELS } from './labels'
 import { ToastProvider } from './toast'
-
-/** A failure's words when the app can explain it, as whoever uses it would put them; nothing for any other error. */
-type Explain = (error: unknown) => string | undefined
-
-const EXPLAIN = createContext<Explain>(() => undefined)
-
-/** How the app explains a failure, for what reports one: a form beside its Save, a press in a toast. */
-export const useExplain = () => use(EXPLAIN)
 
 /**
  * What the controls share across the app, set once around it: a tooltip waits 600ms, and
  * one opened within 300ms of another closing skips the wait (Laper's kP: delayDuration 600,
- * skipDelayDuration 300); the stack toasts are shown in; and how the app explains a failure
- * (`explain`), which without one is said only by what was being done.
+ * skipDelayDuration 300); the stack toasts are shown in; how the app explains a failure
+ * (`explain`); and the words the primitives say for themselves (`labels`), English unless
+ * given.
  */
-export function UiProvider({ explain, children }: { explain?: Explain; children: React.ReactNode }) {
-  const outer = use(EXPLAIN)
+export function UiProvider(props: { explain?: Explain; labels?: Labels; children: React.ReactNode }) {
+  const { explain = UNEXPLAINED, labels = ENGLISH, children } = props
   return (
-    <EXPLAIN value={explain ?? outer}>
-      <BaseTooltip.Provider delay={600} timeout={300}>
-        <ToastProvider>{children}</ToastProvider>
-      </BaseTooltip.Provider>
+    <EXPLAIN value={explain}>
+      <LABELS value={labels}>
+        <BaseTooltip.Provider delay={600} timeout={300}>
+          <ToastProvider>{children}</ToastProvider>
+        </BaseTooltip.Provider>
+      </LABELS>
     </EXPLAIN>
   )
 }

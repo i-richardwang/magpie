@@ -1,0 +1,125 @@
+import { Field as BaseField } from '@base-ui/react/field'
+import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
+
+/**
+ * The name of a field. It is not a native <label>: a click focuses the control
+ * without pressing it, so a select does not open and a switch does not flip.
+ */
+function FieldLabel(props: { className: string; children: React.ReactNode }) {
+  return (
+    <BaseField.Label nativeLabel={false} render={<div />} className={props.className}>
+      {props.children}
+    </BaseField.Label>
+  )
+}
+
+/** A line of help under a label or a control, set snug as Laper's are (leading-snug). */
+const HINT_LINE = 'text-caption leading-snug text-ink-2'
+/** What is wrong with a field, in its place. */
+const ERROR_LINE = 'text-caption leading-snug text-danger-fg'
+
+/**
+ * A labelled control in a form laid out in columns, with an optional line of help
+ * under it, or the error in its place. The control is checked as it is left.
+ */
+export function Field(props: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
+  const { label, hint, error, children } = props
+  return (
+    <BaseField.Root invalid={error !== undefined} validationMode="onBlur" className="flex flex-col gap-2">
+      <FieldLabel className="text-caption font-medium text-ink">{label}</FieldLabel>
+      {children}
+      {error !== undefined ? (
+        <BaseField.Error match className={ERROR_LINE}>
+          {error}
+        </BaseField.Error>
+      ) : (
+        hint && <BaseField.Description className={HINT_LINE}>{hint}</BaseField.Description>
+      )}
+    </BaseField.Root>
+  )
+}
+
+/**
+ * How wide a control is beside its name, as Laper's pages set them: a text field 256px, a
+ * select 240px, a few segments sharing 320px (its theme row). Beside its name (`beside`, once
+ * the card is wide enough for the two, @sm) the control starts at that width and gives way to
+ * its name on a narrow card; a SettingRow keeps its name at least 112px (ROW_LABEL).
+ * An inline row stands side by side at every width, so its control takes up to the width,
+ * and on a narrow card what its name leaves (`inline`). SettingRow and a Row with a control
+ * share it.
+ */
+export const CONTROL_WIDTH = {
+  input: { beside: '@sm:basis-64', inline: 'flex-1 max-w-64' },
+  select: { beside: '@sm:basis-60', inline: 'flex-1 max-w-60' },
+  segmented: { beside: '@sm:basis-80', inline: 'flex-1 max-w-80' },
+}
+
+export type ControlWidth = keyof typeof CONTROL_WIDTH
+
+/**
+ * The name side of a row with a control beside it: it takes what the control leaves, up to
+ * Laper's 240px, and never less than 112px, so the control gives way before the name does.
+ */
+const ROW_LABEL = 'min-w-0 @sm:min-w-28 @sm:flex-1 @sm:max-w-60'
+
+/**
+ * One setting in a card, as Laper's settings rows are: what it is on the left, the control on
+ * the right, joined as one field, side by side whenever the card has room for both (@sm, a
+ * dialog's card included) and stacked only on a phone's. Beside a field the label stands on
+ * the field's middle (D1), and a hint under it keeps the row as compact as Laper's: label and
+ * hint together sit level with the field. Once a required control has been left empty,
+ * `missing` says so under it. An inline row centres the two.
+ */
+export function SettingRow(props: {
+  label: string
+  hint?: string
+  /** What is said under a required control that has been left empty. */
+  missing?: string
+  /** The control's width: beside its name a text field's unless said; in an inline row, the control's own unless said. */
+  width?: ControlWidth
+  /** For a small control, a switch or a few segments, which stays beside its label on a phone too. */
+  inline?: boolean
+  children: React.ReactNode
+}) {
+  const { label, hint, missing, inline = false, children } = props
+  const layout = inline
+    ? 'flex-row items-center justify-between gap-6'
+    : 'flex-col gap-3 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-6 @lg:gap-20'
+  // A control of its own size (a switch) never gives way; one with a width gives way to the name beside it.
+  const control = inline
+    ? props.width
+      ? CONTROL_WIDTH[props.width].inline
+      : 'shrink-0'
+    : CONTROL_WIDTH[props.width ?? 'input'].beside
+  return (
+    <BaseField.Root validationMode="onBlur" className={`flex px-6 py-6 ${layout}`}>
+      {/* Beside a field, at least as tall as it, label and hint centred on it together. */}
+      <div
+        className={inline ? 'min-w-0 max-w-60' : `${ROW_LABEL} @sm:flex @sm:min-h-9 @sm:flex-col @sm:justify-center`}
+      >
+        <FieldLabel className="text-caption font-medium">{label}</FieldLabel>
+        {hint && <BaseField.Description className={`mt-1 ${HINT_LINE}`}>{hint}</BaseField.Description>}
+      </div>
+      <div className={`flex min-w-0 flex-col gap-2 ${control}`}>
+        {children}
+        {missing && (
+          <BaseField.Error match="valueMissing" className={ERROR_LINE}>
+            {missing}
+          </BaseField.Error>
+        )}
+      </div>
+    </BaseField.Root>
+  )
+}
+
+/**
+ * SettingRows that are saved together, a line between each two. Disabling it disables every
+ * control inside, Base UI ones included.
+ */
+export function FieldGroup(props: { disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <BaseFieldset.Root disabled={props.disabled} className="divide-y divide-line">
+      {props.children}
+    </BaseFieldset.Root>
+  )
+}

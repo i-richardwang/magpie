@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
-// A switch that swaps what a part of the page shows, such as a section's table by model, by
-// period or by device, or a table's page for a shorter one, can leave the page shorter than it
+// A switch that swaps what a part of the page shows, such as a section's table for another
+// view of its rows, or a table's page for a shorter one, can leave the page shorter than it
 // was. Scrolled down to it, the viewer would then be pulled up the page: the scroller cannot
 // stay where it was past its new end. So the part is held at least as tall as it was when the
 // switch was made, and the space it keeps is let go once it is out of view below the

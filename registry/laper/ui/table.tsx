@@ -1,10 +1,11 @@
 import { Children, createContext, isValidElement, use, useState } from 'react'
 
-import { CARD, DATA_ROW, SectionEmpty } from './layout'
 import { staggered } from './motion'
 import type { PageSize } from './pagination'
 import { PAGE_SIZES, Pagination } from './pagination'
+import { DATA_ROW } from './row-list'
 import { ScrollArea } from './scroll-area'
+import { CARD, SectionEmpty } from './section'
 import { useSteadyHeight } from './steady-height'
 
 // A table in a tray (a Section marked `table`), for rows read across several figures. It is
@@ -30,7 +31,9 @@ import { useSteadyHeight } from './steady-height'
 // already, so a page is a part of them shown; a table whose rows change in number opens on its
 // first page again, as Laper's does. A page shorter than the one before it, the last or one of
 // fewer rows, leaves the table as tall as it was (useSteadyHeight), so paging at the foot of a
-// page does not pull the page up under the viewer.
+// page does not pull the page up under the viewer. A table given the one page a list read a
+// page at a time has here shows every row it is given, over the `foot` it is given: the
+// list's PaginationLinks.
 
 /** Where a row sits among the ones shown, from 0: the beat it rises on. */
 const RowPlace = createContext(0)
@@ -43,17 +46,19 @@ const RowPlace = createContext(0)
 export function Table(props: {
   head: React.ReactNode
   empty: React.ReactNode
+  /** What stands under the rows of a list read a page at a time, in place of the table's own paging. */
+  foot?: React.ReactNode
   className?: string
   children: React.ReactNode
 }) {
-  const { head, empty, className = '', children } = props
+  const { head, empty, foot, className = '', children } = props
   const rows = Children.toArray(children)
   const [pageSize, setPageSize] = useState<PageSize>(PAGE_SIZES[0])
   const [paged, setPaged] = useState({ page: 1, of: rows.length })
   // Another number of rows is another list: it opens on its first page.
   const page = paged.of === rows.length ? paged.page : 1
   const steady = useSteadyHeight<HTMLDivElement>(`${page} ${pageSize}`)
-  const pages = rows.length > PAGE_SIZES[0]
+  const pages = foot === undefined && rows.length > PAGE_SIZES[0]
   const shown = pages ? rows.slice((page - 1) * pageSize, page * pageSize) : rows
   return (
     <div ref={steady}>
@@ -78,6 +83,7 @@ export function Table(props: {
               </tbody>
             </table>
           </ScrollArea>
+          {foot}
           {pages && (
             <Pagination
               page={page}

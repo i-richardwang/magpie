@@ -1,4 +1,4 @@
-/* What is typed into and switched. Owned by the form primitives; tokens only this recipe needs are declared here. */
+/* What is typed into and switched. Owned by the input, switch, field and search primitives; tokens only this recipe needs are declared here. */
 @theme {
   /* The knob of a switch, as Laper's is: the page's surface; on, in the dark scheme, the brand green lightened. */
   --color-knob: var(--color-page);
@@ -16,14 +16,17 @@
   --shadow-glow-danger:
     0 0 0 3px color-mix(in srgb, var(--color-danger) 20%, transparent),
     0 0 12px color-mix(in srgb, var(--color-danger) 15%, transparent);
+  /* What a search matched, marked in what it found: Laper's bg-primary/20. */
+  --color-mark: color-mix(in srgb, var(--color-brand) 20%, transparent);
 }
 
 /*
- * A field: a bright well with a hairline border. Under the pointer and while it has focus, as
- * Laper's inputs are, its edge turns the brand's green and a ring and a soft glow of it spread
- * round. An open select's focus is in its list, so, as Laper's main select, it shows neither
- * then. Wrong, the edge stays red and the glow is red. Disabled (or busy saving), it fades to
- * 60% under the not-allowed cursor and answers nothing.
+ * A field: a bright well with a hairline border. Under the pointer and while it or what it
+ * holds has focus (a search's input among its icon and buttons), as Laper's inputs are, its
+ * edge turns the brand's green and a ring and a soft glow of it spread round. An open select's
+ * focus is in its list, so, as Laper's main select, it shows neither then. Wrong, the edge
+ * stays red and the glow is red. Disabled (or busy saving), it fades to 60% under the
+ * not-allowed cursor and answers nothing.
  */
 @utility field {
   border: 1px solid var(--color-line);
@@ -37,7 +40,7 @@
     outline: none;
   }
 
-  &:is(:hover, :focus):not(:disabled, [data-disabled]) {
+  &:is(:hover, :focus-within):not(:disabled, [data-disabled]) {
     border-color: var(--color-brand);
     box-shadow: var(--shadow-glow);
   }
@@ -46,7 +49,7 @@
     border-color: var(--color-danger);
   }
 
-  &[data-invalid]:is(:hover, :focus):not(:disabled, [data-disabled]) {
+  &[data-invalid]:is(:hover, :focus-within):not(:disabled, [data-disabled]) {
     border-color: var(--color-danger);
     box-shadow: var(--shadow-glow-danger);
   }

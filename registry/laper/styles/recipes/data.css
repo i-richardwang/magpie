@@ -1,4 +1,4 @@
-/* How figures, marks and loading look. Owned by the data display (indicator, motion, readout, meters, charts) primitives; tokens only this recipe needs are declared here. */
+/* How figures, marks and loading look. Owned by the data display primitives (marks, meters, skeletons, readouts); tokens only this recipe needs are declared here. */
 @theme {
   /* A usage meter near its limit (≥95% used): red sunk into the track, Laper's useAIUsage p(): color-mix(destructive 55%, muted). */
   --color-danger-fill: color-mix(in srgb, var(--color-danger) 55%, var(--color-tray));
@@ -22,59 +22,11 @@
 
 @theme static {
   /*
-   * The agents on the usage page, each near its own brand and muted to sit with the page's
-   * ink and green, as T3 Code colours them: Codex in ink (OpenAI's mark is monochrome),
-   * Claude Code in Anthropic's clay, Cursor grey, OpenCode a soft blue, Antigravity a soft
-   * violet, Pi a soft teal; Amp, which T3 Code does not show, the ochre the palette leaves
-   * free. Identity over maximum contrast: some pairs are close for colour-blind eyes, so
-   * every figure is also printed beside its mark. Marks only (swatches, segments, lines);
-   * text beside them stays in ink.
-   * Read through var() from inline styles, never through a utility, so the block is static:
-   * Tailwind would drop them otherwise.
-   */
-  --color-agent-codex: var(--color-ink);
-  --color-agent-claude-code: #d97757;
-  --color-agent-opencode: #5b9bbd;
-  --color-agent-amp: #b8963e;
-  --color-agent-cursor: #8b8b8b;
-  --color-agent-antigravity: #8c7bd1;
-  --color-agent-pi: #4d9f8a;
-  /*
-   * The remote browser providers on the browser page, muted the same way and spread round the
-   * wheel so that no two read alike beside each other: Steel a steel blue, TinyFish an olive
-   * gold, Hyperbrowser violet, Lightpanda teal, Kernel a brick red, Anchor a rose, Firecrawl a
-   * flame orange. One value in both schemes, as the agents'. Read through var() with the data
-   * green as fallback.
-   */
-  --color-browser-steel: #5a7fb8;
-  --color-browser-tinyfish: #b8a33e;
-  --color-browser-hyperbrowser: #8a6fcf;
-  --color-browser-lightpanda: #3f9a8c;
-  --color-browser-kernel: #b85c52;
-  --color-browser-anchor: #c46a9b;
-  --color-browser-firecrawl: #d9803a;
-  /*
-   * What has no brand to be near, devices and apps (src/core/palette.ts): one lightness and
-   * one strength, the agents' own, and nine hues round the wheel, none nearer than 30° to the
-   * next, so that they sit with the agents' colours as one family and are told apart by hue
-   * alone. No green, which is the total's, and no grey or ink, which are Cursor's and Codex's.
-   * A device or an app takes one when it is added and keeps it until it is changed on 数据源 →
-   * 设备 or 数据源 → 网关; an app, listed with the agents, is given the hues farthest from
-   * theirs first. One value in both schemes, as the agents'.
-   */
-  --color-palette-blue: oklch(0.66 0.11 250);
-  --color-palette-amber: oklch(0.66 0.11 75);
-  --color-palette-rose: oklch(0.66 0.11 0);
-  --color-palette-teal: oklch(0.66 0.11 185);
-  --color-palette-violet: oklch(0.66 0.11 295);
-  --color-palette-olive: oklch(0.66 0.11 125);
-  --color-palette-brick: oklch(0.66 0.11 35);
-  --color-palette-sky: oklch(0.66 0.11 220);
-  --color-palette-plum: oklch(0.66 0.11 330);
-  /*
-   * The figures themselves, where they are not one agent's: the total, the activity grid.
-   * Laper's data green (--tech-green, and its dither chart's green fill 15 169 88), brighter
-   * than the brand's, which stays with actions and progress. One value in both schemes.
+   * A figure's mark where nothing gives it a colour of its own: a total, a series alone, a
+   * state that is well. Laper's data green (--tech-green, and its dither chart's green fill
+   * 15 169 88), brighter than the brand's, which stays with actions and progress. One value
+   * in both schemes. A drawing reads it through var() from an inline style, which Tailwind
+   * does not see, so the block is static.
    */
   --color-data: #0fa958;
 }
@@ -197,31 +149,23 @@
   line-height: 1;
 }
 
+/*
+ * A swatch for what a drawing has too little of to shade: thin lines corner to corner, in the
+ * faintest ink, half seen, close enough for a swatch of 8px to hold more than one.
+ */
+@utility hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--color-ink-3) 50%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+}
+
 /* The fill of a usage meter: Laper's Settings → Usage bar, its width and colour easing over 500ms. */
 @utility meter-fill {
   transition-property: width, background-color;
   transition-duration: var(--duration-figure);
   transition-timing-function: var(--ease-standard);
-}
-
-/*
- * The glow a dither chart takes under the pointer: a blurred, brightened copy of its pixels
- * laid over them (Laper's bloom "low": blur 3, brightness 1.35, saturate 1.4, opacity .7,
- * plus-lighter), fading in and out over 220ms.
- */
-@utility chart-bloom {
-  filter: blur(3px) brightness(1.35) saturate(1.4);
-  mix-blend-mode: plus-lighter;
-  opacity: 0;
-  transition: opacity 220ms ease;
-
-  &[data-on] {
-    opacity: 0.7;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    display: none;
-  }
 }
 
 /* A press on a row of a legend: it lights under the pointer as Laper's rows do (muted/50), and stays lit while pressed (accent). */
@@ -235,11 +179,4 @@
   &[aria-pressed='true'] {
     background-color: var(--color-hover);
   }
-}
-
-/* A dot of the year's grid while it plays its loading game: each cell eases to its step (Laper's Ds, 200ms). */
-@utility activity-dot {
-  transition:
-    fill var(--duration-quick) var(--ease-standard),
-    fill-opacity var(--duration-quick) var(--ease-standard);
 }

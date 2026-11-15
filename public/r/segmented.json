@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/laper/ui/segmented.tsx",
+      "content": "import { Radio } from '@base-ui/react/radio'\nimport { RadioGroup } from '@base-ui/react/radio-group'\nimport { useLayoutEffect, useRef, useState } from 'react'\n\ninterface Segment<T> {\n  value: T\n  label: string\n  /** Its icon, before the label, where the segments switch between views (Laper's Arrangement / Beats); none where they choose a value. */\n  icon?: React.ComponentType<{ className?: string }>\n}\n\n/**\n * A choice of a few, side by side on a track, as Laper's are: each as wide as its label (or,\n * full width, an equal share of the track), an icon of 14px before it where it has one, the\n * chosen one lit and the others faded, a thumb sliding under it on Laper's spring.\n */\nexport function Segmented<T extends string>(props: {\n  'aria-label': string\n  value: T\n  options: Array<Segment<T>>\n  onValueChange: (value: T) => void\n  /** Fills its slot, the segments sharing it equally, as Laper's theme row does. */\n  fullWidth?: boolean\n}) {\n  const { value, options, onValueChange, fullWidth = false } = props\n  const track = useRef<HTMLDivElement>(null)\n  const thumb = useChosenBox(track, value)\n  return (\n    <RadioGroup\n      ref={track}\n      aria-label={props['aria-label']}\n      value={value}\n      onValueChange={(next) => onValueChange(next as T)}\n      className={`relative h-8 items-center rounded-full border border-line bg-canvas px-0.5 ${fullWidth ? 'flex w-full' : 'inline-flex'}`}\n    >\n      {thumb && (\n        <span\n          aria-hidden=\"true\"\n          className=\"absolute inset-y-px rounded-full bg-page shadow-thumb transition-[left,width] duration-(--duration-spring) ease-spring\"\n          style={thumb}\n        />\n      )}\n      {options.map((option) => (\n        <Radio.Root\n          key={option.value}\n          value={option.value}\n          className={`relative flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 ${fullWidth ? 'min-w-0 flex-1' : ''} text-caption font-medium whitespace-nowrap text-ink-2 opacity-60 transition-opacity duration-(--duration-quick) ease-standard select-none hover:opacity-100 data-checked:text-ink data-checked:opacity-100`}\n        >\n          {option.icon && <option.icon className=\"size-3.5\" />}\n          {option.label}\n        </Radio.Root>\n      ))}\n    </RadioGroup>\n  )\n}\n\n/** Where the chosen option sits on its track, kept current as the labels change size. */\nfunction useChosenBox(track: React.RefObject<HTMLDivElement | null>, value: string) {\n  const [box, setBox] = useState<{ left: number; width: number } | null>(null)\n  // biome-ignore lint/correctness/useExhaustiveDependencies: another value checks another option, which is then measured\n  useLayoutEffect(() => {\n    const chosen = track.current?.querySelector<HTMLElement>('[data-checked]')\n    if (!track.current || !chosen) return\n    const place = () => setBox({ left: chosen.offsetLeft, width: chosen.offsetWidth })\n    place()\n    const observer = new ResizeObserver(place)\n    observer.observe(track.current)\n    observer.observe(chosen)\n    return () => observer.disconnect()\n  }, [track, value])\n  return box\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

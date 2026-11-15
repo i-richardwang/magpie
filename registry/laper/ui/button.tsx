@@ -3,7 +3,7 @@ import type { LinkComponentProps } from '@tanstack/react-router'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
-import { Spinner } from './motion'
+import { Spinner } from './spinner'
 
 // Buttons, as Laper's (its Pt): a pill in the looks and sizes the pages use. The brand's green
 // is kept for the one action a screen leads to. Only the filled looks (primary, danger) grow

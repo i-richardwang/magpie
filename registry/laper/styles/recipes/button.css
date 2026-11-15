@@ -2,8 +2,6 @@
 @theme {
   /* Laper's destructive-foreground, laid on the filled danger button. */
   --color-danger-ink: light-dark(#f9fbfa, #fafafa);
-  /* Laper's shadow-xs, under a filled button's ring. */
-  --shadow-xs: 0 2px 4px 0 light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.25));
 
   /* Laper's animate-shake: a disabled button clicked (Bo.SHAKE_DURATION 500). */
   --animate-shake: shake 0.5s ease-in-out;

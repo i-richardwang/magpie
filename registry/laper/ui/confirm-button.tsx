@@ -2,13 +2,14 @@ import { useState } from 'react'
 
 import type { ButtonProps } from './button'
 import { Button } from './button'
-import { ConfirmDialog } from './overlay'
+import { ConfirmDialog } from './dialog'
+import { useLabels } from './labels'
 
 /**
  * An action that cannot be undone, as docs/design-system.md → Dialogs has it and Laper's
- * Delete is: a filled red danger button in its own row of a 危险操作 Section, which opens a
- * ConfirmDialog titled "确定{label}？" whose action is `confirmLabel`. While the action runs
- * (loading) the button shows a spinner.
+ * Delete is: a filled red danger button in its own row of a Section of such actions, which
+ * opens a ConfirmDialog asking about `label` (Labels.confirm) whose action is `confirmLabel`.
+ * While the action runs (loading) the button shows a spinner.
  */
 export function ConfirmButton(
   props: Omit<ButtonProps, 'variant' | 'children' | 'onClick'> & {
@@ -20,6 +21,7 @@ export function ConfirmButton(
     onConfirm: () => void
   },
 ) {
+  const labels = useLabels()
   const { label, confirmLabel, description, onConfirm, ...rest } = props
   const [open, setOpen] = useState(false)
   return (
@@ -30,7 +32,7 @@ export function ConfirmButton(
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title={`确定${label}？`}
+        title={labels.confirm(label)}
         description={description}
         confirmLabel={confirmLabel}
         onConfirm={onConfirm}

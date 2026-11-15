@@ -2,14 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "action",
   "registryDependencies": [
-    "@magpie/styles",
-    "@magpie/provider",
+    "@magpie/explain",
     "@magpie/toast"
   ],
   "files": [
     {
       "path": "registry/laper/ui/action.ts",
-      "content": "import { useState } from 'react'\n\nimport { useExplain } from './provider'\nimport { useToast } from './toast'\n\n// A press outside any form, as a page's refresh or a list's inline choice: what is under way,\n// as whatever the caller shows it by (a name, or the choice being saved), and on failure a\n// toast saying what failed and, when the app can explain it, why, as Laper's requests report\n// themselves, while the page keeps what it showed. A form says its failure in place instead,\n// through useDraft.\n\nexport function useAction<P>() {\n  const [pending, setPending] = useState<P | null>(null)\n  const toast = useToast()\n  const explain = useExplain()\n  const run = async (what: P, action: () => Promise<unknown>, failed: string) => {\n    setPending(what)\n    try {\n      await action()\n    } catch (cause) {\n      toast({ tone: 'danger', title: failed, description: explain(cause) })\n    } finally {\n      setPending(null)\n    }\n  }\n  return { pending, run }\n}\n",
+      "content": "import { useState } from 'react'\n\nimport { useExplain } from './explain'\nimport { useToast } from './toast'\n\n// A press outside any form, as a page's refresh or a list's inline choice: what is under way,\n// as whatever the caller shows it by (a name, or the choice being saved), and on failure a\n// toast saying what failed and, when the app can explain it, why, as Laper's requests report\n// themselves, while the page keeps what it showed. A form says its failure in place instead,\n// through useDraft.\n\nexport function useAction<P>() {\n  const [pending, setPending] = useState<P | null>(null)\n  const toast = useToast()\n  const explain = useExplain()\n  const run = async (what: P, action: () => Promise<unknown>, failed: string) => {\n    setPending(what)\n    try {\n      await action()\n    } catch (cause) {\n      toast({ tone: 'danger', title: failed, description: explain(cause) })\n    } finally {\n      setPending(null)\n    }\n  }\n  return { pending, run }\n}\n",
       "type": "registry:ui"
     }
   ],

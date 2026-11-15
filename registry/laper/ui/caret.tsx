@@ -7,9 +7,9 @@ import { useEffect } from 'react'
 // travels. It is drawn in text, search, url and tel inputs (an email or password field keeps
 // the browser's), never with prefers-reduced-motion, and not inside `data-caret="native"`.
 // Ported from Laper's bundle, constants included; Laper's also draws it in textareas and
-// rich text, which this app has none of. Unlike Laper's, it follows a field that a CSS
+// rich text, which no primitive here is. Unlike Laper's, it follows a field that a CSS
 // transition or animation carries (a popup's search, coming up as the popup opens) frame by
-// frame (D21).
+// frame (D30).
 
 /** The bar's width (Laper's ed). */
 const BAR_WIDTH = 2

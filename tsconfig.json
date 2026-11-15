@@ -1,11 +1,11 @@
 {
-  "include": ["registry", "scripts", "testing", "vitest.config.ts"],
+  "include": ["registry", "testing", "vitest.config.ts"],
   "compilerOptions": {
     "target": "ES2024",
     "jsx": "react-jsx",
     "module": "ESNext",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "types": ["bun"],
+    "types": [],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
