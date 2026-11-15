@@ -1,0 +1,245 @@
+/* How figures, marks and loading look. Owned by the data display (indicator, motion, readout, meters, charts) primitives; tokens only this recipe needs are declared here. */
+@theme {
+  /* A usage meter near its limit (≥95% used): red sunk into the track, Laper's useAIUsage p(): color-mix(destructive 55%, muted). */
+  --color-danger-fill: color-mix(in srgb, var(--color-danger) 55%, var(--color-tray));
+  /* A skeleton's base: Laper's vs skeleton, bg-accent (#f4f6f5), opaque. */
+  --color-skeleton: var(--color-hover);
+  /* The band that sweeps it: Laper's .skeleton-shimmer::after, the foreground at 8% (5% in the dark scheme). */
+  --color-skeleton-sweep: light-dark(
+    color-mix(in srgb, var(--color-ink) 8%, transparent),
+    color-mix(in srgb, var(--color-ink) 5%, transparent)
+  );
+  /* The highlight etched along a keycap's top edge and under its text: Laper's --laper-etch-highlight (#ffffff85; none in the dark scheme). */
+  --color-etch: light-dark(rgb(255 255 255 / 0.52), transparent);
+  /* A readout's rows: Laper's chart tooltip sets them at text-[11px]. */
+  --text-readout: 0.6875rem;
+  --text-readout--line-height: 1.3333;
+  /* A swatch's corner: Laper's tooltip swatch is rounded-[1px]. */
+  --radius-swatch: 1px;
+  /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
+  --radius-rank: 0.4em;
+}
+
+@theme static {
+  /*
+   * The agents on the usage page, each near its own brand and muted to sit with the page's
+   * ink and green, as T3 Code colours them: Codex in ink (OpenAI's mark is monochrome),
+   * Claude Code in Anthropic's clay, Cursor grey, OpenCode a soft blue, Antigravity a soft
+   * violet, Pi a soft teal; Amp, which T3 Code does not show, the ochre the palette leaves
+   * free. Identity over maximum contrast: some pairs are close for colour-blind eyes, so
+   * every figure is also printed beside its mark. Marks only (swatches, segments, lines);
+   * text beside them stays in ink.
+   * Read through var() from inline styles, never through a utility, so the block is static:
+   * Tailwind would drop them otherwise.
+   */
+  --color-agent-codex: var(--color-ink);
+  --color-agent-claude-code: #d97757;
+  --color-agent-opencode: #5b9bbd;
+  --color-agent-amp: #b8963e;
+  --color-agent-cursor: #8b8b8b;
+  --color-agent-antigravity: #8c7bd1;
+  --color-agent-pi: #4d9f8a;
+  /*
+   * The remote browser providers on the browser page, muted the same way and spread round the
+   * wheel so that no two read alike beside each other: Steel a steel blue, TinyFish an olive
+   * gold, Hyperbrowser violet, Lightpanda teal, Kernel a brick red, Anchor a rose, Firecrawl a
+   * flame orange. One value in both schemes, as the agents'. Read through var() with the data
+   * green as fallback.
+   */
+  --color-browser-steel: #5a7fb8;
+  --color-browser-tinyfish: #b8a33e;
+  --color-browser-hyperbrowser: #8a6fcf;
+  --color-browser-lightpanda: #3f9a8c;
+  --color-browser-kernel: #b85c52;
+  --color-browser-anchor: #c46a9b;
+  --color-browser-firecrawl: #d9803a;
+  /*
+   * What has no brand to be near, devices and apps (src/core/palette.ts): one lightness and
+   * one strength, the agents' own, and nine hues round the wheel, none nearer than 30° to the
+   * next, so that they sit with the agents' colours as one family and are told apart by hue
+   * alone. No green, which is the total's, and no grey or ink, which are Cursor's and Codex's.
+   * A device or an app takes one when it is added and keeps it until it is changed on 数据源 →
+   * 设备 or 数据源 → 网关; an app, listed with the agents, is given the hues farthest from
+   * theirs first. One value in both schemes, as the agents'.
+   */
+  --color-palette-blue: oklch(0.66 0.11 250);
+  --color-palette-amber: oklch(0.66 0.11 75);
+  --color-palette-rose: oklch(0.66 0.11 0);
+  --color-palette-teal: oklch(0.66 0.11 185);
+  --color-palette-violet: oklch(0.66 0.11 295);
+  --color-palette-olive: oklch(0.66 0.11 125);
+  --color-palette-brick: oklch(0.66 0.11 35);
+  --color-palette-sky: oklch(0.66 0.11 220);
+  --color-palette-plum: oklch(0.66 0.11 330);
+  /*
+   * The figures themselves, where they are not one agent's: the total, the activity grid.
+   * Laper's data green (--tech-green, and its dither chart's green fill 15 169 88), brighter
+   * than the brand's, which stays with actions and progress. One value in both schemes.
+   */
+  --color-data: #0fa958;
+}
+
+/*
+ * A figure set in running type, as Laper's font-number sets credits and balances: lining,
+ * tabular digits, drawn a little closer.
+ */
+@utility figure {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * Where content will be once it has loaded, with a band sweeping across it: Laper's
+ * .skeleton-shimmer (90°, ease-in-out, 1.3–1.7s from a random point, set by Skeleton). Still
+ * where motion is reduced (D4).
+ */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-skeleton);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(90deg, transparent 0%, var(--color-skeleton-sweep) 50%, transparent 100%);
+    translate: -100% 0;
+    animation: skeleton-sweep var(--skeleton-duration, 1.5s) ease-in-out var(--skeleton-delay, 0s) infinite both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+@keyframes skeleton-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+/*
+ * A figure whose characters flip one by one: Laper's SlotText. Each character has a slot as
+ * wide as its glyph (the sizer), and faces that move through it; RollingFigure moves them.
+ */
+@utility slot-text {
+  display: inline-flex;
+  white-space: pre;
+}
+
+@utility char-slot {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  overflow-x: visible;
+  overflow-y: clip;
+  line-height: 1.3;
+  vertical-align: bottom;
+
+  &[data-resizing] {
+    overflow-x: clip;
+  }
+}
+
+@utility char-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre;
+  will-change: transform;
+}
+
+@utility char-sizer {
+  visibility: hidden;
+  white-space: pre;
+}
+
+/*
+ * A key, as Laper draws its keycaps (t3: the sidebar's New, a tip's Tab): a 1.5px edge that
+ * is 4px at the bottom, a highlight etched along the top and under the text.
+ */
+@utility keycap {
+  border: 1.5px solid var(--color-line);
+  border-bottom-width: 4px;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-tray) 60%, transparent),
+    var(--color-tray)
+  );
+  box-shadow: inset 0 1px 0 0 var(--color-etch);
+  text-shadow: 0 1px 0 var(--color-etch);
+  line-height: 1;
+}
+
+/*
+ * A rank, as Laper's leaderboard keycaps are: its colour (--rank) tints the face, the edge and
+ * the number; the bottom edge 3px. The brand marks the one that is active; the rest are keycap grey.
+ */
+@utility rank-key {
+  border: 1.5px solid color-mix(in srgb, var(--rank) 70%, transparent);
+  border-bottom: 3px solid color-mix(in srgb, var(--rank) 95%, transparent);
+  padding: 2px 0.4em;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--rank) 20%, transparent),
+    color-mix(in srgb, var(--rank) 38%, transparent)
+  );
+  box-shadow: inset 0 1px 0 0 var(--color-etch);
+  color: var(--rank);
+  line-height: 1;
+}
+
+/* The fill of a usage meter: Laper's Settings → Usage bar, its width and colour easing over 500ms. */
+@utility meter-fill {
+  transition-property: width, background-color;
+  transition-duration: var(--duration-figure);
+  transition-timing-function: var(--ease-standard);
+}
+
+/*
+ * The glow a dither chart takes under the pointer: a blurred, brightened copy of its pixels
+ * laid over them (Laper's bloom "low": blur 3, brightness 1.35, saturate 1.4, opacity .7,
+ * plus-lighter), fading in and out over 220ms.
+ */
+@utility chart-bloom {
+  filter: blur(3px) brightness(1.35) saturate(1.4);
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  transition: opacity 220ms ease;
+
+  &[data-on] {
+    opacity: 0.7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+/* A press on a row of a legend: it lights under the pointer as Laper's rows do (muted/50), and stays lit while pressed (accent). */
+@utility legend-item {
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    background-color: var(--color-hover-soft);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-hover);
+  }
+}
+
+/* A dot of the year's grid while it plays its loading game: each cell eases to its step (Laper's Ds, 200ms). */
+@utility activity-dot {
+  transition:
+    fill var(--duration-quick) var(--ease-standard),
+    fill-opacity var(--duration-quick) var(--ease-standard);
+}

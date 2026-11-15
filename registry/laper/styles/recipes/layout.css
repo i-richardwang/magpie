@@ -1,0 +1,177 @@
+/* How pages, sections and lists are laid out and arrive. Owned by the layout (Page, Section, rows, tables, scroll areas) primitives; tokens only this recipe needs are declared here. */
+@theme {
+  /* A sidebar page under the pointer: Laper's sidebar-accent/66. */
+  --color-selected-soft: color-mix(in oklab, var(--color-selected) 66%, transparent);
+  /* The current sub-page: Laper's project-settings tab, bg-primary/10 (D18). */
+  --color-brand-tint: color-mix(in oklab, var(--color-brand) 10%, transparent);
+  /* The panel's edge: Laper's border/50. */
+  --color-line-faint: color-mix(in oklab, var(--color-line) 50%, transparent);
+  /* Above the drawer's account row: Laper's border/40. */
+  --color-line-ghost: color-mix(in oklab, var(--color-line) 40%, transparent);
+  /* The widest a page's content runs, past which it is centred in its panel (D27). */
+  --container-page: 64rem;
+  /* A Paper's width (w-paper), which its grid lays out by: wider than Laper's 180px script card (D26). */
+  --container-paper: 240px;
+  /* The sidebar's account card, lit along its top edge: Laper's inset 0 1px 0 (background 85%, white 15%). */
+  --shadow-rim: inset 0 1px 0 color-mix(in srgb, var(--color-card) 85%, white 15%);
+  /* Laper's glide (Wt.glide): the sidebar's chevron drawing itself. */
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  /* Content arriving: rows rising into a list, one after another. */
+  --duration-enter: 380ms;
+  /* The sidebar's chevron drawing itself, on --ease-glide (Laper's lr.base). */
+  --duration-glide: 240ms;
+}
+
+/*
+ * A page's gutter and foot room, which its header and its content share: the gutter at least
+ * Laper's settings content's (16px, 24px from md, 32px from lg), the foot 48px, 64px from md.
+ * Where there is more room than the page's column (--container-page), the gutter grows to
+ * centre the column in it (D27). The room is 100cqi of the nearest container: the panel for
+ * its header, the area its content scrolls in for the content, one width unless sub-pages
+ * take a column of it. The gutter is a registered length, worked out where page-body sets
+ * it, so a footer pinned at the foot of a page reaches the page's edges through it and
+ * --page-foot.
+ */
+@property --gutter {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@utility page-body {
+  --gutter-min: --spacing(4);
+  --gutter: max(var(--gutter-min), (100cqi - var(--container-page)) / 2);
+  --page-foot: --spacing(12);
+  padding-inline: var(--gutter);
+
+  @variant md {
+    --gutter-min: --spacing(6);
+    --page-foot: --spacing(16);
+  }
+
+  @variant lg {
+    --gutter-min: --spacing(8);
+  }
+}
+
+/* The sidebar folded to its icons (D14): data-sidebar on <html>, set before the page paints and remembered. */
+@custom-variant collapsed (&:where([data-sidebar='collapsed'] *));
+
+/* A row that scrolls sideways without a bar of its own: a page's sub-pages across the top on a narrow screen. */
+@utility scroll-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * A sidebar page's icon giving way to a chevron under the pointer, as Laper's NavButton does
+ * (framer variants lve, cve, uve): the icon shrinks, tilts and slides out on the exit (150ms,
+ * easeOut) as the chevron slides in on the enter (200ms, settle) and draws itself out from its
+ * middle (240ms, glide); off the pointer each goes back on the other's curve.
+ */
+@utility nav-icon {
+  transition-property: opacity, scale, translate, rotate;
+  transition-duration: var(--duration-quick);
+  transition-timing-function: var(--ease-settle);
+
+  :where(.nav-item:hover) & {
+    opacity: 0;
+    scale: 0.56;
+    translate: -5px 0;
+    rotate: -8deg;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-appear);
+  }
+}
+
+@utility nav-chevron {
+  opacity: 0;
+  scale: 0.78;
+  translate: 5px 0;
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-appear);
+
+  & path {
+    stroke-dasharray: 0 2;
+    stroke-dashoffset: -0.5;
+    transition-property: stroke-dasharray, stroke-dashoffset;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-appear);
+  }
+
+  :where(.nav-item:hover) & {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-settle);
+
+    & path {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 0;
+      transition-duration: var(--duration-glide);
+      transition-timing-function: var(--ease-glide);
+    }
+  }
+}
+
+/*
+ * A scrolling area whose content fades out over the last 1.5rem at an edge with more past it,
+ * as far as there is more, so it closes up when the end is reached. Down only; the overflow is
+ * Base UI's ScrollArea's own measure, which until the page has run is taken to be more than
+ * the fade at the end.
+ */
+@utility scroll-fade {
+  --fade: --spacing(6);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 min(var(--fade), var(--scroll-area-overflow-y-start, 0px)),
+    #000 calc(100% - min(var(--fade), var(--scroll-area-overflow-y-end, var(--fade)))),
+    transparent
+  );
+  mask-repeat: no-repeat;
+}
+
+/*
+ * Content arriving, one item after another: it rises into its place and fades in, each a
+ * beat after the one before (--stagger-i, from 0), as Laper's lists do. The beat stops
+ * growing after a dozen, so a long list is never waited on.
+ */
+@utility rise {
+  animation: rise var(--duration-enter) var(--ease-settle) backwards;
+  animation-delay: calc(min(var(--stagger-i, 0), 12) * 45ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/*
+ * Content that stays in view while a fresh copy of it is on its way (data-stale=true): it fades
+ * back after a beat, so a quick answer does not flicker, and comes forward as soon as the
+ * copy is in.
+ */
+@utility stale {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  &[data-stale='true'] {
+    opacity: 0.4;
+    transition-duration: var(--duration-figure);
+    transition-delay: 150ms;
+  }
+}

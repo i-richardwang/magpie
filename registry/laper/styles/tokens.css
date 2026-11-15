@@ -1,0 +1,222 @@
+/*
+ * Design tokens, in two layers. docs/design-system.md is the standard they serve.
+ *
+ * 1. Reference values (:root, --ref-*): Laper's own values, copied from what its components
+ *    run (measured live or read from its bundle), under neutral names. Nothing outside this
+ *    file reads them.
+ * 2. Role tokens (@theme): what components use, one meaning each. Each colour is one
+ *    light-dark() of two references, so the scheme follows `color-scheme` on the root: the
+ *    system by default, or the one chosen under 设置 → 外观 (data-theme on <html>).
+ *
+ * A third layer, the recipes (styles/recipes/*.css, and the ui/ wrappers), reads role tokens
+ * only. A token a single recipe needs lives in that recipe's file, in its own @theme.
+ * Tailwind's stock colours, type sizes, radii, shadows and curves are switched off, so nothing
+ * else can be reached for.
+ */
+
+:root {
+  /* Laper's greys, light: card, background, panel, muted, sidebar, border, faint, muted-foreground, foreground. */
+  --ref-grey-0: #ffffff;
+  --ref-grey-25: #fcfdfc;
+  --ref-grey-50: #f8faf9;
+  --ref-grey-75: #f4f6f5;
+  --ref-grey-100: #eff1f0;
+  --ref-grey-150: #e4e8e6;
+  --ref-grey-400: #9ca3a0;
+  /* Laper's muted-foreground is #6b7370; ours is a shade deeper for 4.5:1 on the tray and canvas (deviation D2). */
+  --ref-grey-550: #676f6c;
+  --ref-grey-900: #171a19;
+  /* Laper's dark scheme: zinc. */
+  --ref-zinc-50: #fafafa;
+  --ref-zinc-400: #a1a1aa;
+  --ref-zinc-500: #71717a;
+  --ref-zinc-700: #3f3f46;
+  --ref-zinc-800: #27272a;
+  --ref-zinc-850: #1f1f22;
+  --ref-zinc-900: #18181b;
+  /* Laper's primary, light and dark (its data green, --tech-green, is in recipes/data.css). */
+  --ref-green-900: #1a4a35;
+  --ref-green-500: #22c55e;
+  --ref-amber-500: #f59e0b;
+  --ref-red-600: #dc2626;
+  --ref-red-500: #ef4444;
+  --ref-red-700: #b91c1c;
+  --ref-red-300: #fca5a5;
+}
+
+@theme {
+  --color-*: initial;
+  /*
+   * Surfaces, from the window inwards: the canvas the sidebar sits on (Laper's sidebar), the
+   * panel pages are drawn in, the page itself (Laper's background: a card in a tray, a menu),
+   * the tray that groups content on a page (Laper's muted), a white card standing on the
+   * canvas (Laper's card: the sidebar's foot cards), and what is typed into (Laper's input).
+   */
+  --color-canvas: light-dark(var(--ref-grey-100), var(--ref-zinc-800));
+  --color-panel: light-dark(var(--ref-grey-50), var(--ref-zinc-850));
+  --color-page: light-dark(var(--ref-grey-25), var(--ref-zinc-900));
+  --color-tray: light-dark(var(--ref-grey-75), var(--ref-zinc-800));
+  --color-card: light-dark(var(--ref-grey-0), var(--ref-zinc-800));
+  --color-input: light-dark(var(--ref-grey-0), var(--ref-zinc-800));
+  /* Laid under what answers the pointer: Laper's bg-accent (a full step in the dark scheme), and its muted/50 where a row lights in a card. */
+  --color-hover: light-dark(var(--ref-grey-75), var(--ref-zinc-700));
+  --color-hover-soft: color-mix(in oklab, var(--color-tray) 50%, transparent);
+  /* The current item in a list of places: the page in the sidebar, the chosen segment (Laper's sidebar-accent). */
+  --color-selected: light-dark(var(--ref-grey-150), var(--ref-zinc-700));
+  --color-line: light-dark(var(--ref-grey-150), var(--ref-zinc-700));
+  /* The fainter edge of what floats or is chosen from: a menu, a select's trigger (Laper's border at 60%). */
+  --color-line-soft: color-mix(in oklab, var(--color-line) 60%, transparent);
+  /*
+   * Text, by emphasis. ink-2 is everything secondary, readable at 4.5:1 or more on the canvas,
+   * the panel, the tray and the card. ink-3 is fainter and carries nothing to be read: a
+   * field's chevron, the arrow between two names.
+   */
+  --color-ink: light-dark(var(--ref-grey-900), var(--ref-zinc-50));
+  --color-ink-2: light-dark(var(--ref-grey-550), var(--ref-zinc-400));
+  --color-ink-3: light-dark(var(--ref-grey-400), var(--ref-zinc-500));
+  /* A scrollbar's thumb, Laper's: the secondary ink at 11%, 20% under the pointer, 28% while dragged. */
+  --color-thumb: color-mix(in oklab, var(--color-ink-2) 11%, transparent);
+  --color-thumb-hover: color-mix(in oklab, var(--color-ink-2) 20%, transparent);
+  --color-thumb-active: color-mix(in oklab, var(--color-ink-2) 28%, transparent);
+  /* The brand (Laper's primary): the one action to take, healthy figures, the focus ring. brand-ink is laid on it. */
+  --color-brand: light-dark(var(--ref-green-900), var(--ref-green-500));
+  --color-brand-ink: light-dark(var(--ref-grey-0), var(--ref-zinc-900));
+  /* Text being selected: the brand at 15%, as Laper's ::selection; the bright green in the dark scheme, where the deep one would vanish (D15). */
+  --color-selection: color-mix(in srgb, var(--color-brand) 15%, transparent);
+  /*
+   * Status, in fills only: a dot, a bar. A standing is said in words, grey, as Laper says an
+   * invoice's status; red text is kept for what is destructive or wrong (danger-fg, which Laper
+   * means by text-error but never defines: deviation D5).
+   */
+  --color-warn: var(--ref-amber-500);
+  --color-danger: light-dark(var(--ref-red-600), var(--ref-red-500));
+  --color-danger-fg: light-dark(var(--ref-red-700), var(--ref-red-300));
+  /* Shadow is a tint of black; Laper's dark scheme deepens it to half. */
+  --color-shade: light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.5));
+  /* Laid over the page behind a dialog: the page's own colour, so what is behind fades out rather than darkens. */
+  --color-scrim: color-mix(in oklab, var(--color-page) 85%, transparent);
+
+  /* Laper's stack: Montserrat for Latin, Noto Sans SC for Chinese, both served from this app. */
+  --font-sans:
+    Montserrat, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans SC', 'PingFang SC',
+    sans-serif;
+  /* Only for what is copied character by character: keys, ${NAME} references, channel ids; and Laper's chart axes. */
+  --font-mono: 'SF Mono', Menlo, Monaco, 'Cascadia Code', Consolas, 'Courier New', 'Noto Sans SC', monospace;
+
+  /*
+   * Laper's scale with Laper's line-heights, under role names. micro: axis ticks, read beside a
+   * mark (Laper xs). caption: labels, section titles, hints and times (sm). body: everything
+   * else (base). title: the page title (lg). heading: the product name, a settings section (xl).
+   * headline: the title of a dialog (2xl). figure: the numbers a reader comes for. hero: the
+   * one number a page leads with (4xl).
+   */
+  --text-*: initial;
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 1.3333;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4286;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.5;
+  --text-title: 0.875rem;
+  --text-title--line-height: 1.5556;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.4;
+  --text-headline: 1.25rem;
+  --text-headline--line-height: 1.3333;
+  --text-figure: 1.25rem;
+  --text-figure--line-height: 1.3333;
+  --text-figure--letter-spacing: -0.02em;
+  --text-hero: 2.25rem;
+  --text-hero--line-height: 1.1111;
+
+  /*
+   * Laper's radii under Laper's names. Every rounded corner but a full one is a squircle where
+   * the browser draws one (base.css), and these are its radii; where it does not, Laper falls
+   * back to the smaller round radius set in base.css, which reads the same size.
+   */
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* Laper's shadows under Laper's names; card and inset keep their light values in the dark scheme, as Laper's do. */
+  --shadow-*: initial;
+  --shadow-sm: 0 2px 4px 0 var(--color-shade), 0 1px 2px -1px var(--color-shade);
+  /* A card resting in its tray: a soft drop over a fainter rim. */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.03);
+  /* A tray pressed into the page. */
+  --shadow-inset: inset 0 0 1.5px 0.5px rgb(0 0 0 / 0.12);
+
+  /*
+   * Curves, under the names of Laper's motion config (Wt) where it has one. standard: a control
+   * answering, a tooltip, a dialog. out: Tailwind's ease-out, the sidebar and a switch. appear:
+   * framer's easeOut, a menu popping up, a scrim. drawer: a panel sliding over the screen.
+   * spring: Laper's panel spring (420/35/0.7) drawn over --duration-spring, the chosen segment
+   * sliding.
+   */
+  --ease-*: initial;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-appear: cubic-bezier(0, 0, 0.58, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Content arriving (Laper's settle): rows rising into a list, a sidebar chevron sliding in, the colours of a picker. */
+  --ease-settle: cubic-bezier(0.22, 0.8, 0.36, 1);
+  --ease-spring: linear(
+    0,
+    0.063,
+    0.196,
+    0.343,
+    0.48,
+    0.598,
+    0.694,
+    0.769,
+    0.828,
+    0.873,
+    0.906,
+    0.931,
+    0.95,
+    0.964,
+    0.974,
+    0.981,
+    0.986,
+    0.99,
+    0.993,
+    0.995,
+    0.996,
+    0.997,
+    0.998,
+    0.999,
+    1
+  );
+}
+
+/*
+ * Durations. Tailwind has no duration namespace, so they are plain variables, written
+ * duration-(--duration-fast). Laper's two (lr) by its names, then ours by job.
+ */
+:root {
+  --duration-fast: 150ms;
+  --duration-quick: 200ms;
+  /* A panel sliding over the whole screen: a phone's menu (Laper's drawer). */
+  --duration-drawer: 250ms;
+  /* Moving between places: the sidebar's pages (Laper's duration-300). */
+  --duration-nav: 300ms;
+  /* The chosen segment sliding, the length of --ease-spring. */
+  --duration-spring: 400ms;
+  /* A figure changing: a meter growing, digits rolling; a toast coming and going (Laper's toast .5s). */
+  --duration-figure: 500ms;
+
+  /* Layers, from the page up. Use z-(--layer-modal), never a bare number. */
+  --layer-raised: 10;
+  --layer-sticky: 20;
+  --layer-overlay: 40;
+  --layer-modal: 50;
+  --layer-toast: 60;
+  --layer-tooltip: 70;
+  /* The typing caret, drawn over the field it is in and over everything else, as Laper's is (its dme: the largest z-index). */
+  --layer-caret: 2147483647;
+}

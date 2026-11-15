@@ -1,0 +1,489 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "magpie",
+  "homepage": "https://github.com/i-richardwang/magpie",
+  "items": [
+    {
+      "name": "laper",
+      "type": "registry:item",
+      "registryDependencies": [
+        "@magpie/action",
+        "@magpie/avatar",
+        "@magpie/button",
+        "@magpie/caret",
+        "@magpie/color",
+        "@magpie/combobox",
+        "@magpie/confirm",
+        "@magpie/form",
+        "@magpie/icons",
+        "@magpie/indicator",
+        "@magpie/layout",
+        "@magpie/menu",
+        "@magpie/motion",
+        "@magpie/overlay",
+        "@magpie/pagination",
+        "@magpie/popup",
+        "@magpie/provider",
+        "@magpie/readout",
+        "@magpie/scroll-area",
+        "@magpie/select",
+        "@magpie/steady-height",
+        "@magpie/table",
+        "@magpie/toast"
+      ]
+    },
+    {
+      "name": "styles",
+      "type": "registry:item",
+      "dependencies": [
+        "@fontsource/montserrat",
+        "@fontsource/noto-sans-sc"
+      ],
+      "css": {
+        "@import '@fontsource/montserrat/300.css'": {},
+        "@import '@fontsource/montserrat/400.css'": {},
+        "@import '@fontsource/montserrat/500.css'": {},
+        "@import '@fontsource/montserrat/600.css'": {},
+        "@import '@fontsource/montserrat/700.css'": {},
+        "@import '@fontsource/noto-sans-sc/300.css'": {},
+        "@import '@fontsource/noto-sans-sc/400.css'": {},
+        "@import '@fontsource/noto-sans-sc/500.css'": {},
+        "@import '@fontsource/noto-sans-sc/600.css'": {},
+        "@import '@fontsource/noto-sans-sc/700.css'": {},
+        "@import './styles/tokens.css'": {},
+        "@import './styles/base.css'": {},
+        "@import './styles/recipes/button.css'": {},
+        "@import './styles/recipes/data.css'": {},
+        "@import './styles/recipes/field.css'": {},
+        "@import './styles/recipes/layout.css'": {},
+        "@import './styles/recipes/overlay.css'": {},
+        "@import './styles/recipes/popup.css'": {}
+      },
+      "files": [
+        {
+          "path": "registry/laper/styles/tokens.css",
+          "type": "registry:file",
+          "target": "~/src/styles/tokens.css"
+        },
+        {
+          "path": "registry/laper/styles/base.css",
+          "type": "registry:file",
+          "target": "~/src/styles/base.css"
+        },
+        {
+          "path": "registry/laper/styles/recipes/button.css",
+          "type": "registry:file",
+          "target": "~/src/styles/recipes/button.css"
+        },
+        {
+          "path": "registry/laper/styles/recipes/data.css",
+          "type": "registry:file",
+          "target": "~/src/styles/recipes/data.css"
+        },
+        {
+          "path": "registry/laper/styles/recipes/field.css",
+          "type": "registry:file",
+          "target": "~/src/styles/recipes/field.css"
+        },
+        {
+          "path": "registry/laper/styles/recipes/layout.css",
+          "type": "registry:file",
+          "target": "~/src/styles/recipes/layout.css"
+        },
+        {
+          "path": "registry/laper/styles/recipes/overlay.css",
+          "type": "registry:file",
+          "target": "~/src/styles/recipes/overlay.css"
+        },
+        {
+          "path": "registry/laper/styles/recipes/popup.css",
+          "type": "registry:file",
+          "target": "~/src/styles/recipes/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "action",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/provider",
+        "@magpie/toast"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/action.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-router"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/motion"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "caret",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/caret.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/button",
+        "@magpie/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/color.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/form",
+        "@magpie/icons",
+        "@magpie/motion",
+        "@magpie/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "confirm",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/button",
+        "@magpie/overlay"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/confirm.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/button",
+        "@magpie/icons",
+        "@magpie/provider",
+        "@magpie/toast"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/form.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icons",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/icons.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "indicator",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/motion"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/indicator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "layout",
+      "type": "registry:ui",
+      "dependencies": [
+        "@tanstack/react-router"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/avatar",
+        "@magpie/form",
+        "@magpie/icons",
+        "@magpie/motion",
+        "@magpie/scroll-area"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/layout.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-router"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/avatar",
+        "@magpie/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "motion",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/motion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "overlay",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/button",
+        "@magpie/icons",
+        "@magpie/scroll-area"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/overlay.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/icons",
+        "@magpie/select"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popup",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/popup.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "provider",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/toast"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/provider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "readout",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/indicator",
+        "@magpie/motion"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/readout.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/button",
+        "@magpie/form",
+        "@magpie/icons",
+        "@magpie/motion",
+        "@magpie/popup"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "steady-height",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/steady-height.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/layout",
+        "@magpie/motion",
+        "@magpie/pagination",
+        "@magpie/scroll-area",
+        "@magpie/steady-height"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@magpie/styles",
+        "@magpie/icons",
+        "@magpie/overlay"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/toast.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "laper",
+  "registryDependencies": [
+    "@magpie/action",
+    "@magpie/avatar",
+    "@magpie/button",
+    "@magpie/caret",
+    "@magpie/color",
+    "@magpie/combobox",
+    "@magpie/confirm",
+    "@magpie/form",
+    "@magpie/icons",
+    "@magpie/indicator",
+    "@magpie/layout",
+    "@magpie/menu",
+    "@magpie/motion",
+    "@magpie/overlay",
+    "@magpie/pagination",
+    "@magpie/popup",
+    "@magpie/provider",
+    "@magpie/readout",
+    "@magpie/scroll-area",
+    "@magpie/select",
+    "@magpie/steady-height",
+    "@magpie/table",
+    "@magpie/toast"
+  ],
+  "type": "registry:item"
+}
