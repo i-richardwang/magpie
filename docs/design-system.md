@@ -66,8 +66,8 @@ registry/laper/lock/*                 the SHA-256 of every file above, written b
 
 An app installs them with the shadcn CLI as `src/styles/**` and `src/components/ui/*`, byte for
 byte, with the lock and its test beside the primitives, and its stylesheet imports Tailwind,
-the typefaces, then the stylesheets in that order. Above them the
-app keeps its own: components built from primitives only, and pages built from those.
+the typefaces, then the stylesheets in that order. Above them the app keeps its own:
+components built from primitives only, and pages built from those.
 
 Rules:
 

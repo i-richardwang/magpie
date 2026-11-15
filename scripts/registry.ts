@@ -21,8 +21,8 @@ const ROOT = `registry/${STYLE}`
 const FONTS = ['@fontsource/montserrat', '@fontsource/noto-sans-sc']
 const WEIGHTS = [300, 400, 500, 600, 700]
 
-/** Packages every app that installs Magpie already has: React for the primitives, Vitest for the lock's test. */
-const ASSUMED = ['react', 'vitest']
+/** The package every app that installs a primitive already has. */
+const ASSUMED = 'react'
 
 /**
  * Packages an app installs at the very version the primitives were built and tested on, the
@@ -107,7 +107,7 @@ async function primitive(file: string): Promise<RegistryItem> {
   if (stray.length > 0) throw new Error(`${file} imports from outside the primitives: ${stray.join(', ')}`)
   const packages = imports.filter((specifier) => !specifier.startsWith('.')).map(packageOf)
   const dependencies = sorted(packages)
-    .filter((name) => !ASSUMED.includes(name))
+    .filter((name) => name !== ASSUMED)
     .map(versioned)
   return {
     name: file.replace(/^ui\/|\.tsx?$/g, ''),
@@ -123,12 +123,13 @@ async function primitive(file: string): Promise<RegistryItem> {
 }
 
 /**
- * Writes the lock, the SHA-256 of each of `files` by its place under the app's src/, and makes
- * it an item with its test. The test reads the files from disk, in Node, so it takes Node's types.
+ * Writes the lock, the SHA-256 of each of `files` and of its test by their places under the
+ * app's src/, and makes it an item with its test. The test reads the files from disk, in Node,
+ * so it takes Node's types; the app is assumed to run Vitest.
  */
 async function lock(files: string[]): Promise<RegistryItem> {
   const entries = await Promise.all(
-    files.map(async (file) => {
+    [...files, LOCK_TEST].map(async (file) => {
       const hash = new CryptoHasher('sha256').update(await Bun.file(`${ROOT}/${file}`).bytes()).digest('hex')
       return `  '${placeOf(file)}': '${hash}',`
     }),

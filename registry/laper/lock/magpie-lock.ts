@@ -23,6 +23,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/labels-zh.ts': '0bbf357dc05d2a047fd4c26bd27b34d8527b682f47990a7a97052553778380c3',
   'components/ui/labels.ts': 'c4dc2678e1ec2de5dc22d9475e71f2319eca421935bc3bfd994414bbb2de88a3',
   'components/ui/legend.tsx': '50a9a15c35fc36f8f57ad28282d0cad8c897492e8333d7f87454d77ad952aea1',
+  'components/ui/magpie.test.ts': '3094845d08316f7abcbf013958b127377a272f3154f0008e3c9b4bab30afa14e',
   'components/ui/menu.tsx': '8ea8df935469c2c3fd41928d9da46bfaea8ceac8ce22342b3dad76c609e41326',
   'components/ui/meter.tsx': '70528717c44f2af8d442dac67f1dba228f4bf84c8111dd36c0cdb835e3ac98a3',
   'components/ui/motion.ts': '451411af86ee36d83e2592eece008ed12148b39df6a5b3e832e21ccd5edbc1f6',

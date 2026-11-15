@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
 
 import { LOCK } from './magpie-lock'
@@ -7,37 +9,38 @@ import { LOCK } from './magpie-lock'
 // src/components/ui and src/styles hold what Magpie installed, as it installed it. An app does
 // not edit them: what it needs that they lack is added to Magpie, and taken by installing
 // again. Each file there is held to the hash Magpie's build wrote for it (LOCK), so an edit by
-// hand fails here, before an install overwrites it. index.ts, the app's list of what it uses,
-// is the one file there that is the app's own. The files are read from disk, byte for byte, so
-// the test runs in Node.
+// hand fails here, before an install overwrites it, and so does a file Magpie did not write.
+// The files are read from disk, byte for byte, so the test runs in Node.
 
 interface Folder {
   /** The folder's place under src/, as the lock names it. */
   place: string
-  url: URL
-  /** The files of it that are Magpie's. */
-  holds: (name: string) => boolean
+  path: string
+  /** What is in it but not held to the lock: the app's list of what it uses, and the lock itself. */
+  unlocked: string[]
 }
 
-const OWN = ['index.ts', 'magpie.test.ts', 'magpie-lock.ts']
 const FOLDERS: Folder[] = [
   {
     place: 'components/ui',
-    url: new URL('./', import.meta.url),
-    holds: (name) => /^[^/]+\.tsx?$/.test(name) && !OWN.includes(name),
+    path: fileURLToPath(new URL('./', import.meta.url)),
+    unlocked: ['index.ts', 'magpie-lock.ts'],
   },
-  { place: 'styles', url: new URL('../../styles/', import.meta.url), holds: (name) => name.endsWith('.css') },
+  { place: 'styles', path: fileURLToPath(new URL('../../styles/', import.meta.url)), unlocked: [] },
 ]
 
-const sha256 = async (url: URL) =>
+const sha256 = async (path: string) =>
   createHash('sha256')
-    .update(await readFile(url))
+    .update(await readFile(path))
     .digest('hex')
 
-/** Each of the folder's files by its place under src/, with its SHA-256. */
-async function hashes({ place, url, holds }: Folder) {
-  const names = (await readdir(url, { recursive: true })).filter(holds)
-  return Promise.all(names.map(async (name) => [`${place}/${name}`, await sha256(new URL(name, url))] as const))
+/** Each file in the folder, at any depth, by its place under src/, with its SHA-256. Hidden files are the system's. */
+async function hashes({ place, path, unlocked }: Folder) {
+  const names = (await readdir(path, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+    .map((entry) => relative(path, join(entry.parentPath, entry.name)).replaceAll(sep, '/'))
+    .filter((name) => !unlocked.includes(name))
+  return Promise.all(names.map(async (name) => [`${place}/${name}`, await sha256(join(path, name))] as const))
 }
 
 const installed = (await Promise.all(FOLDERS.map(hashes))).flat()

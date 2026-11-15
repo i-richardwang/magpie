@@ -46,7 +46,8 @@ Installed files belong to Magpie: an app does not edit them, and an update repla
 What an app needs that a primitive lacks is added here, then installed. Every install brings
 the lock, `src/components/ui/magpie-lock.ts`, the SHA-256 of each file Magpie wrote, and
 `magpie.test.ts` beside it, which the app's Vitest runs in Node: it fails on an installed file
-that was edited and on a file in those folders that is not Magpie's.
+that was edited and on any other file in `src/components/ui/` or `src/styles/` but the app's
+`index.ts`.
 
 ```sh
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --dry-run     # which files would change
@@ -72,6 +73,6 @@ bun run check       # Biome; `bun run format` to fix
 ```
 
 A primitive imports the primitives beside it and packages, nothing of an app's; the build
-refuses one that does. Commit `registry.json`, the lock and `public/r` with the change that moved them:
-CI builds again and fails where they differ. Base UI is pinned to the version the primitives
-are tested on, and an app installs that version with them.
+refuses one that does. Commit `registry.json`, the lock and `public/r` with the change that
+moved them: CI builds again and fails where they differ. Base UI is pinned to the version the
+primitives are tested on, and an app installs that version with them.
