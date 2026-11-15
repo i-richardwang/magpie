@@ -1,4 +1,4 @@
-// Written by Magpie's build: the SHA-256 of each file it installs, by its place under the app's src/.
+// Magpie 0.1.0, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.
 
 export const LOCK: Record<string, string> = {
   'components/ui/action.ts': 'd88369da5df1839acef33f34df90286d73b8ce2264c041086d442c446396fe3c',

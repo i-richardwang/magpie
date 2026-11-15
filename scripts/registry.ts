@@ -24,13 +24,16 @@ const WEIGHTS = [300, 400, 500, 600, 700]
 /** The package every app that installs a primitive already has. */
 const ASSUMED = 'react'
 
+/** Magpie's version, and the packages it is built and tested with, as package.json names them. */
+const { version, devDependencies }: { version: string; devDependencies: Record<string, string> } =
+  await Bun.file('package.json').json()
+
 /**
  * Packages an app installs at the very version the primitives were built and tested on, the
  * one package.json names: Base UI's parts and the reasons its events give change between
  * releases, and the primitives are written against them.
  */
 const PINNED = ['@base-ui/react']
-const { devDependencies }: { devDependencies: Record<string, string> } = await Bun.file('package.json').json()
 const versioned = (name: string) => (PINNED.includes(name) ? `${name}@${devDependencies[name]}` : name)
 
 /** Where each folder of the style lands under the app's src/. */
@@ -137,7 +140,7 @@ async function lock(files: string[]): Promise<RegistryItem> {
   await Bun.write(
     `${ROOT}/${LOCK}`,
     [
-      "// Written by Magpie's build: the SHA-256 of each file it installs, by its place under the app's src/.",
+      `// Magpie ${version}, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.`,
       '',
       'export const LOCK: Record<string, string> = {',
       ...entries.sort(),
