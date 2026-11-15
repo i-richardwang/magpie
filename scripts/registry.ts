@@ -17,9 +17,15 @@ const NAMESPACE = '@magpie'
 const STYLE = 'laper'
 const ROOT = `registry/${STYLE}`
 
-/** Laper's typefaces, served from the app: Montserrat in Laper's static weights, Noto Sans SC for Chinese. */
-const FONTS = ['@fontsource/montserrat', '@fontsource/noto-sans-sc']
-const WEIGHTS = [300, 400, 500, 600, 700]
+/**
+ * Laper's typefaces, served from the app, as the stylesheets each package has: Montserrat in
+ * Laper's static weights, and Noto Sans SC for Chinese in its variable face, every weight in
+ * one file per unicode-range slice, so a page loads only the slices its text uses.
+ */
+const FONTS: Record<string, string[]> = {
+  '@fontsource/montserrat': [300, 400, 500, 600, 700].map((weight) => `@fontsource/montserrat/${weight}.css`),
+  '@fontsource-variable/noto-sans-sc': ['@fontsource-variable/noto-sans-sc'],
+}
 
 /** The package every app that installs a primitive already has. */
 const ASSUMED = 'react'
@@ -85,14 +91,13 @@ const packageOf = (specifier: string) =>
 
 /** The stylesheets: the tokens, then the base rules that correct them, then the recipes, which stand apart. */
 async function styles(sheets: string[]): Promise<RegistryItem> {
-  const fonts = FONTS.flatMap((font) => WEIGHTS.map((weight) => `${font}/${weight}.css`))
   return {
     name: 'styles',
     type: 'registry:item',
-    dependencies: FONTS,
+    dependencies: Object.keys(FONTS),
     registryDependencies: [address('lock')],
     css: Object.fromEntries(
-      [...fonts, ...sheets.map((sheet) => `./${sheet}`)].map((path) => [`@import '${path}'`, {}]),
+      [...Object.values(FONTS).flat(), ...sheets.map((sheet) => `./${sheet}`)].map((path) => [`@import '${path}'`, {}]),
     ),
     files: sheets.map(installed),
   }

@@ -51,7 +51,13 @@ export interface Labels {
   pageSize: string
   /** Which rows are shown out of how many. */
   rowsShown: (from: number, to: number, total: number) => string
+  /** What a card says in place of what it could not read, and the button that reads it again. */
+  readFailed: string
+  retry: string
 }
+
+/** A count as English writes it, its thousands set apart (12,345). */
+const count = new Intl.NumberFormat('en-US').format
 
 export const ENGLISH: Labels = {
   close: 'Close',
@@ -66,7 +72,9 @@ export const ENGLISH: Labels = {
   searchFor: (what) => `Search ${what}`,
   searching: 'Searching',
   found: (found, listed) =>
-    listed < found ? `${found} results, the first ${listed} shown` : `${found} ${found === 1 ? 'result' : 'results'}`,
+    listed < found
+      ? `${count(found)} results, the first ${count(listed)} shown`
+      : `${count(found)} ${found === 1 ? 'result' : 'results'}`,
   path: 'Path',
   paletteKeys: 'Arrow keys to choose, Enter to open, Cmd or Ctrl with Enter to open in a new tab',
   expandSidebar: 'Expand sidebar',
@@ -81,7 +89,9 @@ export const ENGLISH: Labels = {
   pageNumber: 'Page',
   perPage: 'Per page',
   pageSize: 'Rows per page',
-  rowsShown: (from, to, total) => `${from}-${to} of ${total}`,
+  rowsShown: (from, to, total) => `${count(from)}-${count(to)} of ${count(total)}`,
+  readFailed: "Couldn't load",
+  retry: 'Try again',
 }
 
 /** The words in use, set by UiProvider. */

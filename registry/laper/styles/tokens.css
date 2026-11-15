@@ -96,12 +96,12 @@
   /* Laid over the page behind a dialog: the page's own colour, so what is behind fades out rather than darkens. */
   --color-scrim: color-mix(in oklab, var(--color-page) 85%, transparent);
 
-  /* Laper's stack: Montserrat for Latin, Noto Sans SC for Chinese, both served by the app. */
+  /* Laper's stack: Montserrat for Latin, Noto Sans SC for Chinese (its variable face), both served by the app. */
   --font-sans:
-    Montserrat, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans SC', 'PingFang SC',
-    sans-serif;
+    Montserrat, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans SC Variable',
+    'PingFang SC', sans-serif;
   /* Only for what is copied character by character: keys, ids, commands; and Laper's chart axes. */
-  --font-mono: 'SF Mono', Menlo, Monaco, 'Cascadia Code', Consolas, 'Courier New', 'Noto Sans SC', monospace;
+  --font-mono: 'SF Mono', Menlo, Monaco, 'Cascadia Code', Consolas, 'Courier New', 'Noto Sans SC Variable', monospace;
 
   /*
    * Laper's scale with Laper's line-heights, under role names. micro: axis ticks, read beside a

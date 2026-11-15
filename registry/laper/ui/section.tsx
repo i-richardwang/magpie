@@ -1,3 +1,6 @@
+import { Button } from './button'
+import { useLabels } from './labels'
+
 /** The card a tray holds its content in. */
 export const CARD = 'rounded-2xl bg-page shadow-card'
 
@@ -19,7 +22,9 @@ export function Section(props: {
   tone?: 'danger'
   /** What the card holds: rows (RowList) unless said, a figure or a chart, or a Table. */
   content?: keyof typeof SECTION_CONTENT
-  children: React.ReactNode
+  /** What the card holds could not be read: the card says so in place of it, with the way to read it again. */
+  failure?: Retry
+  children?: React.ReactNode
 }) {
   return (
     <section className="flex flex-col rounded-2xl bg-tray p-1 shadow-inset">
@@ -38,7 +43,9 @@ export function Section(props: {
         so it fits beside the sidebar, beside a page's list of sub-pages and in a dialog alike.
         It fills the tray, so trays side by side in a grid end on one line.
       */}
-      <div className={`@container flex-1 ${SECTION_CONTENT[props.content ?? 'rows']}`}>{props.children}</div>
+      <div className={`@container flex-1 ${props.failure ? CARD : SECTION_CONTENT[props.content ?? 'rows']}`}>
+        {props.failure ? <SectionFailure {...props.failure} /> : props.children}
+      </div>
     </section>
   )
 }
@@ -46,4 +53,28 @@ export function Section(props: {
 /** What a card shows in place of what it does not have: one line where it would start, as Laper's settings say it. */
 export function SectionEmpty({ children }: { children: React.ReactNode }) {
   return <p className="px-6 py-8 text-caption text-ink-2">{children}</p>
+}
+
+/** How what could not be read is read again: `onRetry` asks once more, and `retrying` is while it is on its way. */
+export interface Retry {
+  onRetry: () => void
+  retrying: boolean
+}
+
+/**
+ * What a card shows when what it holds could not be read, where it would start and as tall as
+ * a SectionEmpty: that it could not be read, in grey, and at the line's end the one way to put
+ * it right. Why it failed (a database's or a network's words) is nothing the viewer can act on,
+ * so it is not shown.
+ */
+function SectionFailure({ onRetry, retrying }: Retry) {
+  const labels = useLabels()
+  return (
+    <div className="flex items-center justify-between gap-4 px-6 py-7">
+      <p className="text-caption text-ink-2">{labels.readFailed}</p>
+      <Button variant="ghost" loading={retrying} onClick={onRetry}>
+        {labels.retry}
+      </Button>
+    </div>
+  )
 }
