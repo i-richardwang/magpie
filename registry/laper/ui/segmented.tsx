@@ -2,7 +2,8 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { useLayoutEffect, useRef, useState } from 'react'
 
-interface Segment<T> {
+/** A segment: the value it chooses, its label, and an icon where it has one. */
+export interface SegmentedOption<T> {
   value: T
   label: string
   /** Its icon, before the label, where the segments switch between views (Laper's Arrangement / Beats); none where they choose a value. */
@@ -17,7 +18,7 @@ interface Segment<T> {
 export function Segmented<T extends string>(props: {
   'aria-label': string
   value: T
-  options: Array<Segment<T>>
+  options: Array<SegmentedOption<T>>
   onValueChange: (value: T) => void
   /** Fills its slot, the segments sharing it equally, as Laper's theme row does. */
   fullWidth?: boolean

@@ -19,3 +19,12 @@ test('the words UiProvider is given are the ones said', () => {
   expect(screen.getByRole('button', { name: '下一页' })).toBeTruthy()
   expect(screen.getByText('第 11-20 条，共 23 条')).toBeTruthy()
 })
+
+test('counts set their thousands apart', () => {
+  render(
+    <UiProvider labels={CHINESE}>
+      <Pagination page={2} pageSize={10} total={12345} onPageChange={() => {}} onPageSizeChange={() => {}} />
+    </UiProvider>,
+  )
+  expect(screen.getByText('第 11-20 条，共 12,345 条')).toBeTruthy()
+})

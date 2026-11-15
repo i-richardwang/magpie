@@ -1,5 +1,8 @@
 import type { Labels } from './labels'
 
+/** A count as Chinese writes it, its thousands set apart (12,345). */
+const count = new Intl.NumberFormat('zh-CN').format
+
 /** The primitives' words in Chinese: `<UiProvider labels={CHINESE}>`. */
 export const CHINESE: Labels = {
   close: '关闭',
@@ -13,7 +16,8 @@ export const CHINESE: Labels = {
   named: (what, choice) => `${what}：${choice}`,
   searchFor: (what) => `搜索${what}`,
   searching: '正在搜索',
-  found: (found, listed) => (listed < found ? `找到 ${found} 个结果，显示前 ${listed} 个` : `找到 ${found} 个结果`),
+  found: (found, listed) =>
+    listed < found ? `找到 ${count(found)} 个结果，显示前 ${count(listed)} 个` : `找到 ${count(found)} 个结果`,
   path: '所在层级',
   paletteKeys: '上下键选择，回车打开，按住 Cmd 或 Ctrl 回车在新标签页打开',
   expandSidebar: '展开侧栏',
@@ -28,5 +32,7 @@ export const CHINESE: Labels = {
   pageNumber: '页码',
   perPage: '每页',
   pageSize: '每页条数',
-  rowsShown: (from, to, total) => `第 ${from}-${to} 条，共 ${total} 条`,
+  rowsShown: (from, to, total) => `第 ${count(from)}-${count(to)} 条，共 ${count(total)} 条`,
+  readFailed: '读取失败',
+  retry: '刷新',
 }

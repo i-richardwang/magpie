@@ -111,6 +111,8 @@ Rules:
   `explain`.
 - A toast or a form whose action failed for a reason the app has no words for says only what
   failed.
+- What a section could not read, its card says in place of it, with the one way to put it
+  right beside: read it again (Section's `failure`, D35). Why the read failed is for the log.
 
 ### Searching
 
@@ -216,6 +218,7 @@ owner.
 | D32 | Command palette's place | Centred in the window, so the field typed into moves as the list under it grows and shrinks | Hangs from 12% of the window's height; fills a phone's screen, without the foot naming keys | The field stays put while one types; a phone has no keys to name |
 | D33 | Results while searching | What was found last, unmarked, until the new results replace it | Faded to 60% until then | What is shown is seen to be on its way out |
 | D34 | Timeline ruler | The arrangement ruler only measures; nothing is chosen from it | The same ruler, chosen from by pointer or arrow keys (a slider to assistive technology), the step chosen shaded in the data's green from its names down, its foot barred | One control, not a slider over a ruler naming the same steps twice |
+| D35 | What could not be read | Its data cards centre the reason in the error colour, the way to reload under it | That it could not be read, in grey where the content would start, the way to read it again at the line's end; the reason not shown | Red is for what is destructive or wrong; the reason is nothing the viewer can act on |
 
 ## Verifying parity
 

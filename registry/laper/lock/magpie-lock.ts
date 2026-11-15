@@ -1,4 +1,4 @@
-// Magpie 0.1.0, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.
+// Magpie 0.2.0, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.
 
 export const LOCK: Record<string, string> = {
   'components/ui/action.ts': 'd88369da5df1839acef33f34df90286d73b8ce2264c041086d442c446396fe3c',
@@ -20,8 +20,8 @@ export const LOCK: Record<string, string> = {
   'components/ui/icons.tsx': 'ffa9a8b0b1852bae3ddac44a1ea4c05cf8cf174812b5376af32c787f5cbc1952',
   'components/ui/indicator.tsx': 'fc5a9867c8a97017c4432b97c54553b104fd609cd8880437a6610e3d980b34cc',
   'components/ui/input.tsx': '1b0f2fbd4758c14ed3c7a33ab4f26f3d9f48c436ece8459f20544d02d926bea9',
-  'components/ui/labels-zh.ts': '0bbf357dc05d2a047fd4c26bd27b34d8527b682f47990a7a97052553778380c3',
-  'components/ui/labels.ts': 'c4dc2678e1ec2de5dc22d9475e71f2319eca421935bc3bfd994414bbb2de88a3',
+  'components/ui/labels-zh.ts': '7a74e530d660407aaf6f60aa0135ba9a45384fff9efe093fb5d1a6c7ab11c263',
+  'components/ui/labels.ts': 'f87c5eb40794c04992b85ba000d383dea25ddb55d72a8ba05a1aa863917a470d',
   'components/ui/legend.tsx': '50a9a15c35fc36f8f57ad28282d0cad8c897492e8333d7f87454d77ad952aea1',
   'components/ui/magpie.test.ts': '3094845d08316f7abcbf013958b127377a272f3154f0008e3c9b4bab30afa14e',
   'components/ui/menu.tsx': '8ea8df935469c2c3fd41928d9da46bfaea8ceac8ce22342b3dad76c609e41326',
@@ -41,15 +41,15 @@ export const LOCK: Record<string, string> = {
   'components/ui/ruler.tsx': '2c3182139fb0725a9dec8782d4bad27ed54c733e280946050baed7c41a8e2de5',
   'components/ui/scroll-area.tsx': '52e045b8c7a2db0af58a42009b1056bb5fb50c4076c8395ade6b91d402d29209',
   'components/ui/search.tsx': '31b58ab73ad273b7f8608d4b8436c7fd189090f5b4a124807539a747ca56df9f',
-  'components/ui/section.tsx': '43f21e558c5ff8539367cb44a76a10d6746d11833e4188b7bbe08523c16a4519',
-  'components/ui/segmented.tsx': '7ec624bbc87f45c085bb6e65535a4ec7147f8a6d5fb6cad64267048cbb998e40',
+  'components/ui/section.tsx': '720c8b344f8025bdcb7fff07d3022a863e425c6ac20c8837578dd0c765ad1931',
+  'components/ui/segmented.tsx': 'a7093a1203d324376062b13db9b548bb6e35f6138653baf4cba378405fa86e9b',
   'components/ui/select.tsx': '84f647e6dd05088c255667845d2d71a2f3beb9f00a428c42fd0c6a46d354e042',
   'components/ui/sidebar.tsx': '6c15f5a84f3d9ec4c9418986dab644a43d95a45f38d8134abb16830c161b6c13',
   'components/ui/skeleton.tsx': 'ea2dd333a1e0c5ba29ddb7bb70ada409e152f88f63fe0909786dfb3ef68a33bf',
   'components/ui/spinner.tsx': '44ce9925f8a893e18b872e26ebd83e5195d4d5572e064d8527b4268be1da854b',
   'components/ui/steady-height.ts': '3e06a4858335f4f3298e9dc2c173c11fd723bd111f1dd6ef18b729f5517bca9a',
   'components/ui/switch.tsx': '70015efd2bc5537f9ca4ca7b8b206186895a2e0d90a563f80d43aceff281fbe9',
-  'components/ui/table.tsx': '0705a1c4b072cab8611da43b44ce4db37c48c2fcc9d100ccddc8e2c87225aab5',
+  'components/ui/table.tsx': '3c539cde2ce754b0eefd70f4481f9dd694ed698478d535e5b5a87217a8f88276',
   'components/ui/toast.tsx': '4925acac36a672880c413cb8609ead2d826f45075547c4be4d101217935b24c3',
   'components/ui/toolbar.tsx': '7a87eebe5314a7ac5e672b23d624d2eadf28c397b549bef8f6ff27cc15af46dc',
   'components/ui/tooltip.tsx': 'f477a2f4985ee2063f589bc42775cd8df521610502ab0b5a8e6287600005259f',
@@ -61,5 +61,5 @@ export const LOCK: Record<string, string> = {
   'styles/recipes/layout.css': '671215779935aa1ff5b1bd97f0b46231dff815b8e6d222b49ae37922f3984882',
   'styles/recipes/overlay.css': '3b62faa5b1b930400c4f0f06f840a3bfafb66ee46913e6b0e326d9cada3d2940',
   'styles/recipes/popup.css': 'ce033d7ea99ae50fee6a7b2604a7facca9f21af1e3df215b76327d391e18629f',
-  'styles/tokens.css': 'f68c517ce3a581c57143fbe92a56d976118378aacf463bd5ec99f5a1a52a9602',
+  'styles/tokens.css': 'ca216b491b5a19cf92d7c7d670e1325ca74db92662180d9da28f613871868bcf',
 }

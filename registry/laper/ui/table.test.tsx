@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test } from 'vitest'
 
-import { Table, TableCell, TableHead, TableRow } from './table'
+import { Table, TableCell, TableHead, TableRow, TableSkeleton } from './table'
 
 afterEach(cleanup)
 
@@ -103,4 +103,16 @@ test('a table whose rows change in number opens on its first page again', async 
   rerender(<Rows count={31} />)
   expect(shown()[0]).toBe('Row 1')
   expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Page' }).value).toBe('1')
+})
+
+test('a skeleton holds as many rows as the table it stands for shows at first', () => {
+  const { container } = render(
+    <TableSkeleton head={<TableHead>Name</TableHead>} rows={20}>
+      <TableCell>…</TableCell>
+    </TableSkeleton>,
+  )
+  const standIn = container.querySelectorAll('tbody tr').length
+  cleanup()
+  render(<Rows count={20} />)
+  expect(shown()).toHaveLength(standIn)
 })

@@ -104,22 +104,23 @@ export function Table(props: {
 }
 
 /**
- * A table while its rows load: its column names in place over `rows` rows, each holding the
- * cells in `children` (TableCells of Skeletons), the whole hidden from assistive technology.
- * With no rows to hold it is the card saying `empty`, as a Table with none is.
+ * A table while its rows load: its column names in place over `rows` rows, at most a page of
+ * them as the Table it stands for shows, each holding the cells in `children` (TableCells of
+ * Skeletons), the whole hidden from assistive technology. Where `rows` is how many are known
+ * to come and may be none, it is then the card saying `empty`, as a Table with none is.
  */
 export function TableSkeleton(props: {
   head: React.ReactNode
   rows: number
-  empty: React.ReactNode
+  empty?: React.ReactNode
   className?: string
   children: React.ReactNode
 }) {
-  const { rows, children, ...table } = props
+  const { head, rows, empty, className, children } = props
   return (
     <div aria-hidden="true">
-      <Table {...table}>
-        {Array.from({ length: rows }, (_, index) => (
+      <Table head={head} empty={empty} className={className}>
+        {Array.from({ length: Math.min(rows, PAGE_SIZES[0]) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
           <TableRow key={index}>{children}</TableRow>
         ))}

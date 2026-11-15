@@ -7,6 +7,21 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite
 ```
 
+## 0.2.0 — 2026-11-15
+
+- Noto Sans SC is served in its variable face, every weight in one file per unicode-range
+  slice, in place of five static weights. An app removes `@fontsource/noto-sans-sc` and its
+  five `@import` lines from its stylesheet; the install adds `@fontsource-variable/noto-sans-sc`
+  and its line.
+- `Section` takes `failure` (a `Retry`: `onRetry`, `retrying`; D35): its card says it could not read
+  what it holds, with a button that reads it again, in place of its children, which are now
+  optional. `Labels` gains `readFailed` and `retry`; an app with its own labels adds them.
+- Counts in `ENGLISH` and `CHINESE` (rows shown, results found) set their thousands apart:
+  12,345. An app with its own labels formats its counts itself.
+- `SegmentedOption`, the type of a `Segmented` option, is exported.
+- `TableSkeleton`'s `empty` is optional: it is said only where `rows`, the rows known to come,
+  may be none. It holds at most a page of rows (10), as the `Table` it stands for shows.
+
 ## 0.1.0 — 2026-11-15
 
 The first release: Laper's style as 52 primitive files, its tokens, base rules and six recipes,
