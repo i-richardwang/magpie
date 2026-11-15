@@ -7,7 +7,7 @@
     "test": "vitest run",
     "check": "biome check",
     "format": "biome check --write",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p registry/laper/lock && tsc --noEmit -p scripts"
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",
@@ -17,6 +17,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.10",
     "@types/bun": "^1.4.4",
+    "@types/node": "24",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^31.0.1",

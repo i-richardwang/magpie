@@ -1,12 +1,15 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "explain",
-  "registryDependencies": [],
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
   "files": [
     {
       "path": "registry/laper/ui/explain.ts",
       "content": "import { createContext, use } from 'react'\n\n// How a failure is worded for whoever uses the app is the app's to say: it knows which errors\n// it wrote for them, and which are faults of its own that are only for its log. What reports a\n// failure (a form beside its Save, a press in a toast) asks through this, and where the app has\n// no words for one says only what was being done. Set by UiProvider's `explain`.\n\n/** A failure's words, as whoever uses the app would put them; nothing for an error it cannot explain. */\nexport type Explain = (error: unknown) => string | undefined\n\nexport const UNEXPLAINED: Explain = () => undefined\n\n/** How failures are explained, set by UiProvider. */\nexport const EXPLAIN = createContext(UNEXPLAINED)\n\nexport const useExplain = () => use(EXPLAIN)\n",
-      "type": "registry:ui"
+      "type": "registry:file",
+      "target": "~/src/components/ui/explain.ts"
     }
   ],
   "type": "registry:ui"

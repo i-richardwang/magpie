@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "toolbar",
   "registryDependencies": [
+    "@magpie/lock",
     "@magpie/styles",
     "@magpie/tooltip"
   ],
@@ -9,7 +10,8 @@
     {
       "path": "registry/laper/ui/toolbar.tsx",
       "content": "import { Tooltip } from './tooltip'\n\n// The few controls floating over a drawing, as Laper's canvas toolbar floats over its boards\n// (fit, zoom out, zoom in): each an icon, named in a tip.\n\n/** Laper's canvas toolbar: 44px high on 24px corners, the page's colour in a faint edge, shadow-md, its buttons 2px apart. Where it floats is the caller's. */\nexport function Toolbar(props: { 'aria-label': string; className?: string; children: React.ReactNode }) {\n  return (\n    <div\n      role=\"toolbar\"\n      aria-label={props['aria-label']}\n      className={`flex h-11 items-center gap-0.5 rounded-2xl border border-line-soft bg-page px-1 shadow-md ${props.className ?? ''}`}\n    >\n      {props.children}\n    </div>\n  )\n}\n\n/** One of its buttons: a 16px icon inset 6px on 12px corners, lit in the hover grey over 200ms, its name in a tip under it. */\nexport function ToolbarButton(props: { label: string; onClick: () => void; children: React.ReactNode }) {\n  return (\n    <Tooltip content={props.label} side=\"bottom\">\n      <button\n        type=\"button\"\n        aria-label={props.label}\n        onClick={props.onClick}\n        className=\"flex rounded-xl p-1.5 text-ink transition-colors duration-(--duration-quick) ease-standard hover:bg-hover\"\n      >\n        {props.children}\n      </button>\n    </Tooltip>\n  )\n}\n",
-      "type": "registry:ui"
+      "type": "registry:file",
+      "target": "~/src/components/ui/toolbar.tsx"
     }
   ],
   "type": "registry:ui"

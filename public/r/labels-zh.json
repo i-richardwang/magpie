@@ -2,13 +2,15 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "labels-zh",
   "registryDependencies": [
+    "@magpie/lock",
     "@magpie/labels"
   ],
   "files": [
     {
       "path": "registry/laper/ui/labels-zh.ts",
       "content": "import type { Labels } from './labels'\n\n/** The primitives' words in Chinese: `<UiProvider labels={CHINESE}>`. */\nexport const CHINESE: Labels = {\n  close: '关闭',\n  clear: '清除',\n  cancel: '取消',\n  save: '保存',\n  copied: '已复制',\n  copyFailed: '复制失败',\n  copy: (what) => `复制${what}`,\n  confirm: (action) => `确定${action}？`,\n  named: (what, choice) => `${what}：${choice}`,\n  searchFor: (what) => `搜索${what}`,\n  searching: '正在搜索',\n  found: (found, listed) => (listed < found ? `找到 ${found} 个结果，显示前 ${listed} 个` : `找到 ${found} 个结果`),\n  path: '所在层级',\n  paletteKeys: '上下键选择，回车打开，按住 Cmd 或 Ctrl 回车在新标签页打开',\n  expandSidebar: '展开侧栏',\n  collapseSidebar: '收起侧栏',\n  signOut: '退出登录',\n  total: '合计',\n  pagination: '分页',\n  firstPage: '第一页',\n  previousPage: '上一页',\n  nextPage: '下一页',\n  lastPage: '最后一页',\n  pageNumber: '页码',\n  perPage: '每页',\n  pageSize: '每页条数',\n  rowsShown: (from, to, total) => `第 ${from}-${to} 条，共 ${total} 条`,\n}\n",
-      "type": "registry:ui"
+      "type": "registry:file",
+      "target": "~/src/components/ui/labels-zh.ts"
     }
   ],
   "type": "registry:ui"

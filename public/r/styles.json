@@ -5,6 +5,9 @@
     "@fontsource/montserrat",
     "@fontsource/noto-sans-sc"
   ],
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
   "files": [
     {
       "path": "registry/laper/styles/tokens.css",

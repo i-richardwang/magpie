@@ -5,13 +5,15 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
+    "@magpie/lock",
     "@magpie/styles"
   ],
   "files": [
     {
       "path": "registry/laper/ui/switch.tsx",
       "content": "import { Switch as BaseSwitch } from '@base-ui/react/switch'\n\n/**\n * An on/off setting, as Laper's is: a squircle track, grey with a hairline edge, filled\n * brand green when on, its knob as tall as the track sliding across.\n */\nexport function Switch(props: Omit<BaseSwitch.Root.Props, 'className'>) {\n  return (\n    <BaseSwitch.Root\n      {...props}\n      className=\"squircle relative inline-flex h-4.5 w-9 shrink-0 cursor-pointer bg-selected ring ring-line transition-colors duration-(--duration-fast) ease-out data-checked:bg-brand data-checked:ring-brand-edge data-disabled:cursor-not-allowed data-disabled:opacity-50\"\n    >\n      <BaseSwitch.Thumb className=\"squircle absolute inset-y-0 left-0 w-4.5 bg-knob shadow-knob transition-[left,background-color] duration-(--duration-fast) ease-out data-checked:left-4.5 data-checked:bg-knob-on\" />\n    </BaseSwitch.Root>\n  )\n}\n",
-      "type": "registry:ui"
+      "type": "registry:file",
+      "target": "~/src/components/ui/switch.tsx"
     }
   ],
   "type": "registry:ui"

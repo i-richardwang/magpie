@@ -61,11 +61,13 @@ registry/laper/styles/tokens.css      reference values (--ref-*, Laper's) → ro
 registry/laper/styles/base.css        global rules: squircle corners, selection, scrollbar, focus ring, root size
 registry/laper/styles/recipes/*.css   one file per owner: button, field, popup, overlay, data, layout
 registry/laper/ui/*                   the primitives, built from recipes and role tokens only
+registry/laper/lock/*                 the SHA-256 of every file above, written by the build, and the test that checks them
 ```
 
-An app installs them with the shadcn CLI as `src/styles/**` and `src/components/ui/*`, and its
-stylesheet imports Tailwind, the typefaces, then the stylesheets in that order. Above them the
-app keeps its own: components built from primitives only, and pages built from those.
+An app installs them with the shadcn CLI as `src/styles/**` and `src/components/ui/*`, byte for
+byte, with the lock and its test beside the primitives, and its stylesheet imports Tailwind,
+the typefaces, then the stylesheets in that order. Above them the app keeps its own:
+components built from primitives only, and pages built from those.
 
 Rules:
 
