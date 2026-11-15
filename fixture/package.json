@@ -2,9 +2,6 @@
   "name": "magpie-fixture",
   "private": true,
   "type": "module",
-  "imports": {
-    "#/*": "./src/*"
-  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -37,7 +37,7 @@ function Reports() {
       <Section
         title="This week"
         action={
-          <ButtonLink size="sm" to="/" search={{}}>
+          <ButtonLink size="sm" to="/">
             First page
           </ButtonLink>
         }

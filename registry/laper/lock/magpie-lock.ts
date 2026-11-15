@@ -1,4 +1,4 @@
-// Magpie 0.2.0, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.
+// Magpie 0.2.1, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.
 
 export const LOCK: Record<string, string> = {
   'components/ui/action.ts': 'd88369da5df1839acef33f34df90286d73b8ce2264c041086d442c446396fe3c',
@@ -49,7 +49,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/spinner.tsx': '44ce9925f8a893e18b872e26ebd83e5195d4d5572e064d8527b4268be1da854b',
   'components/ui/steady-height.ts': '3e06a4858335f4f3298e9dc2c173c11fd723bd111f1dd6ef18b729f5517bca9a',
   'components/ui/switch.tsx': '70015efd2bc5537f9ca4ca7b8b206186895a2e0d90a563f80d43aceff281fbe9',
-  'components/ui/table.tsx': '3c539cde2ce754b0eefd70f4481f9dd694ed698478d535e5b5a87217a8f88276',
+  'components/ui/table.tsx': '2e1c13edfdce44912eb697032df43ac44e1eeb799f5e0c9ad252b105c0861741',
   'components/ui/toast.tsx': '4925acac36a672880c413cb8609ead2d826f45075547c4be4d101217935b24c3',
   'components/ui/toolbar.tsx': '7a87eebe5314a7ac5e672b23d624d2eadf28c397b549bef8f6ff27cc15af46dc',
   'components/ui/tooltip.tsx': 'f477a2f4985ee2063f589bc42775cd8df521610502ab0b5a8e6287600005259f',
