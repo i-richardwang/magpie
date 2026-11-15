@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 jobs:
@@ -23,3 +24,6 @@ jobs:
       - run: bun run build
       # What apps install is the committed build: a change to the sources comes with it.
       - run: git diff --exit-code -- registry.json registry/laper/lock/magpie-lock.ts public/r
+      # A release's tag is the version its package.json names, which its lock records.
+      - if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"

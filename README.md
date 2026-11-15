@@ -8,13 +8,13 @@ standard it follows, and says what belongs here and what stays in an app.
 ## Installing into an app
 
 The app needs React 19, Tailwind CSS v4, TanStack Router, Vitest with Node's types, and a
-`components.json`. Name the registry in it:
+`components.json`. Name the registry in it, at the release the app takes (`CHANGELOG.md`):
 
 ```json
 {
   "registries": {
     "@magpie": {
-      "url": "https://raw.githubusercontent.com/i-richardwang/magpie/main/public/r/{name}.json",
+      "url": "https://raw.githubusercontent.com/i-richardwang/magpie/v0.1.0/public/r/{name}.json",
       "headers": { "Authorization": "Bearer ${MAGPIE_TOKEN}" }
     }
   }
@@ -42,6 +42,9 @@ around itself:
 
 ## Updating an app
 
+An app takes a release by naming its tag in `components.json`, then installing again. A tag's
+files never change, so every install from it is the same.
+
 Installed files belong to Magpie: an app does not edit them, and an update replaces them.
 What an app needs that a primitive lacks is added here, then installed. Every install brings
 the lock, `src/components/ui/magpie-lock.ts`, the SHA-256 of each file Magpie wrote, and
@@ -54,6 +57,9 @@ MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --dry-run     # whic
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --diff        # how
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite   # take them
 ```
+
+The CLI writes the app's stylesheet back without its last newline; the app's formatter puts it
+back.
 
 ## Working on Magpie
 
@@ -76,3 +82,15 @@ A primitive imports the primitives beside it and packages, nothing of an app's; 
 refuses one that does. Commit `registry.json`, the lock and `public/r` with the change that
 moved them: CI builds again and fails where they differ. Base UI is pinned to the version the
 primitives are tested on, and an app installs that version with them.
+
+## Releasing
+
+A release is a tag on `main`, `v` and the version `package.json` names, and an entry in
+`CHANGELOG.md` saying what an app gains and what it must change. The version is in the lock's
+first line, so an app can see which release it holds. While Magpie is 0.x, a minor release may
+ask an app to change its code; a patch never does.
+
+1. Set `version` in `package.json`, `bun run build`, and add the entry, in the change that
+   makes the release.
+2. Once it is merged, tag `main` and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+   CI fails a tag that does not match `package.json`.
