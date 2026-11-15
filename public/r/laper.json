@@ -55,7 +55,8 @@
     "@magpie/toast",
     "@magpie/toolbar",
     "@magpie/tooltip",
-    "@magpie/tree"
+    "@magpie/tree",
+    "@magpie/typed-search"
   ],
   "type": "registry:item"
 }

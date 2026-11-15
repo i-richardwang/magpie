@@ -60,7 +60,8 @@
         "@magpie/toast",
         "@magpie/toolbar",
         "@magpie/tooltip",
-        "@magpie/tree"
+        "@magpie/tree",
+        "@magpie/typed-search"
       ]
     },
     {
@@ -1091,6 +1092,24 @@
           "path": "registry/laper/ui/tree.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/tree.ts"
+        }
+      ]
+    },
+    {
+      "name": "typed-search",
+      "type": "registry:ui",
+      "dependencies": [
+        "@tanstack/react-query"
+      ],
+      "registryDependencies": [
+        "@magpie/lock",
+        "@magpie/search"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/ui/typed-search.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/typed-search.ts"
         }
       ]
     }

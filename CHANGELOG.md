@@ -7,6 +7,13 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite
 ```
 
+## 0.3.0 — 2026-11-15
+
+- `useTypedSearch` (`typed-search`): a search of the server as one types, asking once typing has
+  rested (`TYPING_MS`) and keeping what it found last until the new results come. It never asks
+  for an empty term, whatever the query does with one. It brings `@tanstack/react-query`; an
+  app that kept its own copy removes it and imports this one.
+
 ## 0.2.1 — 2026-11-15
 
 - `TableSkeleton` says why it holds at most 10 rows: a screen's worth, which is also all that is

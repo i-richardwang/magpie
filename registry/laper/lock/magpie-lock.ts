@@ -1,4 +1,4 @@
-// Magpie 0.2.1, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.
+// Magpie 0.3.0, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.
 
 export const LOCK: Record<string, string> = {
   'components/ui/action.ts': 'd88369da5df1839acef33f34df90286d73b8ce2264c041086d442c446396fe3c',
@@ -54,6 +54,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/toolbar.tsx': '7a87eebe5314a7ac5e672b23d624d2eadf28c397b549bef8f6ff27cc15af46dc',
   'components/ui/tooltip.tsx': 'f477a2f4985ee2063f589bc42775cd8df521610502ab0b5a8e6287600005259f',
   'components/ui/tree.ts': 'eea1e35bf42fce34096889652a8ecf62912ee6651c742c5386e8a283de078ff3',
+  'components/ui/typed-search.ts': '9006015dedee38bba8093bc2b759a49124e5384b5a59ab6692f6a6deef881ee6',
   'styles/base.css': 'da2404c35e3e4fcfe1ccbb4cd19f1d5d0364d66668abe71302a4d7a1c617ec4b',
   'styles/recipes/button.css': 'a4cab570fc5ec882f4b8210ce565637f3a3d5db242b58e051fb53a1760fdecb1',
   'styles/recipes/data.css': '3761f6ff356a1ef0011174eae8d8bf9ebfb6093f9687a9713fcad4baa75df657',
