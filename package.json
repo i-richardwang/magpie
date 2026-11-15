@@ -8,7 +8,8 @@
     "test": "vitest run",
     "check": "biome check",
     "format": "biome check --write",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p registry/laper/lock && tsc --noEmit -p scripts"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p registry/laper/lock && tsc --noEmit -p scripts",
+    "fixture": "bun scripts/fixture.ts"
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",
