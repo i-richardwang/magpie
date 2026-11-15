@@ -2,13 +2,15 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "alternates",
   "registryDependencies": [
+    "@magpie/lock",
     "@magpie/styles"
   ],
   "files": [
     {
       "path": "registry/laper/ui/alternates.tsx",
       "content": "/**\n * Views that take one place by turns, the one named by `shown` in view: the place is as tall\n * as the tallest, so changing which is shown moves nothing below it. Those not shown keep\n * their room, out of sight and out of reach.\n */\nexport function Alternates<K extends string>(props: { shown: K; views: Record<K, React.ReactNode> }) {\n  return (\n    <div className=\"grid\">\n      {(Object.entries(props.views) as [K, React.ReactNode][]).map(([name, view]) => (\n        <div key={name} className={`col-start-1 row-start-1 ${name === props.shown ? '' : 'invisible'}`}>\n          {view}\n        </div>\n      ))}\n    </div>\n  )\n}\n",
-      "type": "registry:ui"
+      "type": "registry:file",
+      "target": "~/src/components/ui/alternates.tsx"
     }
   ],
   "type": "registry:ui"

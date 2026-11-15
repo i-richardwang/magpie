@@ -22,4 +22,4 @@ jobs:
       - run: bun run test
       - run: bun run build
       # What apps install is the committed build: a change to the sources comes with it.
-      - run: git diff --exit-code -- registry.json public/r
+      - run: git diff --exit-code -- registry.json registry/laper/lock/magpie-lock.ts public/r

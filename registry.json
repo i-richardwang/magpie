@@ -7,6 +7,7 @@
       "name": "laper",
       "type": "registry:item",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/action",
         "@magpie/alternates",
@@ -63,11 +64,33 @@
       ]
     },
     {
+      "name": "lock",
+      "type": "registry:item",
+      "devDependencies": [
+        "@types/node"
+      ],
+      "files": [
+        {
+          "path": "registry/laper/lock/magpie-lock.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/magpie-lock.ts"
+        },
+        {
+          "path": "registry/laper/lock/magpie.test.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/magpie.test.ts"
+        }
+      ]
+    },
+    {
       "name": "styles",
       "type": "registry:item",
       "dependencies": [
         "@fontsource/montserrat",
         "@fontsource/noto-sans-sc"
+      ],
+      "registryDependencies": [
+        "@magpie/lock"
       ],
       "css": {
         "@import '@fontsource/montserrat/300.css'": {},
@@ -136,13 +159,15 @@
       "name": "action",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/explain",
         "@magpie/toast"
       ],
       "files": [
         {
           "path": "registry/laper/ui/action.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/action.ts"
         }
       ]
     },
@@ -150,12 +175,14 @@
       "name": "alternates",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/alternates.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/alternates.tsx"
         }
       ]
     },
@@ -163,12 +190,14 @@
       "name": "avatar",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/avatar.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/avatar.tsx"
         }
       ]
     },
@@ -180,13 +209,15 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/spinner"
       ],
       "files": [
         {
           "path": "registry/laper/ui/button.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/button.tsx"
         }
       ]
     },
@@ -194,12 +225,14 @@
       "name": "caret",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/caret.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/caret.tsx"
         }
       ]
     },
@@ -210,6 +243,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/icons",
         "@magpie/labels",
@@ -218,7 +252,8 @@
       "files": [
         {
           "path": "registry/laper/ui/close-button.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/close-button.tsx"
         }
       ]
     },
@@ -229,6 +264,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/button",
         "@magpie/labels",
@@ -237,7 +273,8 @@
       "files": [
         {
           "path": "registry/laper/ui/color.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/color.tsx"
         }
       ]
     },
@@ -248,6 +285,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/icons",
         "@magpie/input",
@@ -260,7 +298,8 @@
       "files": [
         {
           "path": "registry/laper/ui/combobox.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/combobox.tsx"
         }
       ]
     },
@@ -272,6 +311,7 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/icons",
         "@magpie/indicator",
@@ -282,7 +322,8 @@
       "files": [
         {
           "path": "registry/laper/ui/command.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/command.tsx"
         }
       ]
     },
@@ -290,6 +331,7 @@
       "name": "confirm-button",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/button",
         "@magpie/dialog",
@@ -298,7 +340,8 @@
       "files": [
         {
           "path": "registry/laper/ui/confirm-button.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/confirm-button.tsx"
         }
       ]
     },
@@ -309,6 +352,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/field",
         "@magpie/icons",
@@ -318,7 +362,8 @@
       "files": [
         {
           "path": "registry/laper/ui/copy-field.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/copy-field.tsx"
         }
       ]
     },
@@ -329,6 +374,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/button",
         "@magpie/close-button",
@@ -338,7 +384,8 @@
       "files": [
         {
           "path": "registry/laper/ui/dialog.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/dialog.tsx"
         }
       ]
     },
@@ -350,6 +397,7 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/avatar",
         "@magpie/icons",
@@ -358,18 +406,22 @@
       "files": [
         {
           "path": "registry/laper/ui/drawer.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/drawer.tsx"
         }
       ]
     },
     {
       "name": "explain",
       "type": "registry:ui",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@magpie/lock"
+      ],
       "files": [
         {
           "path": "registry/laper/ui/explain.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/explain.ts"
         }
       ]
     },
@@ -380,12 +432,14 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/field.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/field.tsx"
         }
       ]
     },
@@ -393,6 +447,7 @@
       "name": "form",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/button",
         "@magpie/explain",
@@ -402,7 +457,8 @@
       "files": [
         {
           "path": "registry/laper/ui/form.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/form.tsx"
         }
       ]
     },
@@ -410,12 +466,14 @@
       "name": "icons",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/icons.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/icons.tsx"
         }
       ]
     },
@@ -423,12 +481,14 @@
       "name": "indicator",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/indicator.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/indicator.tsx"
         }
       ]
     },
@@ -439,12 +499,14 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/input.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/input.tsx"
         }
       ]
     },
@@ -452,23 +514,28 @@
       "name": "labels-zh",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/labels"
       ],
       "files": [
         {
           "path": "registry/laper/ui/labels-zh.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/labels-zh.ts"
         }
       ]
     },
     {
       "name": "labels",
       "type": "registry:ui",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@magpie/lock"
+      ],
       "files": [
         {
           "path": "registry/laper/ui/labels.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/labels.ts"
         }
       ]
     },
@@ -476,12 +543,14 @@
       "name": "legend",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/legend.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/legend.tsx"
         }
       ]
     },
@@ -493,6 +562,7 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/avatar",
         "@magpie/popup"
@@ -500,7 +570,8 @@
       "files": [
         {
           "path": "registry/laper/ui/menu.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/menu.tsx"
         }
       ]
     },
@@ -511,24 +582,29 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/skeleton"
       ],
       "files": [
         {
           "path": "registry/laper/ui/meter.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/meter.tsx"
         }
       ]
     },
     {
       "name": "motion",
       "type": "registry:ui",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@magpie/lock"
+      ],
       "files": [
         {
           "path": "registry/laper/ui/motion.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/motion.ts"
         }
       ]
     },
@@ -539,13 +615,15 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/scroll-area"
       ],
       "files": [
         {
           "path": "registry/laper/ui/page.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/page.tsx"
         }
       ]
     },
@@ -557,6 +635,7 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/icons",
         "@magpie/labels",
@@ -565,7 +644,8 @@
       "files": [
         {
           "path": "registry/laper/ui/pagination.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/pagination.tsx"
         }
       ]
     },
@@ -573,6 +653,7 @@
       "name": "pane-list",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/motion",
         "@magpie/row-list"
@@ -580,7 +661,8 @@
       "files": [
         {
           "path": "registry/laper/ui/pane-list.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/pane-list.tsx"
         }
       ]
     },
@@ -588,6 +670,7 @@
       "name": "paper",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/motion",
         "@magpie/skeleton"
@@ -595,7 +678,8 @@
       "files": [
         {
           "path": "registry/laper/ui/paper.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/paper.tsx"
         }
       ]
     },
@@ -603,6 +687,7 @@
       "name": "pill",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/button",
         "@magpie/icons",
@@ -611,7 +696,8 @@
       "files": [
         {
           "path": "registry/laper/ui/pill.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/pill.tsx"
         }
       ]
     },
@@ -622,6 +708,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/labels",
         "@magpie/pill",
@@ -630,18 +717,22 @@
       "files": [
         {
           "path": "registry/laper/ui/popover.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/popover.tsx"
         }
       ]
     },
     {
       "name": "popup",
       "type": "registry:ui",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@magpie/lock"
+      ],
       "files": [
         {
           "path": "registry/laper/ui/popup.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/popup.ts"
         }
       ]
     },
@@ -652,6 +743,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/explain",
         "@magpie/labels",
@@ -660,7 +752,8 @@
       "files": [
         {
           "path": "registry/laper/ui/provider.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/provider.tsx"
         }
       ]
     },
@@ -668,6 +761,7 @@
       "name": "readout",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/indicator",
         "@magpie/labels",
@@ -676,7 +770,8 @@
       "files": [
         {
           "path": "registry/laper/ui/readout.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/readout.tsx"
         }
       ]
     },
@@ -684,13 +779,15 @@
       "name": "rolling-figure",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/motion"
       ],
       "files": [
         {
           "path": "registry/laper/ui/rolling-figure.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/rolling-figure.tsx"
         }
       ]
     },
@@ -701,6 +798,7 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/field",
         "@magpie/motion",
@@ -709,7 +807,8 @@
       "files": [
         {
           "path": "registry/laper/ui/row-list.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/row-list.tsx"
         }
       ]
     },
@@ -717,12 +816,14 @@
       "name": "ruler",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/ruler.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/ruler.tsx"
         }
       ]
     },
@@ -733,12 +834,14 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/scroll-area.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/scroll-area.tsx"
         }
       ]
     },
@@ -749,6 +852,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/icons",
         "@magpie/labels",
@@ -759,7 +863,8 @@
       "files": [
         {
           "path": "registry/laper/ui/search.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/search.tsx"
         }
       ]
     },
@@ -767,12 +872,14 @@
       "name": "section",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/section.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/section.tsx"
         }
       ]
     },
@@ -783,12 +890,14 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/segmented.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/segmented.tsx"
         }
       ]
     },
@@ -799,6 +908,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/button",
         "@magpie/icons",
@@ -809,7 +919,8 @@
       "files": [
         {
           "path": "registry/laper/ui/select.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/select.tsx"
         }
       ]
     },
@@ -820,6 +931,7 @@
         "@tanstack/react-router"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/avatar",
         "@magpie/labels"
@@ -827,7 +939,8 @@
       "files": [
         {
           "path": "registry/laper/ui/sidebar.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/sidebar.tsx"
         }
       ]
     },
@@ -835,13 +948,15 @@
       "name": "skeleton",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/motion"
       ],
       "files": [
         {
           "path": "registry/laper/ui/skeleton.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/skeleton.tsx"
         }
       ]
     },
@@ -849,23 +964,28 @@
       "name": "spinner",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/spinner.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/spinner.tsx"
         }
       ]
     },
     {
       "name": "steady-height",
       "type": "registry:ui",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@magpie/lock"
+      ],
       "files": [
         {
           "path": "registry/laper/ui/steady-height.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/steady-height.ts"
         }
       ]
     },
@@ -876,12 +996,14 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/switch.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/switch.tsx"
         }
       ]
     },
@@ -889,6 +1011,7 @@
       "name": "table",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/motion",
         "@magpie/pagination",
@@ -900,7 +1023,8 @@
       "files": [
         {
           "path": "registry/laper/ui/table.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/table.tsx"
         }
       ]
     },
@@ -911,6 +1035,7 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/close-button",
         "@magpie/icons"
@@ -918,7 +1043,8 @@
       "files": [
         {
           "path": "registry/laper/ui/toast.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/toast.tsx"
         }
       ]
     },
@@ -926,13 +1052,15 @@
       "name": "toolbar",
       "type": "registry:ui",
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles",
         "@magpie/tooltip"
       ],
       "files": [
         {
           "path": "registry/laper/ui/toolbar.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/toolbar.tsx"
         }
       ]
     },
@@ -943,23 +1071,28 @@
         "@base-ui/react@1.9.0"
       ],
       "registryDependencies": [
+        "@magpie/lock",
         "@magpie/styles"
       ],
       "files": [
         {
           "path": "registry/laper/ui/tooltip.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/tooltip.tsx"
         }
       ]
     },
     {
       "name": "tree",
       "type": "registry:ui",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@magpie/lock"
+      ],
       "files": [
         {
           "path": "registry/laper/ui/tree.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "~/src/components/ui/tree.ts"
         }
       ]
     }
