@@ -58,8 +58,9 @@ MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --diff        # how
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite   # take them
 ```
 
-The CLI writes the app's stylesheet back without its last newline; the app's formatter puts it
-back.
+The CLI writes the app's stylesheet back without its last newline, which the app's formatter
+puts back, and adds a stylesheet a release brings (a typeface) after the others: move it beside
+its kind.
 
 ## Working on Magpie
 
@@ -69,6 +70,8 @@ registry/laper/ui/       the primitives, a file to each family and an item to ea
 registry/laper/lock/     the lock the build writes, and the test an app runs against it
 scripts/registry.ts      writes registry.json and the lock from the sources
 public/r/                what the CLI reads, built from registry.json
+fixture/                 an app before it installs Magpie: Vite, React and a registered TanStack Router
+scripts/fixture.ts       installs public/r into a copy of the fixture and checks it there
 ```
 
 ```sh
@@ -76,6 +79,7 @@ bun run build       # registry.json, the lock and public/r, after any change to 
 bun run typecheck
 bun run test
 bun run check       # Biome; `bun run format` to fix
+bun run fixture     # installed into an app, it type-checks, holds to its lock and builds
 ```
 
 A primitive imports the primitives beside it and packages, nothing of an app's; the build
