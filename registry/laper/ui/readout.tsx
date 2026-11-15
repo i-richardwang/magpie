@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { Swatch } from './indicator'
+import { useLabels } from './labels'
 import { prefersReducedMotion } from './motion'
 
-// What a drawing reads out under the pointer: the chart's and the activity grid's readout,
-// as Laper's dither chart's tooltip (Fe) is written. Laper's never shows (its opacity stays
-// 0); ours does, as its code intends (D9).
+// What a drawing reads out under the pointer: a chart's or a grid's readout, as Laper's
+// dither chart's tooltip (Fe) is written. Laper's never shows (its opacity stays 0); ours
+// does, as its code intends (D9).
 
 /** A point in a drawing, in pixels from its top left corner. */
 export interface ReadoutAnchor {
@@ -100,6 +101,7 @@ export function Readout(props: {
   rows: ReadoutRow[]
   total?: string
 }) {
+  const labels = useLabels()
   const { open, anchor, title, rows, total } = props
   const card = useRef<HTMLDivElement>(null)
   const [present, setPresent] = useState(open)
@@ -200,7 +202,7 @@ export function Readout(props: {
         ))}
         {total !== undefined && (
           <p className="mt-0.5 flex items-center gap-1.5 border-t border-line pt-1 font-mono text-readout tabular-nums">
-            <span className="text-ink-2">合计</span>
+            <span className="text-ink-2">{labels.total}</span>
             <span className="ml-auto pl-2 text-ink">{total}</span>
           </p>
         )}

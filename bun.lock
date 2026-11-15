@@ -5,7 +5,7 @@
     "": {
       "name": "ui-kit",
       "devDependencies": {
-        "@base-ui/react": "^1.9.0",
+        "@base-ui/react": "1.9.0",
         "@biomejs/biome": "2.6.7",
         "@tanstack/react-router": "1.170.46",
         "@testing-library/dom": "^10.4.2",

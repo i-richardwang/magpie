@@ -2,6 +2,7 @@ import { Popover } from '@base-ui/react/popover'
 import { useRef, useState } from 'react'
 
 import { EDGED_BUTTON } from './button'
+import { useLabels } from './labels'
 import { POPUP_LAYER } from './popup'
 
 // Choosing one of a palette's few colours, as Laper's HoneycombColorPicker does: a pill
@@ -47,6 +48,7 @@ export function ColorPicker<T extends string>(props: {
   value: T
   onValueChange: (value: T) => void
 }) {
+  const labels = useLabels()
   const { options, value, onValueChange } = props
   const [open, setOpen] = useState(false)
   const chosenCell = useRef<HTMLButtonElement>(null)
@@ -56,7 +58,7 @@ export function ColorPicker<T extends string>(props: {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
-        aria-label={`${props['aria-label']}：${chosen?.label}`}
+        aria-label={labels.named(props['aria-label'], chosen?.label ?? '')}
         className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 button-motion select-none disabled:cursor-not-allowed disabled:opacity-60 ${EDGED_BUTTON}`}
       >
         <span

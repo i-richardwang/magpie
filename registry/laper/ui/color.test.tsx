@@ -35,18 +35,18 @@ const fromMiddle = (name: string) => Math.round(Math.hypot(...offset(name)) * 10
 test('the pill names what it sets and the colour chosen, and a press on a ball chooses it and closes the lens', async () => {
   const user = userEvent.setup()
   render(<Owner />)
-  await user.click(screen.getByRole('button', { name: 'Colour：red' }))
+  await user.click(screen.getByRole('button', { name: 'Colour: red' }))
   expect(COLORS.filter((name) => cell(name).getAttribute('aria-pressed') === 'true')).toEqual(['red'])
 
   await user.click(cell('teal'))
   await waitFor(() => expect(screen.queryByRole('button', { name: 'teal' })).toBeNull())
-  expect(screen.getByRole('button', { name: 'Colour：teal' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Colour: teal' })).toBeTruthy()
 })
 
 test('seven colours sit as Laper’s first ring: one in the middle, six round it a neighbour away', async () => {
   const user = userEvent.setup()
   render(<Owner />)
-  await user.click(screen.getByRole('button', { name: 'Colour：red' }))
+  await user.click(screen.getByRole('button', { name: 'Colour: red' }))
   expect(COLORS.map(fromMiddle)).toEqual([0, 31.2, 31.2, 31.2, 31.2, 31.2, 31.2])
   expect(offset('gold')).toEqual([0, -31.2])
 })
@@ -55,7 +55,7 @@ test('more colours widen the ring, keeping neighbours as far apart', async () =>
   const user = userEvent.setup()
   const colors = [...COLORS, 'cyan', 'plum']
   render(<Owner colors={colors} />)
-  await user.click(screen.getByRole('button', { name: 'Colour：red' }))
+  await user.click(screen.getByRole('button', { name: 'Colour: red' }))
   expect(colors.map(fromMiddle)).toEqual([0, ...Array(8).fill(40.7)])
   const [gold, green] = [offset('gold'), offset('green')]
   expect(Math.round(Math.hypot(green[0] - gold[0], green[1] - gold[1]) * 10) / 10).toBe(31.2)
@@ -64,8 +64,8 @@ test('more colours widen the ring, keeping neighbours as far apart', async () =>
 test('Escape closes the lens and leaves the colour as it was', async () => {
   const user = userEvent.setup()
   render(<Owner />)
-  await user.click(screen.getByRole('button', { name: 'Colour：red' }))
+  await user.click(screen.getByRole('button', { name: 'Colour: red' }))
   await user.keyboard('{Escape}')
   await waitFor(() => expect(screen.queryByRole('button', { name: 'teal' })).toBeNull())
-  expect(screen.getByRole('button', { name: 'Colour：red' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Colour: red' })).toBeTruthy()
 })

@@ -1,7 +1,7 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
 
+import { CloseButton } from './close-button'
 import { AlertIcon, CheckIcon } from './icons'
-import { CloseButton } from './overlay'
 
 // A word on how something went, at the foot of the screen for a few seconds, as Laper's
 // toasts are; drawn by the toast utilities in recipes/overlay.css.
@@ -13,7 +13,7 @@ const TOAST_TIMEOUT_MS = 5000
  * What a toast says. Laper's has two lines: a bold one on how it went, and under it, in a
  * lighter shade, what happened. Its bold line is only the kind ("Success"), which the badge
  * already says, so ours names the outcome instead, in a few words: the title is what
- * happened ("已复制", "保存失败"), the description what it was about or why it failed (the
+ * happened ("Copied", "Could not save"), the description what it was about or why it failed (the
  * label of what was copied, the server's message). The tone picks the badge and colour:
  * ok (default) for something done, danger for something that failed.
  */
@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Raises a toast: `toast({ title: '已复制', description: '安装命令' })`, or with `tone: 'danger'` when it failed. */
+/** Raises a toast: `toast({ title: 'Copied', description: 'Invite link' })`, or with `tone: 'danger'` when it failed. */
 export function useToast() {
   const { add } = BaseToast.useToastManager()
   return ({ tone = 'ok', title, description }: ToastMessage) => void add({ type: tone, title, description })

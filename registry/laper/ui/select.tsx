@@ -1,15 +1,11 @@
-import { Radio } from '@base-ui/react/radio'
-import { RadioGroup } from '@base-ui/react/radio-group'
 import { Select as BaseSelect } from '@base-ui/react/select'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { PILL_BUTTON } from './button'
-import { FIELD_INPUT } from './form'
 import { CheckIcon, ChevronDownIcon } from './icons'
-import { Spinner } from './motion'
-import { OPTION, OPTION_CHECK, OPTION_LIST, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
-
-// Choosing one of a few: from a list that opens, or from segments side by side.
+import { FIELD_INPUT } from './input'
+import { OPTION, OPTION_CHECK, OPTION_LIST, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET, TURNING } from './popup'
+import { Spinner } from './spinner'
 
 type SelectOption<T> = { value: T; label: string }
 
@@ -28,9 +24,6 @@ const SELECT_TRIGGERS = {
   compact: 'field h-8 w-20 gap-2 rounded-xl px-3 text-body',
 }
 
-/** A chevron that turns over as its popup opens, as Laper's dropdown select's does. */
-const TURNING = 'transition-transform duration-(--duration-quick) ease-standard group-data-popup-open:rotate-180'
-
 /**
  * The chevron: Laper's select draws it 16px in the ink at half strength, still; the pill's and
  * the compact one's are its dropdown select's, 14px and grey, turning.
@@ -43,7 +36,7 @@ const SELECT_CHEVRONS = {
 
 /**
  * A choice from a short list: a trigger and, under it, a popup that is at least as
- * wide as the trigger. null is a fine value, for an option such as 不托管. Space, Enter
+ * wide as the trigger. null is a fine value, for an option that stands for none. Space, Enter
  * and the arrow keys open it, as Laper's do.
  */
 export function Select<T extends string | null>(props: {
@@ -109,65 +102,4 @@ export function Select<T extends string | null>(props: {
       </BaseSelect.Portal>
     </BaseSelect.Root>
   )
-}
-
-/**
- * A choice of a few, side by side on a track, as Laper's are: each as wide as its label (or,
- * full width, an equal share of the track), the chosen one lit and the others faded, a thumb
- * sliding under it on Laper's spring.
- */
-export function Segmented<T extends string>(props: {
-  'aria-label': string
-  value: T
-  options: Array<SelectOption<T>>
-  onValueChange: (value: T) => void
-  /** Fills its slot, the segments sharing it equally, as Laper's theme row does. */
-  fullWidth?: boolean
-}) {
-  const { value, options, onValueChange, fullWidth = false } = props
-  const track = useRef<HTMLDivElement>(null)
-  const thumb = useChosenBox(track, value)
-  return (
-    <RadioGroup
-      ref={track}
-      aria-label={props['aria-label']}
-      value={value}
-      onValueChange={(next) => onValueChange(next as T)}
-      className={`relative h-8 items-center rounded-full border border-line bg-canvas px-0.5 ${fullWidth ? 'flex w-full' : 'inline-flex'}`}
-    >
-      {thumb && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-px rounded-full bg-page shadow-thumb transition-[left,width] duration-(--duration-spring) ease-spring"
-          style={thumb}
-        />
-      )}
-      {options.map((option) => (
-        <Radio.Root
-          key={option.value}
-          value={option.value}
-          className={`relative flex h-7 cursor-pointer items-center justify-center rounded-full px-3 ${fullWidth ? 'min-w-0 flex-1' : ''} text-caption font-medium whitespace-nowrap text-ink-2 opacity-60 transition-opacity duration-(--duration-quick) ease-standard select-none hover:opacity-100 data-checked:text-ink data-checked:opacity-100`}
-        >
-          {option.label}
-        </Radio.Root>
-      ))}
-    </RadioGroup>
-  )
-}
-
-/** Where the chosen option sits on its track, kept current as the labels change size. */
-function useChosenBox(track: React.RefObject<HTMLDivElement | null>, value: string) {
-  const [box, setBox] = useState<{ left: number; width: number } | null>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another value checks another option, which is then measured
-  useLayoutEffect(() => {
-    const chosen = track.current?.querySelector<HTMLElement>('[data-checked]')
-    if (!track.current || !chosen) return
-    const place = () => setBox({ left: chosen.offsetLeft, width: chosen.offsetWidth })
-    place()
-    const observer = new ResizeObserver(place)
-    observer.observe(track.current)
-    observer.observe(chosen)
-    return () => observer.disconnect()
-  }, [track, value])
-  return box
 }

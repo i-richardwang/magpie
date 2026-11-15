@@ -1,9 +1,11 @@
-/* What floats over the page. Owned by the overlay and toast primitives; tokens only this recipe needs are declared here. */
+/* What floats over the page. Owned by the dialog, drawer, command palette, tooltip and toast primitives; tokens only this recipe needs are declared here. */
 @theme {
   /* The veil behind the phone drawer: Laper's bg-foreground/30, blurred (backdrop-blur-sm). */
   --color-drawer-scrim: color-mix(in oklab, var(--color-ink) 30%, transparent);
-  /* Laper's shadow-md, under a tooltip. */
-  --shadow-md: 0 2px 4px 0 var(--color-shade), 0 2px 4px -1px var(--color-shade);
+  /* Behind the command palette, Laper's bg-foreground/40: what is behind darkens, as it is set aside rather than waited on. */
+  --color-command-scrim: color-mix(in oklab, var(--color-ink) 40%, transparent);
+  /* The command palette's foot, where its keys are named: Laper's bg-muted/50. */
+  --color-command-foot: color-mix(in oklab, var(--color-tray) 50%, transparent);
   /* What travels far and lands soft: a toast moving in its stack (Laper's layout curve). */
   --ease-layout: cubic-bezier(0.22, 1, 0.36, 1);
   /* A toast at the foot of the screen: ringed in the surface, as Laper's are, then a soft drop. */

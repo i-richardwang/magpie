@@ -1,109 +1,11 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
-import { Button as BaseButton } from '@base-ui/react/button'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import { createContext, use, useLayoutEffect, useRef, useState } from 'react'
 
 import { Button } from './button'
-import { CloseIcon } from './icons'
+import { CloseButton } from './close-button'
+import { useLabels } from './labels'
 import { ScrollArea } from './scroll-area'
-
-// What floats over the page: a word on a control, a dialog over everything, the question
-// asked before something that cannot be undone, the panel a phone keeps its menu in, and the
-// round button that closes them. Drawn by recipes/overlay.css.
-
-/**
- * A word on what something means, shown above it once the pointer has rested on it for
- * 600ms (UiProvider), as Laper's are: a small card with an arrow at the trigger, 10px off
- * it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just vanishes).
- */
-export function Tooltip(props: { content: React.ReactNode; children: React.ReactElement }) {
-  return (
-    <BaseTooltip.Root>
-      <BaseTooltip.Trigger render={props.children} />
-      <BaseTooltip.Portal>
-        <BaseTooltip.Positioner sideOffset={10} collisionPadding={12} className="z-(--layer-tooltip)">
-          <BaseTooltip.Popup className="tooltip flex max-w-70 flex-col px-2.5 py-1.5 text-caption">
-            {props.content}
-            <BaseTooltip.Arrow className="tooltip-arrow">
-              <TooltipArrow />
-            </BaseTooltip.Arrow>
-          </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
-    </BaseTooltip.Root>
-  )
-}
-
-/** Laper's tooltip arrow (Ez), tip up: the fill of the card, its edge, and the line drawn in the dark scheme. */
-function TooltipArrow() {
-  return (
-    <svg width="20" height="10" viewBox="0 0 20 10" fill="none" aria-hidden="true" className="block">
-      <path
-        d="M9.66437 2.60207L4.80758 6.97318C4.07308 7.63423 3.11989 8 2.13172 8H0V10H20V8H18.5349C17.5468 8 16.5936 7.63423 15.8591 6.97318L11.0023 2.60207C10.622 2.2598 10.0447 2.25979 9.66437 2.60207Z"
-        fill="var(--color-page)"
-      />
-      <path
-        d="M8.99542 1.85876C9.75604 1.17425 10.9106 1.17422 11.6713 1.85878L16.5281 6.22989C17.0789 6.72568 17.7938 7.00001 18.5349 7.00001L15.89 7L11.0023 2.60207C10.622 2.2598 10.0447 2.2598 9.66436 2.60207L4.77734 7L2.13171 7.00001C2.87284 7.00001 3.58774 6.72568 4.13861 6.22989L8.99542 1.85876Z"
-        fill="var(--color-tooltip-arrow-edge)"
-      />
-      <path
-        d="M10.3333 3.34539L5.47654 7.71648C4.55842 8.54279 3.36693 9 2.13172 9H0V8H2.13172C3.11989 8 4.07308 7.63423 4.80758 6.97318L9.66437 2.60207C10.0447 2.25979 10.622 2.2598 11.0023 2.60207L15.8591 6.97318C16.5936 7.63423 17.5468 8 18.5349 8H20V9H18.5349C17.2998 9 16.1083 8.54278 15.1901 7.71648L10.3333 3.34539Z"
-        fill="var(--color-tooltip-arrow-stroke)"
-      />
-    </svg>
-  )
-}
-
-/**
- * The round button that closes what floats over the page, as Laper's Wh: a dialog in its
- * corner (36px, 40px from xl), a toast at its end (`size="lg"`, 40px always, round its timer).
- * Its icon is the full ink, its colours change at once and it grows on a spring. Render it
- * through the closing part: `<Dialog.Close render={<CloseButton />} />`.
- */
-export function CloseButton(props: Omit<React.ComponentProps<'button'>, 'children'> & { size?: 'md' | 'lg' }) {
-  const { 'aria-label': label = '关闭', size = 'md', className = '', ...rest } = props
-  return (
-    <Tooltip content={label}>
-      <BaseButton
-        type="button"
-        {...rest}
-        aria-label={label}
-        className={`press-spring flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-page text-ink not-data-disabled:hover:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 ${size === 'lg' ? 'size-10' : 'size-9 xl:size-10'} ${className}`}
-      >
-        <CloseIcon className={size === 'lg' ? 'size-4.5' : 'size-4 xl:size-4.5'} />
-      </BaseButton>
-    </Tooltip>
-  )
-}
-
-/**
- * A panel over the whole screen, slid in from the right over a blurred veil: where a narrow
- * screen keeps what the sidebar holds on a wide one, as Laper's menu does. Its content
- * draws its own top bar, with a DrawerClose where the button that opened it was (D7).
- */
-export function Drawer(props: {
-  'aria-label': string
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  children: React.ReactNode
-}) {
-  return (
-    <BaseDialog.Root open={props.open} onOpenChange={props.onOpenChange}>
-      <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="fixed inset-0 z-(--layer-overlay) bg-drawer-scrim backdrop-blur-sm transition-opacity duration-(--duration-drawer) ease-appear data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <BaseDialog.Popup
-          aria-label={props['aria-label']}
-          className="fixed inset-0 z-(--layer-modal) flex flex-col bg-page text-body text-ink outline-none transition-transform duration-(--duration-drawer) ease-drawer data-ending-style:translate-x-full data-starting-style:translate-x-full"
-        >
-          {props.children}
-        </BaseDialog.Popup>
-      </BaseDialog.Portal>
-    </BaseDialog.Root>
-  )
-}
-
-export const DrawerClose = BaseDialog.Close
 
 /** Widths, as Laper's: 420 for a confirmation (its alert), 500 by default (its sg), 700 for figures and a chart (Credits History). */
 const DIALOG_WIDTH = { sm: 'max-w-105', md: 'max-w-125', lg: 'max-w-175' }
@@ -139,7 +41,7 @@ const DialogDrafts = createContext<((has: boolean) => void) | null>(null)
  * whose controls take effect as they change, or that only shows things, has none. A press
  * on the scrim closes a dialog without a form, as Laper's do; one holding a DialogForm stays
  * open, so its drafts are not lost (D11). Irreversible actions never go in the footer: they
- * are ConfirmButtons in a 危险操作 Section.
+ * are ConfirmButtons in a Section of their own.
  *
  * Its owner holds `open`; Escape, the close button and a scrim press ask to close through
  * onOpenChange, which is not called while busy. onClosed follows once it has faded out, for
@@ -238,18 +140,19 @@ export function ConfirmDialog(props: {
   onOpenChange: (open: boolean) => void
   title: React.ReactNode
   description?: React.ReactNode
-  /** The danger action's label: what it does, in a few words ("删除设备"). */
+  /** The danger action's label: what it does, in a few words ("Delete project"). */
   confirmLabel: string
   /** Called when the action is pressed; the dialog closes at the same time. */
   onConfirm: () => void
 }) {
+  const labels = useLabels()
   const { open, onOpenChange, title, description, confirmLabel, onConfirm } = props
   const cancel = useRef<HTMLButtonElement>(null)
   return (
     <AlertDialog.Root
       open={open}
       onOpenChange={(next, details) => {
-        // Escape leaves a confirm open, as Laper's does: only 取消 or the action answers it.
+        // Escape leaves a confirm open, as Laper's does: only Cancel or the action answers it.
         if (details.reason === 'escape-key') details.cancel()
         else onOpenChange(next)
       }}
@@ -265,7 +168,7 @@ export function ConfirmDialog(props: {
           </div>
           <div className="flex items-center justify-end gap-3 p-6">
             <AlertDialog.Close ref={cancel} render={<Button />}>
-              取消
+              {labels.cancel}
             </AlertDialog.Close>
             <Button
               variant="danger"

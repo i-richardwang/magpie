@@ -3,15 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "registry": "bun scripts/registry.ts",
-    "build": "bun scripts/registry.ts && shadcn registry validate && shadcn build",
+    "build": "bun scripts/registry.ts && shadcn registry validate && rm -rf public/r && shadcn build",
     "test": "vitest run",
     "check": "biome check",
     "format": "biome check --write",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts"
   },
   "devDependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "1.9.0",
     "@biomejs/biome": "2.6.7",
     "@tanstack/react-router": "1.170.46",
     "@testing-library/dom": "^10.4.2",
