@@ -1,0 +1,9 @@
+/*
+ * The wren style's stylesheets, from the one an app imports after Tailwind: the tokens, the
+ * base rules the components are drawn against, then a sheet to each component, in the
+ * components layer, so a utility an app passes one overrides what its sheet sets.
+ */
+@import './tokens.css';
+@import './base.css';
+@import './components/button.css' layer(components);
+@import './components/switch.css' layer(components);

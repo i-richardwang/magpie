@@ -1,0 +1,21 @@
+/*
+ * The laper style's stylesheets, from the one an app imports after Tailwind: Laper's
+ * typefaces, served from the app (Montserrat in Laper's static weights, and Noto Sans SC for
+ * Chinese in its variable face, every weight in one file per unicode-range slice, so a page
+ * loads only the slices its text uses), then the tokens, the base rules that correct them, and
+ * the recipes, which stand apart.
+ */
+@import '@fontsource/montserrat/300.css';
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/500.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+@import '@fontsource-variable/noto-sans-sc';
+@import './tokens.css';
+@import './base.css';
+@import './recipes/button.css';
+@import './recipes/data.css';
+@import './recipes/field.css';
+@import './recipes/layout.css';
+@import './recipes/overlay.css';
+@import './recipes/popup.css';

@@ -1,0 +1,102 @@
+/* What holds on every element, before any component: Laper's global rules, and our approved deviations from them (docs/laper.md). */
+@layer base {
+  :root {
+    color-scheme: light dark;
+    /* Laper's: the page does not bounce past its ends. */
+    overscroll-behavior-y: none;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /* Laper shrinks everything a step on a phone: its root drops to 15px under 640px. */
+  @media (max-width: 639px) {
+    :root {
+      font-size: 15px;
+    }
+  }
+
+  body {
+    /* What a dialog's backdrop is laid against, so it covers the page whatever its height. */
+    position: relative;
+    /* Laper leaves smoothing to the system (no antialiased), so type keeps its full weight on macOS. */
+    @apply bg-canvas font-sans text-body text-ink;
+  }
+
+  /* An edge with no colour named takes the line's, as Laper's do. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-line);
+  }
+
+  ::selection {
+    color: var(--color-ink);
+    background-color: var(--color-selection);
+  }
+
+  /*
+   * Every rounded corner is a squircle where the browser draws one, as Laper's are, a full
+   * round excepted. Where it does not, the radii step down to Laper's fallbacks, which read
+   * the same size drawn round.
+   */
+  [class*='rounded'] {
+    corner-shape: squircle;
+  }
+
+  .rounded-full {
+    corner-shape: round;
+  }
+
+  @supports not (corner-shape: squircle) {
+    :root {
+      --radius-sm: 1px;
+      --radius-md: 3px;
+      --radius-lg: 4px;
+      --radius-xl: 6px;
+      --radius-2xl: 8px;
+    }
+  }
+
+  /* What scrolls natively (a select's list, a narrow screen's row of sub-pages) gets Laper's 5px bar; ScrollArea draws its own. */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 2.5px;
+    background-color: var(--color-thumb);
+    transition: background-color var(--duration-quick);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-thumb-active);
+  }
+
+  /* One ring for every control: 2px of the brand at 40%, hugging its edge (Laper's component ring, used everywhere: deviation D3). */
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-brand) 40%, transparent);
+    outline-offset: 0;
+  }
+
+  /* Those who ask for less motion get none (Laper's motion ignores the setting: deviation D4). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore lint/complexity/noImportantStyles: it must beat every component's own duration */
+      transition-duration: 0s !important;
+    }
+  }
+}

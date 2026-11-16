@@ -1,0 +1,143 @@
+/*
+ * wren's design tokens: what its components and an app's own pages read, one meaning each.
+ * Tailwind's stock colours, type sizes, radii, shadows, curves, breakpoints and animations are
+ * switched off, so only the sets here exist: a stock palette would let `text-neutral-500`
+ * pass the roles by, and a stock breakpoint `md:` pass the two layout widths by, unnoticed.
+ *
+ * Colours are named by role: `fg` is text; `canvas`, `container` and `elevated` are the three
+ * backgrounds; `fill` is laid over a background; `border` is a stroke; `primary` and the
+ * status colours have the steps that are used. Each is one light-dark() of its two values, so
+ * the scheme follows `color-scheme` on the root: the system by default, or the one the app
+ * lets its user choose (data-theme on <html>).
+ *
+ * A token a single component needs lives in that component's sheet.
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --breakpoint-*: initial;
+  --animate-*: initial;
+
+  /* The system's own faces, Latin then Chinese, so nothing is fetched. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Source Han Sans SC',
+    'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Cascadia Code', Consolas, 'Liberation Mono', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Source Han Sans SC', 'Noto Sans CJK SC', monospace,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+  /*
+   * The type scale. `sm` (13px) is the step for controls, dense tables and a page's facts,
+   * `base` (14px) for running text, `lg` (16px) for a section's heading, `2xl` (24px) for a
+   * page's title, `3xl` (28px) for the heading of a form that has the screen to itself, `4xl`
+   * (30px) for a page's lead figure.
+   */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 1.875rem;
+
+  /* Four radii; fully round is `rounded-full`. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* The only two breakpoints: `mobile:` and `laptop:` from a width up, `max-mobile:` and `max-laptop:` below it. */
+  --breakpoint-mobile: 30rem;
+  --breakpoint-laptop: 62rem;
+
+  /*
+   * Motion's curves: `out` for a state changing, `soft` for a panel entering, a mask fading
+   * and a button's colour, `accelerate` for what leaves, `snap` for small things appearing
+   * (the focus ring closing in), `fade` for what fades in beside a spring.
+   */
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fade: cubic-bezier(0.33, 1, 0.68, 1);
+  /*
+   * And how long a change inside a component takes: `fast` for a fill under the pointer,
+   * `base` for a control's states, `slow` for moving parts and larger areas, `slower` for
+   * progress and a link's colour. What enters and leaves has durations of its own.
+   */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 200ms;
+  --duration-slower: 300ms;
+
+  /* The three backgrounds, and one halfway between the first two. */
+  --color-canvas: light-dark(#f8f8f8, #000000);
+  --color-container: light-dark(#ffffff, #0d0d0d);
+  --color-elevated: light-dark(#ffffff, #1a1a1a);
+  --color-container-secondary: color-mix(in srgb, var(--color-canvas) 50%, var(--color-container));
+  /* What shadows are mixed from: black on a light page, a faint white on a dark one, where black would not show. */
+  --color-shadow: light-dark(#000000, rgb(255 255 255 / 0.2));
+  --color-border: light-dark(#e3e3e3, #202020);
+  --color-border-secondary: light-dark(#eeeeee, #1a1a1a);
+  --color-divider: light-dark(rgb(12 12 12 / 0.07), rgb(230 230 230 / 0.06));
+  --color-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.16));
+  --color-fill-secondary: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+  --color-fill-tertiary: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
+  --color-fill-quaternary: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.02));
+  --color-fg: light-dark(#080808, #ffffff);
+  --color-fg-secondary: light-dark(#666666, #aaaaaa);
+  --color-fg-tertiary: light-dark(#999999, #6f6f6f);
+  --color-fg-quaternary: light-dark(#bbbbbb, #555555);
+
+  /* The primary colour is neutral, near black on a light page and near white on a dark one: hue is kept for status. */
+  --color-primary: light-dark(#222222, #eeeeee);
+  --color-primary-hover: light-dark(#333333, #ffffff);
+  --color-primary-active: light-dark(#111111, #cccccc);
+  --color-primary-bg: light-dark(#f5f5f5, #111111);
+  --color-primary-bg-hover: light-dark(#eeeeee, #333333);
+  --color-primary-border: light-dark(#aaaaaa, #666666);
+
+  /*
+   * Status. On a dark page success, danger and info shift hue (yellow-green, rose, sky) to
+   * stand out on black. Warning and info have a fill, for a tag in their colour. Danger and
+   * info are read as text and under it (a button's label, a link), so each of their steps
+   * holds 4.5:1 against the canvas, which is also the colour of a filled button's label.
+   */
+  --color-success: light-dark(#379d4a, #c4f042);
+  --color-warning: light-dark(#ee9e0b, #ffb224);
+  --color-warning-fill: light-dark(rgb(255 155 55 / 0.08), rgb(247 159 0 / 0.17));
+  --color-danger: light-dark(#c13113, #f4416c);
+  --color-danger-hover: light-dark(#d33515, #ffb0b7);
+  --color-danger-active: light-dark(#a72a11, #e43165);
+  --color-danger-bg: light-dark(#fff7f6, #380015);
+  --color-info: light-dark(#0062d3, #60b1ff);
+  --color-info-hover: light-dark(#006be7, #a7d3ff);
+  --color-info-active: light-dark(#0055b7, #2d8ae0);
+  --color-info-fill: light-dark(rgb(22 88 255 / 0.06), rgb(0 88 246 / 0.26));
+
+  /* Two lines outside the scale: the 1px outline drawn around what floats, with its shadow, and the keyboard's focus. */
+  --color-ring: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.18));
+  --color-focus: color-mix(in srgb, var(--color-info) 90%, transparent);
+
+  /* Selected text, the same in both schemes. */
+  --color-selection: #ffef5c;
+
+  /* A ring turning while work is under way. */
+  --animate-spin: spin 0.6s linear infinite;
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

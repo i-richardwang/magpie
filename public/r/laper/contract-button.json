@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-button",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/button.ts",
+      "content": "import type { Button } from '@base-ui/react/button'\nimport type { useRender } from '@base-ui/react/use-render'\n\n// What a button is in every style: Base UI's Button, which a style dresses, for what acts, and\n// a link in the same looks for what takes the viewer elsewhere. Base UI keeps the two apart, as\n// a button and a link are different things to a keyboard and a screen reader, and so does the\n// contract. A style draws them its own way and may take more (a look or a size only it has); an\n// app that keeps to this is drawn by any of them.\n\n/**\n * What a button is for, which each style draws as its source does: the one action a screen\n * leads to (`primary`, at most one in view), an action among others (`secondary`), one\n * repeated on every row (`ghost`), and one that cannot be undone (`danger`).\n */\nexport type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'\n\n/** In a row or a dialog's foot (`sm`), a header or a form's Save (`md`), a form that has the screen to itself (`lg`). */\nexport type ButtonSize = 'sm' | 'md' | 'lg'\n\n/** How a button looks, whether it acts (Button) or takes the viewer elsewhere (ButtonLink). */\nexport interface ButtonLook {\n  /** `secondary` unless given. */\n  variant?: ButtonVariant\n  /** `md` unless given. */\n  size?: ButtonSize\n}\n\n/**\n * Base UI's Button, so it takes what that takes, less what would redraw it; whether it holds\n * focus while it refuses a press is the style's to say. It does not submit the form it is in\n * unless told to (`type=\"submit\"`).\n */\nexport interface ButtonProps\n  extends Omit<Button.Props, 'className' | 'style' | 'render' | 'nativeButton' | 'focusableWhenDisabled'>,\n    ButtonLook {\n  /** The leading icon, which the button sizes; while loading, the sign of work under way takes its place. */\n  icon?: React.ReactNode\n  /**\n   * Work the press started is under way: the button shows it, says it in its name\n   * (`Labels.inProgress`), keeps the focus it had, and takes no further press.\n   */\n  loading?: boolean\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string\n}\n\n/**\n * A link drawn as a Button: an `<a>`, or the router's link in its place (`render`), so that\n * going from page to page stays the router's, checked against the app's routes. It has none\n * of a button's states for work under way, as a link starts none.\n */\nexport interface ButtonLinkProps extends Omit<useRender.ComponentProps<'a'>, 'style'>, ButtonLook {}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/button.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

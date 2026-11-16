@@ -1,0 +1,175 @@
+# The contract
+
+Magpie holds more than one style. A style is a whole design language: its tokens, the rules its
+components are drawn against, and the components themselves, with their own look and motion.
+What the styles share is the contract: for each component both have, one name, one set of
+props, and one behaviour. An app is written against the contract, so the pages it wrote are
+drawn by whichever style it installs.
+
+## Layers
+
+| Layer | What it is | Where |
+|---|---|---|
+| The contract | What every style promises: each shared component's props as a type, and what has no look at all (the words primitives say, how a failure is explained) | `registry/ui/contract/` |
+| A style | How it is drawn and how it moves: stylesheets from one entry, and a component to each of the contract's, taking all the contract says | `registry/styles/<style>/`, `registry/ui/<style>/` |
+| The app | Which style draws it, the colours of its own brand over the style's role tokens, and everything that knows its data | its own `src/` |
+
+Under them is machinery no style owns: the build that turns the sources into registries, the
+lock that holds an app's installed files to what was built, and the fixture that installs each
+style into an app and checks it there.
+
+`registry/` is laid out as it lands under an app's `src/`: `ui/` as `components/ui/`, `styles/`
+as `styles/`. So a style's file imports the contract by the same path here and in the app
+(`../contract/button`), and nothing is rewritten on the way in.
+
+## What an app does
+
+An app names its style in three places, and nowhere else:
+
+1. **The registry it installs from**, in `components.json`: each style is a registry of its
+   own, `public/r/<style>/`, and its items carry no style in their names (`button`, `styles`,
+   `all`).
+2. **Its own index**, `src/components/ui/index.ts`: the list of what it uses, each from the
+   style's folder (`export { Button } from './laper/button'`). Its pages import from the index,
+   never from a style's folder.
+3. **Its stylesheet**, which gains one line at install: `@import './styles/<style>/index.css'`.
+
+To be drawn by another style it changes those three and installs again. The type-checker then
+reports what the app took from the old style alone (below), and nothing else in its pages
+changes. What it cannot report is what a style does of its own within the contract: `laper`'s
+disabled button keeps focus and shakes when pressed, `wren`'s is out of reach.
+
+The colour scheme is the contract's too: every style follows `color-scheme` on the root, the
+system's by default, and `data-theme="light"` or `"dark"` on `<html>` where the app lets its
+user choose. An app's theme switch works under any style.
+
+Role tokens are not the contract's yet. Each style names its own (`--color-page` and
+`--color-ink` in `laper`, `--color-container` and `--color-fg` in `wren`), so a utility in an
+app's own page that names one (`bg-page`) is drawn by that style only, and nothing reports it
+when the app switches: Tailwind writes no rule for a name it does not know. Until one
+vocabulary of roles is settled here, an app that switches rewrites those utilities by hand.
+
+Both styles in one build, switched while the app runs, is not offered yet. Two styles' tokens
+share names (`--color-canvas`), and each style's base rules claim the whole page; that needs
+each style's sheets scoped to an attribute on the root and its components loaded on demand.
+The contract is what makes that step a matter of loading, not of rewriting pages.
+
+## Conventions
+
+Every style is built on Base UI, at the one version Magpie pins. Where Base UI has the part, a
+style dresses that part and does not write its own: the part's keyboard, focus and
+screen-reader behaviour are Base UI's, the same under every style, and what Base UI's
+documentation asks of a part is asked here. Where it has none, a style's component is built
+with Base UI's own tools for one (`useRender`, `mergeProps`).
+
+What the contract says of every component it names:
+
+- **Names** are Base UI's where it has the part: Button, Dialog, Menu, Select, Popover, Tooltip,
+  Toast, Switch.
+- **Looks and sizes** are `variant` and `size`. A size is `sm`, `md` or `lg`; a variant is named
+  for what the control is for (`primary`, `danger`), never for how one style draws it.
+- **State** is given and reported as Base UI does: `value` and `onValueChange`, `open` and
+  `onOpenChange`, `checked` and `onCheckedChange`. `disabled` and `loading` are booleans.
+- **A component that dresses one Base UI part** takes what that part takes, less what would
+  redraw it (`className`, `style`, `render`).
+- **A link is a link.** Base UI's Button is not to be drawn as an `<a>`, which has its own
+  meaning to a keyboard and a screen reader, so what takes the viewer elsewhere in a button's
+  look is a component of its own, `ButtonLink`: an `<a>`, or the router's link in its place,
+  `<ButtonLink render={<Link to="/reports" />}>`. The contract names no router, and in-app
+  navigation stays typed as the app's routes are.
+- **An icon is a node** the caller passes; the slot it lands in sizes it.
+- **What is read is at least 4.5:1** against what it is read on, in both schemes: a label on
+  a filled button, a link on the page. A style whose source falls short is deepened here.
+- **Words** a primitive says for itself come from `Labels` (English unless the app gives its
+  own through `UiProvider`), and how a failure is worded is the app's to say (`explain`).
+- **`className`**, where the contract lets it through, places the component in a layout (a
+  width, a margin). It is not for restyling: a look a page needs is a look the style grows.
+
+## What a style may add
+
+A style takes everything the contract says, and may take more:
+
+- a look, a size or a prop of its own on a contract component (`laper`'s `pill` button; `wren`'s
+  `dashed` button, `block`, `iconPosition`, and a small switch);
+- components of its own, which the contract does not name.
+
+An app that uses these is tied to that style in those places, and the type-checker names each
+one when the app switches. When a second style gives the same thing, it moves into the
+contract.
+
+A style may not ask for a prop the contract does not have, nor give a contract prop another
+meaning.
+
+## How a style is held to it
+
+1. **By its types.** `testing/styles.ts` lists every style by what it gives for the contract.
+   A component fits its place there only if all the contract says can be passed to it and it
+   names every prop the contract names. The build refuses a style that is not listed.
+2. **By its behaviour.** The tests beside the contract (`registry/ui/contract/*.test.tsx`) run
+   once for each style in that list: what a press does, what `disabled` and `loading` refuse,
+   where focus stays, that a link is a link.
+3. **Installed.** `bun run fixture` installs each style into the same app, written against the
+   contract alone, switched the way an app switches, and type-checks, tests and builds it.
+4. **By its lock.** Each style writes the SHA-256 of every file it installs, the contract's
+   among them, and the test an app runs holds its files to the locks of the styles it has.
+
+## The contract today
+
+| Contract | What it settles | `laper` adds | `wren` adds |
+|---|---|---|---|
+| `Button` (`button.ts`, `busy.ts`) | Base UI's Button, with `variant` (`primary`, `secondary`, `ghost`, `danger`), `size`, `icon` and `loading`, which keeps focus on the button and is said in its name ("Save in progress") | `variant="pill"`; a disabled button keeps focus too, and shakes when pressed | `variant="dashed"`, `block`, `iconPosition` |
+| `ButtonLink` (`button.ts`) | A link in a button's `variant` and `size`: an `<a>`, or the router's link through `render` | `variant="pill"` | `variant="dashed"`, `block` |
+| `Switch` (`switch.ts`) | Base UI's switch: `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, a form's `name` | | `size` (`sm`, `md`) |
+| `UiProvider` (`provider.ts`) | `labels`, `explain` | Its tooltips' delay and its toasts' stack, set with them | |
+| `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves | | |
+| `Explain` (`explain.ts`) | How a failure is worded | | |
+
+Everything else `laper` has is, for now, its own: a component enters the contract when a second
+style draws it.
+
+## The styles
+
+- **`laper`** copies Laper's logged-in app, 1:1. `docs/laper.md` is its standard.
+- **`wren`** is the quiet, neutral style that VitroFlow (`web/src/ui/kit`) and talent-search
+  (`src/components/ui`) each keep a copy of: a near-black primary, hue kept for status, system
+  typefaces, springs under a press. It arrives here component by component, each brought to
+  the contract and the two copies reconciled as it comes. Its sheets are a file to each
+  component, classes prefixed `wren-`, in Tailwind's components layer.
+
+## Scope
+
+Magpie holds what a different app could install and use as it is. Whatever says which app it
+is in stays in that app.
+
+| Magpie's | The app's |
+|---|---|
+| Role tokens: surfaces, text, a style's own primary and status colours, type, radii, durations | Colours that stand for the app's own things: its brand, the brands of what it lists, the palette its series are told apart by |
+| Base rules and component styles, each used by a primitive or a state any app's content can be in | Styles only one of its own components needs |
+| Primitives: controls, overlays, the shell and the frames of a page, the marks figures are shown with | Components that know its data, and its pages, built from primitives |
+| The glyphs the primitives draw themselves (a chevron, a cross, a tick), and the frame icons are drawn in | Its logo, and the icons of its pages and its actions, drawn in that frame |
+| The few words a primitive says for itself (`Labels`) | Every word that names its own things, passed to the primitive by its caller |
+| How a failure is shown | Why it failed, in its words (`explain`) |
+
+A new entry passes three tests:
+
+1. **It is named for what it is**, never for what one app uses it for: `Meter`, not a quota
+   bar; `--color-data`, not an agent's colour.
+2. **Everything it shows comes from its caller**: text, icons, colours of the caller's things,
+   rows. It reads no app's modules, storage keys or routes, and names nothing of an app's in
+   its code.
+3. **Nothing in it waits for a use.** A token, a utility or a glyph is here because a primitive
+   reads it, or because it is a state any app's content takes. What only one app's component
+   needs arrives with that component, once it passes the first two tests.
+
+A component that fails them is not turned away for good: its neutral part moves here (the frame,
+the mark, the motion) and what names the app stays behind.
+
+## Bringing a component into the contract
+
+1. Read what each style's source does with it, and what the apps pass it. Settle one set of
+   props by the conventions above; what only one style has stays that style's.
+2. Write its type in `registry/ui/contract/`, saying what each prop means in words that hold
+   for every style.
+3. Write, beside it, the tests of what it promises, over `EACH_STYLE`.
+4. Bring each style's component to it, and add it to `Style` in `testing/styles.ts`.
+5. Use it in the fixture's page, so every style is installed and built with it.

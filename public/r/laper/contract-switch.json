@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-switch",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/switch.ts",
+      "content": "import type { Switch } from '@base-ui/react/switch'\n\n/**\n * An on/off setting in every style: Base UI's switch, which a style only dresses, so what it\n * takes is what that takes (`checked` or `defaultChecked`, `onCheckedChange`, `disabled`, a\n * form's `name`), less what would redraw it.\n */\nexport type SwitchProps = Omit<Switch.Root.Props, 'className' | 'style' | 'render' | 'children' | 'nativeButton'>\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/switch.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

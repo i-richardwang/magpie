@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion",
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/motion.ts",
+      "content": "/** Whether the reader asks for less motion (D4). */\nexport const prefersReducedMotion = () =>\n  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches\n\n/**\n * Two numbers in [0, 1) that are always the same for the same text: a stable stand-in for\n * random ones, where something drawn should vary but never between renders.\n */\nexport function hashUnits(text: string): [number, number] {\n  let hash = 2166136261\n  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619)\n  // Mixed once more, so texts a character apart, like consecutive days, land far apart.\n  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b)\n  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35)\n  hash = (hash ^ (hash >>> 16)) >>> 0\n  return [(hash & 0xffff) / 0x10000, (hash >>> 16) / 0x10000]\n}\n\n/** The style that puts an item `index` beats into a list's arrival; see the rise utility. */\nexport const staggered = (index: number): React.CSSProperties => ({ '--stagger-i': index }) as React.CSSProperties\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/motion.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

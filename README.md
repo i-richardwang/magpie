@@ -1,22 +1,32 @@
 # Magpie
 
-A design system kept as a [shadcn registry](https://ui.shadcn.com/docs/registry): tokens, base
-rules, recipes and primitives that an app installs as source files with the shadcn CLI.
-Its one style, `laper`, is built on Base UI and Tailwind CSS v4. `docs/design-system.md` is the
-standard it follows, and says what belongs here and what stays in an app.
+A design system kept as [shadcn registries](https://ui.shadcn.com/docs/registry): tokens, base
+rules and primitives that an app installs as source files with the shadcn CLI, built on Base
+UI and Tailwind CSS v4.
+
+It holds more than one style, each a registry of its own, and a contract they all keep: for
+every component the styles share, one name, one set of props and one behaviour. An app is
+written against the contract, so its pages are drawn by whichever style it installs.
+`docs/contract.md` says what the contract is, what belongs here and what stays in an app.
+
+| Style | What it is |
+|---|---|
+| `laper` | A 1:1 copy of Laper's logged-in app (`docs/laper.md` is its standard) |
+| `wren` | A quiet, neutral style: a near-black primary, system typefaces, springs under a press. Its first components; the rest arrive one by one |
 
 ## Installing into an app
 
-The app needs React 19, Tailwind CSS v4, TanStack Router, Vitest with Node's types, and a
-`components.json` (`fixture/components.json` is a whole one, reading the registry served
-locally). Name the registry in it, at the release the app takes, `vX.Y.Z` for the newest
-heading in `CHANGELOG.md`:
+The app needs React 19, Tailwind CSS v4, Vitest with Node's types, and a `components.json`
+(`fixture/components.json` is a whole one, reading the registry served locally). `laper`'s own
+links are TanStack Router's, so an app drawn by it has that too. Name the registry in the
+`components.json`, by the style that draws the app and the release it takes, `vX.Y.Z` for the
+newest heading in `CHANGELOG.md`:
 
 ```json
 {
   "registries": {
     "@magpie": {
-      "url": "https://raw.githubusercontent.com/i-richardwang/magpie/vX.Y.Z/public/r/{name}.json",
+      "url": "https://raw.githubusercontent.com/i-richardwang/magpie/vX.Y.Z/public/r/laper/{name}.json",
       "headers": { "Authorization": "Bearer ${MAGPIE_TOKEN}" }
     }
   }
@@ -26,14 +36,23 @@ heading in `CHANGELOG.md`:
 The repository is private, so the CLI reads it with a token that can read it:
 
 ```sh
-MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper     # everything
+MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/all       # everything the style has
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/button    # one primitive and what it needs
 ```
 
-Every file lands as it is written here: the stylesheets in `src/styles/`, the primitives in
-`src/components/ui/`. The packages they import are installed, and the app's stylesheet gains
-the `@import` lines. `src/components/ui/index.ts`, if the app keeps one to export what it uses,
-is the app's own.
+Every file lands as it is written here: the style's stylesheets in `src/styles/<style>/`, its
+primitives in `src/components/ui/<style>/`, and what they keep of the contract in
+`src/components/ui/contract/`. The packages they import are installed, and the app's
+stylesheet gains one line, `@import './styles/<style>/index.css'`, after Tailwind's.
+
+The app keeps one file of its own there, `src/components/ui/index.ts`: the list of what it
+uses, each from the style's folder. Its pages import from it, never from a style's folder:
+
+```ts
+export { CHINESE } from './contract/labels-zh'
+export { Button } from './laper/button'
+export { UiProvider } from './laper/provider'
+```
 
 The primitives speak English. An app sets its own words, and how it explains a failure, once
 around itself:
@@ -42,6 +61,15 @@ around itself:
 <UiProvider labels={CHINESE} explain={(error) => (error instanceof AppError ? error.message : undefined)}>
 ```
 
+## Switching style
+
+An app names its style in three places: the registry in `components.json`, the folder in its
+`index.ts`, and the `@import` line in its stylesheet. To be drawn by another it changes the
+first two, removes the third along with the old style's folders, and installs again. The
+type-checker then names every place the app used what only the old style has; what keeps to
+the contract is drawn as it stands. `docs/contract.md` says what is the contract's today, and
+what is not yet (role tokens, and both styles in one build).
+
 ## Updating an app
 
 An app takes a release by naming its tag in `components.json`, then installing again. A tag's
@@ -49,51 +77,61 @@ files never change, so every install from it is the same.
 
 Installed files belong to Magpie: an app does not edit them, and an update replaces them.
 What an app needs that a primitive lacks is added here, then installed. Every install brings
-the lock, `src/components/ui/magpie-lock.ts`, the SHA-256 of each file Magpie wrote, and
-`magpie.test.ts` beside it, which the app's Vitest runs in Node: it fails on an installed file
-that was edited and on any other file in `src/components/ui/` or `src/styles/` but the app's
-`index.ts`.
+the style's lock, `src/components/ui/<style>/magpie-lock.ts`, the SHA-256 of each file Magpie
+wrote, and `src/components/ui/magpie.test.ts`, which the app's Vitest runs in Node: it fails on
+an installed file that was edited and on any other file in `src/components/ui/` or
+`src/styles/` but the app's `index.ts`.
 
 ```sh
-MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --dry-run     # which files would change
-MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --diff        # how
-MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite   # take them
+MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/all --dry-run     # which files would change
+MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/all --diff        # how
+MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/all --overwrite   # take them
 ```
 
 The CLI writes the app's stylesheet back without its last newline, which the app's formatter
-puts back, and adds a stylesheet a release brings (a typeface) after the others: move it beside
-its kind.
+puts back.
 
 ## Working on Magpie
 
+`registry/` is laid out as it lands under an app's `src/`, `ui/` as `components/ui/`:
+
 ```
-registry/laper/styles/   tokens.css, base.css and recipes/*.css
-registry/laper/ui/       the primitives, a file to each family and an item to each file, and their tests
-registry/laper/lock/     the lock the build writes, and the test an app runs against it
-scripts/registry.ts      writes registry.json and the lock from the sources
-public/r/                what the CLI reads, built from registry.json
-fixture/                 an app before it installs Magpie: Vite, React and a registered TanStack Router
-scripts/fixture.ts       installs public/r into a copy of the fixture and checks it there
+registry/ui/contract/      what every style promises: a type to each shared component, the words and
+                           the failures primitives ask the app for, and the tests of what is promised
+registry/ui/<style>/       a style's primitives, an item to each file, their tests, and the lock the build writes
+registry/styles/<style>/   a style's stylesheets, from index.css, the one an app imports
+registry/lock/             the test an app runs against the locks
+testing/styles.ts          every style by what it gives for the contract, which the contract's tests run over
+scripts/registry.ts        writes each style's lock and builds its registry from the sources
+public/r/<style>/          what the CLI reads
+fixture/                   an app before it installs Magpie, written against the contract alone
+scripts/fixture.ts         installs each style into a copy of the fixture and checks it there
 ```
 
 ```sh
-bun run build       # registry.json, the lock and public/r, after any change to the sources
+bun run build       # the locks and public/r, after any change to the sources
 bun run typecheck
 bun run test
 bun run check       # Biome; `bun run format` to fix
-bun run fixture     # installed into an app, it type-checks, holds to its lock and builds
+bun run fixture     # installed into an app, each style type-checks, holds to its lock and builds
 ```
 
-A primitive imports the primitives beside it and packages, nothing of an app's; the build
-refuses one that does. Commit `registry.json`, the lock and `public/r` with the change that
-moved them: CI builds again and fails where they differ. Base UI is pinned to the version the
-primitives are tested on, and an app installs that version with them.
+A primitive imports the primitives beside it, the contract and packages, nothing of an app's
+and nothing of another style's; the build refuses one that does. Commit the locks and
+`public/r` with the change that moved them: CI builds again and fails where they differ. Base
+UI is pinned to the version the primitives are tested on, and an app installs that version with
+them.
+
+A component both styles have is the contract's: `docs/contract.md` says how one is brought into
+it. A new style is a folder in `registry/ui/` and one in `registry/styles/`, and a row in
+`testing/styles.ts`; the build, the tests and the fixture find it from there.
 
 ## Releasing
 
 A release is a tag on `main`, `v` and the version `package.json` names, and an entry in
-`CHANGELOG.md` saying what an app gains and what it must change. The version is in the lock's
-first line, so an app can see which release it holds. While Magpie is 0.x, a minor release may
+`CHANGELOG.md` saying what an app gains and what it must change. Every style is released
+together, under the one version, which is in each lock's first line, so an app can see which
+release it holds. While Magpie is 0.x, a minor release may
 ask an app to change its code; a patch never does.
 
 1. Set `version` in `package.json`, `bun run build`, and add the entry, in the change that

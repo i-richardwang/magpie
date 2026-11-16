@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "transitions",
+  "dependencies": [
+    "motion@^14"
+  ],
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/transitions.ts",
+      "content": "import type { Transition } from 'motion'\n\n// What wren moves with a spring rather than a stylesheet's transition comes here for it, so\n// that all of it ends at once for a reader who prefers less motion, as the stylesheet's does\n// (styles/wren/base.css).\n\nconst INSTANT: Transition = { duration: 0 }\n\n/**\n * Asked when a movement starts, so it follows the preference as it is then. Nobody prefers\n * anything where there is no window, or none that can say (a test's document).\n */\nconst prefersLessMotion = () =>\n  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true\n\n/** A component's own spring: a press, a switch's thumb. */\nexport const springTransition = (spring: { damping: number; mass?: number; stiffness: number }): Transition =>\n  prefersLessMotion() ? INSTANT : { ...spring, type: 'spring' }\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/transitions.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

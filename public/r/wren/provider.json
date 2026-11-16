@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider",
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-explain",
+    "@magpie/contract-labels",
+    "@magpie/contract-provider"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/provider.tsx",
+      "content": "import { EXPLAIN, UNEXPLAINED } from '../contract/explain'\nimport { ENGLISH, LABELS } from '../contract/labels'\nimport type { UiProviderProps } from '../contract/provider'\n\n/**\n * What the controls share across the app, set once around it: what the app gives, how it\n * explains a failure and the words the primitives say for themselves.\n */\nexport function UiProvider(props: UiProviderProps) {\n  const { explain = UNEXPLAINED, labels = ENGLISH, children } = props\n  return (\n    <EXPLAIN value={explain}>\n      <LABELS value={labels}>{children}</LABELS>\n    </EXPLAIN>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/provider.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

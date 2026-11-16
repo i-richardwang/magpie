@@ -1,18 +1,14 @@
-import { createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from '@tanstack/react-router'
-import { StrictMode } from 'react'
+import { createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider } from '@tanstack/react-router'
+import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { ButtonLink } from './components/ui/button'
-import { CHINESE } from './components/ui/labels-zh'
-import { Page } from './components/ui/page'
-import { PaginationLinks } from './components/ui/pagination'
-import { UiProvider } from './components/ui/provider'
-import { Section } from './components/ui/section'
+import { Button, ButtonLink, CHINESE, Switch, UiProvider } from './components/ui'
 import './styles.css'
 
-// An app as Magpie meets it, once `bun run fixture` has installed it here: its router
-// registered, so what links (ButtonLink, PaginationLinks) is checked against routes whose
-// search is typed, as an app's is.
+// An app as Magpie meets it, once `bun run fixture` has installed a style here: written
+// against the contract alone, so that the same pages are drawn by every style, and with its
+// router registered, so that a link drawn as a button is checked against routes whose search
+// is typed, as an app's is.
 
 const root = createRootRoute({
   component: () => (
@@ -32,19 +28,18 @@ const reports = createRoute({
 
 function Reports() {
   const { page = 1 } = reports.useSearch()
+  const [weekly, setWeekly] = useState(false)
   return (
-    <Page title="Reports">
-      <Section
-        title="This week"
-        action={
-          <ButtonLink size="sm" to="/">
-            First page
-          </ButtonLink>
-        }
-      >
-        <PaginationLinks page={page} pageSize={10} total={95} />
-      </Section>
-    </Page>
+    <main>
+      <h1>Reports, page {page}</h1>
+      <Switch aria-label="Weekly" checked={weekly} onCheckedChange={setWeekly} />
+      <Button variant="primary" loading={weekly}>
+        Save
+      </Button>
+      <ButtonLink size="sm" render={<Link to="/" search={{ page: page + 1 }} />}>
+        Next page
+      </ButtonLink>
+    </main>
   )
 }
 

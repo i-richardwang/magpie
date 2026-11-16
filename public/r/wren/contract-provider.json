@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-provider",
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/contract-explain",
+    "@magpie/contract-labels"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/provider.ts",
+      "content": "import type { Explain } from './explain'\nimport type { Labels } from './labels'\n\n/**\n * What an app sets once around itself, whatever style draws it: how it explains a failure\n * (`explain`), and the words the primitives say for themselves (`labels`), English unless\n * given. A style's UiProvider takes these and sets beside them what its own controls share.\n */\nexport interface UiProviderProps {\n  explain?: Explain\n  labels?: Labels\n  children: React.ReactNode\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/provider.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,163 @@
+/* What holds on every element, before any component: the page wren's components are drawn against. */
+@layer base {
+  :root {
+    color-scheme: light dark;
+    font-synthesis: style;
+    text-autospace: normal;
+    /* The page does not bounce past its ends. */
+    overscroll-behavior: none;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    font-size: var(--text-base);
+    font-feature-settings: 'cv01', 'tnum', 'kern';
+    font-variation-settings: 'opsz' auto;
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures contextual;
+    font-variant-numeric: tabular-nums;
+    font-size-adjust: from-font;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Unitless, so controls at other sizes keep the proportion: 22px at the base size. */
+    line-height: calc(22 / 14);
+    color: var(--color-fg);
+    text-wrap: pretty;
+    text-rendering: optimizelegibility;
+    overflow-wrap: anywhere;
+    background-color: var(--color-canvas);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-feature-settings:
+      'liga' 0,
+      'calt' 0;
+    font-variant-ligatures: none;
+  }
+
+  ::selection {
+    color: #000000;
+    background: var(--color-selection);
+  }
+
+  /* An edge with no colour named is the fainter border. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border-secondary);
+    scrollbar-color: var(--color-fill) transparent;
+    scrollbar-width: thin;
+  }
+
+  /*
+   * wren's components are drawn on resets that differ from Tailwind's: a form control
+   * inherits only its face, size and line height and keeps the browser's own for the rest, a
+   * button keeps its padding, an svg stays inline on the baseline, and a link is the info
+   * colour.
+   */
+  button,
+  input,
+  select,
+  optgroup,
+  textarea {
+    font: revert;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: revert;
+  }
+
+  button {
+    padding: revert;
+  }
+
+  svg {
+    display: revert;
+    vertical-align: revert;
+  }
+
+  a {
+    cursor: pointer;
+    color: var(--color-info);
+    text-decoration: none;
+    transition: color var(--duration-slower);
+
+    &:hover {
+      color: var(--color-info-hover);
+    }
+
+    &:active {
+      color: var(--color-info-active);
+    }
+  }
+
+  /*
+   * What takes focus and no component owns has the same ring. A component's own elements
+   * (their classes start `wren-`) are left out: its sheet says how its focus looks.
+   */
+  :where(a, button, [tabindex], [role='checkbox'], [role='radio']):not([class^='wren-'], [class*=' wren-']) {
+    @apply focus-ring;
+  }
+
+  /*
+   * For a reader who prefers less motion, transitions and animations end at once; what a
+   * spring drives does the same (ui/wren/transitions.ts). A turning ring keeps turning, a
+   * button's and any drawn with `animate-spin`: it says work is under way, and still, it
+   * would read as stuck.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.wren-button-spinner, .animate-spin),
+    ::before,
+    ::after {
+      /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */
+    }
+  }
+}
+
+/*
+ * The keyboard's focus. A component's sheet writes `@apply focus-ring`; one that draws the
+ * outline on another element reads the same variables.
+ */
+:root {
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--color-focus);
+  --focus-ring-animation: focus-ring-in var(--duration-slow) var(--ease-snap);
+
+  @media (forced-colors: active) {
+    --focus-ring-color: CanvasText;
+    --focus-ring-animation: none;
+  }
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    animation: var(--focus-ring-animation);
+  }
+}
+
+@keyframes focus-ring-in {
+  from {
+    outline-color: transparent;
+    outline-offset: 5px;
+  }
+}

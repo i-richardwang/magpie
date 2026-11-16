@@ -1,0 +1,76 @@
+import { createHash } from 'node:crypto'
+import { readdir, readFile } from 'node:fs/promises'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, test } from 'vitest'
+
+// src/components/ui and src/styles hold what Magpie installed, as it installed it. An app does
+// not edit them: what it needs that they lack is added to Magpie, and taken by installing
+// again. Each style installed brings its lock, the hash Magpie's build wrote for each of its
+// files (ui/<style>/magpie-lock.ts), and each file here is held to them, so an edit by hand
+// fails here, before an install overwrites it, and so does a file Magpie did not write. The
+// files are read from disk, byte for byte, so the test runs in Node.
+
+/** The lock a style brings, in its folder. */
+const LOCK_FILE = 'magpie-lock.ts'
+
+interface Folder {
+  /** The folder's place under src/, as the locks name it. */
+  place: string
+  path: string
+  /** Whether a file in it, named from the folder, is the app's own or a lock, and so held to none. */
+  unlocked: (name: string) => boolean
+}
+
+const FOLDERS: Folder[] = [
+  {
+    place: 'components/ui',
+    path: fileURLToPath(new URL('./', import.meta.url)),
+    // The app's list of what it uses, drawn by the style it chose, and each style's lock.
+    unlocked: (name) => name === 'index.ts' || name.endsWith(`/${LOCK_FILE}`),
+  },
+  { place: 'styles', path: fileURLToPath(new URL('../../styles/', import.meta.url)), unlocked: () => false },
+]
+
+/** Each file in the folder, at any depth, named from it. Hidden files are the system's. */
+async function files(path: string) {
+  return (await readdir(path, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+    .map((entry) => relative(path, join(entry.parentPath, entry.name)).replaceAll(sep, '/'))
+}
+
+const sha256 = async (path: string) =>
+  createHash('sha256')
+    .update(await readFile(path))
+    .digest('hex')
+
+/** Each file of the folder that is held to a lock, by its place under src/, with its SHA-256. */
+async function hashes({ place, path, unlocked }: Folder) {
+  const names = (await files(path)).filter((name) => !unlocked(name))
+  return Promise.all(names.map(async (name) => [`${place}/${name}`, await sha256(join(path, name))] as const))
+}
+
+/** The styles installed: the folders beside this test that hold a lock. */
+const styles = (await files(FOLDERS[0]!.path))
+  .filter((name) => name.endsWith(`/${LOCK_FILE}`))
+  .map((name) => name.slice(0, -LOCK_FILE.length - 1))
+
+/** What every installed style wrote, together: styles of one release agree on what they share. */
+const LOCK: Record<string, string> = Object.assign(
+  {},
+  ...(await Promise.all(styles.map(async (style) => (await import(`./${style}/magpie-lock.ts`)).LOCK))),
+)
+
+const installed = (await Promise.all(FOLDERS.map(hashes))).flat()
+
+describe('what Magpie installed', () => {
+  test('is found where it was installed', () => {
+    expect(styles).not.toHaveLength(0)
+    expect(installed).not.toHaveLength(0)
+  })
+
+  test.each(installed)('%s is as Magpie wrote it', (place, hash) => {
+    expect(LOCK[place], `${place} is not Magpie's: the app's own files live outside its folders`).toBeDefined()
+    expect(hash, `${place} was edited: change it in Magpie, then install it again`).toBe(LOCK[place])
+  })
+})

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-explain",
+    "@magpie/contract-labels",
+    "@magpie/contract-provider",
+    "@magpie/toast"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/provider.tsx",
+      "content": "import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'\n\nimport { EXPLAIN, UNEXPLAINED } from '../contract/explain'\nimport { ENGLISH, LABELS } from '../contract/labels'\nimport type { UiProviderProps } from '../contract/provider'\nimport { ToastProvider } from './toast'\n\n/**\n * What the controls share across the app, set once around it: what the app gives (how it\n * explains a failure, the words the primitives say for themselves), and Laper's own: a tooltip\n * waits 600ms, and one opened within 300ms of another closing skips the wait (its kP:\n * delayDuration 600, skipDelayDuration 300), and the stack toasts are shown in.\n */\nexport function UiProvider(props: UiProviderProps) {\n  const { explain = UNEXPLAINED, labels = ENGLISH, children } = props\n  return (\n    <EXPLAIN value={explain}>\n      <LABELS value={labels}>\n        <BaseTooltip.Provider delay={600} timeout={300}>\n          <ToastProvider>{children}</ToastProvider>\n        </BaseTooltip.Provider>\n      </LABELS>\n    </EXPLAIN>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/provider.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

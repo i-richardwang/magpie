@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "all",
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-busy",
+    "@magpie/contract-button",
+    "@magpie/contract-explain",
+    "@magpie/contract-labels-zh",
+    "@magpie/contract-labels",
+    "@magpie/contract-provider",
+    "@magpie/contract-switch",
+    "@magpie/button",
+    "@magpie/provider",
+    "@magpie/switch",
+    "@magpie/transitions"
+  ],
+  "type": "registry:item"
+}

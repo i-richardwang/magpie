@@ -1,31 +1,36 @@
-import { CryptoHasher, Glob } from 'bun'
+import { $, CryptoHasher, Glob } from 'bun'
 
-// Writes registry.json from the sources, so an item's files and dependencies are what its
-// code says and never a list kept by hand. A style's stylesheets are one item (`styles`),
-// each file of its primitives is an item named after it, and the style's own name is an item
-// that brings all of them. A primitive depends on every primitive it imports and every
-// package it imports, and one that draws (a .tsx) on the stylesheets.
+// Builds what apps install, from the sources, so an item's files and dependencies are what its
+// code says and never a list kept by hand.
 //
-// Every file lands in the app as it is written here, at its place under the app's src/
-// (PLACES): shadcn rewrites a `registry:ui` file on its way in, down to dropping the comment
-// that opens it, but writes a `registry:file` as it comes. So what an app holds can be held to
-// what was built: the lock, which every item brings, is the SHA-256 of each file by its place,
-// and the test beside it fails on a file that differs.
+// registry/ is laid out as it lands under an app's src/ (PLACES): ui/contract, what every
+// style promises an app, ui/<style>, a style's primitives, and styles/<style>, its
+// stylesheets. A style is a registry of its own, public/r/<style>, so an app names its style
+// once, in the address it installs from, and the items carry no style in their names: each
+// file of a style's primitives is an item named after it, each file of the contract an item
+// named `contract-` and its name, the style's stylesheets are one item (`styles`), and `all`
+// brings all of it. An item depends on every file it imports and every package it imports, and
+// one that draws (a .tsx) on the stylesheets.
+//
+// Every file lands in the app as it is written here: shadcn rewrites a `registry:ui` file on
+// its way in, down to dropping the comment that opens it, but writes a `registry:file` as it
+// comes. So what an app holds can be held to what was built: a style's lock, which every item
+// brings, is the SHA-256 of each file by its place, and the test with it fails on a file that
+// differs.
 
 const NAMESPACE = '@magpie'
-/** The one style there is. Its items carry no style in their names while it is the only one. */
-const STYLE = 'laper'
-const ROOT = `registry/${STYLE}`
+const CONTRACT = 'contract'
+/** Where the registries are built, a folder to each style. */
+const OUTPUT = 'public/r'
 
-/**
- * Laper's typefaces, served from the app, as the stylesheets each package has: Montserrat in
- * Laper's static weights, and Noto Sans SC for Chinese in its variable face, every weight in
- * one file per unicode-range slice, so a page loads only the slices its text uses.
- */
-const FONTS: Record<string, string[]> = {
-  '@fontsource/montserrat': [300, 400, 500, 600, 700].map((weight) => `@fontsource/montserrat/${weight}.css`),
-  '@fontsource-variable/noto-sans-sc': ['@fontsource-variable/noto-sans-sc'],
-}
+/** Where each folder of registry/ lands under the app's src/. */
+const PLACES: Record<string, string> = { ui: 'components/ui', styles: 'styles', lock: 'components/ui' }
+/** The test that holds an app's files to the locks of the styles it installed. */
+const LOCK_TEST = 'lock/magpie.test.ts'
+/** A style's lock, written here. */
+const lockOf = (style: string) => `ui/${style}/magpie-lock.ts`
+/** A style's stylesheets start from one, which imports its typefaces and the others in the order they apply. */
+const entryOf = (style: string) => `styles/${style}/index.css`
 
 /** The package every app that installs a primitive already has. */
 const ASSUMED = 'react'
@@ -40,13 +45,17 @@ const { version, devDependencies }: { version: string; devDependencies: Record<s
  * releases, and the primitives are written against them.
  */
 const PINNED = ['@base-ui/react']
-const versioned = (name: string) => (PINNED.includes(name) ? `${name}@${devDependencies[name]}` : name)
 
-/** Where each folder of the style lands under the app's src/. */
-const PLACES: Record<string, string> = { ui: 'components/ui', styles: 'styles', lock: 'components/ui' }
-/** The lock's hashes, written here, and its test, which holds the app's files to them. */
-const LOCK = 'lock/magpie-lock.ts'
-const LOCK_TEST = 'lock/magpie.test.ts'
+/**
+ * A package as an app installs it: a pinned one at its version, and any other package.json
+ * names within the major the primitives are tested on, so that a release which breaks what
+ * they call is not installed with them.
+ */
+function versioned(name: string) {
+  const tested = devDependencies[name]
+  if (!tested) return name
+  return PINNED.includes(name) ? `${name}@${tested}` : `${name}@^${/\d+/.exec(tested)![0]}`
+}
 
 interface RegistryFile {
   path: string
@@ -69,15 +78,15 @@ const sorted = (values: Iterable<string>) => [...new Set(values)].sort()
 const address = (name: string) => `${NAMESPACE}/${name}`
 
 async function list(pattern: string) {
-  return sorted(await Array.fromAsync(new Glob(pattern).scan(ROOT)))
+  return sorted(await Array.fromAsync(new Glob(pattern).scan('registry')))
 }
 
-/** A file of the style (`ui/button.tsx`) by its place under the app's src/ (`components/ui/button.tsx`). */
+/** A file of registry/ (`ui/laper/button.tsx`) by its place under the app's src/ (`components/ui/laper/button.tsx`). */
 const placeOf = (file: string) => file.replace(/^[^/]+/, (folder) => PLACES[folder]!)
 
-/** A file of the style as an app receives it: as it is written, at its place. */
+/** A file of registry/ as an app receives it: as it is written, at its place. */
 const installed = (file: string): RegistryFile => ({
-  path: `${ROOT}/${file}`,
+  path: `registry/${file}`,
   type: 'registry:file',
   target: `~/src/${placeOf(file)}`,
 })
@@ -89,63 +98,92 @@ const packageOf = (specifier: string) =>
     .slice(0, specifier.startsWith('@') ? 2 : 1)
     .join('/')
 
-/** The stylesheets: the tokens, then the base rules that correct them, then the recipes, which stand apart. */
-async function styles(sheets: string[]): Promise<RegistryItem> {
-  return {
-    name: 'styles',
-    type: 'registry:item',
-    dependencies: Object.keys(FONTS),
-    registryDependencies: [address('lock')],
-    css: Object.fromEntries(
-      [...Object.values(FONTS).flat(), ...sheets.map((sheet) => `./${sheet}`)].map((path) => [`@import '${path}'`, {}]),
-    ),
-    files: sheets.map(installed),
-  }
+/** What a file of ui/ is called as an item: its name, and `contract-` before it for the contract's. */
+function nameOf(file: string) {
+  const [, folder, name] = /^ui\/([^/]+)\/(.+)\.tsx?$/.exec(file)!
+  return folder === CONTRACT ? `${CONTRACT}-${name}` : name!
 }
 
 /**
- * A primitive's file as an item. It may import the primitives beside it (`./name`) and
- * packages, and nothing else: not a file elsewhere, and not an app's own modules.
+ * The item a file of ui/ imports by a relative path: a file beside it (`./name`), or, from a
+ * style, one of the contract's (`../contract/name`). The contract imports nothing of a style,
+ * and nothing imports a file elsewhere.
  */
+function importedItem(file: string, specifier: string) {
+  const folder = file.split('/')[1]!
+  const beside = /^\.\/([^/]+)$/.exec(specifier)
+  if (beside) return nameOf(`ui/${folder}/${beside[1]}.ts`)
+  const contract = new RegExp(`^\\.\\./${CONTRACT}/([^/]+)$`).exec(specifier)
+  if (contract && folder !== CONTRACT) return `${CONTRACT}-${contract[1]}`
+  throw new Error(`${file} imports ${specifier}: a file imports those beside it, and a style's the contract's`)
+}
+
+/** A file of ui/ as an item of a style's registry. It imports files of ui/ and packages, never an app's own modules. */
 async function primitive(file: string): Promise<RegistryItem> {
-  const source = await Bun.file(`${ROOT}/${file}`).text()
+  const source = await Bun.file(`registry/${file}`).text()
   const imports = [...source.matchAll(/^(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]/gm)].map((match) => match[1]!)
-  const beside = imports.filter((specifier) => specifier.startsWith('./'))
-  const stray = imports.filter((specifier) => /^(\.\.|#|@\/)/.test(specifier))
-  if (stray.length > 0) throw new Error(`${file} imports from outside the primitives: ${stray.join(', ')}`)
+  const alias = imports.filter((specifier) => /^(#|@\/)/.test(specifier))
+  if (alias.length > 0) throw new Error(`${file} imports an app's own modules: ${alias.join(', ')}`)
+  const relative = imports.filter((specifier) => specifier.startsWith('.'))
   const packages = imports.filter((specifier) => !specifier.startsWith('.')).map(packageOf)
   const dependencies = sorted(packages)
     .filter((name) => name !== ASSUMED)
     .map(versioned)
   return {
-    name: file.replace(/^ui\/|\.tsx?$/g, ''),
+    name: nameOf(file),
     type: 'registry:ui',
     ...(dependencies.length > 0 && { dependencies }),
     registryDependencies: [
       address('lock'),
       ...(file.endsWith('.tsx') ? [address('styles')] : []),
-      ...sorted(beside).map((specifier) => address(specifier.slice(2))),
+      ...sorted(relative.map((specifier) => importedItem(file, specifier))).map(address),
     ],
     files: [installed(file)],
   }
 }
 
 /**
- * Writes the lock, the SHA-256 of each of `files` and of its test by their places under the
- * app's src/, and makes it an item with its test. The test reads the files from disk, in Node,
- * so it takes Node's types; the app is assumed to run Vitest.
+ * A style's stylesheets as one item: its entry is the line an app's stylesheet gains, and
+ * names every other sheet, so none is left out of the order, and the packages its typefaces
+ * come from.
  */
-async function lock(files: string[]): Promise<RegistryItem> {
+async function styles(style: string, sheets: string[]): Promise<RegistryItem> {
+  const entry = entryOf(style)
+  const imports = [...(await Bun.file(`registry/${entry}`).text()).matchAll(/^@import\s+'([^']+)'/gm)].map(
+    (match) => match[1]!,
+  )
+  const named = new Set(
+    imports.filter((path) => path.startsWith('./')).map((path) => `styles/${style}/${path.slice(2)}`),
+  )
+  const unnamed = sheets.filter((sheet) => sheet !== entry && !named.has(sheet))
+  if (unnamed.length > 0) throw new Error(`${entry} does not import ${unnamed.join(', ')}`)
+  const fonts = sorted(imports.filter((path) => !path.startsWith('.')).map(packageOf))
+  return {
+    name: 'styles',
+    type: 'registry:item',
+    ...(fonts.length > 0 && { dependencies: fonts }),
+    registryDependencies: [address('lock')],
+    css: { [`@import './${placeOf(entry)}'`]: {} },
+    files: sheets.map(installed),
+  }
+}
+
+/**
+ * Writes a style's lock, the SHA-256 of each of `files` and of the test by their places under
+ * the app's src/, and makes it an item with the test. The test reads the files from disk, in
+ * Node, so it takes Node's types; the app is assumed to run Vitest.
+ */
+async function lock(style: string, files: string[]): Promise<RegistryItem> {
   const entries = await Promise.all(
     [...files, LOCK_TEST].map(async (file) => {
-      const hash = new CryptoHasher('sha256').update(await Bun.file(`${ROOT}/${file}`).bytes()).digest('hex')
+      const hash = new CryptoHasher('sha256').update(await Bun.file(`registry/${file}`).bytes()).digest('hex')
       return `  '${placeOf(file)}': '${hash}',`
     }),
   )
   await Bun.write(
-    `${ROOT}/${LOCK}`,
+    `registry/${lockOf(style)}`,
     [
-      `// Magpie ${version}, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.`,
+      `// Magpie ${version}, the ${style} style, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.`,
       '',
       'export const LOCK: Record<string, string> = {',
       ...entries.sort(),
@@ -157,25 +195,60 @@ async function lock(files: string[]): Promise<RegistryItem> {
     name: 'lock',
     type: 'registry:item',
     devDependencies: ['@types/node'],
-    files: [LOCK, LOCK_TEST].map(installed),
+    files: [lockOf(style), LOCK_TEST].map(installed),
   }
 }
 
-const sheets = ['styles/tokens.css', 'styles/base.css', ...(await list('styles/recipes/*.css'))]
-const files = (await list('ui/*.{ts,tsx}')).filter((file) => !file.includes('.test.'))
-const primitives = await Promise.all(files.map(primitive))
-const everything: RegistryItem = {
-  name: STYLE,
-  type: 'registry:item',
-  registryDependencies: ['lock', 'styles', ...primitives.map((item) => item.name)].map(address),
-}
+/** A file of ui/ that an app installs: not a test, and not a lock, which is written from the others. */
+const isSource = (file: string) => !file.includes('.test.') && !file.endsWith('/magpie-lock.ts')
 
-const registry = {
-  $schema: 'https://ui.shadcn.com/schema/registry.json',
-  name: 'magpie',
-  homepage: 'https://github.com/i-richardwang/magpie',
-  items: [everything, await lock([...sheets, ...files]), await styles(sheets), ...primitives],
-}
+const contract = (await list(`ui/${CONTRACT}/*.{ts,tsx}`)).filter(isSource)
+const styleNames = sorted((await list('ui/*/*.{ts,tsx}')).map((file) => file.split('/')[1]!)).filter(
+  (folder) => folder !== CONTRACT,
+)
 
-await Bun.write('registry.json', `${JSON.stringify(registry, null, 2)}\n`)
-console.log(`registry.json: ${registry.items.length} items`)
+/** What shadcn builds a registry from, which it takes only by this name, here: written for each style in turn, and removed once built. */
+const MANIFEST = 'registry.json'
+
+/** The styles the contract's tests run over, which name each by the folder its components come from. */
+const TABLE = 'testing/styles.ts'
+const table = await Bun.file(TABLE).text()
+
+await $`rm -rf ${OUTPUT}`
+try {
+  for (const style of styleNames) {
+    if (!table.includes(`/ui/${style}/`))
+      throw new Error(`${style} is not in ${TABLE}: nothing would hold it to the contract`)
+    const sheets = await list(`styles/${style}/**/*.css`)
+    const files = (await list(`ui/${style}/*.{ts,tsx}`)).filter(isSource)
+    const own = await Promise.all(files.map(primitive))
+    const items: RegistryItem[] = [
+      await lock(style, [...sheets, ...contract, ...files]),
+      await styles(style, sheets),
+      ...(await Promise.all(contract.map(primitive))),
+      ...own,
+    ]
+    const everything: RegistryItem = {
+      name: 'all',
+      type: 'registry:item',
+      registryDependencies: items.map((item) => address(item.name)),
+    }
+    const names = [everything, ...items].map((item) => item.name)
+    const twice = names.filter((name, index) => names.indexOf(name) !== index)
+    if (twice.length > 0) throw new Error(`${style} has two items named ${twice.join(', ')}`)
+    await Bun.write(
+      MANIFEST,
+      JSON.stringify({
+        $schema: 'https://ui.shadcn.com/schema/registry.json',
+        name: `magpie-${style}`,
+        homepage: 'https://github.com/i-richardwang/magpie',
+        items: [everything, ...items],
+      }),
+    )
+    await $`shadcn registry validate`.quiet()
+    await $`shadcn build --output ${OUTPUT}/${style}`.quiet()
+    console.log(`${style}: ${names.length} items`)
+  }
+} finally {
+  await $`rm -f ${MANIFEST}`
+}

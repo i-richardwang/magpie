@@ -4,8 +4,45 @@ What each release gives an app, and what the app changes to take it. An app take
 naming its tag in `components.json` and installing again:
 
 ```sh
-MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite
+MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/all --overwrite
 ```
+
+## 0.4.0 — 2026-11-16
+
+Magpie holds more than one style, and a contract they all keep (`docs/contract.md`): an app
+written against it is drawn by whichever style it installs. `laper` is joined by `wren`, with
+its first components.
+
+Every app changes where it installs from and where the files land:
+
+- Each style is a registry of its own. In `components.json` the address gains the style,
+  `…/public/r/laper/{name}.json`, and everything is `@magpie/all`, no longer `@magpie/laper`.
+- The primitives land in `src/components/ui/laper/`, the stylesheets in `src/styles/laper/`,
+  and the lock in `src/components/ui/laper/magpie-lock.ts`. Before installing, an app removes
+  what 0.3.0 installed: `src/styles/`, and every file in `src/components/ui/` but an `index.ts`
+  of its own.
+- An app keeps `src/components/ui/index.ts`, the list of what it uses, each from the style's
+  folder (`export { Button } from './laper/button'`), and its pages import from it, no longer
+  from a primitive's file. This is the one file that names the style.
+- The app's stylesheet imports one sheet, `./styles/laper/index.css`, which the install adds.
+  An app removes the typefaces' and the stylesheets' `@import` lines it had.
+- `labels`, `labels-zh` and `explain` are the contract's, in `src/components/ui/contract/`:
+  `./contract/labels-zh` in an app's `index.ts`.
+- `ButtonLink` names no router: it is an `<a>`, or the app's link drawn in its place.
+  `<ButtonLink to="/reports">` becomes `<ButtonLink render={<Link to="/reports" />}>`, checked
+  against the app's routes as before.
+- A loading `Button` says so in its name, for a screen reader: "Save in progress". `Labels`
+  gains `inProgress`; an app with its own labels adds it.
+- `Button` takes what Base UI's Button takes. `className` is a string, for placing it; `style`
+  is not taken.
+
+What is new:
+
+- The contract's first components, the same in every style: `Button`, `ButtonLink`, `Switch`
+  and `UiProvider`.
+- The `wren` style: its tokens and base rules, `Button` and `ButtonLink` (with a `dashed` look,
+  `block` and `iconPosition` of its own), `Switch` (with a small size) and `UiProvider`. It
+  brings `motion` and `clsx`.
 
 ## 0.3.0 — 2026-11-15
 

@@ -4,6 +4,6 @@
   "tailwind": { "css": "src/styles.css", "baseColor": "neutral" },
   "aliases": { "components": "#/components", "utils": "#/lib/utils" },
   "registries": {
-    "@magpie": "http://localhost:4873/r/{name}.json"
+    "@magpie": "http://localhost:4873/r/laper/{name}.json"
   }
 }
