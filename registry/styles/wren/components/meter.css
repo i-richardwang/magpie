@@ -1,0 +1,48 @@
+/*
+ * Meter (ui/wren/meter.tsx), drawn as Progress is: a round track on the faint fill, 8px tall
+ * or 4px under a figure, filled to the reading in the brand colour, or in the hue of the tone
+ * the caller gives it. Base UI writes the fill's width; it and its colour ease there.
+ */
+
+.wren-meter {
+  --wren-meter-fill: var(--color-brand);
+
+  display: block;
+  min-inline-size: 0;
+}
+
+.wren-meter-md {
+  --wren-meter-height: 8px;
+}
+
+.wren-meter-sm {
+  --wren-meter-height: 4px;
+}
+
+.wren-meter-success {
+  --wren-meter-fill: var(--color-success);
+}
+
+.wren-meter-warning {
+  --wren-meter-fill: var(--color-warning);
+}
+
+.wren-meter-danger {
+  --wren-meter-fill: var(--color-danger);
+}
+
+.wren-meter-track {
+  overflow: hidden;
+  height: var(--wren-meter-height);
+  border-radius: 9999px;
+  background: var(--color-fill-secondary);
+}
+
+.wren-meter-indicator {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--wren-meter-fill);
+  transition:
+    width var(--duration-slower) var(--ease-out),
+    background-color var(--duration-slower) var(--ease-out);
+}

@@ -70,7 +70,8 @@
   --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
-  /* And how long a change inside a component takes: `base` for a control's states, `slow` for moving parts, `slower` for a link's colour. */
+  /* And how long a change inside a component takes: `fast` for what answers a press or the pointer, `base` for a control's states, `slow` for moving parts, `slower` for a link's colour. */
+  --duration-fast: 120ms;
   --duration-base: 160ms;
   --duration-slow: 200ms;
   --duration-slower: 300ms;
@@ -85,9 +86,10 @@
    */
   --color-raised: light-dark(#ffffff, #1a1a1a);
   --color-raised-line: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.18));
-  /* An edge, a control's, and the fainter one of everything else. */
+  /* An edge, a control's, the fainter one of everything else, and a control's under the pointer. */
   --color-line: light-dark(#e3e3e3, #202020);
   --color-line-soft: light-dark(#eeeeee, #1a1a1a);
+  --color-line-hover: light-dark(#aaaaaa, #666666);
   /*
    * Text, by emphasis. ink-2 is everything secondary, readable at 4.5:1 or more on the canvas
    * and the page. ink-3 is fainter and carries nothing that must be read: a mark inside a
@@ -118,10 +120,22 @@
   --color-info: light-dark(#0062d3, #60b1ff);
   --color-info-hover: light-dark(#006be7, #a7d3ff);
   --color-info-active: light-dark(#0055b7, #2d8ae0);
-  /* Laid over a ground, from the strongest: a scrollbar's thumb, a track and what is under the pointer, a field's ground on a dark page. */
+  /*
+   * Success and warning, the two hues kept for how something stands: a green and an amber on
+   * a light page, a yellow-green and a brighter amber on a dark one, to stand out on black.
+   * Each is a mark's or a bar's colour, 3:1 or more against the page (3.3:1, 3.2:1), and its
+   * `-ink` is the deeper step words are set in, 4.5:1 or more on the canvas and on a tint of
+   * itself. On a dark page the two steps are one, 9:1 or more.
+   */
+  --color-success: light-dark(#379d4a, #c4f042);
+  --color-success-ink: light-dark(#2b7a3a, #c4f042);
+  --color-warning: light-dark(#c27c00, #ffb224);
+  --color-warning-ink: light-dark(#9a5800, #ffb224);
+  /* Laid over a ground, from the strongest: a scrollbar's thumb, a track and what is under the pointer, a field's ground on a dark page, a table's band. */
   --color-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.16));
   --color-fill-secondary: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
   --color-fill-tertiary: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
+  --color-fill-quaternary: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.02));
   /* What shadows are mixed from: black on a light page, a faint white on a dark one, where black would not show. */
   --color-shadow: light-dark(#000000, rgb(255 255 255 / 0.2));
   /*

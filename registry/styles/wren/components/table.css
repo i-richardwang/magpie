@@ -1,0 +1,111 @@
+/*
+ * Table (ui/wren/table.tsx): the table in an outlined card of its own. The header band runs to
+ * the card's edges, the first and last columns are inset 16px, and a hairline parts the rows.
+ * The card clips what scrolls sideways inside it to its corners.
+ *
+ * A cell paints `--wren-table-cell-bg`, so a row's light and the header band are one property
+ * of the cell. The faint band is also the ground of the place an empty table leaves.
+ */
+
+.wren-table {
+  --wren-table-padding-block: 8px;
+  --wren-table-padding-inline: 8px;
+  --wren-table-padding-edge: 16px;
+
+  box-sizing: border-box;
+  min-inline-size: 0;
+  overflow: clip;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  color: var(--color-ink);
+  background: var(--color-page);
+  scrollbar-color: var(--color-fill) var(--color-fill-secondary);
+}
+
+.wren-table-scroll {
+  overflow-x: auto;
+}
+
+.wren-table-grid {
+  width: 100%;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.wren-table-cell {
+  --wren-table-cell-bg: transparent;
+
+  position: relative;
+  padding: var(--wren-table-padding-block) var(--wren-table-padding-inline);
+  overflow-wrap: break-word;
+  text-align: start;
+  vertical-align: middle;
+  background: var(--wren-table-cell-bg);
+
+  &:first-child {
+    padding-inline-start: var(--wren-table-padding-edge);
+  }
+
+  &:last-child {
+    padding-inline-end: var(--wren-table-padding-edge);
+  }
+}
+
+.wren-table-cell-numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.wren-table-grid > thead > tr > .wren-table-cell {
+  --wren-table-cell-bg: var(--color-fill-quaternary);
+
+  font-weight: 500;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.wren-table-grid > tbody > tr > .wren-table-cell {
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.wren-table-grid > tbody > tr + tr > .wren-table-cell {
+  border-block-start: 1px solid var(--color-line-soft);
+}
+
+.wren-table-row:hover > .wren-table-cell {
+  --wren-table-cell-bg: var(--color-fill-quaternary);
+}
+
+/* A band under the last row, ruled off from it: a total, or the controls that page the list. */
+.wren-table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding-block: 12px;
+  padding-inline: var(--wren-table-padding-edge);
+  border-block-start: 1px solid var(--color-line-soft);
+}
+
+/* With no rows: a dashed place on the faint band, in the card's stead. */
+.wren-table-empty {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 240px;
+  padding-block: 48px;
+  padding-inline: 24px;
+  border: 1px dashed var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink-2);
+  text-align: center;
+  background: var(--color-fill-quaternary);
+}

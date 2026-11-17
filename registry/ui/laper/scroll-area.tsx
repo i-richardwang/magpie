@@ -1,13 +1,17 @@
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'
 import { useId } from 'react'
 
+import type { ScrollAreaProps as ContractProps } from '../contract/scroll-area'
+
 // Where content scrolls inside the page: the panel under a page's header, a dialog's body, a
 // list in a card, a table wider than its card. Its scrollbar is Laper's (OverlayScrollbars,
 // auto-hiding on leave): laid over the content rather than beside it, a 6px thumb in a 10px
 // lane, shown as soon as the pointer is over the area or it scrolls, and faded out 800ms
 // after the pointer has left or the scrolling has stopped. The viewport is positioned, so
 // whatever inside is absolutely placed without a positioned ancestor of its own (an sr-only
-// label) is held in it rather than reaching out and making the window scroll.
+// label) is held in it rather than reaching out and making the window scroll. While there is
+// more to scroll to, the keyboard reaches the viewport, and its ring is drawn inside it, where
+// the edge of what holds it cannot cut it off.
 
 /**
  * The lane: 10px across, the thumb 2px in from its edges. It comes in at once and goes 800ms
@@ -37,17 +41,15 @@ const PAGE_SCROLL_ID = 'page'
 /** The page's own scroller, as the router finds it. */
 export const PAGE_SCROLLER = `[data-scroll-restoration-id="${PAGE_SCROLL_ID}"]`
 
-export function ScrollArea(props: {
+/** The contract's ScrollArea, which Laper's also scrolls across, and gives the page its scroller. */
+export type ScrollAreaProps = ContractProps & {
   /** Which way it scrolls: down, as a page or a list does, or across, as a wide table does. */
   axis?: 'y' | 'x'
-  /** Content cut off at an edge fades out into it, so what is past it is seen to be there: a list in a card of fixed height. */
-  fade?: boolean
-  /** On the root, which takes the area's place in the layout. */
-  className?: string
   /** The page's own scroller (PAGE_SCROLLER). */
   page?: boolean
-  children: React.ReactNode
-}) {
+}
+
+export function ScrollArea(props: ScrollAreaProps) {
   const { axis = 'y', fade = false, className = '', page = false, children } = props
   const vertical = axis === 'y'
   const own = useId()
@@ -56,7 +58,7 @@ export function ScrollArea(props: {
     <BaseScrollArea.Root className={`${vertical ? 'flex min-h-0 flex-col' : 'min-w-0'} ${className}`}>
       <BaseScrollArea.Viewport
         data-scroll-restoration-id={page ? PAGE_SCROLL_ID : own}
-        className={`relative outline-none ${vertical ? 'min-h-0 flex-1 overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : ''}`}
+        className={`relative focus-visible:-outline-offset-2 ${vertical ? 'min-h-0 flex-1 overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : ''}`}
       >
         {children}
       </BaseScrollArea.Viewport>

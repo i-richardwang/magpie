@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-checkbox"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/checkbox.tsx",
+      "content": "import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'\nimport { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'\nimport { Check, Minus } from 'lucide-react'\nimport { useId } from 'react'\n\nimport type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'\n\n// A box to tick, drawn by styles/wren/components/checkbox.css: a small square edged in the\n// strongest fill, filled in the primary colour with a tick, or a dash while it is mixed. With\n// words beside it, a label holds the two, so a press on either ticks the box, and the words\n// name it outright, even inside a field or a group whose own label names the whole.\n\nconst MARK = { size: 12, strokeWidth: 3, 'aria-hidden': true }\n\nexport function Checkbox(props: CheckboxProps) {\n  const { children, ...rest } = props\n  const textId = useId()\n  const labelled = children !== undefined && children !== null && children !== false\n  const box = (\n    <BaseCheckbox.Root aria-labelledby={labelled ? textId : undefined} {...rest} className=\"wren-checkbox\">\n      <BaseCheckbox.Indicator\n        className=\"wren-checkbox-indicator\"\n        render={(indicator, { indeterminate }) => (\n          <span {...indicator}>{indeterminate ? <Minus {...MARK} /> : <Check {...MARK} />}</span>\n        )}\n      />\n    </BaseCheckbox.Root>\n  )\n  if (!labelled) return box\n  return (\n    // biome-ignore lint/a11y/noLabelWithoutControl: the box inside is the control, named by the words through aria-labelledby\n    <label className=\"wren-checkbox-label\">\n      {box}\n      <span id={textId} className=\"wren-checkbox-text\">\n        {children}\n      </span>\n    </label>\n  )\n}\n\n/** Holds which boxes inside are ticked; how they are laid out is the caller's. */\nexport function CheckboxGroup(props: CheckboxGroupProps) {\n  return <BaseCheckboxGroup {...props} />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/checkbox.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

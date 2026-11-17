@@ -4,6 +4,8 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { useLabels } from '../contract/labels'
+import type { PageSize, PaginationProps } from '../contract/pagination'
+import { PAGE_SIZES } from '../contract/pagination'
 import { ChevronLeftIcon, ChevronRightIcon, DoubleChevronLeftIcon, DoubleChevronRightIcon } from './icons'
 import { Select } from './select'
 
@@ -12,16 +14,13 @@ import { Select } from './select'
 // foot of the card (px-6 py-3), under a line. Laper's row does not wrap; where the card is
 // narrower than the row, ours puts the controls under the count (D28).
 //
-// A list that is all here pages in place (Pagination), and says how many rows a page holds. A
-// list read a page at a time keeps its page in the URL's `page`, the first left out
-// (PaginationLinks), so a step is a link: it opens its page at the top, as any link opens a
-// page, and in a new tab when asked to.
+// A list that is all here pages in place (Pagination, the contract's), and offers the choice of
+// how many rows a page holds where the app takes it. A list read a page at a time keeps its
+// page in the URL's `page`, the first left out (PaginationLinks), so a step is a link: it opens
+// its page at the top, as any link opens a page, and in a new tab when asked to.
 
-/** How many rows a page may hold: Laper's sizes, the first the one a list opens on. */
-export const PAGE_SIZES = [10, 25, 50, 100] as const
-export type PageSize = (typeof PAGE_SIZES)[number]
-
-const SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))
+/** How many rows a page may hold: Laper's sizes, which are the contract's, the first the one a list opens on. */
+export { PAGE_SIZES, type PageSize }
 
 /**
  * One of the controls joined in a row: Laper's, 32px tall on the page's surface, a hairline
@@ -100,6 +99,7 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
       inputMode="numeric"
       autoComplete="off"
       aria-label={labels.pageNumber}
+      aria-current="page"
       value={typed ?? page}
       onChange={(event) => setTyped(event.target.value.replace(/\D/g, ''))}
       onBlur={take}
@@ -111,11 +111,11 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
   )
 }
 
-/** The joined steps: first, previous, the page's number, next, last. */
-function Steps({ page, last, ...paging }: Paging & { page: number; last: number }) {
+/** The joined steps, named `label`: first, previous, the page's number, next, last. */
+function Steps({ page, last, label, ...paging }: Paging & { page: number; last: number; label?: string }) {
   const labels = useLabels()
   return (
-    <nav aria-label={labels.pagination} className="inline-flex items-center">
+    <nav aria-label={label ?? labels.pagination} className="inline-flex items-center">
       <Step {...paging} label={labels.firstPage} page={1} disabled={page <= 1}>
         <DoubleChevronLeftIcon />
       </Step>
@@ -134,11 +134,13 @@ function Steps({ page, last, ...paging }: Paging & { page: number; last: number 
 }
 
 /** The row at the card's foot: which rows are shown out of how many, then `children`, the way to the others. */
-function Foot(props: { page: number; pageSize: number; total: number; children: React.ReactNode }) {
+function Foot(props: { page: number; pageSize: number; total: number; className?: string; children: React.ReactNode }) {
   const labels = useLabels()
-  const { page, pageSize, total } = props
+  const { page, pageSize, total, className = '' } = props
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-line px-6 py-3">
+    <div
+      className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-line px-6 py-3 ${className}`}
+    >
       <p aria-live="polite" aria-atomic="true" className="text-caption text-ink-2 tabular-nums">
         {labels.rowsShown((page - 1) * pageSize + 1, Math.min(page * pageSize, total), total)}
       </p>
@@ -148,32 +150,43 @@ function Foot(props: { page: number; pageSize: number; total: number; children: 
 }
 
 /**
- * The foot of a list that is all here, shown a page at a time: `total` rows, `pageSize` to a
- * page, `page` from 1. It pages in place, and chooses how many rows a page holds.
+ * The contract's Pagination: the foot of a list shown a page at a time, which pages in place.
+ * Where it is given `onPageSizeChange`, the reader chooses how many rows a page holds.
  */
-export function Pagination(props: {
-  page: number
-  pageSize: PageSize
-  total: number
-  onPageChange: (page: number) => void
-  onPageSizeChange: (pageSize: PageSize) => void
-}) {
+export function Pagination<Size extends number = PageSize>(props: PaginationProps<Size>) {
   const labels = useLabels()
-  const { page, pageSize, total, onPageChange, onPageSizeChange } = props
+  const { page, pageSize, total, onPageChange, onPageSizeChange, pageSizes, className } = props
+  // The app's sizes, or the default ones, which a list that gives none holds as its `Size`.
+  const sizes = (pageSizes ?? PAGE_SIZES) as readonly Size[]
+  const steps = (
+    <Steps
+      label={props['aria-label']}
+      page={page}
+      last={Math.max(1, Math.ceil(total / pageSize))}
+      onPage={onPageChange}
+    />
+  )
   return (
-    <Foot page={page} pageSize={pageSize} total={total}>
-      <div className="flex items-center gap-2">
-        <span className="text-caption text-ink-2">{labels.perPage}</span>
-        <Select
-          aria-label={labels.pageSize}
-          variant="compact"
-          value={String(pageSize)}
-          options={SIZE_OPTIONS}
-          onValueChange={(size) => onPageSizeChange(Number(size) as PageSize)}
-        />
-        <span aria-hidden="true" className="mx-2 h-6 border-l border-line" />
-        <Steps page={page} last={Math.max(1, Math.ceil(total / pageSize))} onPage={onPageChange} />
-      </div>
+    <Foot page={page} pageSize={pageSize} total={total} className={className}>
+      {onPageSizeChange ? (
+        <div className="flex items-center gap-2">
+          <span className="text-caption text-ink-2">{labels.perPage}</span>
+          <Select
+            aria-label={labels.pageSize}
+            variant="compact"
+            value={String(pageSize)}
+            options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
+            onValueChange={(chosen) => {
+              const size = sizes.find((offered) => String(offered) === chosen)
+              if (size !== undefined) onPageSizeChange(size)
+            }}
+          />
+          <span aria-hidden="true" className="mx-2 h-6 border-l border-line" />
+          {steps}
+        </div>
+      ) : (
+        steps
+      )}
     </Foot>
   )
 }

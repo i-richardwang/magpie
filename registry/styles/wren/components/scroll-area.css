@@ -1,0 +1,95 @@
+/*
+ * ScrollArea (ui/wren/scroll-area.tsx). The root is a column its viewport fills, so whatever
+ * bounds the root (a height, a maximum height, flex) bounds the viewport and its content
+ * scrolls within. The scrollbar is a 3px pill laid over the content's edge, transparent until
+ * the pointer is over the area or it scrolls, and widening to 6px under the pointer, which
+ * finds it across 16px.
+ */
+
+.wren-scroll-area {
+  --wren-scroll-area-thumb: light-dark(#bbbbbb, #555555);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.wren-scroll-area-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: auto;
+  outline: none;
+
+  @apply focus-ring;
+
+  /* The ring is drawn inside: a viewport fills a box that often cuts off what overflows it. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/*
+ * Content fades out over the last 40px at an edge with more past it, as far as there is more,
+ * so it closes up as the end is reached. A mask fades the content itself, so it holds over any
+ * ground. How far there is to go is Base UI's measure, on the viewport.
+ */
+.wren-scroll-area-fade {
+  --wren-scroll-area-fade: 40px;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 min(var(--wren-scroll-area-fade), var(--scroll-area-overflow-y-start, 0px)),
+    #000 calc(100% - min(var(--wren-scroll-area-fade), var(--scroll-area-overflow-y-end, 0px))),
+    transparent 100%
+  );
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+.wren-scroll-area-scrollbar {
+  pointer-events: none;
+  width: 3px;
+  margin: 3px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  background: transparent;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    width var(--duration-base) var(--ease-out);
+
+  /* Where the pointer finds it: 16px across, centred on the bar. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 100%;
+  }
+
+  /* It shows at once when scrolled, and fades as the pointer comes. */
+  &[data-scrolling] {
+    transition-duration: 0ms, var(--duration-base);
+  }
+
+  &[data-hovering],
+  &[data-scrolling] {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  &:hover {
+    width: 6px;
+  }
+}
+
+.wren-scroll-area-thumb {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--wren-scroll-area-thumb);
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert",
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-alert",
+    "@magpie/status"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/alert.tsx",
+      "content": "import type { AlertProps } from '../contract/alert'\nimport { ToneDot } from './status'\n\n/**\n * The contract's Alert, drawn in Laper's manner: a tray pressed into the page, as a Section's\n * is, with the tone's dot by the title, the line under it in grey and the way forward at its\n * end (under the words where the line is too narrow). The title is ink, and red (danger-fg)\n * only for what is wrong, as Laper keeps red text for that.\n */\nexport function Alert(props: AlertProps) {\n  const { tone = 'info', title, description, role, className = '', children } = props\n  return (\n    <div\n      role={role}\n      className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-tray px-4 py-3 text-caption shadow-inset ${className}`}\n    >\n      <div className=\"flex min-w-0 flex-1 items-start gap-2.5\">\n        {/* As tall as the title's line, so the dot stands by its first line however it wraps. */}\n        <span className=\"flex h-[1lh] shrink-0 items-center\">\n          <ToneDot tone={tone} />\n        </span>\n        <div className=\"flex min-w-0 flex-col gap-0.5\">\n          <div className={`font-medium ${tone === 'danger' ? 'text-danger-fg' : ''}`}>{title}</div>\n          {description && <div className=\"text-ink-2\">{description}</div>}\n        </div>\n      </div>\n      {children && <div className=\"ml-auto flex shrink-0 items-center gap-2\">{children}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/alert.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

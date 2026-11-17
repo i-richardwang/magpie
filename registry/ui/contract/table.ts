@@ -1,0 +1,68 @@
+// A table of rows read across several columns, in every style. Base UI has no table, so it is
+// the page's own table elements, dressed: to a screen reader it is a table, its first row the
+// column headers, and each row's cells are read with the header above them. It is composed,
+// the caller writing its column names (TableHead) and its rows (TableRow of TableCells), so a
+// cell holds anything: a figure, a link, a control. How it is framed, ruled and spaced, and how
+// it scrolls sideways when it is wider than its frame, are the style's.
+
+/** A name for the table, where it needs one of its own: what a screen reader calls it. */
+interface TableName {
+  /** Its name, said as the table is reached. */
+  'aria-label'?: string
+  /** The id of what names it on the page, such as the heading over it, in place of `aria-label`. */
+  'aria-labelledby'?: string
+}
+
+export interface TableProps extends TableName {
+  /** Its column names: a TableHead for each column, in the order of the cells under them. */
+  head: React.ReactNode
+  /** Its rows: a TableRow for each, with a key. */
+  children: React.ReactNode
+  /** What is said in its place while it has no rows; the column names go with the table, as there is nothing under them. */
+  empty: React.ReactNode
+  /** What stands under the rows, inside the table's frame: a total, or the controls that page a long list. Not shown while it has no rows. */
+  foot?: React.ReactNode
+  /** A least width for the table, under which it scrolls sideways inside its frame rather than squeeze its columns. */
+  className?: string
+}
+
+/**
+ * A table while its rows load: the same frame and column names over placeholder rows, so
+ * nothing moves when the rows arrive. As a Skeleton is, it is hidden from assistive technology;
+ * that the rows are on their way is said by the region it fills (`aria-busy`).
+ */
+export interface TableSkeletonProps {
+  /** The column names of the table it stands for. */
+  head: React.ReactNode
+  /** How many rows are coming; it holds that many, up to as many as fill a screen. */
+  rows: number
+  /** The cells of one row, each holding a Skeleton the size of what the column holds. */
+  children: React.ReactNode
+  /** The least width of the table it stands for. */
+  className?: string
+}
+
+/** One row of the table, holding a TableCell for each column. */
+export interface TableRowProps {
+  children: React.ReactNode
+}
+
+/** How a column is set: a column of figures (`numeric`) at its far end, in digits of one width so they line up; any other at its start. */
+interface TableColumn {
+  /** The column holds figures; given on its TableHead and on each of its cells. */
+  numeric?: boolean
+  /** Its column's width, where it sets one. */
+  className?: string
+}
+
+/** A column's name, in the table's first row: a column header to a screen reader. */
+export interface TableHeadProps extends TableColumn {
+  children?: React.ReactNode
+}
+
+/** A cell of a row, read with its column's name. */
+export interface TableCellProps extends TableColumn {
+  children?: React.ReactNode
+  /** How many columns it spans, as a cell standing for a whole row's worth does. */
+  colSpan?: number
+}

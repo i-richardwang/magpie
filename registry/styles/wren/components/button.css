@@ -4,8 +4,6 @@
   /* The ring that says work is under way grows into its place, and fades in a little sooner. */
   --wren-button-spinner-grow: 380ms;
   --wren-button-spinner-fade: 260ms;
-  /* The edge of an unfilled look under the pointer: halfway from the line to the brand. */
-  --wren-button-edge-hover: light-dark(#aaaaaa, #666666);
 
   cursor: pointer;
   position: relative;
@@ -67,7 +65,7 @@
   }
 
   &:hover:not([data-disabled]) {
-    border-color: var(--wren-button-edge-hover);
+    border-color: var(--color-line-hover);
     color: var(--color-brand);
   }
 }

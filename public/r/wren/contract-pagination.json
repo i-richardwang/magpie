@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-pagination",
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/pagination.ts",
+      "content": "// The way between the pages of a list, in every style. Base UI has no part for it, so a style\n// builds it of Base UI's Button and the elements it is made of. To a keyboard and a screen\n// reader it is a `navigation` landmark named for what it is (`Labels.pagination`); in it are a\n// step to the previous page and one to the next, each a button named by `Labels`, and the page\n// in view, marked `aria-current=\"page\"`. A step with nowhere to go, at either end, says it is\n// unavailable, takes no press, and keeps the focus it has, so the keys that paged to an end can\n// page back from it. What else a style shows (the pages around this one, a step to the first\n// and the last, the rows shown out of how many) is its own. A list of one page may show no\n// steps at all.\n//\n// How many pages there are is worked out from `total` and `pageSize`, not given as a count:\n// the rows a list holds and how many a page shows are what an app has in hand, and a style\n// that says which rows are in view needs both.\n\n/** The sizes a page is offered in, where the app gives none: the first the one a list opens on. */\nexport const PAGE_SIZES = [10, 25, 50, 100] as const\nexport type PageSize = (typeof PAGE_SIZES)[number]\n\n/**\n * `Size` is the sizes the app offers a page in, so what a choice reports is one of them; a\n * list that offers the default ones holds a `PageSize`.\n */\nexport interface PaginationProps<Size extends number = number> {\n  /** The page in view, counted from 1. */\n  page: number\n  /** Another page was asked for, by a step or a page's number: that page, counted from 1. */\n  onPageChange: (page: number) => void\n  /** How many rows the list holds in all. */\n  total: number\n  /** How many rows a page shows. */\n  pageSize: Size\n  /**\n   * How many rows a page shows was chosen: the size. Given, the reader is offered the choice,\n   * of `pageSizes`; without it, the size is the app's alone.\n   */\n  onPageSizeChange?: (pageSize: Size) => void\n  /** The sizes offered while `onPageSizeChange` is given, smallest first; `PAGE_SIZES` unless given. */\n  pageSizes?: readonly Size[]\n  /** The landmark's name, where a screen shows more than one; `Labels.pagination` unless given. */\n  'aria-label'?: string\n  /** Where it sits in a layout (a margin), never how it looks. */\n  className?: string\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/pagination.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

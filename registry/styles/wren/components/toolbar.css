@@ -1,0 +1,82 @@
+/* Toolbar (ui/wren/toolbar.tsx): the strip, its buttons, then the line between groups of them. */
+
+.wren-toolbar {
+  /* The raised edge the strip stands on: a hairline under it, softening into a short shadow, in the colours of the lines. */
+  --wren-toolbar-edge:
+    0 1px 0 -1px var(--color-line), 0 1px 2px -0.5px var(--color-line), 0 2px 2px -1px var(--color-line-soft),
+    0 3px 6px -4px var(--color-line-soft);
+
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  box-shadow: var(--wren-toolbar-edge);
+}
+
+/*
+ * A borderless square, its icon in ink-2 (deepened from the source's fainter grey, which an
+ * icon that is all a button shows would not be seen by at 3:1) and in ink under the pointer.
+ * It stays lit while the menu or popover it opened is open (Base UI marks it `data-pressed`).
+ */
+.wren-toolbar-button {
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-2);
+  background: transparent;
+  transition:
+    color var(--duration-base) var(--ease-soft),
+    background var(--duration-base) var(--ease-soft),
+    transform var(--duration-base) var(--ease-soft);
+
+  @apply focus-ring;
+
+  > svg {
+    pointer-events: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover:not([data-disabled]) {
+    color: var(--color-ink);
+    background: var(--color-fill-secondary);
+  }
+
+  &:active:not([data-disabled]) {
+    transform: scale(0.98);
+    color: var(--color-ink);
+  }
+
+  &[data-pressed] {
+    color: var(--color-ink);
+    background: var(--color-fill-secondary);
+  }
+
+  /* Disabled, it is faint and takes no press, though the arrow keys still reach it. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.wren-toolbar-separator {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin-inline: 2px;
+  background: light-dark(rgb(12 12 12 / 0.07), rgb(230 230 230 / 0.06));
+}

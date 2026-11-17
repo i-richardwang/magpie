@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-radio"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/radio.tsx",
+      "content": "import { Radio as BaseRadio } from '@base-ui/react/radio'\nimport { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'\nimport { useId } from 'react'\n\nimport type { RadioGroupProps, RadioProps } from '../contract/radio'\n\n/** Holds which radio inside is chosen; how they are laid out is the caller's. */\nexport function RadioGroup<Value>(props: RadioGroupProps<Value>) {\n  return <BaseRadioGroup<Value> {...props} />\n}\n\n/**\n * One choice of several, drawn in the language of Laper's switch, which Laper's app has no\n * radio beside: a round bright well with a hairline edge, filled brand green and edged a shade\n * darker when chosen, a dot on it in the ink laid on the brand. With words beside it, a label\n * holds the two, so a press on either chooses it, and the words name it outright, even inside\n * a field whose own label names the group.\n */\nexport function Radio<Value>(props: RadioProps<Value>) {\n  const { children, ...rest } = props\n  const textId = useId()\n  const labelled = children !== undefined && children !== null && children !== false\n  const circle = (\n    <BaseRadio.Root<Value>\n      aria-labelledby={labelled ? textId : undefined}\n      {...rest}\n      className=\"flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full bg-input ring ring-line transition-colors duration-(--duration-fast) ease-out data-checked:bg-brand data-checked:ring-brand-edge data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:not-data-checked:ring-danger\"\n    >\n      <BaseRadio.Indicator className=\"size-1.5 rounded-full bg-brand-ink\" />\n    </BaseRadio.Root>\n  )\n  if (!labelled) return circle\n  return (\n    // biome-ignore lint/a11y/noLabelWithoutControl: the circle inside is the control, named by the words through aria-labelledby\n    <label className=\"inline-flex cursor-pointer items-center gap-2 text-caption text-ink select-none has-data-disabled:cursor-not-allowed has-data-disabled:text-ink-3\">\n      {circle}\n      <span id={textId}>{children}</span>\n    </label>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/radio.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -161,6 +161,23 @@
   );
 }
 
+/*
+ * A table's cell where its column sets no inset of its own: the first starts and the last ends
+ * as far in as the section's header (6), and the others keep the gap of 4 from the one before.
+ * A column's own `pl-*` or `pr-*` is a single declaration, which Tailwind writes after this.
+ */
+@utility table-cell-inset {
+  padding-inline-start: calc(var(--spacing) * 4);
+
+  &:first-child {
+    padding-inline-start: calc(var(--spacing) * 6);
+  }
+
+  &:last-child {
+    padding-inline-end: calc(var(--spacing) * 6);
+  }
+}
+
 /* The fill of a usage meter: Laper's Settings → Usage bar, its width and colour easing over 500ms. */
 @utility meter-fill {
   transition-property: width, background-color;

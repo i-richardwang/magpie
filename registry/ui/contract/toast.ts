@@ -1,5 +1,7 @@
 import { createContext, use } from 'react'
 
+import type { Tone } from './tone'
+
 // A word on how something went, said briefly and in passing, in every style: any component
 // under the style's UiProvider raises one through `useToast()`. Each style shows them in a
 // stack of its own on Base UI's Toast: where on the screen, how long each stays, how many
@@ -12,7 +14,7 @@ import { createContext, use } from 'react'
  * failed, the contract's word for what is wrong. It picks the toast's mark and colour, and how
  * urgently assistive technology is told of it (`URGENCY`).
  */
-export type ToastTone = 'success' | 'danger'
+export type ToastTone = Extract<Tone, 'success' | 'danger'>
 
 /** What a toast says. */
 export interface ToastMessage {

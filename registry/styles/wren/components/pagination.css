@@ -1,0 +1,62 @@
+/* Pagination (ui/wren/pagination.tsx): a row of small page buttons, then the choice of a page's size. */
+
+.wren-pagination {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.wren-pagination-item {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: 24px;
+  block-size: 24px;
+  padding-inline: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  background: transparent;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not([data-disabled], .wren-pagination-current) {
+    background: var(--color-fill-secondary);
+  }
+
+  /* With nowhere to go it stays in focus, faint, and takes no press. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-3);
+  }
+}
+
+/* The page in view, outlined in the brand's colour. */
+.wren-pagination-current {
+  cursor: default;
+  border-color: var(--color-brand);
+  font-weight: 600;
+  color: var(--color-brand);
+}
+
+/* Where a run of pages is left out. */
+.wren-pagination-gap {
+  min-inline-size: 24px;
+  color: var(--color-ink-3);
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+.wren-pagination-size {
+  margin-inline-start: 8px;
+}

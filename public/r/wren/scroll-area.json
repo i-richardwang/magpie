@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-area",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/scroll-area.tsx",
+      "content": "import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'\nimport { clsx } from 'clsx'\n\nimport type { ScrollAreaProps } from '../contract/scroll-area'\n\n// Where content scrolls inside the page, drawn by styles/wren/components/scroll-area.css: the\n// browser's own scrolling under a thin scrollbar of wren's, unseen until the pointer is over\n// the area or it scrolls. Its content is let narrow below its widest line, rather than taking\n// Base UI's `fit-content`: something wide that cannot break (a `<pre>`) would otherwise widen\n// the area past what holds it.\n\nconst CONTENT_WIDTH = { minWidth: 0 }\n\nexport function ScrollArea({ children, fade = false, className }: ScrollAreaProps) {\n  return (\n    <BaseScrollArea.Root className={clsx('wren-scroll-area', className)}>\n      <BaseScrollArea.Viewport className={clsx('wren-scroll-area-viewport', fade && 'wren-scroll-area-fade')}>\n        <BaseScrollArea.Content style={CONTENT_WIDTH}>{children}</BaseScrollArea.Content>\n      </BaseScrollArea.Viewport>\n      <BaseScrollArea.Scrollbar className=\"wren-scroll-area-scrollbar\">\n        <BaseScrollArea.Thumb className=\"wren-scroll-area-thumb\" />\n      </BaseScrollArea.Scrollbar>\n    </BaseScrollArea.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/scroll-area.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

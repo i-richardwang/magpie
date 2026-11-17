@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-labels",
+    "@magpie/contract-pagination",
+    "@magpie/select"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/pagination.tsx",
+      "content": "import { Button } from '@base-ui/react/button'\nimport { clsx } from 'clsx'\nimport { ChevronLeft, ChevronRight } from 'lucide-react'\n\nimport { useLabels } from '../contract/labels'\nimport type { PageSize, PaginationProps } from '../contract/pagination'\nimport { PAGE_SIZES } from '../contract/pagination'\nimport { Select } from './select'\n\n// The way between a list's pages, drawn by styles/wren/components/pagination.css: small page\n// buttons at the list's foot, the step back, the first and last pages, the pages around the\n// one in view with a gap where pages are left out, and the step forward. The page in view is\n// outlined in the brand's colour. Given `onPageSizeChange`, a choice of how many rows a page\n// holds follows the buttons. A list of one page shows no buttons, only that choice.\n\n/**\n * The pages to show: the ends, and two on each side of `page`. A run left out is a string\n * naming the page it follows, which keys the gap drawn in its place.\n */\nfunction shownPages(page: number, last: number): (number | string)[] {\n  const shown = new Set([1, last])\n  for (let near = page - 2; near <= page + 2; near += 1) {\n    if (near > 1 && near < last) shown.add(near)\n  }\n  const sorted = [...shown].sort((a, b) => a - b)\n  return sorted.flatMap((at, index) => {\n    const before = sorted[index - 1]\n    return before !== undefined && at - before > 1 ? [`after-${before}`, at] : [at]\n  })\n}\n\nexport function Pagination<Size extends number = PageSize>(props: PaginationProps<Size>) {\n  const { page, onPageChange, total, pageSize, onPageSizeChange, pageSizes, className } = props\n  const labels = useLabels()\n  const last = Math.max(1, Math.ceil(total / pageSize))\n  // The app's sizes, or the default ones, which a list that gives none holds as its `Size`.\n  const sizes = (pageSizes ?? PAGE_SIZES) as readonly Size[]\n\n  return (\n    <nav aria-label={props['aria-label'] ?? labels.pagination} className={clsx('wren-pagination', className)}>\n      {last > 1 && (\n        <>\n          {/* A step with nowhere to go keeps the focus it has, so the keys that paged to an end can page back. */}\n          <Button\n            aria-label={labels.previousPage}\n            disabled={page <= 1}\n            focusableWhenDisabled\n            onClick={() => onPageChange(page - 1)}\n            className=\"wren-pagination-item\"\n          >\n            <ChevronLeft aria-hidden=\"true\" size={14} />\n          </Button>\n          {shownPages(page, last).map((at) =>\n            typeof at === 'string' ? (\n              <span key={at} aria-hidden=\"true\" className=\"wren-pagination-gap\">\n                …\n              </span>\n            ) : (\n              <Button\n                key={at}\n                aria-label={labels.page(at)}\n                aria-current={at === page ? 'page' : undefined}\n                onClick={() => {\n                  if (at !== page) onPageChange(at)\n                }}\n                className={clsx('wren-pagination-item', at === page && 'wren-pagination-current')}\n              >\n                {at}\n              </Button>\n            ),\n          )}\n          <Button\n            aria-label={labels.nextPage}\n            disabled={page >= last}\n            focusableWhenDisabled\n            onClick={() => onPageChange(page + 1)}\n            className=\"wren-pagination-item\"\n          >\n            <ChevronRight aria-hidden=\"true\" size={14} />\n          </Button>\n        </>\n      )}\n      {onPageSizeChange && (\n        <Select\n          aria-label={labels.pageSize}\n          size=\"sm\"\n          value={String(pageSize)}\n          options={sizes.map((size) => ({ value: String(size), label: labels.pageSizeOption(size) }))}\n          onValueChange={(chosen) => {\n            const size = sizes.find((offered) => String(offered) === chosen)\n            if (size !== undefined) onPageSizeChange(size)\n          }}\n          className=\"wren-pagination-size\"\n        />\n      )}\n    </nav>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/pagination.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

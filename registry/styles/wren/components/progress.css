@@ -1,0 +1,32 @@
+/*
+ * Progress (ui/wren/progress.tsx): a round track on the faint fill, 8px tall or 4px where it
+ * sits under a figure or in a table's cell, filled in the brand colour to where the task has
+ * got. Base UI writes the fill's width; it eases there.
+ */
+
+.wren-progress {
+  display: block;
+  min-inline-size: 0;
+}
+
+.wren-progress-md {
+  --wren-progress-height: 8px;
+}
+
+.wren-progress-sm {
+  --wren-progress-height: 4px;
+}
+
+.wren-progress-track {
+  overflow: hidden;
+  height: var(--wren-progress-height);
+  border-radius: 9999px;
+  background: var(--color-fill-secondary);
+}
+
+.wren-progress-indicator {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand);
+  transition: width var(--duration-slower) var(--ease-out);
+}

@@ -6,11 +6,8 @@
  */
 
 .wren-segmented {
-  /* The track's edge, barely there: the canvas it is filled with gives it its shape. */
-  --wren-segmented-edge: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.02));
-  /* How long the thumb takes to slide, and an option to give under a press. */
+  /* How long the thumb takes to slide. */
   --wren-segmented-slide: 240ms;
-  --wren-segmented-press: 120ms;
 
   position: relative;
   display: inline-flex;
@@ -20,7 +17,7 @@
   align-self: flex-start;
   box-sizing: border-box;
   padding: 3px;
-  border: 1px solid var(--wren-segmented-edge);
+  border: 1px solid var(--color-fill-quaternary);
   border-radius: var(--radius-lg);
   background: var(--color-canvas);
 }
@@ -88,8 +85,8 @@
   white-space: nowrap;
   outline: none;
   transition:
-    color var(--wren-segmented-press) var(--ease-out),
-    transform var(--wren-segmented-press) var(--ease-out);
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 
   @apply focus-ring;
 

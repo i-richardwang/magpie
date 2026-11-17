@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-progress"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/progress.tsx",
+      "content": "import { Progress as BaseProgress } from '@base-ui/react/progress'\n\nimport type { ProgressProps, ProgressSize } from '../contract/progress'\n\n/** A bar's height, a Meter's: 10px, or 6px where room is short. */\nconst PROGRESS_SIZES: Record<ProgressSize, string> = { md: 'h-2.5', sm: 'h-1.5' }\n\n/**\n * How far a task has got, drawn as Laper's Meter is: a brand fill on the muted track, easing\n * to each new width as the work moves on.\n */\nexport function Progress(props: ProgressProps) {\n  const { size = 'md', className = '', ...rest } = props\n  return (\n    <BaseProgress.Root {...rest} className={className}>\n      <BaseProgress.Track className={`block ${PROGRESS_SIZES[size]} w-full overflow-hidden rounded-full bg-tray`}>\n        <BaseProgress.Indicator className=\"meter-fill block h-full rounded-full bg-brand\" />\n      </BaseProgress.Track>\n    </BaseProgress.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/progress.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

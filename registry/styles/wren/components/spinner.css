@@ -1,0 +1,28 @@
+/*
+ * Spinner (ui/wren/spinner.tsx): Lucide's loader in the current colour, 12px beside a small
+ * label or a status, 14px in a field or a line of text, 16px on its own.
+ */
+
+.wren-spinner {
+  display: block;
+  flex-shrink: 0;
+  width: var(--wren-spinner-size);
+  height: var(--wren-spinner-size);
+}
+
+.wren-spinner-sm {
+  --wren-spinner-size: 12px;
+}
+
+.wren-spinner-md {
+  --wren-spinner-size: 14px;
+}
+
+.wren-spinner-lg {
+  --wren-spinner-size: 16px;
+}
+
+.wren-spinner-named {
+  display: inline-flex;
+  flex-shrink: 0;
+}

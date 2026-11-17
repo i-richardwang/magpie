@@ -1,0 +1,68 @@
+import type { StatusProps } from '../contract/status'
+import type { Tone } from '../contract/tone'
+import { INLINE_MARK } from './indicator'
+import { Tooltip } from './tooltip'
+
+/**
+ * Each tone's dot: Laper's presence colours (tech-green, warning, destructive) for what is
+ * healthy, to watch and wrong. Laper has no hue for news, so `info` is a grey dot, and
+ * `neutral`, nothing to report, a grey ring.
+ */
+const DOT_TONES = {
+  neutral: 'border-[1.5px] border-ink-2',
+  info: 'bg-ink-2',
+  success: 'bg-data',
+  warning: 'bg-warn',
+  danger: 'bg-danger',
+} satisfies Record<Tone, string>
+
+/** An icon in the dot's place takes the dot's colour. */
+const ICON_TONES = {
+  neutral: 'text-ink-2',
+  info: 'text-ink-2',
+  success: 'text-data',
+  warning: 'text-warn',
+  danger: 'text-danger',
+} satisfies Record<Tone, string>
+
+/**
+ * A state's dot, round in its tone's colour. Like Laper's presence dot, it is cut out of what
+ * it sits on by a ring of the page's colour.
+ */
+const dot = (tone: Tone) => `${INLINE_MARK} mx-0.5 size-1.5 rounded-full ring-2 ring-page ${DOT_TONES[tone]}`
+
+/** The dot beside words that say the state, drawn only. */
+export function ToneDot({ tone }: { tone: Tone }) {
+  return <span aria-hidden="true" className={dot(tone)} />
+}
+
+/**
+ * The contract's Status, as Laper shows a standing: the words in grey beside a dot in the
+ * tone's colour, the colour kept for the mark (tokens.css, Status). Alone, the dot is an image
+ * named by `aria-label`, and that name shows in a tooltip.
+ */
+export function Status(props: StatusProps) {
+  const { tone, icon, className = '', children, ...rest } = props
+  if (children === undefined) {
+    return (
+      <Tooltip content={rest['aria-label']}>
+        <span {...rest} role="img" className={`${dot(tone)} ${className}`} />
+      </Tooltip>
+    )
+  }
+  return (
+    <span {...rest} className={`inline-flex items-center gap-1.5 text-caption text-ink-2 ${className}`}>
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className={`flex size-3 shrink-0 items-center justify-center [&>svg]:size-full ${ICON_TONES[tone]}`}
+        >
+          {icon}
+        </span>
+      ) : (
+        <ToneDot tone={tone} />
+      )}
+      {children}
+    </span>
+  )
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-empty"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/empty.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { EmptyProps as ContractProps } from '../contract/empty'\n\n// What stands where there is no content, drawn by styles/wren/components/empty.css: a mark, a\n// title over a line under it, and the way forward, in a centred column. The mark is the icon\n// given, in a 48px outlined box, or else wren's own picture of an empty card.\n\nconst SIZES = {\n  md: 'wren-empty-md',\n  lg: 'wren-empty-lg',\n}\n\nexport interface EmptyProps extends ContractProps {\n  /**\n   * wren's own: `md` (unless given) in the place of a table's, a list's or a panel's content;\n   * `lg` for a whole pane, roomier, its icon bare and larger.\n   */\n  size?: keyof typeof SIZES\n}\n\n/** The contract's Empty. */\nexport function Empty(props: EmptyProps) {\n  const { title, description, icon, size = 'md', className, children } = props\n  return (\n    <div className={clsx('wren-empty', SIZES[size], className)}>\n      {icon ? (\n        <span aria-hidden=\"true\" className=\"wren-empty-icon\">\n          {icon}\n        </span>\n      ) : (\n        <EmptyPicture />\n      )}\n      <div className=\"wren-empty-text\">\n        <p className=\"wren-empty-title\">{title}</p>\n        {description && <p className=\"wren-empty-description\">{description}</p>}\n      </div>\n      {children && <div className=\"wren-empty-action\">{children}</div>}\n    </div>\n  )\n}\n\n/** An empty card with three placeholder bars, standing on its shadow. Drawn only: the title says what is missing. */\nfunction EmptyPicture() {\n  return (\n    <svg aria-hidden=\"true\" className=\"wren-empty-picture\" width=\"64\" height=\"41\" viewBox=\"0 0 64 41\">\n      <ellipse className=\"wren-empty-picture-shadow\" cx=\"32\" cy=\"35\" rx=\"26\" ry=\"5\" />\n      <rect className=\"wren-empty-picture-card\" x=\"14\" y=\"2.5\" width=\"36\" height=\"30\" rx=\"4\" />\n      <rect className=\"wren-empty-picture-bar\" x=\"21\" y=\"10\" width=\"22\" height=\"3\" rx=\"1.5\" />\n      <rect className=\"wren-empty-picture-bar\" x=\"21\" y=\"16\" width=\"22\" height=\"3\" rx=\"1.5\" />\n      <rect className=\"wren-empty-picture-bar\" x=\"21\" y=\"22\" width=\"13\" height=\"3\" rx=\"1.5\" />\n    </svg>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/empty.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

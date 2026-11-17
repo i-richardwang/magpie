@@ -46,13 +46,8 @@
     var(--toast-offset-y) -
     (var(--toast-index) * var(--wren-toast-gap))
   );
-  /*
-   * How it went, as the colour of its mark. wren's tokens have no success colour yet: this
-   * one is a green on a light page and a yellow-green on a dark one, to stand out on black. A
-   * mark is not read, so 3:1 against the surface is its bar: 3.4:1 and 13:1.
-   */
-  --wren-toast-success: light-dark(#379d4a, #c4f042);
-  --wren-toast-mark: var(--wren-toast-success);
+  /* How it went, as the colour of its mark. */
+  --wren-toast-mark: var(--color-success);
 
   cursor: default;
   user-select: none;

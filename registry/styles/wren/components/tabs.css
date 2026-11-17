@@ -1,0 +1,98 @@
+/*
+ * Tabs (ui/wren/tabs.tsx): the tabs, their row, the bar under the selected one, a tab, then a
+ * panel. The bar is placed by the `--active-tab-*` variables Base UI writes on its indicator,
+ * and slides between places on a transition, which ends at once for a reader who prefers less
+ * motion (base.css).
+ */
+
+.wren-tabs {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* The tabs side by side over a hairline the bar is laid on. */
+.wren-tabs-list {
+  /* How long the bar takes to slide. */
+  --wren-tabs-slide: 240ms;
+
+  position: relative;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 16px;
+  align-items: center;
+  box-shadow: inset 0 -1px 0 var(--color-line-soft);
+}
+
+.wren-tabs-indicator {
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+  inset-block-end: 0;
+  inset-inline-start: var(--active-tab-left);
+  width: var(--active-tab-width);
+  height: 2px;
+  background: var(--color-brand);
+  transition-timing-function: var(--ease-out);
+  transition-duration: var(--wren-tabs-slide);
+  transition-property: inset-inline-start, width;
+
+  &:dir(rtl) {
+    inset-inline-start: var(--active-tab-right);
+  }
+}
+
+.wren-tabs-tab {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  /* Over the bar. */
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-block: 8px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  outline: none;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not([data-active], [data-disabled]) {
+    color: var(--color-ink);
+  }
+
+  &:active:not([data-disabled]) {
+    transform: scale(0.98);
+  }
+
+  &[data-active] {
+    color: var(--color-brand);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-3);
+  }
+}
+
+/* A panel takes focus as the next stop after the tabs, so it shows the ring when it has it. */
+.wren-tabs-panel {
+  outline: none;
+
+  @apply focus-ring;
+}

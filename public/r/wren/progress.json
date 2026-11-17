@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-progress"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/progress.tsx",
+      "content": "import { Progress as BaseProgress } from '@base-ui/react/progress'\nimport { clsx } from 'clsx'\n\nimport type { ProgressProps, ProgressSize } from '../contract/progress'\n\n// How far a task has got, drawn by styles/wren/components/progress.css: a round bar in the\n// brand colour on the faint fill, easing to each new width. It draws the ratio only; the count\n// is written beside it by the caller.\n\nconst SIZES: Record<ProgressSize, string> = {\n  sm: 'wren-progress-sm',\n  md: 'wren-progress-md',\n}\n\nexport function Progress(props: ProgressProps) {\n  const { size = 'md', className, ...rest } = props\n  return (\n    <BaseProgress.Root {...rest} className={clsx('wren-progress', SIZES[size], className)}>\n      <BaseProgress.Track className=\"wren-progress-track\">\n        <BaseProgress.Indicator className=\"wren-progress-indicator\" />\n      </BaseProgress.Track>\n    </BaseProgress.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/progress.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

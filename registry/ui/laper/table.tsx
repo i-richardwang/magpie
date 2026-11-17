@@ -1,5 +1,6 @@
 import { Children, createContext, isValidElement, use, useState } from 'react'
 
+import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
 import { staggered } from './motion'
 import type { PageSize } from './pagination'
 import { PAGE_SIZES, Pagination } from './pagination'
@@ -13,11 +14,12 @@ import { useSteadyHeight } from './steady-height'
 // (py-3, 10px medium grey) over a line; the rows 12px and as tall as a RowList's (py-4), a line
 // between each two; and where the tray is narrower than the table, it scrolls sideways inside
 // the card, so the card and the tray keep their round corners at every width. A row is read
-// across its first line, so every cell sits at the top. Figures align right; a column of
-// names says text-left. Each column sets its own inset, as which columns show changes with the
-// width: the first starts and the last shown ends as far in as the section's header (6), and
-// the others keep Laper's gap of 4 from the one before; a rank column, a narrow figure read
-// with the name after it, keeps 3 on its own right instead.
+// across its first line, so every cell sits at the top. A column of figures (`numeric`) aligns
+// right, any other left. Left to itself, the first column starts and the last ends as far in
+// as the section's header (6), and the others keep Laper's gap of 4 from the one before. A
+// column sets its own inset where that is not so: as which columns show changes with the
+// width, the last one shown ends at 6, and a rank column, a narrow figure read with the name
+// after it, keeps 3 on its own right.
 //
 // Widths: the column naming each row sets none and takes what the others leave, and every
 // other column sets one a step wider than what it holds, so the figures stand apart instead
@@ -39,19 +41,12 @@ import { useSteadyHeight } from './steady-height'
 const RowPlace = createContext(0)
 
 /**
- * The table in its card; `head` is its TableHead cells and its children its TableRows, each
- * with a key. With no rows it is a card saying `empty`, without the column names, as there is
- * nothing under them.
+ * The contract's Table, in its card. With no rows it is a card saying `empty`. Given a `foot`,
+ * the paging of a list read a page at a time, it shows every row it is given over it, in
+ * place of its own paging.
  */
-export function Table(props: {
-  head: React.ReactNode
-  empty: React.ReactNode
-  /** What stands under the rows of a list read a page at a time, in place of the table's own paging. */
-  foot?: React.ReactNode
-  className?: string
-  children: React.ReactNode
-}) {
-  const { head, empty, foot, className = '', children } = props
+export function Table(props: TableProps) {
+  const { head, empty, foot, className = '', children, ...name } = props
   const rows = Children.toArray(children)
   const [pageSize, setPageSize] = useState<PageSize>(PAGE_SIZES[0])
   const [paged, setPaged] = useState({ page: 1, of: rows.length })
@@ -70,9 +65,9 @@ export function Table(props: {
         // The card clips what scrolls in it to its own corners.
         <div className={`${CARD} overflow-hidden`}>
           <ScrollArea axis="x">
-            <table className={`w-full whitespace-nowrap ${className}`}>
+            <table {...name} className={`w-full whitespace-nowrap ${className}`}>
               <thead>
-                <tr className="border-b border-line text-right">{head}</tr>
+                <tr className="border-b border-line">{head}</tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {shown.map((row, place) => (
@@ -104,19 +99,13 @@ export function Table(props: {
 }
 
 /**
- * A table while its rows load: its column names in place over `rows` rows, at most a screen's
+ * The contract's TableSkeleton: its column names in place over `rows` rows, at most a screen's
  * worth (a page of the smallest size, 10): all a Table that pages itself shows, and all that is
- * seen of a longer page a list read a page at a time brings. Each holds the cells in `children`
- * (TableCells of Skeletons), the whole hidden from assistive technology. Where `rows` is how many
- * are known to come and may be none, it is then the card saying `empty`, as a Table with none is.
+ * seen of a longer page a list read a page at a time brings. `empty` is Laper's own: where
+ * `rows` is how many are known to come and may be none, it is then the card saying `empty`, as
+ * a Table with none is.
  */
-export function TableSkeleton(props: {
-  head: React.ReactNode
-  rows: number
-  empty?: React.ReactNode
-  className?: string
-  children: React.ReactNode
-}) {
+export function TableSkeleton(props: TableSkeletonProps & { empty?: React.ReactNode }) {
   const { head, rows, empty, className, children } = props
   return (
     <div aria-hidden="true">
@@ -131,31 +120,33 @@ export function TableSkeleton(props: {
 }
 
 /** A row, as a Row is, rising a beat after the one shown before it. A control may stretch its hit area over the whole row. */
-export function TableRow({ children }: { children: React.ReactNode }) {
+export function TableRow({ children }: TableRowProps) {
   return (
-    <tr style={staggered(use(RowPlace))} className={`${DATA_ROW} relative text-right`}>
+    <tr style={staggered(use(RowPlace))} className={`${DATA_ROW} relative`}>
       {children}
     </tr>
   )
 }
 
 /** A column's name, in the card's first row: Laper's 10px medium grey, py-3. */
-export function TableHead({ className = '', children }: { className?: string; children?: React.ReactNode }) {
-  return <th className={`py-3 align-middle text-micro font-medium text-ink-2 ${className}`}>{children}</th>
+export function TableHead({ numeric = false, className = '', children }: TableHeadProps) {
+  return (
+    <th
+      scope="col"
+      className={`table-cell-inset py-3 align-middle text-micro font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
+    >
+      {children}
+    </th>
+  )
 }
 
 /** A cell of a row, its digits in columns. */
-export function TableCell({
-  className = '',
-  colSpan,
-  children,
-}: {
-  className?: string
-  colSpan?: number
-  children?: React.ReactNode
-}) {
+export function TableCell({ numeric = false, className = '', colSpan, children }: TableCellProps) {
   return (
-    <td colSpan={colSpan} className={`py-4 align-top text-caption tabular-nums ${className}`}>
+    <td
+      colSpan={colSpan}
+      className={`table-cell-inset py-4 align-top text-caption tabular-nums ${numeric ? 'text-right' : 'text-left'} ${className}`}
+    >
       {children}
     </td>
   )

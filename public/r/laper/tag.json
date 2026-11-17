@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tag",
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-tag",
+    "@magpie/indicator",
+    "@magpie/status"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/tag.tsx",
+      "content": "import type { TagProps } from '../contract/tag'\nimport { KEYCAP } from './indicator'\nimport { ToneDot } from './status'\n\n/**\n * The contract's Tag, as Laper's keycap (t3): a quiet word set beside a title or a name. It\n * stands out of the line it sits on rather than heightening it, so a row with one is as tall\n * as the rows without. Its words stay grey in every tone, as Laper says a standing; a tone\n * other than `neutral` puts its dot before them.\n */\nexport function Tag(props: TagProps) {\n  const { tone = 'neutral', icon, className = '', children, ...rest } = props\n  return (\n    <span {...rest} className={`${KEYCAP} -my-1 gap-1 ${className}`}>\n      {tone !== 'neutral' && <ToneDot tone={tone} />}\n      {icon && (\n        <span aria-hidden=\"true\" className=\"flex size-3 shrink-0 items-center justify-center [&>svg]:size-full\">\n          {icon}\n        </span>\n      )}\n      {children}\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/tag.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

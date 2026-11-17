@@ -48,9 +48,13 @@ export interface Labels {
   lastPage: string
   /** The field the page's number is typed in. */
   pageNumber: string
+  /** What the button to one page is called, given its number. */
+  page: (page: number) => string
   /** Beside the choice of how many rows a page holds, and what that choice is called. */
   perPage: string
   pageSize: string
+  /** One size in that choice, where nothing beside it says what the number counts. */
+  pageSizeOption: (size: number) => string
   /** Which rows are shown out of how many. */
   rowsShown: (from: number, to: number, total: number) => string
   /** What a card says in place of what it could not read, and the button that reads it again. */
@@ -92,8 +96,10 @@ export const ENGLISH: Labels = {
   nextPage: 'Next page',
   lastPage: 'Last page',
   pageNumber: 'Page',
+  page: (page) => `Page ${count(page)}`,
   perPage: 'Per page',
   pageSize: 'Rows per page',
+  pageSizeOption: (size) => `${count(size)} / page`,
   rowsShown: (from, to, total) => `${count(from)}-${count(to)} of ${count(total)}`,
   readFailed: "Couldn't load",
   retry: 'Try again',

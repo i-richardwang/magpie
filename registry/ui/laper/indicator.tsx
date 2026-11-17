@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
 
 // Marks that stand for something beside the words they go with: a swatch for a colour the
-// data is drawn in, a dot for a state, a keycap for a mode or a rank, and the keys to press.
+// data is drawn in, a keycap for a rank, and the keys to press. A state's dot is a Status's
+// (status.tsx), and a keycap with a word in it is a Tag (tag.tsx).
 
 /** Centred on its line, in a flex row or in running text. */
-const INLINE_MARK = 'inline-block shrink-0 self-center align-middle'
+export const INLINE_MARK = 'inline-block shrink-0 self-center align-middle'
 
 const SWATCH_SIZES = {
   /** Beside a name or a figure: in a legend, a table, a readout. */
@@ -30,40 +31,9 @@ export function Swatch(props: { color?: string; shade?: number | 'hatch'; size?:
   )
 }
 
-/** The colour of each state: Laper's presence colours (tech-green, warning, destructive). */
-const DOT_TONES = {
-  ok: 'bg-data',
-  warn: 'bg-warn',
-  danger: 'bg-danger',
-}
-
-export type DotTone = keyof typeof DOT_TONES
-
-/**
- * A state, as a round dot in its colour standing for it on its own. Like Laper's presence dot,
- * it is cut out of what it sits on by a ring of the page's colour.
- */
-export function Dot({ tone }: { tone: DotTone }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`${INLINE_MARK} mx-0.5 size-1.5 rounded-full ring-2 ring-page ${DOT_TONES[tone]}`}
-    />
-  )
-}
-
 /** Laper's keycap (t3): 24px tall, at least 48 wide, its word in small bold grey. */
-const KEYCAP =
+export const KEYCAP =
   'keycap inline-flex h-6 min-w-12 items-center justify-center rounded-lg px-2 text-micro font-semibold whitespace-nowrap text-ink-2 select-none'
-
-/**
- * A quiet word set beside a title or a name, for a mode the whole page is in (a dry run) or
- * what sets a row apart (already set): Laper's keycap (t3). It stands out of the line it sits
- * on rather than heightening it, so a row with one is as tall as the rows without.
- */
-export function Tag({ children }: { children: React.ReactNode }) {
-  return <span className={`${KEYCAP} -my-1`}>{children}</span>
-}
 
 /**
  * A place in an order, as Laper's leaderboard ranks are: a small keycap with the number,

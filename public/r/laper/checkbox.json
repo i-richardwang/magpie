@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-checkbox",
+    "@magpie/icons"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/checkbox.tsx",
+      "content": "import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'\nimport { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'\nimport { useId } from 'react'\n\nimport type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'\nimport { CheckIcon, Icon } from './icons'\n\n/**\n * A box to tick, drawn in the language of Laper's switch, which Laper's app has no checkbox\n * beside: a bright well with a hairline edge, filled brand green and edged a shade darker when\n * ticked, a tick on it (or a dash while it is mixed) in the ink laid on the brand. With words\n * beside it, a label holds the two, so a press on either ticks the box, and the words name it\n * outright, even inside a field or a group whose own label names the whole.\n */\nexport function Checkbox(props: CheckboxProps) {\n  const { children, ...rest } = props\n  const textId = useId()\n  const labelled = children !== undefined && children !== null && children !== false\n  const box = (\n    <BaseCheckbox.Root\n      aria-labelledby={labelled ? textId : undefined}\n      {...rest}\n      className=\"relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-input text-brand-ink ring ring-line transition-colors duration-(--duration-fast) ease-out data-checked:bg-brand data-checked:ring-brand-edge data-disabled:cursor-not-allowed data-disabled:opacity-50 data-indeterminate:bg-brand data-indeterminate:ring-brand-edge data-invalid:not-data-checked:not-data-indeterminate:ring-danger\"\n    >\n      <BaseCheckbox.Indicator\n        className=\"flex\"\n        render={(indicator, { indeterminate }) => (\n          <span {...indicator}>\n            {indeterminate ? (\n              <Icon className=\"size-3.5\">\n                <path d=\"M6 12h12\" />\n              </Icon>\n            ) : (\n              <CheckIcon className=\"size-3.5\" />\n            )}\n          </span>\n        )}\n      />\n    </BaseCheckbox.Root>\n  )\n  if (!labelled) return box\n  return (\n    // biome-ignore lint/a11y/noLabelWithoutControl: the box inside is the control, named by the words through aria-labelledby\n    <label className=\"inline-flex cursor-pointer items-center gap-2 text-caption text-ink select-none has-data-disabled:cursor-not-allowed has-data-disabled:text-ink-3\">\n      {box}\n      <span id={textId}>{children}</span>\n    </label>\n  )\n}\n\n/** Holds which boxes inside are ticked; how they are laid out is the caller's. */\nexport function CheckboxGroup(props: CheckboxGroupProps) {\n  return <BaseCheckboxGroup {...props} />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/checkbox.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

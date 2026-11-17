@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toolbar",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-toolbar",
+    "@magpie/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/toolbar.tsx",
+      "content": "import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'\nimport { clsx } from 'clsx'\n\nimport type { ToolbarButtonProps, ToolbarProps } from '../contract/toolbar'\nimport { Tooltip } from './tooltip'\n\n// A few controls kept together, drawn by styles/wren/components/toolbar.css: a row on an\n// outlined surface with a raised edge, floating where the caller puts it (over an image, over\n// a list). Its tooltips are grouped by UiProvider, so passing from one button to the next\n// shows the next name at once.\n\nexport function Toolbar(props: ToolbarProps) {\n  const { className, ...rest } = props\n  return <BaseToolbar.Root {...rest} className={clsx('wren-toolbar', className)} />\n}\n\n/**\n * A borderless square of 36px with a 20px icon, its name in a tooltip above it. The tooltip's\n * trigger is drawn as the toolbar's button, as Base UI asks of a tooltip in a toolbar.\n */\nexport function ToolbarButton(props: ToolbarButtonProps) {\n  const { label, icon, ...rest } = props\n  return (\n    <Tooltip content={label}>\n      <BaseToolbar.Button {...rest} aria-label={label} className=\"wren-toolbar-button\">\n        {icon}\n      </BaseToolbar.Button>\n    </Tooltip>\n  )\n}\n\n/** A line between groups of its controls, Base UI's Separator, said by a screen reader as one. */\nexport function ToolbarSeparator(props: Omit<BaseToolbar.Separator.Props, 'className' | 'style' | 'render'>) {\n  return <BaseToolbar.Separator {...props} className=\"wren-toolbar-separator\" />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/toolbar.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

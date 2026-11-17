@@ -1,0 +1,75 @@
+/*
+ * Tag (ui/wren/tag.tsx): a short word in small grey type on a faint fill, 3px corners. In a
+ * tone, its words are in the tone's colour on an opaque tint of it over the page, so what it
+ * reads against is the same wherever it sits.
+ */
+
+.wren-tag {
+  --wren-tag-tone: var(--color-ink-2);
+
+  user-select: none;
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: fit-content;
+  border-radius: 3px;
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  color: var(--wren-tag-tone);
+  white-space: nowrap;
+}
+
+.wren-tag-sm {
+  height: 20px;
+  padding-inline: 4px;
+}
+
+.wren-tag-md {
+  height: 22px;
+  padding-inline: 8px;
+}
+
+.wren-tag-filled {
+  background: var(--color-fill-tertiary);
+}
+
+.wren-tag-outlined {
+  border: 1px solid var(--color-line-soft);
+  background: var(--color-page);
+}
+
+/* A tone's tint is 8% of its colour over the page. */
+.wren-tag-info,
+.wren-tag-success,
+.wren-tag-warning,
+.wren-tag-danger {
+  background: color-mix(in srgb, var(--wren-tag-tone) 8%, var(--color-page));
+}
+
+.wren-tag-info {
+  --wren-tag-tone: var(--color-info);
+}
+
+.wren-tag-success {
+  --wren-tag-tone: var(--color-success-ink);
+}
+
+.wren-tag-warning {
+  --wren-tag-tone: var(--color-warning-ink);
+}
+
+.wren-tag-danger {
+  --wren-tag-tone: var(--color-danger);
+}
+
+.wren-tag-icon {
+  display: inline-flex;
+  flex: none;
+
+  > svg {
+    width: 12px;
+    height: 12px;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-status",
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/contract-tone"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/status.ts",
+      "content": "import type { Tone } from './tone'\n\n// How something stands, in every style: a mark in the tone's colour, either with the words\n// that say the state (\"Running\", \"Offline\") or alone, set right after a name in a dense row.\n// The words, or a name for a mark that stands alone, carry the state; the colour only repeats\n// it. A Status that changes while it is on the page is not announced: where a change must be\n// heard, the caller says it in a live region (a toast, or an Alert with a role).\n\ninterface StatusBase extends Omit<React.ComponentProps<'span'>, 'className' | 'style' | 'children' | 'aria-label'> {\n  /** How it stands, which picks the mark's colour. */\n  tone: Tone\n  /** Where it sits in a layout (a margin), never how it looks. */\n  className?: string\n}\n\n/** The mark and the words that say the state, which are what is read; the mark is drawn only. */\ninterface StatusWithWords extends StatusBase {\n  /** The state, in a word or two. */\n  children: React.ReactNode\n  'aria-label'?: undefined\n  /** A mark in the dot's place, which the status sizes and colours: a spinning ring for work under way. */\n  icon?: React.ReactNode\n}\n\n/**\n * The mark alone: an image named by `aria-label`, which says the state as the words would.\n * Every style also shows that name beside the mark while the pointer rests on it, so a\n * sighted reader is not left with colour alone.\n */\ninterface StatusMarkOnly extends StatusBase {\n  children?: undefined\n  /** The state, as the words would say it: \"Offline\". */\n  'aria-label': string\n  icon?: undefined\n}\n\nexport type StatusProps = StatusWithWords | StatusMarkOnly\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/status.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -61,6 +61,28 @@ Every app changes where it installs from and where the files land:
   popover: `<Popover aria-label="Span" label={shown}>` becomes `<Popover aria-label="Span"
   align="end" trigger={<PopoverPill aria-label="Span" label={shown} />}>`.
 - `Select` also takes `placeholder`, a form's `name`, `className`, and `disabled` on an option.
+- `TableHead` and `TableCell` start at their column's near side unless given `numeric`, which
+  sets a column of figures at its far side in digits of one width: `numeric` goes on the head
+  and on every cell of such a column, and a `text-left` an app passed is removed. A column
+  that sets no inset is inset as the first, the last or one between is. `Table` takes
+  `aria-label` or `aria-labelledby`.
+- `Pagination` offers the choice of a page's size only where it is given `onPageSizeChange`,
+  and takes `pageSizes`, `aria-label` and `className`. `PAGE_SIZES` and `PageSize` are the
+  contract's, `./contract/pagination`, and still exported beside it. `Labels` gains `page` and
+  `pageSizeOption`; an app with its own labels adds them.
+- `ToolbarButton` takes its icon as `icon`, no longer as `children`. A `Toolbar` is one stop
+  for Tab, and the arrow keys move between its buttons.
+- `Tag` is in `tag`, no longer in `indicator`, and takes a `tone` and an `icon`. `Dot` is
+  `Status`, in `status`: `<Dot tone="ok" />` is `<Status tone="success">Sent</Status>`, or
+  `<Status tone="success" aria-label="Sent" />` for the mark alone. The tones are the
+  contract's: `ok` is `success`, `warn` is `warning`.
+- `Meter` draws its bar itself: `<Meter usedPct={82}><MeterBar /></Meter>` is
+  `<Meter value={82} />`, which also takes `min`, `max`, `size`, `floor`, and a `tone` that
+  overrules the one it reads from how full it is (`success`, `warning`, `danger`, no longer
+  `ok`, `warn`). `MeterBarSkeleton` is `MeterSkeleton`.
+- `Spinner` takes `size` as `sm`, `md` or `lg`, as well as in pixels, and is said to a screen
+  reader where it is given an `aria-label`. A `ScrollArea` that scrolls shows the focus ring
+  when the keyboard reaches it.
 - An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
   element it renders into.
 
@@ -71,15 +93,22 @@ What is new:
   written on it changes nothing.
 - The contract's first components, the same in every style: `Button`, `ButtonLink`, `Input`,
   `Field`, `Select`, `Switch`, `Segmented`, `Tooltip`, `Popover`, `Menu`, `Dialog`,
-  `ConfirmDialog`, `useToast`, `Avatar`, `Skeleton` and `UiProvider`.
+  `ConfirmDialog`, `useToast`, `Avatar`, `Skeleton`, `Checkbox`, `CheckboxGroup`, `RadioGroup`,
+  `Tabs`, `Table`, `Pagination`, `Toolbar`, `Tag`, `Status`, `Alert`, `Empty`, `Meter`,
+  `Progress`, `Spinner`, `ScrollArea` and `UiProvider`. What shows a state takes one set of
+  tones, `Tone`: `neutral`, `info`, `success`, `warning`, `danger`.
+- New in `laper`, drawn in its own manner: `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Tabs`,
+  `Alert`, `Empty` and `Progress`.
 - The `wren` style: its tokens and base rules, `Button` and `ButtonLink` (with a `dashed` look,
   `block` and `iconPosition` of its own), `Input` (in three sizes, with a `prefix` and a
   `suffix`), `Field` (in a row or stacked, with `Form` and `FormGroup` around it), `Switch` and
   `Segmented` (each with a small size), `Select` (clearable, in two sizes and two looks),
   `Tooltip`, `Popover` (which may open on hover), `Menu` (with groups, checkbox and radio items
   and submenus), `Dialog` and `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot
-  reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button) and
-  `UiProvider`. It brings `motion`, `clsx` and `lucide-react`.
+  reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
+  and `RadioGroup`, `Tabs`, `Table`, `Pagination`, `Toolbar` (with a separator), `Tag` (in two
+  sizes and two looks), `Status`, `Alert`, `Empty` (in two sizes), `Meter`, `Progress`,
+  `Spinner`, `ScrollArea` and `UiProvider`. It brings `motion`, `clsx` and `lucide-react`.
 
 ## 0.3.0 — 2026-11-15
 

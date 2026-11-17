@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-table"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/table.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { Children } from 'react'\n\nimport type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'\n\n// The contract's table, drawn by styles/wren/components/table.css: an outlined card holding the\n// table, the column names on a faint band that runs to the card's edges, a hairline between\n// two rows, the first and last columns inset 16px, and the row under the pointer lit. Wider\n// than its card, it scrolls sideways inside it, so the card keeps its corners.\n\n/** How many placeholder rows fill a screen: a skeleton holds no more, however many are coming. */\nconst SCREEN_OF_ROWS = 10\n\n/** The contract's Table. With no rows it is a dashed place saying `empty`, in the card's stead. */\nexport function Table(props: TableProps) {\n  const { head, empty, foot, className, children, ...name } = props\n  if (Children.toArray(children).length === 0) {\n    return <div className=\"wren-table-empty\">{empty}</div>\n  }\n  return (\n    <div className=\"wren-table\">\n      <div className=\"wren-table-scroll\">\n        <table {...name} className={clsx('wren-table-grid', className)}>\n          <thead>\n            <tr>{head}</tr>\n          </thead>\n          <tbody>{children}</tbody>\n        </table>\n      </div>\n      {foot != null && <div className=\"wren-table-foot\">{foot}</div>}\n    </div>\n  )\n}\n\n/** The contract's TableSkeleton: the table's card and column names over `rows` rows of `children`, at most a screen's worth. */\nexport function TableSkeleton({ head, rows, className, children }: TableSkeletonProps) {\n  return (\n    <div aria-hidden=\"true\">\n      <Table head={head} empty={null} className={className}>\n        {Array.from({ length: Math.min(rows, SCREEN_OF_ROWS) }, (_, index) => (\n          // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's rows are places, not items; they never move\n          <TableRow key={index}>{children}</TableRow>\n        ))}\n      </Table>\n    </div>\n  )\n}\n\n/** The contract's TableRow. */\nexport function TableRow({ children }: TableRowProps) {\n  return <tr className=\"wren-table-row\">{children}</tr>\n}\n\n/** The contract's TableHead: the header's secondary ink, medium weight, on one line. */\nexport function TableHead({ numeric = false, className, children }: TableHeadProps) {\n  return (\n    <th scope=\"col\" className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}>\n      {children}\n    </th>\n  )\n}\n\n/** The contract's TableCell. */\nexport function TableCell({ numeric = false, className, colSpan, children }: TableCellProps) {\n  return (\n    <td colSpan={colSpan} className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}>\n      {children}\n    </td>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/table.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

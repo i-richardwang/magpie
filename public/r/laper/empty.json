@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty",
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-empty"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/empty.tsx",
+      "content": "import type { EmptyProps } from '../contract/empty'\n\n/**\n * The contract's Empty, drawn as Laper's cards say what they do not have (SectionEmpty): set\n * where the content would start, in the card's gutter, at a card's caption size. The title in\n * ink over a grey line, an icon above them in the faintest ink, and the way forward under them.\n */\nexport function Empty(props: EmptyProps) {\n  const { title, description, icon, className = '', children } = props\n  return (\n    <div className={`flex flex-col items-start gap-3 px-6 py-8 text-caption ${className}`}>\n      {icon && (\n        <span\n          aria-hidden=\"true\"\n          className=\"flex size-5 shrink-0 items-center justify-center text-ink-3 [&>svg]:size-full\"\n        >\n          {icon}\n        </span>\n      )}\n      <div className=\"flex flex-col gap-0.5\">\n        <p className=\"font-medium\">{title}</p>\n        {description && <p className=\"text-ink-2\">{description}</p>}\n      </div>\n      {children && <div className=\"flex flex-wrap items-center gap-2\">{children}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/empty.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
