@@ -1,17 +1,14 @@
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, cycled, wait } from '../demo'
 
 export const title = 'Drawer'
 export const group = 'Overlays'
 
-/** Stands in for a request to a server. */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
 const ITEMS = Array.from({ length: 24 }, (_, line) => ({
   line: line + 1,
-  name: ['Notebook', 'Pencil case', 'Desk lamp', 'Monitor stand'][line % 4],
+  name: cycled(['Notebook', 'Pencil case', 'Desk lamp', 'Monitor stand'], line),
   count: (line % 3) + 1,
 }))
 

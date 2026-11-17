@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Number field'

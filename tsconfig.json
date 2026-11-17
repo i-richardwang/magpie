@@ -1,5 +1,5 @@
 {
-  "include": ["registry/ui", "testing", "vitest.config.ts"],
+  "include": ["registry/ui", "testing", "styles.ts", "vitest.config.ts"],
   "compilerOptions": {
     "target": "ES2024",
     "jsx": "react-jsx",
@@ -12,6 +12,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "strict": true,
+    "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,

@@ -20,55 +20,12 @@
 }
 
 /*
- * A borderless square of 24px with a 14px icon, in ink-3 at rest, as every icon, and in ink-2
- * under the pointer. It gives under a press on a Button's spring (ui/wren/button.tsx). It
- * stays lit while the menu or popover it opened is open (Base UI marks it `data-pressed`).
+ * Its buttons are wren's bare icon square (`wren-button-glyph`, button.css), which stays lit
+ * while the menu or popover it opened is open (Base UI marks it `data-pressed`).
  */
-.wren-toolbar-button {
-  cursor: pointer;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-xs);
-  color: var(--color-ink-3);
-  background: transparent;
-  transition:
-    color var(--duration-base) var(--ease-soft),
-    background var(--duration-base) var(--ease-soft);
-
-  @apply focus-ring;
-
-  > svg {
-    pointer-events: none;
-    width: 14px;
-    height: 14px;
-  }
-
-  &:hover:not([data-disabled]) {
-    color: var(--color-ink-2);
-    background: var(--color-fill-secondary);
-  }
-
-  &:active:not([data-disabled]) {
-    color: var(--color-ink-2);
-  }
-
-  &[data-pressed] {
-    color: var(--color-ink-2);
-    background: var(--color-fill-secondary);
-  }
-
-  /* Disabled, it is faint and takes no press, though the arrow keys still reach it. */
-  &[data-disabled] {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
+.wren-toolbar-button[data-pressed] {
+  color: var(--color-ink-2);
+  background: var(--color-fill-secondary);
 }
 
 .wren-toolbar-separator {

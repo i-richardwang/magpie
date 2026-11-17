@@ -3,8 +3,8 @@ import { useState } from 'react'
 import type { PageSize } from '../../../registry/ui/contract/pagination'
 import { PAGE_SIZES, usePagedRows } from '../../../registry/ui/contract/pagination'
 import type { Tone } from '../../../registry/ui/contract/tone'
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, cycled } from '../demo'
 
 export const title = 'Table'
 export const group = 'Data'
@@ -19,22 +19,29 @@ interface Report {
   beta: boolean
 }
 
-const NAMES = ['Weekly numbers', 'Monthly review', 'Pipeline health', 'Churn by plan', 'Hiring funnel', 'Ad spend']
+const NAMES = [
+  'Weekly numbers',
+  'Monthly review',
+  'Pipeline health',
+  'Churn by plan',
+  'Hiring funnel',
+  'Ad spend',
+] as const
 const TEAMS = ['Design', 'Sales', 'Finance', 'Support', 'People']
-const OWNERS = ['Ada Lin', 'Sam Reyes', 'Kim Osei', 'Noor Haddad']
-const STATES: Report['state'][] = [
+const OWNERS = ['Ada Lin', 'Sam Reyes', 'Kim Osei', 'Noor Haddad'] as const
+const STATES = [
   { tone: 'success', words: 'Sent' },
   { tone: 'info', words: 'Scheduled' },
   { tone: 'neutral', words: 'Draft' },
   { tone: 'warning', words: 'Late' },
   { tone: 'danger', words: 'Failed' },
-]
+] as const satisfies ReadonlyArray<Report['state']>
 
 const REPORTS: Report[] = Array.from({ length: 87 }, (_, index) => ({
   id: index + 1,
-  name: `${NAMES[index % NAMES.length]} ${Math.floor(index / NAMES.length) + 1}`,
-  owner: OWNERS[index % OWNERS.length] ?? 'Ada Lin',
-  state: STATES[(index * 3) % STATES.length] ?? { tone: 'neutral', words: 'Draft' },
+  name: `${cycled(NAMES, index)} ${Math.floor(index / NAMES.length) + 1}`,
+  owner: cycled(OWNERS, index),
+  state: cycled(STATES, index * 3),
   readers: (index * 37) % 1200,
   sizeMb: ((index * 7.3) % 90) + 0.4,
   beta: index % 9 === 0,
@@ -115,12 +122,7 @@ function Paged({ ui }: { ui: Style }) {
         aria-label="Reports"
         head={<ReportsHead ui={ui} />}
         empty={<NoReports ui={ui} />}
-        foot={
-          <ui.Pagination
-            {...paged.pagination}
-            onPageSizeChange={(size) => setPageSize(PAGE_SIZES.find((each) => each === size) ?? PAGE_SIZES[0])}
-          />
-        }
+        foot={<ui.Pagination {...paged.pagination} onPageSizeChange={setPageSize} />}
       >
         {paged.rows.map((report) => (
           <ReportRow key={report.id} ui={ui} report={report} />
@@ -134,17 +136,17 @@ function Paged({ ui }: { ui: Style }) {
   )
 }
 
-const LOADS = ['loading', 'empty', 'rows'] as const
+type Load = 'loading' | 'empty' | 'rows'
 
 function Loads({ ui }: { ui: Style }) {
-  const [load, setLoad] = useState<(typeof LOADS)[number]>('loading')
+  const [load, setLoad] = useState<Load>('loading')
   const rows = load === 'rows' ? REPORTS.slice(0, 4) : []
   return (
     <>
       <ui.Segmented
         aria-label="What the table has"
         value={load}
-        onValueChange={(chosen) => setLoad(LOADS.find((each) => each === chosen) ?? 'loading')}
+        onValueChange={setLoad}
         options={[
           { value: 'loading', label: 'Loading' },
           { value: 'empty', label: 'No rows' },
@@ -260,7 +262,7 @@ export default function TableDemo({ ui }: { ui: Style }) {
           {TEAMS.map((team, index) => (
             <ui.TableRow key={team}>
               <ui.TableCell>{team}</ui.TableCell>
-              <ui.TableCell>{OWNERS[index % OWNERS.length]}</ui.TableCell>
+              <ui.TableCell>{cycled(OWNERS, index)}</ui.TableCell>
               <ui.TableCell numeric>{(index + 2) * 3}</ui.TableCell>
               <ui.TableCell numeric>{((index + 1) * 1111).toLocaleString('en')}</ui.TableCell>
             </ui.TableRow>

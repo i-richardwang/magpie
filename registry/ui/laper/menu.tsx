@@ -7,11 +7,11 @@ import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
 
 // A list of actions opened from a trigger, as Laper's menus are, in its two kinds: the action
 // menus (DropdownMenu, yu / vu: the card "…" menus, the editor's project menu), 192px wide, an
-// action longer than that cut short, each icon before its action, rows on the 12px type's own line; and the account menu
-// (its user menu), 256px wide and 8px off its card, under a header naming who is signed in,
-// each icon at the row's end, rows on an 18px line (leading-normal), so 34px tall. Drawn by
-// the popup recipe (recipes/popup.css). Unlike Laper's, Escape and a chosen action return
-// focus to the trigger (D6), and the arrow keys move through the actions.
+// action longer than that cut short, each icon before its action, rows on the 12px type's own
+// line; and the account menu (its user menu), 256px wide and 8px off its card, under a header
+// naming who is signed in, each icon at the row's end, rows on an 18px line (leading-normal),
+// so 34px tall. Drawn by the popup recipe (recipes/popup.css). Unlike Laper's, Escape and a
+// chosen action return focus to the trigger (D6), and the arrow keys move through the actions.
 
 type MenuKind = 'actions' | 'account'
 

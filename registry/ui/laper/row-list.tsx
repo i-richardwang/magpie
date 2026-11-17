@@ -4,7 +4,7 @@ import { Children } from 'react'
 
 import type { ControlWidth } from './field'
 import { CONTROL_WIDTH } from './field'
-import { DATA_ROW, staggered } from './motion'
+import { staggered } from './motion'
 import { SectionEmpty } from './section'
 
 /**
@@ -52,15 +52,16 @@ export function RowListSkeleton(
 const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-6'
 
 /**
- * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, and
- * rising `index` beats after the first. With a `control`, `children` are its name.
+ * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, lit as
+ * a row of data is, and rising `index` beats after the first. With a `control`, `children` are
+ * its name.
  */
 export function Row(props: RowLayout & { index: number; children: React.ReactNode }) {
   const { index, className = '', control, width = 'input', children } = props
   return (
     <li
       style={staggered(index)}
-      className={`${DATA_ROW} relative px-6 py-4 text-caption ${control ? CONTROL_ROW : ''} ${className}`}
+      className={`rise row-light relative px-6 py-4 text-caption ${control ? CONTROL_ROW : ''} ${className}`}
     >
       {children}
       {control && <div className={`min-w-0 ${CONTROL_WIDTH[width].beside}`}>{control}</div>}

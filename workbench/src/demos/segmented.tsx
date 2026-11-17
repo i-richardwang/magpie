@@ -1,33 +1,21 @@
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, Icon } from '../demo'
 
 export const title = 'Segmented'
 export const group = 'Choices'
 
-const VIEWS = ['list', 'grid', 'chart'] as const
-const PERIODS = ['week', 'month', 'quarter', 'year'] as const
+type View = 'list' | 'grid' | 'chart'
+type Period = 'week' | 'month' | 'quarter' | 'year'
 
-const ListIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
-  </svg>
-)
-const GridIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
-  </svg>
-)
-const ChartIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-  </svg>
-)
+const ListIcon = () => <Icon d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
+const GridIcon = () => <Icon d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" strokeLinejoin="round" />
+const ChartIcon = () => <Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
 
 export default function SegmentedDemo({ ui }: { ui: Style }) {
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>('week')
-  const [view, setView] = useState<(typeof VIEWS)[number]>('list')
+  const [period, setPeriod] = useState<Period>('week')
+  const [view, setView] = useState<View>('list')
   const [scope, setScope] = useState('mine')
   const [team, setTeam] = useState('design')
   const [sort, setSort] = useState('recent')
@@ -37,7 +25,7 @@ export default function SegmentedDemo({ ui }: { ui: Style }) {
         <ui.Segmented
           aria-label="Period"
           value={period}
-          onValueChange={(chosen) => setPeriod(PERIODS.find((each) => each === chosen) ?? 'week')}
+          onValueChange={setPeriod}
           options={[
             { value: 'week', label: 'Week' },
             { value: 'month', label: 'Month' },
@@ -51,7 +39,7 @@ export default function SegmentedDemo({ ui }: { ui: Style }) {
         <ui.Segmented
           aria-label="View"
           value={view}
-          onValueChange={(chosen) => setView(VIEWS.find((each) => each === chosen) ?? 'list')}
+          onValueChange={setView}
           options={[
             { value: 'list', label: 'List', icon: <ListIcon /> },
             { value: 'grid', label: 'Grid', icon: <GridIcon /> },

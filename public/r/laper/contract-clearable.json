@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-clearable",
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/clearable.ts",
+      "content": "/**\n * What the trigger of a clearable choice (a Select's, a Combobox's) takes so the keyboard can\n * empty it, by Backspace or Delete, as the contract has it; nothing while there is nothing to\n * clear.\n */\nexport function clearKeys(canClear: boolean, clear: () => void) {\n  if (!canClear) return {}\n  return {\n    'aria-keyshortcuts': 'Backspace Delete',\n    onKeyDown(event: React.KeyboardEvent) {\n      if (event.key !== 'Backspace' && event.key !== 'Delete') return\n      event.preventDefault()\n      clear()\n    },\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/clearable.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

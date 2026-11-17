@@ -1,4 +1,4 @@
-import { DATA_ROW, staggered } from './motion'
+import { staggered } from './motion'
 
 /** The items of a side panel, as Laper's leaderboard: one under another, a faint line under each. */
 export function PaneList({ children }: { children: React.ReactNode }) {
@@ -18,7 +18,7 @@ export function PaneItem(props: {
   children?: React.ReactNode
 }) {
   return (
-    <li style={staggered(props.index)} className={`${DATA_ROW} page-body border-b border-line-soft py-4`}>
+    <li style={staggered(props.index)} className={`rise row-light page-body border-b border-line-soft py-4`}>
       <div className="flex min-w-0 items-baseline justify-between gap-3">
         <p className="truncate text-title leading-tight font-semibold">{props.title}</p>
         {props.description && <p className="min-w-0 truncate text-caption text-ink-2">{props.description}</p>}

@@ -1,8 +1,6 @@
 {
+  // The build reads the style table (styles.ts), whose components are written for the DOM.
   "extends": "../tsconfig.json",
   "include": ["."],
-  "compilerOptions": {
-    "lib": ["ES2024"],
-    "types": ["bun"]
-  }
+  "compilerOptions": { "types": ["bun"] }
 }

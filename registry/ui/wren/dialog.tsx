@@ -1,24 +1,18 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { clsx } from 'clsx'
-import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
-import type {
-  ConfirmDialogProps,
-  DialogBodyProps,
-  DialogFooterProps,
-  DialogProps,
-  DialogSize,
-} from '../contract/dialog'
+import type { ConfirmDialogProps, DialogProps, DialogSize } from '../contract/dialog'
 import { useLabels } from '../contract/labels'
+import { dismissibleParts, overlayParts } from '../contract/overlay'
 import { Button } from './button'
-import { useScrollEdges } from './scroll-edges'
+import { PanelBody, PanelFooter, PanelHeader } from './panel'
 
 // Dialogs, drawn by styles/wren/components/dialog.css: a panel on the raised surface, centred
 // over a veil of the page's own colour, that grows into place as it opens and shrinks a little
-// faster as it goes. Its header holds the title and a quiet close button, its body scrolls
-// between the header and the foot, and the foot sets the caller's buttons at its end.
+// faster as it goes. It holds a panel's header, body and foot (panel.tsx): the body scrolls
+// between the header and the foot, each ruled off by a hairline while the body scrolls under it.
 
 const SIZES: Record<DialogSize, string | undefined> = {
   md: undefined,
@@ -51,60 +45,24 @@ function useRefusal(refused: boolean) {
   }
 }
 
-/** The close button in the header's corner, which does nothing while the dialog is busy. */
-function CloseButton({ busy }: { busy: boolean }) {
-  const labels = useLabels()
-  return (
-    <BaseDialog.Close disabled={busy} aria-label={labels.close} className="wren-dialog-close">
-      <X size={16} aria-hidden="true" />
-    </BaseDialog.Close>
-  )
-}
-
 /**
  * A modal over the page. Escape, the close button and a press outside ask to close, unless it
  * is busy; a press outside, while busy or under `disablePointerDismissal`, shakes the panel.
  */
 export function Dialog(props: DialogProps) {
-  const {
-    title,
-    description,
-    size = 'md',
-    open,
-    onOpenChange,
-    onClosed,
-    busy = false,
-    disablePointerDismissal = false,
-    children,
-  } = props
-  const refusal = useRefusal(busy || disablePointerDismissal)
+  const { title, description, size = 'md', busy = false, children } = props
+  const { root, outside } = dismissibleParts(props)
+  const refusal = useRefusal(root.disablePointerDismissal)
   return (
-    <BaseDialog.Root
-      open={open}
-      disablePointerDismissal={busy || disablePointerDismissal}
-      onOpenChange={(next) => {
-        if (!busy) onOpenChange(next)
-      }}
-      onOpenChangeComplete={(next) => {
-        if (!next) onClosed?.()
-      }}
-    >
+    <BaseDialog.Root {...root}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="wren-dialog-backdrop" />
-        <BaseDialog.Viewport {...refusal.viewport} className="wren-dialog-viewport">
+        <BaseDialog.Viewport {...outside} {...refusal.viewport} className="wren-dialog-viewport">
           <BaseDialog.Popup
             className={clsx('wren-dialog', SIZES[size], refusal.className)}
             onAnimationEnd={refusal.onAnimationEnd}
           >
-            <div className="wren-dialog-header">
-              <div className="wren-dialog-heading">
-                <BaseDialog.Title className="wren-dialog-title">{title}</BaseDialog.Title>
-                {description && (
-                  <BaseDialog.Description className="wren-dialog-description">{description}</BaseDialog.Description>
-                )}
-              </div>
-              <CloseButton busy={busy} />
-            </div>
+            <PanelHeader parts={BaseDialog} title={title} description={description} busy={busy} />
             {children}
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
@@ -113,30 +71,11 @@ export function Dialog(props: DialogProps) {
   )
 }
 
-/**
- * What a dialog shows: it takes the height the panel has left, and scrolls inside it, reached
- * by the keyboard while it does. An end with more past it is marked, and the header or the
- * foot beside it is ruled off by a hairline.
- */
-export function DialogBody({ children }: DialogBodyProps) {
-  const { box, inner, edges, tabIndex } = useScrollEdges()
-  return (
-    <div
-      ref={box}
-      tabIndex={tabIndex}
-      data-overflow-top={edges.top || undefined}
-      data-overflow-bottom={edges.bottom || undefined}
-      className="wren-dialog-body"
-    >
-      <div ref={inner}>{children}</div>
-    </div>
-  )
-}
+/** What a dialog shows, a panel's body: it takes the height the panel has left, and scrolls inside it. */
+export const DialogBody = PanelBody
 
-/** The dialog's foot: the caller's buttons, at its end, a little apart. */
-export function DialogFooter({ children }: DialogFooterProps) {
-  return <div className="wren-dialog-footer">{children}</div>
-}
+/** The dialog's foot, a panel's: the caller's buttons, at its end. */
+export const DialogFooter = PanelFooter
 
 /**
  * A confirm, 420px wide: the question, what will happen, then Cancel and the action at the
@@ -146,55 +85,36 @@ export function DialogFooter({ children }: DialogFooterProps) {
  */
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const labels = useLabels()
-  const {
-    open,
-    onOpenChange,
-    onClosed,
-    busy = false,
-    title,
-    description,
-    confirmLabel,
-    onConfirm,
-    variant = 'primary',
-  } = props
+  const { busy = false, title, description, confirmLabel, onConfirm, variant = 'primary' } = props
+  const { root, outside } = overlayParts(props)
   const refusal = useRefusal(true)
   const cancel = useRef<HTMLButtonElement>(null)
   return (
-    <AlertDialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        if (!busy) onOpenChange(next)
-      }}
-      onOpenChangeComplete={(next) => {
-        if (!next) onClosed?.()
-      }}
-    >
+    <AlertDialog.Root {...root}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="wren-dialog-backdrop" />
-        <AlertDialog.Viewport {...refusal.viewport} className="wren-dialog-viewport">
+        <AlertDialog.Viewport {...outside} {...refusal.viewport} className="wren-dialog-viewport">
           <AlertDialog.Popup
             initialFocus={cancel}
             className={clsx('wren-dialog wren-dialog-confirm', refusal.className)}
             onAnimationEnd={refusal.onAnimationEnd}
           >
-            <div className="wren-dialog-header">
-              <div className="wren-dialog-heading">
-                <AlertDialog.Title className="wren-dialog-title">{title}</AlertDialog.Title>
-              </div>
+            <div className="wren-panel-header">
+              <AlertDialog.Title className="wren-panel-title">{title}</AlertDialog.Title>
             </div>
             {description && (
               <AlertDialog.Description className="wren-dialog-confirm-description">
                 {description}
               </AlertDialog.Description>
             )}
-            <div className="wren-dialog-footer">
+            <PanelFooter>
               <AlertDialog.Close ref={cancel} disabled={busy} render={<Button />}>
                 {labels.cancel}
               </AlertDialog.Close>
               <Button variant={variant} loading={busy} onClick={onConfirm}>
                 {confirmLabel}
               </Button>
-            </div>
+            </PanelFooter>
           </AlertDialog.Popup>
         </AlertDialog.Viewport>
       </AlertDialog.Portal>

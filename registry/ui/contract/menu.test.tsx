@@ -115,6 +115,22 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     expect(rename).not.toHaveBeenCalled()
   })
 
+  test('is modal while open: a press outside only closes it', async () => {
+    const user = userEvent.setup()
+    const rename = vi.fn()
+    renderMenu({ rename })
+    await press(user, 'More')
+    // While it is open Base UI lays a layer over the whole window, so a press outside lands on
+    // that, never on what is under it.
+    const [layer] = screen.getAllByRole('presentation', { hidden: true })
+    if (!layer) throw new Error('No layer over the page to press')
+    expect(layer.style.position, 'a layer over the whole window').toBe('fixed')
+    expect(layer.style.inset, 'a layer over the whole window').toBe('0px')
+    await user.click(layer)
+    await gone()
+    expect(rename).not.toHaveBeenCalled()
+  })
+
   test("opens from the style's own Button, which keeps its role, name and type", async () => {
     const user = userEvent.setup()
     const rename = vi.fn()

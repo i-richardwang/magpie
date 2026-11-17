@@ -55,11 +55,13 @@ const styles = (await files(FOLDERS[0]!.path))
   .filter((name) => name.endsWith(`/${LOCK_FILE}`))
   .map((name) => name.slice(0, -LOCK_FILE.length - 1))
 
-/** What every installed style wrote, together: styles of one release agree on what they share. */
-const LOCK: Record<string, string> = Object.assign(
-  {},
-  ...(await Promise.all(styles.map(async (style) => (await import(`./${style}/magpie-lock.ts`)).LOCK))),
+/** Each installed style's lock: the release it is of, and the SHA-256 of each file it wrote. */
+const locks: { VERSION: string; LOCK: Record<string, string> }[] = await Promise.all(
+  styles.map((style) => import(`./${style}/magpie-lock.ts`)),
 )
+
+/** What every installed style wrote, together: styles of one release agree on what they share. */
+const LOCK: Record<string, string> = Object.assign({}, ...locks.map((lock) => lock.LOCK))
 
 const installed = (await Promise.all(FOLDERS.map(hashes))).flat()
 
@@ -67,6 +69,11 @@ describe('what Magpie installed', () => {
   test('is found where it was installed', () => {
     expect(styles).not.toHaveLength(0)
     expect(installed).not.toHaveLength(0)
+  })
+
+  test('is of one release', () => {
+    const releases = [...new Set(locks.map((lock) => lock.VERSION))]
+    expect(releases, 'the styles installed are of different releases: install each from one tag').toHaveLength(1)
   })
 
   test.each(installed)('%s is as Magpie wrote it', (place, hash) => {

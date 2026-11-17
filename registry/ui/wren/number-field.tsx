@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 
 import { useLabels } from '../contract/labels'
 import type { NumberFieldProps as ContractProps } from '../contract/number-field'
-import { splitNumberFieldProps } from '../contract/number-field'
+import { useNumberFieldProps } from '../contract/number-field'
 import type { InputSize } from './input'
 import { inputShell } from './input'
 
@@ -19,17 +19,13 @@ export type NumberFieldProps = ContractProps & {
 }
 
 export function NumberField(props: NumberFieldProps) {
-  const { input, root } = splitNumberFieldProps(props)
+  const { input, root } = useNumberFieldProps(props)
   const { size = 'md', ...rest } = root
   const labels = useLabels()
   return (
     <BaseNumberField.Root {...rest}>
       <BaseNumberField.Group className={inputShell(size)}>
-        <BaseNumberField.Input
-          {...input}
-          aria-roledescription={labels.numberField}
-          className="wren-input-control wren-number-field-control"
-        />
+        <BaseNumberField.Input {...input} className="wren-input-control" />
         <span className="wren-number-field-steps">
           <BaseNumberField.Increment aria-label={labels.increase} className="wren-number-field-step">
             <ChevronUp aria-hidden="true" size={12} />

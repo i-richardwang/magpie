@@ -7,4 +7,7 @@
  * told by colour alone, since what goes with the colour (the words, or a name for a mark that
  * stands alone) says the same.
  */
-export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
+export type Tone = (typeof TONES)[number]
+
+/** Every tone, from nothing to report to what is wrong. */
+export const TONES = ['neutral', 'info', 'success', 'warning', 'danger'] as const

@@ -1,12 +1,12 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
 import { Check, Minus } from 'lucide-react'
-import { useId } from 'react'
 
 import type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'
+import { useLabelledByChildren } from '../contract/content'
 
 // A box to tick, drawn by styles/wren/components/checkbox.css: a small square edged in the
-// strongest fill, filled in the primary colour with a tick, or a dash while it is mixed. With
+// fainter line, filled in the primary colour with a tick, or a dash while it is mixed. With
 // words beside it, a label holds the two, so a press on either ticks the box, and the words
 // name it outright, even inside a field or a group whose own label names the whole.
 
@@ -14,10 +14,9 @@ const MARK = { size: 12, strokeWidth: 3, 'aria-hidden': true }
 
 export function Checkbox(props: CheckboxProps) {
   const { children, ...rest } = props
-  const textId = useId()
-  const labelled = children !== undefined && children !== null && children !== false
+  const { labelled, control, words } = useLabelledByChildren(children)
   const box = (
-    <BaseCheckbox.Root aria-labelledby={labelled ? textId : undefined} {...rest} className="wren-checkbox">
+    <BaseCheckbox.Root {...control} {...rest} className="wren-checkbox">
       <BaseCheckbox.Indicator
         className="wren-checkbox-indicator"
         render={(indicator, { indeterminate }) => (
@@ -29,9 +28,9 @@ export function Checkbox(props: CheckboxProps) {
   if (!labelled) return box
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the box inside is the control, named by the words through aria-labelledby
-    <label className="wren-checkbox-label">
+    <label className="wren-choice-label">
       {box}
-      <span id={textId} className="wren-checkbox-text">
+      <span {...words} className="wren-choice-text">
         {children}
       </span>
     </label>

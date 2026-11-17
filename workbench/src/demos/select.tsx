@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import type { SelectOption } from '../../../registry/ui/contract/select'
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Select'
@@ -39,8 +39,8 @@ const TIMEZONES: ReadonlyArray<SelectOption> = [
 export default function SelectDemo({ ui }: { ui: Style }) {
   const [team, setTeam] = useState<string | null>(null)
   const [filter, setFilter] = useState<string | null>(null)
-  const [owner, setOwner] = useState<string | null>('ada')
-  const [zone, setZone] = useState<string | null>('Europe/London')
+  const [owner, setOwner] = useState('ada')
+  const [zone, setZone] = useState('Europe/London')
   const [audience, setAudience] = useState<string | null>(null)
   return (
     <>
@@ -89,7 +89,7 @@ export default function SelectDemo({ ui }: { ui: Style }) {
             onValueChange={setOwner}
           />
         </ui.Field>
-        <p className="text-caption text-ink-2">Value: {owner ?? 'null'}</p>
+        <p className="text-caption text-ink-2">Value: {owner}</p>
       </Case>
       <Case title="Named by aria-label alone, holding its own choice">
         <ui.Select
@@ -129,7 +129,7 @@ export default function SelectDemo({ ui }: { ui: Style }) {
         <ui.Field label="Time zone">
           <ui.Select className="max-w-64" options={TIMEZONES} value={zone} onValueChange={setZone} />
         </ui.Field>
-        <p className="text-caption text-ink-2">Value: {zone ?? 'null'}</p>
+        <p className="text-caption text-ink-2">Value: {zone}</p>
       </Case>
       <Case title="Long labels in a narrow trigger">
         <ui.Select

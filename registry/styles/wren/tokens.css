@@ -35,9 +35,11 @@
   /*
    * The type scale, under the contract's names. micro and caption: small print, an axis's
    * ticks, a tag (12px; wren has no smaller step). body: running text (14px). title: a page's
-   * title (24px). heading: a section's, and headline: a sheet's (16px). figure: the numbers
-   * a reader comes for (24px). hero: the one number a page leads with (30px). And one of
-   * wren's own, control: what a control, a dense table and a page's facts are set in (13px).
+   * title (24px). heading: a section's (16px). headline: the title of a panel over the page, a
+   * Sheet's and a Drawer's (17px; a Dialog sets its own smaller, in body). figure: the numbers
+   * a reader comes for (24px). hero: the one number a page leads with (30px). And two of
+   * wren's own: control, what a control, a dense table and a page's facts are set in (13px),
+   * and subtitle, the heading a form's group and a pane's empty state stand under (18px).
    */
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.25rem;
@@ -51,11 +53,22 @@
   --text-title--line-height: 2rem;
   --text-heading: 1rem;
   --text-heading--line-height: 1.5rem;
-  --text-headline: 1rem;
-  --text-headline--line-height: 1.5rem;
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.4;
+  --text-subtitle: 1.125rem;
+  --text-subtitle--line-height: calc(22 / 14);
   --text-figure: 1.5rem;
   --text-figure--line-height: 2rem;
   --text-hero: 1.875rem;
+
+  /*
+   * The sizes of what a Skeleton stands in for, read by the component and by the Skeleton
+   * alike: a Button's height at each size, and an Avatar's side.
+   */
+  --size-button-sm: 24px;
+  --size-button-md: 32px;
+  --size-button-lg: 40px;
+  --size-avatar: 28px;
 
   /* Four radii; fully round is `rounded-full`. */
   --radius-xs: 0.25rem;
@@ -65,12 +78,15 @@
 
   /*
    * Motion's curves: `out` for a state changing, `soft` for a button's colour, `snap` for
-   * small things appearing (the focus ring closing in), `accelerate` for what floats leaving.
+   * small things appearing (the focus ring closing in), `accelerate` for what floats leaving,
+   * and `standard`, the browser's own `ease`, for a fill or a fade following a value (a bar's
+   * fill, a row's or a page button's ground under the pointer, a scrollbar, a toast's fade).
    */
   --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
   --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: ease;
   /* And how long a change inside a component takes: `fast` for what answers a press or the pointer, `base` for a control's states, `slow` for moving parts, `slower` for a link's colour. */
   --duration-fast: 120ms;
   --duration-base: 160ms;

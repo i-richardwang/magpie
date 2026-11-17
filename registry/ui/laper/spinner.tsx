@@ -1,7 +1,5 @@
-import { Progress } from '@base-ui/react/progress'
-
-import { useLabels } from '../contract/labels'
 import type { SpinnerProps as ContractProps, SpinnerSize } from '../contract/spinner'
+import { SpinnerRoot } from '../contract/spinner'
 
 /**
  * Laper's loader sizes for each place: beside a small label or in a line of text, the 14px and
@@ -19,41 +17,30 @@ export type SpinnerProps = Omit<ContractProps, 'size'> & { size?: SpinnerSize | 
  * the colour of what holds it. Named, it is a progress bar whose end is not known.
  */
 export function Spinner({ size = 'md', 'aria-label': label }: SpinnerProps) {
-  const labels = useLabels()
   const px = typeof size === 'number' ? size : SPINNER_SIZES[size]
   const stroke = Math.max(2, Math.round(px / 12))
   const r = (px - stroke) / 2
   const length = 2 * Math.PI * r
-  const arc = (
-    <svg
-      aria-hidden="true"
-      width={px}
-      height={px}
-      viewBox={`0 0 ${px} ${px}`}
-      className={`block shrink-0 animate-spin-arc ${size === 'lg' ? 'text-brand' : ''}`}
-    >
-      <circle
-        cx={px / 2}
-        cy={px / 2}
-        r={r}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={stroke}
-        strokeDasharray={`${length / 4} ${(3 * length) / 4}`}
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-  if (label === undefined) return arc
   return (
-    <Progress.Root
-      value={null}
-      aria-label={label}
-      getAriaValueText={() => labels.inProgress}
-      render={<span />}
-      className="inline-flex shrink-0"
-    >
-      {arc}
-    </Progress.Root>
+    <SpinnerRoot aria-label={label} className="inline-flex shrink-0">
+      <svg
+        aria-hidden="true"
+        width={px}
+        height={px}
+        viewBox={`0 0 ${px} ${px}`}
+        className={`block shrink-0 animate-spin-arc ${size === 'lg' ? 'text-brand' : ''}`}
+      >
+        <circle
+          cx={px / 2}
+          cy={px / 2}
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          strokeDasharray={`${length / 4} ${(3 * length) / 4}`}
+          strokeLinecap="round"
+        />
+      </svg>
+    </SpinnerRoot>
   )
 }

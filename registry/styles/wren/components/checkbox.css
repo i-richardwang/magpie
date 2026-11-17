@@ -1,6 +1,7 @@
 /*
- * Checkbox (ui/wren/checkbox.tsx): the box, then the mark inside it, then the label it shares
- * with its words. The box is edged in the fainter line, which the pointer turns to a control's.
+ * Checkbox (ui/wren/checkbox.tsx): the box, then the mark inside it. The box is edged in the
+ * fainter line, which the pointer turns to a control's, over the box or over the label it
+ * shares with its words (choice.css).
  */
 
 .wren-checkbox {
@@ -34,7 +35,7 @@
   }
 
   &:hover:not([data-disabled], [data-checked], [data-indeterminate]),
-  .wren-checkbox-label:hover > &:not([data-disabled], [data-checked], [data-indeterminate]) {
+  .wren-choice-label:hover > &:not([data-disabled], [data-checked], [data-indeterminate]) {
     border-color: var(--color-line);
   }
 
@@ -61,24 +62,4 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.wren-checkbox-label {
-  cursor: pointer;
-  user-select: none;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-
-  &:has([data-disabled]) {
-    cursor: not-allowed;
-  }
-}
-
-.wren-checkbox-text {
-  color: var(--color-ink);
-
-  .wren-checkbox-label:has([data-disabled]) > & {
-    color: var(--color-ink-3);
-  }
 }

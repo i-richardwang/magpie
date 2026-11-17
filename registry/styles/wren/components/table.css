@@ -1,8 +1,9 @@
 /*
  * Table (ui/wren/table.tsx): the table laid straight on what holds it, with no frame. The column
  * names sit on a faint band over a rule, and a rule runs under every row; cells are roomy, 12px
- * by 16px. A cell's text stays on one line; a table wider than what holds it scrolls sideways.
- * Under the rows, the foot sets a total or the controls that page the list at the end.
+ * by 16px. A cell's text stays on one line; a table wider than what holds it scrolls sideways,
+ * in a ScrollArea (scroll-area.css). Under the rows, the foot sets a total or the controls
+ * that page the list at the end.
  *
  * A cell paints `--wren-table-cell-bg`, so a row's light and the header's ground are one
  * property of the cell.
@@ -20,11 +21,6 @@
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
-  scrollbar-color: var(--color-ink-4) var(--color-divider);
-}
-
-.wren-table-scroll {
-  overflow-x: auto;
 }
 
 .wren-table-grid {
@@ -46,7 +42,6 @@
 }
 
 .wren-table-cell-numeric {
-  font-variant-numeric: tabular-nums;
   text-align: end;
 }
 
@@ -69,8 +64,7 @@
 
 .wren-table-grid > tbody > tr > .wren-table-cell {
   border-block-end: 1px solid var(--wren-table-rule);
-  font-variant-numeric: tabular-nums;
-  transition: background-color var(--duration-slow) ease;
+  transition: background-color var(--duration-slow) var(--ease-standard);
 }
 
 .wren-table-row:hover > .wren-table-cell {

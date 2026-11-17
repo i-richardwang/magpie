@@ -2,11 +2,11 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { createContext, use, useLayoutEffect, useRef, useState } from 'react'
 
-import type { ConfirmDialogProps, DialogBodyProps, DialogFooterProps, DialogProps } from '../contract/dialog'
+import type { ConfirmDialogProps, DialogProps } from '../contract/dialog'
 import { useLabels } from '../contract/labels'
+import { dismissibleParts, overlayParts } from '../contract/overlay'
 import { Button } from './button'
-import { CloseButton } from './close-button'
-import { ScrollArea } from './scroll-area'
+import { OVERLAY_DESCRIPTION, OVERLAY_TITLE, OverlayBody, OverlayFooter, OverlayHeader } from './overlay'
 
 /** Widths, as Laper's: 420 for a confirmation (its alert), 500 by default (its sg), 700 for figures and a chart (Credits History). */
 const DIALOG_WIDTH = { sm: 'max-w-105', md: 'max-w-125', lg: 'max-w-175' }
@@ -33,28 +33,19 @@ const CONFIRM_SCRIM =
   'fixed inset-0 z-(--layer-modal) bg-alert-scrim transition-opacity duration-(--duration-fast) ease-standard starting:opacity-0 data-ending-style:opacity-0'
 const CONFIRM_ENTER = 'starting:opacity-0'
 
-/** Keeps focus in the dialog when the scrim is pressed, rather than letting it fall to the page. */
-const keepFocus = (event: React.MouseEvent) => event.preventDefault()
-
-/** A dialog's title, as Laper's standalone dialogs title theirs: 20px, regular; and the line under it. */
-const DIALOG_TITLE = 'text-headline'
-const DIALOG_DESCRIPTION = 'mt-2 text-caption text-ink-2'
-
-/** Lets a DialogForm tell the dialog round it that it holds drafts. */
+/** Lets a DialogForm tell the dialog round it that it holds drafts, so a press on the scrim is refused. */
 const DialogDrafts = createContext<((has: boolean) => void) | null>(null)
 
 /**
  * A modal over the page, built as Laper's are: the title fixed at the top with a round close
- * button in the corner, a body that scrolls under it (DialogBody), and, for a form, a foot
- * that stays in view with the one action that saves it (DialogFormFooter, under the same
- * hairline); a form wraps the two in DialogForm.
+ * button in the corner, a body that scrolls under it (DialogBody), and a foot that stays in
+ * view under the same hairline.
  *
- * docs/laper.md, Dialogs: a dialog has a footer only when its fields are drafts. One
- * whose controls take effect as they change, or that only shows things, has none. A press
- * on the scrim closes a dialog without a form, as Laper's do; one holding a DialogForm stays
- * open, so its drafts are not lost (D11), as does one given `disablePointerDismissal`.
- * Irreversible actions never go in the footer: they are ConfirmButtons in a Section of their
- * own.
+ * docs/laper.md, Dialogs: fields that are drafts are a DialogForm, its body and its foot
+ * (DialogFormFooter) with the one Save. A dialog holding a DialogForm refuses a press on the
+ * scrim, so its drafts are not lost (D11): DialogForm asks for that as `disablePointerDismissal`
+ * would. Any other dialog closes on a press on the scrim, as Laper's do, and has no foot, or a
+ * DialogFooter of buttons that are not a save of drafts.
  *
  * Its owner holds `open`; Escape, the close button and a scrim press ask to close through
  * onOpenChange, which is not called while busy. onClosed follows once it has faded out, for
@@ -62,48 +53,19 @@ const DialogDrafts = createContext<((has: boolean) => void) | null>(null)
  * chart.
  */
 export function Dialog(props: DialogProps) {
-  const {
-    title,
-    description,
-    size = 'md',
-    open,
-    onOpenChange,
-    onClosed,
-    busy = false,
-    disablePointerDismissal = false,
-    children,
-  } = props
+  const { title, description, size = 'md', busy = false, disablePointerDismissal = false, children } = props
   const [drafts, setDrafts] = useState(false)
-  const keepsOpen = drafts || disablePointerDismissal
+  const { root, outside } = dismissibleParts({ ...props, disablePointerDismissal: disablePointerDismissal || drafts })
   return (
-    <BaseDialog.Root
-      open={open}
-      disablePointerDismissal={keepsOpen}
-      onOpenChange={(next) => {
-        if (!busy) onOpenChange(next)
-      }}
-      onOpenChangeComplete={(next) => {
-        if (!next) onClosed?.()
-      }}
-    >
+    <BaseDialog.Root {...root}>
       <BaseDialog.Portal>
         {/* Laper's wrapper shows the hand over the scrim where a press closes. */}
         <BaseDialog.Backdrop
-          className={`${DIALOG_SCRIM} ${keepsOpen ? '' : 'cursor-pointer'}`}
-          onMouseDown={keepFocus}
+          {...outside}
+          className={`${DIALOG_SCRIM} ${root.disablePointerDismissal ? '' : 'cursor-pointer'}`}
         />
         <BaseDialog.Popup className={dialogCard(size)}>
-          {/* Clear of the close button, which sits in the corner over it. */}
-          <header className="shrink-0 px-6 pt-6 pr-16">
-            <BaseDialog.Title className={DIALOG_TITLE}>{title}</BaseDialog.Title>
-            {description && (
-              <BaseDialog.Description className={DIALOG_DESCRIPTION}>{description}</BaseDialog.Description>
-            )}
-          </header>
-          <BaseDialog.Close
-            disabled={busy}
-            render={<CloseButton className="absolute top-4 right-4 z-(--layer-raised)" />}
-          />
+          <OverlayHeader parts={BaseDialog} title={title} description={description} busy={busy} />
           <DialogDrafts value={setDrafts}>{children}</DialogDrafts>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
@@ -111,37 +73,20 @@ export function Dialog(props: DialogProps) {
   )
 }
 
-/**
- * What a dialog holds, under its title: Sections, a tray each, scrolling when they outgrow the
- * window. It is a container, so what it holds outside a Section lays itself out by the
- * dialog's width (`@lg` …), as what is in a Section does by its card's.
- */
-export function DialogBody({ children }: DialogBodyProps) {
-  return (
-    <ScrollArea className="flex-1">
-      <div className="@container flex flex-col gap-4 p-6">{children}</div>
-    </ScrollArea>
-  )
-}
+/** What a dialog holds, under its title: the card's body (OverlayBody). */
+export const DialogBody = OverlayBody
 
 /**
- * A dialog's foot, its card's own (as the edit-mode sheet's, the same card): under a hairline,
- * kept in view under the body, 16px over its buttons and 24px under them and to each side,
- * the buttons at its end a little apart. A form's foot, the one Save at its start, is
- * DialogFormFooter.
+ * A dialog's foot: the caller's own Buttons, under the card's hairline (OverlayFooter). A press
+ * on the scrim still closes the dialog, so it is for a dialog whose fields are not drafts; a
+ * form's foot, the one Save at its start, is DialogFormFooter, in a DialogForm.
  */
-export function DialogFooter({ children }: DialogFooterProps) {
-  return (
-    <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-line px-6 pt-4 pb-6">
-      {children}
-    </div>
-  )
-}
+export const DialogFooter = OverlayFooter
 
 /**
  * A dialog's form: its body and its foot (DialogFormFooter), the foot kept in view while the
- * body scrolls. Its fields are drafts until saved, so the dialog it is in stays open on a
- * scrim press (D11).
+ * body scrolls. Its fields are drafts until saved, so while it is there the dialog it is in
+ * refuses a press on the scrim, as under `disablePointerDismissal` (D11).
  */
 export function DialogForm(props: {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
@@ -169,35 +114,18 @@ export function DialogForm(props: {
  */
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const labels = useLabels()
-  const {
-    open,
-    onOpenChange,
-    onClosed,
-    busy = false,
-    title,
-    description,
-    confirmLabel,
-    onConfirm,
-    variant = 'primary',
-  } = props
+  const { busy = false, title, description, confirmLabel, onConfirm, variant = 'primary' } = props
+  const { root, outside } = overlayParts(props)
   const cancel = useRef<HTMLButtonElement>(null)
   return (
-    <AlertDialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        if (!busy) onOpenChange(next)
-      }}
-      onOpenChangeComplete={(next) => {
-        if (!next) onClosed?.()
-      }}
-    >
+    <AlertDialog.Root {...root}>
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop forceRender className={CONFIRM_SCRIM} onMouseDown={keepFocus} />
+        <AlertDialog.Backdrop {...outside} forceRender className={CONFIRM_SCRIM} />
         <AlertDialog.Popup initialFocus={cancel} className={dialogCard('sm', CONFIRM_ENTER)}>
           <div className="px-6 pt-6">
-            <AlertDialog.Title className={DIALOG_TITLE}>{title}</AlertDialog.Title>
+            <AlertDialog.Title className={OVERLAY_TITLE}>{title}</AlertDialog.Title>
             {description && (
-              <AlertDialog.Description className={DIALOG_DESCRIPTION}>{description}</AlertDialog.Description>
+              <AlertDialog.Description className={OVERLAY_DESCRIPTION}>{description}</AlertDialog.Description>
             )}
           </div>
           <div className="flex items-center justify-end gap-3 p-6">

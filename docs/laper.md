@@ -91,7 +91,8 @@ Rules:
 
 - A search is drawn one way wherever it is (SearchField): the magnifying glass, the field, and
   at its end what the search is doing: a spinner while it searches, or the button that empties
-  it.
+  it. The one other is a combobox's card, Laper's selector card, whose search is a bare line at
+  its head with no glass, as Laper's is (D50).
 - What a search found last stays, faded, until the next results come (D33); while the first
   are on their way, skeleton rows stand where they will be. What the search matched is marked
   in each result.
@@ -108,13 +109,17 @@ Rules:
 
 ### Dialogs
 
-- A dialog has a footer only when its fields are drafts. The footer holds the one Save, and
-  nothing else saves the drafts. An action on what the dialog edits that is not a save of
-  them (a delete, a revoke, dropping a value set here for the default) is an irreversible
-  action, below, never a second button beside the fields.
-- A dialog whose controls take effect as they change, or that only shows things, has no footer.
-- Pressing the backdrop closes a dialog that has no footer. A dialog with a footer stays open,
-  so its drafts are not lost (D11).
+- Fields that are drafts are a `DialogForm`: the dialog's body, and its footer
+  (`DialogFormFooter`) holding the one Save. Nothing else saves the drafts. An action on what
+  the dialog edits that is not a save of them (a delete, a revoke, dropping a value set here
+  for the default) is an irreversible action, below, never a second button beside the fields.
+- A dialog holding a `DialogForm` refuses a press on the backdrop, so its drafts are not lost
+  (D11); Escape and the close button still close it. The form asks for this itself, as
+  `disablePointerDismissal` would: no dialog is told it by hand.
+- A dialog whose controls take effect as they change, or that only shows things, has no
+  footer, and a press on the backdrop closes it, as Laper's do. The contract's `DialogFooter`,
+  the caller's own buttons, is for where such a dialog needs one (a Done, a way on to what it
+  shows): it is no form's footer, and the backdrop still closes the dialog.
 - An irreversible action is a filled red danger button in its own row of a section of such
   actions. Pressing it opens a confirm dialog (Cancel and the danger action on the right,
   Cancel focused). Only those two buttons are in it; Escape answers it as Cancel unless it is
@@ -143,10 +148,11 @@ Rules:
   a header with the avatar and name, then the actions with their icons at the row's end on rows
   34px tall (an 18px line).
 - A **table of more than 10 rows shows a page of them**, paged by its owner (`usePagedRows`,
-  D55): Laper's Pagination at its foot, under a line. The rows shown out of how many on the left;
-  on the right the rows to a page (10, 25, 50, 100; Laper's invoices fix it at 10 and leave
-  the choice out) and the joined controls: first, previous, the page's number to type over,
-  next, last. Where the card is narrower than the row, the controls go under the count (D28).
+  D55): Laper's Pagination at its foot, under a line. The rows shown out of how many on the
+  left, beside them after a short rule the rows to a page (10, 25, 50, 100; Laper's invoices
+  fix it at 10 and leave the choice out), and at the far right the joined controls: first,
+  previous, the page's number to type over, next, last. Where the card is narrower than the
+  row, the controls go under the count (D28).
   A table whose rows change in number opens on its first page again, and a list of one page
   shows only its count.
 - A **list read a page at a time** keeps its page in the URL (PaginationLinks, as a Table's
@@ -160,7 +166,8 @@ Rules:
 ## Deviation register
 
 Each entry names what Laper does, what we do instead, and why. Every entry has the owner's
-approval; a new one waits for it before the code that needs it lands.
+approval; a new one waits for it before the code that needs it lands. D16 and D22 settle how an
+app draws its charts: the style itself draws none.
 
 | # | Where | Laper | Ours | Why |
 |---|---|---|---|---|
@@ -174,7 +181,7 @@ approval; a new one waits for it before the code that needs it lands.
 | D8 | Loading button | The spinner in the icon's place, the words at half; with no icon the button widens to fit it | The same, its width kept: with no icon the spinner and words take the padding's room, centred | No layout shift |
 | D9 | Chart readout | Built, but its opacity never leaves 0, so it never shows | Shown, as Laper's code intends | Laper bug |
 | D10 | Smallest text | 10px hints and errors in dialogs, and the command palette's group names | 12px | Legibility |
-| D11 | Backdrop press | Closes every dialog, even with unsaved drafts | Closes only dialogs without a footer | Drafts are not lost |
+| D11 | Backdrop press | Closes every dialog, even with unsaved drafts | Closes every dialog but one holding a `DialogForm` | Drafts are not lost |
 | D12 | Disabled button | No fade; not-allowed cursor; shakes on click | Laper's cursor and shake, plus a 60% fade | A disabled button should read as disabled |
 | D13 | Default theme | Light | Follows the system | Owner's choice |
 | D14 | Collapsed sidebar | Forgotten on reload | Remembered (localStorage) | Same as our other remembered UI state |
@@ -213,7 +220,7 @@ approval; a new one waits for it before the code that needs it lands.
 | D47 | Autocomplete | Suggestions only under a chat's "@", with a heading, file icons and a fixed 288px width | Laper's Input with that list's card, rows and empty line, as wide as the field | The contract's Autocomplete is a field; its options carry no icon or heading |
 | D48 | Dialog and Sheet title | Runs the card's full width, under the close button | Keeps 64px clear of the close button | A long title would run under the button |
 | D49 | Avatar initials | The first two letters of a one-word name ("RI") | The contract's `initialsOf` ("R") | The contract settles initials |
-| D50 | Combobox | The selector card a script's chip opens: Tab and Enter named at its head, the whole card scrolling past 240px, no clear | A field or pill trigger opens the same card; Enter alone named; capped at 240px with only the list scrolling; a clear cross, and Backspace or Delete on the trigger, when `clearable` | A form has no next chip to Tab to; the search stays in view; the contract's `clearable` |
+| D50 | Combobox | The selector card a script's chip opens: its search a bare line at its head, Tab and Enter named under it, the whole card scrolling past 240px, no clear | A field or pill trigger opens the same card, its search the same bare line, no glass (not a SearchField); Enter alone named; capped at 240px with only the list scrolling; a clear cross, and Backspace or Delete on the trigger, when `clearable` | A form has no next chip to Tab to; the search stays in view; the contract's `clearable` |
 | D51 | Confirm focus | Cancel for a destructive question, the action for any other | Cancel, always | Enter on a question just opened changes nothing |
 | D52 | Number field | Writes a number without its thousands set apart | As the page's language writes it (1,234), unless `format` says otherwise | The contract settles how a number is written |
 | D53 | Copy field | The pill is named for the copy; its value is not read | The same pill, named for the copy and described by its value | A screen reader hears what a press copies |

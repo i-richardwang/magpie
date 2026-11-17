@@ -20,7 +20,6 @@
   margin-inline-end: 8px;
   white-space: nowrap;
   font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
   color: var(--color-ink-hint);
 }
 
@@ -32,6 +31,9 @@
 
 /* A step: the secondary ink at rest, the ink on a faint fill under the pointer. */
 .wren-pagination-item {
+  /* How long its ground takes to follow the pointer. */
+  --wren-pagination-fade: 150ms;
+
   cursor: pointer;
   display: inline-flex;
   flex: none;
@@ -46,11 +48,10 @@
   font: inherit;
   font-size: var(--text-control);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
   line-height: calc(22 / 14);
   color: var(--color-ink-2);
   background: transparent;
-  transition: background-color 150ms ease;
+  transition: background-color var(--wren-pagination-fade) var(--ease-standard);
 
   @apply focus-ring;
 
@@ -114,7 +115,7 @@
 }
 
 /* The choice of a page's size, as wide as what it says: a select is as wide as its row elsewhere. */
-.wren-pagination .wren-pagination-size {
+.wren-pagination-size {
   flex: none;
   width: auto;
   margin-inline-start: 8px;

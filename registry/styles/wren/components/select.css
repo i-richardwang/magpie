@@ -165,3 +165,12 @@
     opacity: 1;
   }
 }
+
+/*
+ * The list it opens: at least as wide as the trigger, and wider where its longest label needs
+ * it, up to the room the window leaves, past which its labels are cut short.
+ */
+.wren-select-popup {
+  width: auto;
+  min-width: var(--anchor-width);
+}

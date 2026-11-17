@@ -1,4 +1,5 @@
-import { createContext, use } from 'react'
+import { Toast as BaseToast } from '@base-ui/react/toast'
+import { createContext, use, useMemo } from 'react'
 
 import type { Tone } from './tone'
 
@@ -45,7 +46,23 @@ export const URGENCY = {
 } as const satisfies Record<ToastTone, 'low' | 'high'>
 
 /** The function raising a toast in the style's stack, set by the style's UiProvider. */
-export const TOAST = createContext<Toast | null>(null)
+const TOAST = createContext<Toast | null>(null)
+
+/**
+ * Gives what it holds the contract's toast function, which a style's UiProvider puts inside
+ * Base UI's toast provider: a message raised through it is added to that provider's stack, its
+ * tone the toast's `type`, by which the style draws it, and told with the tone's `URGENCY`.
+ */
+export function ToastRaise({ children }: { children: React.ReactNode }) {
+  const { add } = BaseToast.useToastManager()
+  const toast = useMemo<Toast>(
+    () =>
+      ({ tone = 'success', title, description }) =>
+        void add({ type: tone, priority: URGENCY[tone], title, description }),
+    [add],
+  )
+  return <TOAST value={toast}>{children}</TOAST>
+}
 
 /**
  * The function that raises a toast. It needs the style's UiProvider around the component that

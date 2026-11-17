@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 
@@ -115,6 +115,18 @@ describe.each(EACH_STYLE)('a Pagination drawn by %s', (_, { Pagination, UiProvid
       </UiProvider>,
     )
     expect(count('第 21-30 条，共 95 条')).toBeTruthy()
+  })
+
+  test('sets the thousands of its count apart, as each language writes them', () => {
+    render(<Pagination page={2} onPageChange={() => {}} total={12345} pageSize={10} />)
+    expect(count('11-20 of 12,345')).toBeTruthy()
+    cleanup()
+    render(
+      <UiProvider labels={CHINESE}>
+        <Pagination page={2} onPageChange={() => {}} total={12345} pageSize={10} />
+      </UiProvider>,
+    )
+    expect(count('第 11-20 条，共 12,345 条')).toBeTruthy()
   })
 
   test('on a single page has nothing to step, and shows only the count', () => {

@@ -32,28 +32,22 @@ export function Switch(props: SwitchProps) {
   const [pressed, setPressed] = useState(false)
   const press = () => setPressed(!rest.disabled && !rest.readOnly)
   const release = () => setPressed(false)
+  /** The thumb stretches while the pointer or Space holds the switch down. */
+  const pressing: React.ComponentProps<'span'> = {
+    onPointerDown: press,
+    onPointerUp: release,
+    onPointerLeave: release,
+    onPointerCancel: release,
+    onBlur: release,
+    onKeyDown: (event) => {
+      if (event.key === ' ') press()
+    },
+    onKeyUp: (event) => {
+      if (event.key === ' ') release()
+    },
+  }
   return (
-    <BaseSwitch.Root
-      {...rest}
-      nativeButton
-      render={
-        <button
-          type="button"
-          className={clsx('wren-switch', SIZES[size])}
-          onPointerDown={press}
-          onPointerUp={release}
-          onPointerLeave={release}
-          onPointerCancel={release}
-          onBlur={release}
-          onKeyDown={(event) => {
-            if (event.key === ' ') press()
-          }}
-          onKeyUp={(event) => {
-            if (event.key === ' ') release()
-          }}
-        />
-      }
-    >
+    <BaseSwitch.Root {...mergeProps<'span'>(rest, pressing)} className={clsx('wren-switch', SIZES[size])}>
       <BaseSwitch.Thumb render={(thumb, { checked }) => <Thumb {...thumb} checked={checked} pressed={pressed} />} />
     </BaseSwitch.Root>
   )

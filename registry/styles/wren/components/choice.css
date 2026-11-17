@@ -1,0 +1,25 @@
+/*
+ * The label a Checkbox and a Radio hold their words in (ui/wren/checkbox.tsx, ui/wren/radio.tsx):
+ * the control, then the words 8px after it, so a press on either chooses. Disabled, the words
+ * fade to ink-3 and neither takes the pointer.
+ */
+
+.wren-choice-label {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+
+  &:has([data-disabled]) {
+    cursor: not-allowed;
+  }
+}
+
+.wren-choice-text {
+  color: var(--color-ink);
+
+  .wren-choice-label:has([data-disabled]) > & {
+    color: var(--color-ink-3);
+  }
+}

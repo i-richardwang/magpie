@@ -1,23 +1,15 @@
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, Icon, Send, Trash } from '../demo'
 
 export const title = 'Toolbar'
 export const group = 'Actions'
 
-const icon = (d: string) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
-)
-
-const Fit = () => icon('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')
-const ZoomOut = () => icon('M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-6-6M7 10h6')
-const ZoomIn = () => icon('M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-6-6M7 10h6M10 7v6')
-const Send = () => icon('M4 12l16-8-6 16-3-7-7-1z')
-const Download = () => icon('M12 4v12M6 10l6 6 6-6M4 20h16')
-const Trash = () => icon('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3')
+const Fit = () => <Icon d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+const ZoomOut = () => <Icon d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-6-6M7 10h6" />
+const ZoomIn = () => <Icon d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-6-6M7 10h6M10 7v6" />
+const Download = () => <Icon d="M12 4v12M6 10l6 6 6-6M4 20h16" />
 
 const ZOOMS = [50, 75, 100, 125, 150, 200]
 

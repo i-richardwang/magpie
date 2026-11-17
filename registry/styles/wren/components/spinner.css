@@ -5,13 +5,12 @@
  */
 
 .wren-spinner {
-  --animate-spin: spin 1s linear infinite;
-
   display: block;
   flex-shrink: 0;
   width: var(--wren-spinner-size);
   height: var(--wren-spinner-size);
   color: var(--color-ink-2);
+  animation: wren-spinner-turn 1s linear infinite;
 }
 
 .wren-spinner-sm {
@@ -29,4 +28,10 @@
 .wren-spinner-named {
   display: inline-flex;
   flex-shrink: 0;
+}
+
+@keyframes wren-spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }

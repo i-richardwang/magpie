@@ -2,6 +2,8 @@
 @theme {
   /* Laper's destructive-foreground, laid on the filled danger button. */
   --color-danger-ink: light-dark(#f9fbfa, #fafafa);
+  /* The chosen segment, lifted off its track: Laper's, the same in either scheme. */
+  --shadow-thumb: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
 
   /* Laper's animate-shake: a disabled button clicked (Bo.SHAKE_DURATION 500). */
   --animate-shake: shake 0.5s ease-in-out;
@@ -78,8 +80,10 @@
   );
   /*
    * The same spring with no CSS transition over it, as Laper's round close button (Wh) runs it:
-   * critically damped at ω = 20/s, drawn over 400ms. Measured 1.0088 at 100ms, 1.0173 at 200ms.
+   * critically damped at ω = 20/s, drawn over --duration-press-spring. Measured 1.0088 at
+   * 100ms, 1.0173 at 200ms.
    */
+  --duration-press-spring: 400ms;
   --ease-press-spring: linear(
     0,
     0.062 5%,
@@ -195,7 +199,7 @@
 /* The round close button's scale: press on the spring with nothing over it; its colours change at once. */
 @utility press-spring {
   @apply press;
-  transition: scale 400ms var(--ease-press-spring);
+  transition: scale var(--duration-press-spring) var(--ease-press-spring);
 }
 
 /* Laper's laper-shimmer-band: a faint band of the ink sweeping across a loading button. */
@@ -208,8 +212,8 @@
   );
   animation: shimmer-sweep 2.6s linear infinite;
 
+  /* Still, the band would rest over the words: it is not drawn. */
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
     opacity: 0;
   }
 }

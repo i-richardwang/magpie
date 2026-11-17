@@ -5,8 +5,8 @@ import { Tooltip } from './tooltip'
 
 /**
  * Each tone's dot: Laper's presence colours (tech-green, warning, destructive) for what is
- * healthy, to watch and wrong. News is Laper's info blue, and
- * `neutral`, nothing to report, a grey ring.
+ * healthy, to watch and wrong. News is Laper's info blue, and `neutral`, nothing to report, a
+ * grey ring.
  */
 const DOT_TONES = {
   neutral: 'border-[1.5px] border-ink-2',

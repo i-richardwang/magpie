@@ -53,16 +53,17 @@
 }
 
 /*
- * The heading: the icon, at the heading's size, then the name with the description under it,
- * each line in the page's own proportion (base.css), whatever the line height around it.
+ * The heading, set in the subtitle step: the icon, at the heading's size, then the name with
+ * the description under it, each line in the page's own proportion (the step's unitless line
+ * height), whatever the line height around it.
  */
 .wren-form-group-title {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 18px;
+  font-size: var(--text-subtitle);
   font-weight: 700;
-  line-height: calc(22 / 14);
+  line-height: var(--text-subtitle--line-height);
   color: var(--color-ink);
 }
 

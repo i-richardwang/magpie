@@ -19,3 +19,14 @@ export interface TextareaProps
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string
 }
+
+/**
+ * A style's Textarea props, parted between Base UI's field control, which takes what the field
+ * around it judges and keeps in step (the value and its changes, `disabled`, `id`, `name`,
+ * `autoFocus`), and the `<textarea>` it renders, which takes the rest; `className` is left for
+ * the style to place by.
+ */
+export function splitTextareaProps<Given extends TextareaProps>(props: Given) {
+  const { value, defaultValue, onValueChange, disabled, id, name, autoFocus, className, ...textarea } = props
+  return { control: { value, defaultValue, onValueChange, disabled, id, name, autoFocus }, textarea, className }
+}

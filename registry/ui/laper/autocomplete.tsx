@@ -1,10 +1,11 @@
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
-import { useState } from 'react'
 
 import type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'
+import { AutocompleteRoot } from '../contract/autocomplete'
+import { SearchStatus } from '../contract/search'
 import { FIELD_INPUT } from './input'
 import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
-import { SearchSkeleton, SearchSpinner, SearchStatus } from './search'
+import { SearchSkeleton, SearchSpinner } from './search'
 
 // A line of text with suggestions under it: Base UI's Autocomplete. The field is Laper's input
 // (hu); the list is the one its chat opens as an @ is typed (MentionMenu): the card its selects
@@ -12,9 +13,8 @@ import { SearchSkeleton, SearchSpinner, SearchStatus } from './search'
 // most 208px of them, and its line for nothing found a step taller. Its value is the text; a
 // suggestion fills it in.
 
-/** A suggestion's row, as the chat's (MentionMenu): 12px in the ink, 8px corners, the accent's grey under the hand or the keys. */
-const SUGGESTION =
-  'flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left text-ink outline-none select-none transition-colors duration-(--duration-fast) ease-standard data-highlighted:bg-hover'
+/** A suggestion's row, as the chat's (MentionMenu): a popup's row lit in the hover grey, 8px in all round, in the ink, under the hand. */
+const SUGGESTION = 'popup-item-hover flex w-full cursor-pointer items-center gap-2 p-2 text-left text-ink'
 
 /**
  * Typed into, it reports the text through `onValueChange`, its owner answering with `options`,
@@ -22,28 +22,13 @@ const SUGGESTION =
  * list opens as one types, or on a press, while it has something to show.
  */
 export function Autocomplete(props: AutocompleteProps) {
-  const { options, value, defaultValue, onValueChange, searching = false, empty, disabled = false } = props
-  // Base UI opens the list on an empty one too; it is kept shut while it would show nothing.
-  const [wanted, setWanted] = useState(false)
-  const showing = options.length > 0 || searching || empty !== undefined
+  const { options, searching = false, empty, placeholder, 'aria-label': label, className = '', ...root } = props
   return (
-    <BaseAutocomplete.Root
-      items={options}
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={(text) => onValueChange?.(text)}
-      itemToStringValue={(option: AutocompleteOption) => option.value}
-      filter={null}
-      open={wanted && showing}
-      onOpenChange={setWanted}
-      openOnInputClick
-      disabled={disabled}
-      name={props.name}
-    >
-      <BaseAutocomplete.InputGroup className={`relative ${props.className ?? ''}`}>
+    <AutocompleteRoot options={options} searching={searching} empty={empty} {...root}>
+      <BaseAutocomplete.InputGroup className={`relative ${className}`}>
         <BaseAutocomplete.Input
-          aria-label={props['aria-label']}
-          placeholder={props.placeholder}
+          aria-label={label}
+          placeholder={placeholder}
           className={`${FIELD_INPUT} truncate ${searching ? 'pr-9' : ''}`}
         />
         {searching && (
@@ -63,7 +48,7 @@ export function Autocomplete(props: AutocompleteProps) {
             </BaseAutocomplete.Empty>
             <BaseAutocomplete.List
               aria-busy={searching}
-              className="max-h-[min(var(--available-height),13rem)] scroll-py-1.5 overflow-y-auto [scrollbar-width:none] transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
+              className="max-h-[min(var(--available-height),13rem)] scroll-py-1.5 overflow-y-auto scroll-hidden transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
             >
               {(option: AutocompleteOption) => (
                 <BaseAutocomplete.Item key={option.value} value={option} className={SUGGESTION}>
@@ -74,6 +59,6 @@ export function Autocomplete(props: AutocompleteProps) {
           </BaseAutocomplete.Popup>
         </BaseAutocomplete.Positioner>
       </BaseAutocomplete.Portal>
-    </BaseAutocomplete.Root>
+    </AutocompleteRoot>
   )
 }

@@ -1,7 +1,7 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
-import { useId } from 'react'
 
+import { useLabelledByChildren } from '../contract/content'
 import type { RadioGroupProps, RadioProps } from '../contract/radio'
 
 // One choice of several, drawn by styles/wren/components/radio.css: a small circle edged as a
@@ -16,19 +16,18 @@ export function RadioGroup<Value>(props: RadioGroupProps<Value>) {
 
 export function Radio<Value>(props: RadioProps<Value>) {
   const { children, ...rest } = props
-  const textId = useId()
-  const labelled = children !== undefined && children !== null && children !== false
+  const { labelled, control, words } = useLabelledByChildren(children)
   const circle = (
-    <BaseRadio.Root<Value> aria-labelledby={labelled ? textId : undefined} {...rest} className="wren-radio">
+    <BaseRadio.Root<Value> {...control} {...rest} className="wren-radio">
       <BaseRadio.Indicator className="wren-radio-indicator" />
     </BaseRadio.Root>
   )
   if (!labelled) return circle
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the circle inside is the control, named by the words through aria-labelledby
-    <label className="wren-radio-label">
+    <label className="wren-choice-label">
       {circle}
-      <span id={textId} className="wren-radio-text">
+      <span {...words} className="wren-choice-text">
         {children}
       </span>
     </label>

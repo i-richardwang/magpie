@@ -67,11 +67,10 @@ function roll(element: HTMLElement, text: string): () => void {
   }
   const timers: number[] = []
   let end = 0
-  for (let i = 0; i < count; i++) {
+  for (const [i, box] of slots.entries()) {
     const was = from[i] ?? ''
     const next = text[i] ?? ''
     if (was === next) continue
-    const box = slots[i]
     const sizer = box.querySelector<HTMLElement>('.char-sizer')!
     const old = box.querySelector<HTMLElement>('.char-face')
     const width = box.getBoundingClientRect().width

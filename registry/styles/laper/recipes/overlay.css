@@ -124,26 +124,14 @@
  */
 @utility veil-dialog {
   animation: veil var(--duration-fast) var(--ease-veil-dialog);
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
 
 @utility veil-sheet-scrim {
   animation: veil var(--duration-quick) var(--ease-veil-sheet-scrim);
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
 
 @utility veil-sheet {
   animation: veil var(--duration-drawer) var(--ease-veil-sheet);
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
 
 @keyframes veil {
@@ -265,10 +253,6 @@
     opacity: 0;
     pointer-events: none;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition-property: opacity;
-  }
 }
 
 /* The mark at a toast's start: a disc washed in its tone, ringed in a stronger wash of it. */
@@ -313,11 +297,6 @@
   [data-expanded] & {
     animation-play-state: paused;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
 }
 
 @keyframes toast-timer {
@@ -333,12 +312,6 @@
 @utility toast-close {
   & svg {
     animation: toast-close-icon 3.33s var(--ease-appear) forwards;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    & svg {
-      animation: none;
-    }
   }
 }
 

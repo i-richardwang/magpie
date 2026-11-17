@@ -2,11 +2,9 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-import type { Tone } from './tone'
+import { TONES } from './tone'
 
 afterEach(cleanup)
-
-const TONES: Tone[] = ['neutral', 'info', 'success', 'warning', 'danger']
 
 describe.each(EACH_STYLE)('a Tag drawn by %s', (_, { Tag }) => {
   test.each(TONES)('in the %s tone, says its words and nothing else', (tone) => {

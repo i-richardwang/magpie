@@ -1,5 +1,7 @@
 import { $, CryptoHasher, Glob } from 'bun'
 
+import { STYLES } from '../styles'
+
 // Builds what apps install, from the sources, so an item's files and dependencies are what its
 // code says and never a list kept by hand.
 //
@@ -162,7 +164,8 @@ async function primitive(file: string): Promise<RegistryItem> {
     ...(dependencies.length > 0 && { dependencies }),
     registryDependencies: [
       address('lock'),
-      ...(file.endsWith('.tsx') ? [address('styles')] : []),
+      // A style's component is drawn by its sheets; the contract's draw nothing of their own.
+      ...(file.endsWith('.tsx') && !file.startsWith(`ui/${CONTRACT}/`) ? [address('styles')] : []),
       ...sorted(relative.map((specifier) => importedItem(file, specifier))).map(address),
     ],
     files: [installed(file)],
@@ -213,7 +216,9 @@ async function lock(style: string, files: string[]): Promise<RegistryItem> {
   await Bun.write(
     `registry/${lockOf(style)}`,
     [
-      `// Magpie ${version}, the ${style} style, written by its build: the SHA-256 of each file it installs, by its place under the app's src/.`,
+      `// The ${style} style's lock, written by Magpie's build: the release it is of, and the SHA-256 of each file it installs, by its place under the app's src/.`,
+      '',
+      `export const VERSION = '${version}'`,
       '',
       'export const LOCK: Record<string, string> = {',
       ...entries.sort(),
@@ -240,15 +245,14 @@ const styleNames = sorted((await list('ui/*/*.{ts,tsx}')).map((file) => file.spl
 /** What shadcn builds a registry from, which it takes only by this name, here: written for each style in turn, and removed once built. */
 const MANIFEST = 'registry.json'
 
-/** The styles the contract's tests run over, which name each by the folder its components come from. */
-const TABLE = 'testing/styles.ts'
-const table = await Bun.file(TABLE).text()
+/** A style folder outside the style table (styles.ts) would be held to nothing, and an entry with no folder built from nothing. */
+const listed = sorted(Object.keys(STYLES))
+if (listed.join() !== styleNames.join())
+  throw new Error(`styles.ts lists ${listed.join(', ')}, and registry/ui has the styles ${styleNames.join(', ')}`)
 
 await $`rm -rf ${OUTPUT}`
 try {
   for (const style of styleNames) {
-    if (!table.includes(`/ui/${style}/`))
-      throw new Error(`${style} is not in ${TABLE}: nothing would hold it to the contract`)
     const sheets = await list(`styles/${style}/**/*.css`)
     const files = (await list(`ui/${style}/*.{ts,tsx}`)).filter(isSource)
     const own = await Promise.all(files.map(primitive))

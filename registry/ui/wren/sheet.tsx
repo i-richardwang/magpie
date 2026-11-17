@@ -1,15 +1,13 @@
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
-import { X } from 'lucide-react'
 
-import { useLabels } from '../contract/labels'
-import type { SheetBodyProps, SheetFooterProps, SheetProps } from '../contract/sheet'
-import { useScrollEdges } from './scroll-edges'
+import { dismissibleParts } from '../contract/overlay'
+import type { SheetProps } from '../contract/sheet'
+import { PanelBody, PanelFooter, PanelHeader } from './panel'
 
 // Sheets, drawn by styles/wren/components/sheet.css: a full-height panel on the page's surface
 // along one edge of the screen, lined where it meets the page, over a veil that darkens it. It
 // slides in from its edge, follows a finger or a pointer that drags it back, and leaves faster
-// than it came. Its header holds the title and a quiet close button over a hairline, its body
-// scrolls, and the foot sets the caller's buttons at its end.
+// than it came. It holds a panel's header, over a hairline, body and foot (panel.tsx).
 
 /**
  * A modal panel at the screen's `side`. Escape, the close button, a press outside and a swipe
@@ -19,46 +17,15 @@ import { useScrollEdges } from './scroll-edges'
  * still be selected.
  */
 export function Sheet(props: SheetProps) {
-  const labels = useLabels()
-  const {
-    open,
-    onOpenChange,
-    onClosed,
-    title,
-    description,
-    side = 'right',
-    busy = false,
-    disablePointerDismissal = false,
-    children,
-  } = props
+  const { title, description, side = 'right', busy = false, children } = props
+  const { root, outside } = dismissibleParts(props)
   return (
-    <BaseDrawer.Root
-      open={open}
-      swipeDirection={side}
-      disablePointerDismissal={busy || disablePointerDismissal}
-      onOpenChange={(next, details) => {
-        if (busy) details.cancel()
-        else onOpenChange(next)
-      }}
-      onOpenChangeComplete={(next) => {
-        if (!next) onClosed?.()
-      }}
-    >
+    <BaseDrawer.Root {...root} swipeDirection={side}>
       <BaseDrawer.Portal>
-        <BaseDrawer.Backdrop className="wren-sheet-backdrop" />
-        <BaseDrawer.Viewport className="wren-sheet-viewport">
-          <BaseDrawer.Popup className="wren-sheet">
-            <div className="wren-panel-header">
-              <div className="wren-panel-heading">
-                <BaseDrawer.Title className="wren-panel-title">{title}</BaseDrawer.Title>
-                {description && (
-                  <BaseDrawer.Description className="wren-panel-description">{description}</BaseDrawer.Description>
-                )}
-              </div>
-              <BaseDrawer.Close disabled={busy} aria-label={labels.close} className="wren-panel-close">
-                <X size={16} aria-hidden="true" />
-              </BaseDrawer.Close>
-            </div>
+        <BaseDrawer.Backdrop className="wren-panel-edge-backdrop" />
+        <BaseDrawer.Viewport {...outside} className="wren-panel-edge-viewport">
+          <BaseDrawer.Popup className="wren-panel-edge wren-sheet">
+            <PanelHeader parts={BaseDrawer} title={title} description={description} busy={busy} />
             <BaseDrawer.Content className="wren-panel-content">{children}</BaseDrawer.Content>
           </BaseDrawer.Popup>
         </BaseDrawer.Viewport>
@@ -67,17 +34,8 @@ export function Sheet(props: SheetProps) {
   )
 }
 
-/** What a sheet shows: it takes the height the panel has left, and scrolls inside it, reached by the keyboard while it does. */
-export function SheetBody({ children }: SheetBodyProps) {
-  const { box, inner, tabIndex } = useScrollEdges()
-  return (
-    <div ref={box} tabIndex={tabIndex} className="wren-panel-body">
-      <div ref={inner}>{children}</div>
-    </div>
-  )
-}
+/** What a sheet shows, a panel's body: it takes the height the panel has left, and scrolls inside it. */
+export const SheetBody = PanelBody
 
-/** The sheet's foot, over a hairline: the caller's buttons, at its end, a little apart. */
-export function SheetFooter({ children }: SheetFooterProps) {
-  return <div className="wren-panel-footer">{children}</div>
-}
+/** The sheet's foot, a panel's, over a hairline: the caller's buttons, at its end. */
+export const SheetFooter = PanelFooter

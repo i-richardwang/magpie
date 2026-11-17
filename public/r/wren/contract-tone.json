@@ -7,7 +7,7 @@
   "files": [
     {
       "path": "registry/ui/contract/tone.ts",
-      "content": "/**\n * How something stands, in the one vocabulary every component that shows a state reads (a\n * Tag, a Status, an Alert): `neutral` for nothing to report (off, idle, a draft), `info` for\n * news that asks nothing, `success` for something done or healthy, `warning` for something to\n * keep an eye on, and `danger` for what is wrong or failed, the contract's word for it, as a\n * toast's and a button's are. Each style picks the colour and mark for each; none of them is\n * told by colour alone, since what goes with the colour (the words, or a name for a mark that\n * stands alone) says the same.\n */\nexport type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'\n",
+      "content": "/**\n * How something stands, in the one vocabulary every component that shows a state reads (a\n * Tag, a Status, an Alert): `neutral` for nothing to report (off, idle, a draft), `info` for\n * news that asks nothing, `success` for something done or healthy, `warning` for something to\n * keep an eye on, and `danger` for what is wrong or failed, the contract's word for it, as a\n * toast's and a button's are. Each style picks the colour and mark for each; none of them is\n * told by colour alone, since what goes with the colour (the words, or a name for a mark that\n * stands alone) says the same.\n */\nexport type Tone = (typeof TONES)[number]\n\n/** Every tone, from nothing to report to what is wrong. */\nexport const TONES = ['neutral', 'info', 'success', 'warning', 'danger'] as const\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/tone.ts"
     }

@@ -120,7 +120,7 @@ class Corner {
     this.h.reset()
     this.v.reset()
   }
-  retarget(box: Box, rank: number) {
+  retarget(box: Box, trail: number) {
     const to = this.destination(box)
     const dx = (to.x - this.target.x) / Math.max(box.width, Number.EPSILON)
     const dy = (to.y - this.target.y) / Math.max(box.height, Number.EPSILON)
@@ -128,7 +128,7 @@ class Corner {
     const own = unit(this.relative)
     const along = way.x * own.x + way.y * own.y
     const base = Math.abs(dx) <= SHORT_WIDTHS && Math.abs(dy) <= SETTLED ? SETTLE_SHORT_S : SETTLE_S
-    this.length = along > LEADS ? SETTLE_LEAD_S : base * TRAIL[rank]
+    this.length = along > LEADS ? SETTLE_LEAD_S : base * trail
     if (this.length > CARRY_S) {
       this.h.reset()
       this.v.reset()
@@ -228,13 +228,12 @@ class Motion {
     if (this.geometry) this.geometry = { ...this.geometry, x: this.geometry.x + dx, y: this.geometry.y + dy }
   }
   retarget(box: Box) {
-    // Each corner is ranked by how much it leads the move, the leading one last.
-    const order = this.corners
-      .map((corner, index) => [index, corner.alignment(box)] as const)
-      .sort((a, b) => a[1] - b[1])
-    const ranks: number[] = []
-    for (const [rank, [index]] of order.entries()) ranks[index] = rank
-    for (const [index, corner] of this.corners.entries()) corner.retarget(box, ranks[index])
+    // Each corner is ranked by how much it leads the move, the leading one last, and takes the
+    // share of the settle time its rank has: TRAIL has one for each of the four.
+    const ranked = this.corners
+      .map((corner) => ({ corner, lead: corner.alignment(box) }))
+      .sort((a, b) => a.lead - b.lead)
+    for (const [rank, { corner }] of ranked.entries()) corner.retarget(box, TRAIL[rank]!)
     this.active = this.corners.some((corner) => corner.h.position !== 0 || corner.v.position !== 0)
   }
   elapsed(now: number) {

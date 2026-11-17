@@ -1,5 +1,4 @@
-/** The side of what it describes a tooltip opens on; it turns to the other where the window ends too soon. */
-export type TooltipSide = 'top' | 'right' | 'bottom' | 'left'
+import type { Side } from './placement'
 
 /**
  * A short visual label for what is under the pointer or has the keyboard's focus, in every
@@ -18,5 +17,5 @@ export interface TooltipProps {
    */
   children: React.ReactElement
   /** `top` unless given. */
-  side?: TooltipSide
+  side?: Side
 }

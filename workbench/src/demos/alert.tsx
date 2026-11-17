@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import type { Tone } from '../../../registry/ui/contract/tone'
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Alert'

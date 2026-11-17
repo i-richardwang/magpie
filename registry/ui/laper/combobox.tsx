@@ -1,15 +1,17 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { useMemo, useRef, useState } from 'react'
 
+import { clearKeys } from '../contract/clearable'
 import type { ComboboxOption, ComboboxProps as ContractProps } from '../contract/combobox'
-import { clearKeys } from '../contract/combobox'
+import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
+import { SearchStatus } from '../contract/search'
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from './icons'
 import { Kbd } from './indicator'
 import { FIELD_INPUT } from './input'
 import { PILL_TRIGGER, PillFace } from './pill'
 import { OPTION, OPTION_CHECK, OPTION_LIST, OPTION_OPENS, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
-import { Highlight, SearchClear, SearchField, SearchSkeleton, SearchSpinner, SearchStatus } from './search'
+import { Highlight, SearchClear, SearchField, SearchSkeleton, SearchSpinner } from './search'
 import { Spinner } from './spinner'
 import type { TreeOption } from './tree'
 import { browsedLevel, hasChildren, pathTo, searchTree, treeOf } from './tree'
@@ -73,19 +75,11 @@ export function Combobox(props: ComboboxProps) {
   const label = props['aria-label']
   const clear = <SearchClear render={<BaseCombobox.Clear />} />
   return (
-    <BaseCombobox.Root
-      items={options}
+    <ComboboxRoot
+      options={options}
       value={value}
-      onValueChange={(next) => onValueChange(next)}
-      onInputValueChange={(typed, { reason }) => {
-        // Typing searches, and so does the search emptied, by Clear or as the card closes.
-        if (reason === 'input-change' || reason === 'input-clear' || reason === 'clear-press') onSearch(typed)
-      }}
-      itemToStringLabel={(option: ComboboxOption) => option.label}
-      itemToStringValue={(option: ComboboxOption) => option.value}
-      isItemEqualToValue={(option, chosen) => option.value === chosen.value}
-      filter={null}
-      autoHighlight
+      onValueChange={onValueChange}
+      onSearch={onSearch}
       disabled={disabled || loading}
       name={props.name}
     >
@@ -163,7 +157,7 @@ export function Combobox(props: ComboboxProps) {
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>
       </BaseCombobox.Portal>
-    </BaseCombobox.Root>
+    </ComboboxRoot>
   )
 }
 
@@ -296,7 +290,7 @@ export function TreeSelect(props: {
             </BaseCombobox.Empty>
             <BaseCombobox.List className={`${OPTION_LIST} empty:hidden`}>
               {(option: TreeOption) => (
-                <BaseCombobox.Item key={option.value} value={option} className={OPTION}>
+                <BaseCombobox.Item key={option.value} value={option} className={`popup-item ${OPTION}`}>
                   <span className="flex min-w-0 items-center gap-1">
                     {typed &&
                       pathTo(tree, option.parent).map((step) => (

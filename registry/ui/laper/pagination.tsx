@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { useLabels } from '../contract/labels'
 import type { PageSize, PaginationProps } from '../contract/pagination'
-import { PAGE_SIZES, pageCount, rowsInView } from '../contract/pagination'
+import { pageCount, pageSizeChoice, rowsInView } from '../contract/pagination'
 import { ChevronLeftIcon, ChevronRightIcon, DoubleChevronLeftIcon, DoubleChevronRightIcon } from './icons'
 import { Select } from './select'
 
@@ -19,9 +19,6 @@ import { Select } from './select'
 // A list read a page at a time, its page in the URL, steps by links (PaginationLinks, in
 // pagination-links.tsx, which needs the app's router; this file needs none).
 
-/** How many rows a page may hold: Laper's sizes, which are the contract's, the first the one a list opens on. */
-export { PAGE_SIZES, type PageSize }
-
 /**
  * One of the controls joined in a row: Laper's, 32px tall on the page's surface, a hairline
  * ring and its shadow-xs, each overlapping the last by its edge, the row's ends rounded. The
@@ -29,7 +26,7 @@ export { PAGE_SIZES, type PageSize }
  * is raised over its neighbours, so the ring shows whole.
  */
 const JOINED =
-  'relative -ml-px h-8 bg-page text-ink shadow-xs ring ring-line first:ml-0 first:rounded-l-lg last:rounded-r-lg focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none'
+  'relative -ml-px h-8 bg-page text-ink shadow-xs ring ring-line first:ml-0 first:rounded-l-lg last:rounded-r-lg focus-visible:z-(--layer-raised) focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none'
 
 /** What a step to another page is given: its name, the page it goes to, and whether there is none that way. */
 export interface StepProps {
@@ -39,8 +36,12 @@ export interface StepProps {
   children: React.ReactNode
 }
 
-/** How a step looks, a button's or a link's: one of the joined controls, its glyph centred. */
-export const STEP = `${JOINED} inline-flex min-w-8 cursor-pointer items-center justify-center px-2 transition-colors duration-(--duration-fast) ease-standard`
+/**
+ * How a step looks, a button's or a link's: one of the joined controls, its glyph centred,
+ * lit under the pointer, and faded under the not-allowed cursor where there is no page that
+ * way, as both a button and a link say (`aria-disabled`).
+ */
+export const STEP = `${JOINED} inline-flex min-w-8 cursor-pointer items-center justify-center px-2 transition-colors duration-(--duration-fast) ease-standard not-aria-disabled:hover:bg-hover aria-disabled:cursor-not-allowed aria-disabled:opacity-50`
 
 /**
  * A step that pages in place; faded and still where there is none that way, and still in
@@ -54,7 +55,7 @@ function ButtonStep({ label, page, disabled, children, onPage }: StepProps & { o
       disabled={disabled}
       focusableWhenDisabled
       onClick={() => onPage(page)}
-      className={`${STEP} not-data-disabled:hover:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-50`}
+      className={STEP}
     >
       {children}
     </Button>
@@ -89,7 +90,7 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
       onKeyDown={(event) => {
         if (event.key === 'Enter') take()
       }}
-      className={`${JOINED} w-12 px-1 text-center text-caption tabular-nums focus:z-10 focus:ring-2 focus:ring-brand/40 focus:outline-none`}
+      className={`${JOINED} w-12 px-1 text-center text-caption tabular-nums focus:z-(--layer-raised) focus:ring-2 focus:ring-brand/40 focus:outline-none`}
     />
   )
 }
@@ -158,8 +159,6 @@ export function PaginationFoot(props: {
 export function Pagination<Size extends number = PageSize>(props: PaginationProps<Size>) {
   const labels = useLabels()
   const { page, pageSize, total, onPageChange, onPageSizeChange, pageSizes, className } = props
-  // The app's sizes, or the default ones, which a list that gives none holds as its `Size`.
-  const sizes = (pageSizes ?? PAGE_SIZES) as readonly Size[]
   const last = pageCount(total, pageSize)
   const steps = last > 1 && (
     <PaginationSteps label={props['aria-label']} page={page} last={last} onPage={onPageChange} />
@@ -179,12 +178,7 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
         <Select
           aria-label={labels.pageSize}
           variant="compact"
-          value={String(pageSize)}
-          options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
-          onValueChange={(chosen) => {
-            const size = sizes.find((offered) => String(offered) === chosen)
-            if (size !== undefined) onPageSizeChange(size)
-          }}
+          {...pageSizeChoice({ pageSize, pageSizes, onPageSizeChange }, String)}
         />
       </div>
       {steps}

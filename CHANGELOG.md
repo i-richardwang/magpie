@@ -10,20 +10,21 @@ MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/all --overwrite
 ## 0.4.0 — 2026-11-16
 
 Magpie holds more than one style, and a contract they all keep (`docs/contract.md`): an app
-written against it is drawn by whichever style it installs. `laper` is joined by `wren`, with
-its first components.
+written against it is drawn by whichever style it installs. `laper` is joined by `wren`, which
+draws every component of the contract.
 
 Every app changes where it installs from and where the files land:
 
 - Each style is a registry of its own. In `components.json` the address gains the style,
   `…/public/r/laper/{name}.json`, and everything is `@magpie/all`, no longer `@magpie/laper`.
 - The primitives land in `src/components/ui/laper/`, the stylesheets in `src/styles/laper/`,
-  and the lock in `src/components/ui/laper/magpie-lock.ts`. Before installing, an app removes
+  and the lock in `src/components/ui/laper/magpie-lock.ts`, which names its release
+  (`VERSION`); the lock's test fails where the styles installed are of different releases. Before installing, an app removes
   what 0.3.0 installed: `src/styles/`, and every file in `src/components/ui/` but an `index.ts`
   of its own.
 - An app keeps `src/components/ui/index.ts`, the list of what it uses, each from the style's
   folder (`export { Button } from './laper/button'`), and its pages import from it, no longer
-  from a primitive's file. This is the one file that names the style.
+  from a primitive's file. It is the one module that names the style.
 - The app's stylesheet imports one sheet, `./styles/laper/index.css`, which the install adds.
   An app removes the typefaces' and the stylesheets' `@import` lines it had.
 - `labels`, `labels-zh` and `explain` are the contract's, in `src/components/ui/contract/`:
@@ -73,12 +74,14 @@ Every app changes where it installs from and where the files land:
   owner: `const { rows, pagination } = usePagedRows(all, 10)` (`./contract/pagination`), the
   table given `rows` and `foot={<Pagination {...pagination} />}`. `PaginationLinks` is in
   `pagination-links`, no longer in `pagination`. A list of one page shows only its count.
+  `TableSkeleton` takes no `empty`: an app that gave one shows its `Table`'s `empty` once it
+  knows no rows are coming.
 - `ScrollArea`'s `page` is `scrollRestoration="page"`; a scroll area given none is left to
   start at the top, and one given `scrollRestoration="own"` keeps its place by its own name.
 - `Pagination` offers the choice of a page's size only where it is given `onPageSizeChange`,
   and takes `pageSizes`, `aria-label` and `className`. `PAGE_SIZES` and `PageSize` are the
-  contract's, `./contract/pagination`, and still exported beside it. `Labels` gains `page` and
-  `pageSizeOption`; an app with its own labels adds them.
+  contract's, `./contract/pagination`. `Labels` gains `page` and `pageSizeOption`; an app with
+  its own labels adds them.
 - `ToolbarButton` takes its icon as `icon`, no longer as `children`. A `Toolbar` is one stop
   for Tab, and the arrow keys move between its buttons.
 - `Tag` is in `tag`, no longer in `indicator`, and takes a `tone` and an `icon`. `Dot` is
@@ -125,6 +128,9 @@ Every app changes where it installs from and where the files land:
   "Per page:", and a page's count "Showing 1-10 of 23".
 - An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
   element it renders into.
+- `laper`'s `figure` and `stale` utilities are gone, as no primitive draws with them: a figure
+  in running type is `tabular-nums`, at `text-figure` where it is the figure a reader comes
+  for, and what is on its way out is faded by the primitive that shows it.
 - `laper` is drawn closer to Laper, which a page may notice:
   - Buttons and segmented controls have Laper's squircle corners. The `squircle` utility is
     those 24px corners; the switch's own are `switch-corners`. A loading button keeps its
@@ -164,14 +170,14 @@ What is new:
   `block` and `iconPosition` of its own), `Input` (in three sizes, with a `prefix` and a
   `suffix`), `Field` (in a row or stacked, with `Form` and `FormGroup` around it), `Switch` and
   `Segmented` (each with a small size), `Select` (clearable, in two sizes and two looks),
-  `Tooltip`, `Popover` (which may open on hover), `Menu` (with groups, checkbox and radio items
-  and submenus), `Dialog` and `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot
-  reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
+  `Tooltip` (with a `TooltipGroup`, whose tooltips share one card), `Popover` (which may open
+  on hover), `Menu` (with groups, checkbox and radio items and submenus), `Dialog` and
+  `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
   and `RadioGroup`, `Tabs`, `Table`, `Pagination`, `Toolbar` (with a separator), `Tag` (in two
   sizes and two looks), `Status`, `Alert`, `Empty` (in two sizes), `Meter`, `Progress`,
-  `Spinner`, `ScrollArea`, `Sheet`, `Drawer`, `NumberField`, `Textarea` (which may grow with
-  what is typed), `PasswordInput`, `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` (with
-  a `prefix`) and `UiProvider`. `FormGroup` takes an `icon`; `toast()` takes all five tones. It
+  `Spinner`, `ScrollArea` (down or across, by `axis`, and taking Base UI's `overflowEdgeThreshold`), `Sheet`, `Drawer`,
+  `NumberField` (in the input's sizes), `Textarea` (which may grow with what is typed), `PasswordInput` (in the input's sizes, with a `prefix`),
+  `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` (with a `prefix`) and `UiProvider`. `FormGroup` takes an `icon`; `toast()` takes all five tones. It
   brings `motion`, `clsx` and `lucide-react`.
 
 ## 0.3.0 — 2026-11-15

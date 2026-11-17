@@ -94,7 +94,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
                   key={String(option.value)}
                   value={option.value}
                   disabled={option.disabled}
-                  className={`${OPTION} data-highlighted:bg-hover`}
+                  className={`popup-item-hover ${OPTION}`}
                 >
                   <BaseSelect.ItemText className="min-w-0 truncate">{option.label}</BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className={OPTION_CHECK}>

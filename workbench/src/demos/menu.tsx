@@ -1,24 +1,16 @@
 import { useState } from 'react'
 
-import type { MenuAlign, MenuSide } from '../../../registry/ui/contract/menu'
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Align, Side } from '../../../registry/ui/contract/placement'
+import type { Style } from '../../../styles'
+import { Case, Icon, Send, Trash } from '../demo'
 
 export const title = 'Menu'
 export const group = 'Overlays'
 
-const icon = (d: string) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
-)
-
-const Pencil = () => icon('M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4')
-const Copy = () => icon('M8 8h12v12H8zM4 16V4h12')
-const Send = () => icon('M4 12l16-8-6 16-3-7-7-1z')
-const Trash = () => icon('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3')
-const Arrow = () => icon('M5 12h14M13 6l6 6-6 6')
-const Dots = () => icon('M5 12h.01M12 12h.01M19 12h.01')
+const Pencil = () => <Icon d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
+const Copy = () => <Icon d="M8 8h12v12H8zM4 16V4h12" />
+const Arrow = () => <Icon d="M5 12h14M13 6l6 6-6 6" />
+const Dots = () => <Icon d="M5 12h.01M12 12h.01M19 12h.01" />
 
 const REPORTS = [
   'Weekly sales',
@@ -43,7 +35,7 @@ const REPORTS = [
   'Sign-ups',
 ]
 
-const PLACES: ReadonlyArray<{ side: MenuSide; align: MenuAlign }> = [
+const PLACES: ReadonlyArray<{ side: Side; align: Align }> = [
   { side: 'bottom', align: 'start' },
   { side: 'bottom', align: 'end' },
   { side: 'top', align: 'center' },

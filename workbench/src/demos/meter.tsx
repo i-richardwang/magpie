@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import type { MeterSize, MeterTone } from '../../../registry/ui/contract/meter'
 import { usageTone } from '../../../registry/ui/contract/meter'
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Meter'

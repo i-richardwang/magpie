@@ -60,7 +60,7 @@ export function FormGroup(props: FormGroupProps) {
           {icon}
         </span>
       )}
-      <span className="wren-form-group-text">
+      <span>
         <span id={titleId}>{title}</span>
         {description != null && (
           <span id={descriptionId} className="wren-form-group-description">
@@ -88,13 +88,7 @@ export function FormGroup(props: FormGroupProps) {
   }
 
   return (
-    <Collapsible.Root
-      {...naming}
-      open={open}
-      onOpenChange={setOpen}
-      render={<fieldset />}
-      className="wren-form-group wren-form-group-collapsible"
-    >
+    <Collapsible.Root {...naming} open={open} onOpenChange={setOpen} render={<fieldset />} className="wren-form-group">
       <legend className="wren-form-group-header">
         <span className="wren-form-group-row">
           <Collapsible.Trigger {...naming} className="wren-form-group-trigger">

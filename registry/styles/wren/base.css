@@ -18,11 +18,11 @@
 
   body {
     font-size: var(--text-body);
-    font-feature-settings: 'cv01', 'tnum', 'kern';
-    font-variation-settings: 'opsz' auto;
+    font-feature-settings: 'cv01';
     font-optical-sizing: auto;
     font-kerning: normal;
     font-variant-ligatures: common-ligatures contextual;
+    /* Figures are all of one width, so numbers in a column or a changing count line up. */
     font-variant-numeric: tabular-nums;
     font-size-adjust: from-font;
     -webkit-font-smoothing: antialiased;
@@ -115,11 +115,10 @@
   /*
    * For a reader who prefers less motion, transitions and animations end at once; what a
    * spring drives does the same (ui/wren/transitions.ts). A turning ring keeps turning, a
-   * button's and any drawn with `animate-spin`: it says work is under way, and still, it
-   * would read as stuck.
+   * button's and a Spinner's: it says work is under way, and still, it would read as stuck.
    */
   @media (prefers-reduced-motion: reduce) {
-    *:not(.wren-button-spinner, .animate-spin),
+    *:not(.wren-button-spinner, .wren-spinner),
     ::before,
     ::after {
       /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */

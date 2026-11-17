@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { ComboboxOption, ComboboxProps } from './combobox'
 
@@ -182,6 +182,17 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
     await user.keyboard('{ArrowDown}')
     expect((await search()).value).toBe('')
     await waitFor(() => expect(listed()).toEqual(['Maple', 'Magnolia', 'Oak']))
+  })
+
+  test('moves the choice to the option a letter typed on its shut trigger begins', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Owner Combobox={Combobox} initial="Maple" onValueChange={onValueChange} />)
+    trigger().focus()
+    await user.keyboard('o')
+    expect(onValueChange.mock.calls).toEqual([[{ value: 'oak', label: 'Oak' }]])
+    expect(trigger().textContent).toContain('Oak')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   test('says, politely, what it says where the search found nothing', async () => {

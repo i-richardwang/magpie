@@ -1,9 +1,7 @@
-/* What opens from a control. Owned by the select, combobox, popover, menu and colour picker primitives; tokens only this recipe needs are declared here. */
+/* What opens from a control. Owned by the select, combobox, autocomplete, command palette, popover, menu and colour picker primitives; tokens only this recipe needs are declared here. */
 @theme {
   /* Laper's shadow-lg, lifting a popup off the page. */
   --shadow-lg: 0 2px 4px 0 var(--color-shade), 0 4px 6px -1px var(--color-shade);
-  /* The chosen segment, lifted off its track: Laper's, the same in either scheme. */
-  --shadow-thumb: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
   /* The colour picker's lens: Laper's bg-black, in either scheme, for the colours to glow on. */
   --color-lens: #000;
 }
@@ -40,12 +38,13 @@
 }
 
 /*
- * One row in a popup, as Laper's select options and menu items are (KN / vu): 12px type on
- * 8px corners, lit in the tray's grey as the pointer or the keys reach it, fading in over
- * 150ms. Its padding and layout are the primitive's.
+ * One row in a popup, as Laper's menu items are (vu): 8px squircle corners, as every rounded
+ * corner is (base.css), lit in the tray's grey as the pointer or the keys reach it, fading in
+ * over 150ms. Its padding, type and layout are the primitive's.
  */
 @utility popup-item {
   border-radius: var(--radius-lg);
+  corner-shape: squircle;
   cursor: default;
   outline: none;
   user-select: none;
@@ -60,6 +59,15 @@
   &[data-disabled] {
     opacity: 0.5;
     pointer-events: none;
+  }
+}
+
+/* The same row lit in the hover grey, as Laper's select lights its options (KN) and its chat its suggestions: in its accent. */
+@utility popup-item-hover {
+  @apply popup-item;
+
+  &[data-highlighted] {
+    background-color: var(--color-hover);
   }
 }
 
@@ -89,10 +97,6 @@
       linear-gradient(#fff 0 0);
     opacity: 0.7;
     pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
   }
 }
 
@@ -164,23 +168,16 @@
 
   @media (hover: hover) {
     &:hover {
-      z-index: 100;
+      z-index: var(--layer-raised);
       --ball-size: 52px;
       --breathing: paused;
     }
   }
 
   &:focus-visible {
-    z-index: 100;
+    z-index: var(--layer-raised);
     --ball-size: 52px;
     --breathing: paused;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &,
-    & > span {
-      animation: none;
-    }
   }
 }
 

@@ -12,14 +12,17 @@ import { createContext, StrictMode, use, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { CHINESE } from '../../registry/ui/contract/labels-zh'
-import type { Style } from '../../testing/styles'
-import { STYLES } from '../../testing/styles'
+import type { Style } from '../../styles'
+import { STYLES } from '../../styles'
 import type { Demo } from './demo'
 import { GROUPS } from './demo'
 
-// The workbench: every component of the contract on a page of its own, drawn by the style
-// this document loaded. Its own chrome is styled with the contract's role tokens alone, as an
-// app's pages are, so it is drawn by either style too.
+// The workbench: every component of the contract on a page of its own, drawn by the style the
+// address names, `/<style>.html#/<component>`. Every address is this one document (the dev
+// server answers a page it does not have with index.html), which loads that style's sheet
+// from styles/ and its components from STYLES. Another style is another document, since two
+// styles' sheets cannot share one. Its own chrome is styled with the contract's role tokens
+// alone, as an app's pages are, so it is drawn by any style too.
 
 /** Every file in `demos/`, by its name, which is its address. */
 const DEMOS = Object.entries(import.meta.glob<Demo>('./demos/*.tsx', { eager: true }))
@@ -34,9 +37,9 @@ const THEME_KEY = 'workbench-theme'
 const LANGUAGE_KEY = 'workbench-language'
 const STYLE_KEY = 'workbench-style'
 
-/** What was chosen last time, if it is still one of the choices. */
-const kept = <Choice extends string>(key: string, choices: ReadonlyArray<Choice>): Choice =>
-  choices.find((choice) => choice === localStorage.getItem(key)) ?? (choices[0] as Choice)
+/** What was chosen last time, if it is still one of the choices, or the first. */
+const kept = <Choice extends string>(key: string, choices: readonly [Choice, ...Choice[]]): Choice =>
+  choices.find((choice) => choice === localStorage.getItem(key)) ?? choices[0]
 
 /** The scheme the root is held to (docs/contract.md): the system's unless one is chosen. */
 function applyTheme(theme: Theme) {
@@ -44,12 +47,18 @@ function applyTheme(theme: Theme) {
   else document.documentElement.dataset.theme = theme
 }
 
+type StyleName = keyof typeof STYLES
+const STYLE_NAMES = Object.keys(STYLES) as [StyleName, ...StyleName[]]
+
+/** Each style's sheet, by its name: Tailwind and the style's own, as an app imports them. */
+const SHEETS = import.meta.glob('./styles/*.css')
+
 /** The style this document loaded: its name and its components. */
-const DRAWN_BY = createContext<{ name: string; ui: Style } | null>(null)
+const DRAWN_BY = createContext<{ name: StyleName; ui: Style } | null>(null)
 
 function useStyle() {
   const style = use(DRAWN_BY)
-  if (!style) throw new Error('The workbench is opened by open().')
+  if (!style) throw new Error('The workbench is drawn inside DRAWN_BY.')
   return style
 }
 
@@ -80,11 +89,10 @@ function Shell() {
         <div className="min-w-0">
           <header className="flex flex-wrap items-center gap-4 border-b border-line px-8 py-3">
             <nav aria-label="Style" className="flex gap-1">
-              {Object.keys(STYLES).map((style) => (
-                // Another style is another document: two styles' sheets cannot share one.
+              {STYLE_NAMES.map((style) => (
                 <a
                   key={style}
-                  href={`${style}.html#/${shown ?? ''}`}
+                  href={`/${style}.html#/${shown ?? ''}`}
                   aria-current={style === name ? 'page' : undefined}
                   className={CHOICE}
                 >
@@ -96,10 +104,9 @@ function Shell() {
               aria-label="Colour scheme"
               value={theme}
               onValueChange={(chosen) => {
-                const next = THEMES.find((each) => each === chosen) ?? 'system'
-                localStorage.setItem(THEME_KEY, next)
-                applyTheme(next)
-                setTheme(next)
+                localStorage.setItem(THEME_KEY, chosen)
+                applyTheme(chosen)
+                setTheme(chosen)
               }}
               options={[
                 { value: 'system', label: 'System' },
@@ -111,9 +118,8 @@ function Shell() {
               aria-label="The components' own words"
               value={language}
               onValueChange={(chosen) => {
-                const next = LANGUAGES.find((each) => each === chosen) ?? 'en'
-                localStorage.setItem(LANGUAGE_KEY, next)
-                setLanguage(next)
+                localStorage.setItem(LANGUAGE_KEY, chosen)
+                setLanguage(chosen)
               }}
               options={[
                 { value: 'en', label: 'English' },
@@ -152,15 +158,24 @@ const first = createRoute({
 const page = createRoute({ getParentRoute: () => root, path: '$demo', component: Page })
 const router = createRouter({ routeTree: root.addChildren([first, page]), history: createHashHistory() })
 
-/** Opens the workbench in this document, drawn by `ui`, the style called `name`. */
-export function open(name: string, ui: Style) {
-  localStorage.setItem(STYLE_KEY, name)
+/** The style the address names, `/<style>.html`. */
+const named = STYLE_NAMES.find((style) => location.pathname === `/${style}.html`)
+
+if (named) {
+  const sheet = SHEETS[`./styles/${named}.css`]
+  if (!sheet) throw new Error(`${named} has no sheet in workbench/src/styles/.`)
+  await sheet()
+  localStorage.setItem(STYLE_KEY, named)
+  document.title = `Magpie workbench: ${named}`
   applyTheme(kept(THEME_KEY, THEMES))
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <DRAWN_BY value={{ name, ui }}>
+      <DRAWN_BY value={{ name: named, ui: STYLES[named] }}>
         <RouterProvider router={router} />
       </DRAWN_BY>
     </StrictMode>,
   )
+} else {
+  // An address that names no style opens the one last looked at, or the first, on the same component.
+  location.replace(`/${kept(STYLE_KEY, STYLE_NAMES)}.html${location.hash}`)
 }

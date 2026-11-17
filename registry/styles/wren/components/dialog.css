@@ -1,9 +1,9 @@
 /*
  * Dialog and ConfirmDialog (ui/wren/dialog.tsx): the veil over the page, the viewport that
- * centres the panel, the panel, then its parts. The veil fades; the panel grows into place
- * from a little smaller as it opens, and shrinks a little and fades, faster, as it goes. The
- * veil and the viewport share the `--z-index-popup` step, and the viewport, coming after,
- * covers the veil.
+ * centres the panel, the panel, then what its parts (panel.css) do in it. The veil fades; the
+ * panel grows into place from a little smaller as it opens, and shrinks a little and fades,
+ * faster, as it goes. The veil and the viewport share the `--z-index-popup` step, and the
+ * viewport, coming after, covers the veil.
  */
 
 .wren-dialog-backdrop {
@@ -40,6 +40,17 @@
   --wren-dialog-shake: 300ms;
   --wren-dialog-shake-ease: cubic-bezier(0.36, 0.66, 0.04, 1);
   --wren-dialog-width: 520px;
+  /* Its parts (panel.css) as a dialog draws them: closer together, ruled only while the body scrolls under the header or the foot. */
+  --wren-panel-inset: 16px;
+  --wren-panel-header-block: 8px;
+  --wren-panel-body-start: 0;
+  --wren-panel-body-end: 16px;
+  --wren-panel-rule: transparent;
+  --wren-panel-title-size: var(--text-body);
+  --wren-panel-title-tracking: normal;
+  /* Its close button is rounder, and does not give under a press, staying as it is under the pointer. */
+  --wren-panel-close-radius: var(--radius-lg);
+  --wren-panel-close-press: 1.04;
 
   position: relative;
   display: flex;
@@ -111,116 +122,20 @@
   animation: wren-dialog-refuse var(--wren-dialog-shake) var(--wren-dialog-shake-ease);
 }
 
-/* The title and the close button, which is pulled 4px into the padding, 12px off the panel's edge. */
-.wren-dialog-header {
-  display: flex;
-  flex: none;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  box-sizing: border-box;
-  padding: 8px 12px 8px 16px;
-  border-block-end: 1px solid transparent;
-  transition: border-color var(--duration-fast) var(--ease-out);
-}
-
 /* A confirm has no close button, so its header is inset alike at both ends. */
-.wren-dialog-confirm > .wren-dialog-header {
-  padding-inline-end: 16px;
-}
-
-.wren-dialog-heading {
-  min-width: 0;
-}
-
-.wren-dialog-title {
-  margin: 0;
-  font-size: var(--text-body);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--color-ink);
-}
-
-.wren-dialog-description {
-  margin: 2px 0 0;
-  font-size: var(--text-control);
-  line-height: var(--text-control--line-height);
-  color: var(--color-ink-2);
-}
-
-/* The glyph is ink-3 at rest, as every icon, and ink under the pointer. */
-.wren-dialog-close {
-  cursor: pointer;
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-lg);
-  color: var(--color-ink-3);
-  background: transparent;
-  transition-timing-function: var(--ease-soft);
-  transition-duration: var(--duration-base);
-  transition-property: color, background, scale;
-
-  @apply focus-ring;
-
-  &:hover:not([data-disabled]) {
-    scale: 1.04;
-    color: var(--color-ink);
-    background: var(--color-fill-secondary);
-  }
-
-  /* Busy, it takes no press, and says so by fading. */
-  &[data-disabled] {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-}
-
-/*
- * It takes the height the panel has left and scrolls inside it; the header and the foot keep
- * theirs. While it scrolls the keyboard reaches it, and its ring is drawn inside, where the
- * panel's edge cannot cut it off.
- */
-.wren-dialog-body {
-  overflow: hidden auto;
-  flex: 1 1 auto;
-  min-block-size: 0;
-  padding: 0 16px 16px;
-  outline: none;
-
-  @apply focus-ring;
-
-  &:focus-visible {
-    outline-offset: -2px;
-  }
-}
-
-.wren-dialog-footer {
-  display: flex;
-  flex: none;
-  gap: 8px;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 12px 16px;
-  border-block-start: 1px solid transparent;
-  transition: border-color var(--duration-fast) var(--ease-out);
+.wren-dialog-confirm > .wren-panel-header {
+  padding-inline-end: var(--wren-panel-inset);
 }
 
 /*
  * While the body has more past an end, a hairline rules it off from the header or the foot
  * there: the divider, which a dark page's raised panel does not swallow as it does line-soft.
  */
-.wren-dialog:has(> .wren-dialog-body[data-overflow-top]) > .wren-dialog-header {
+.wren-dialog:has(> .wren-panel-body[data-overflow-y-start]) > .wren-panel-header {
   border-block-end-color: var(--color-divider);
 }
 
-.wren-dialog-body[data-overflow-bottom] + .wren-dialog-footer {
+.wren-dialog > .wren-panel-body[data-overflow-y-end] + .wren-panel-footer {
   border-block-start-color: var(--color-divider);
 }
 

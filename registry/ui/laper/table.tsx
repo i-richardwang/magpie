@@ -1,7 +1,7 @@
 import { Children, isValidElement } from 'react'
 
-import { PAGE_SIZES } from '../contract/pagination'
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
+import { SKELETON_ROWS } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 import { useSteadyHeight } from './steady-height'
 
@@ -62,18 +62,15 @@ export function Table(props: TableProps) {
 }
 
 /**
- * The contract's TableSkeleton: its column names in place over `rows` rows, at most a screen's
- * worth (a page of the smallest size, 10): all that is seen at first of a longer page. Its rows
- * are ruled as the table's and do not light under the pointer, as Laper's loading sheet's do
- * not. `empty` is Laper's own: where `rows` is how many are known to come and may be none, it
- * is then what the table says with none.
+ * The contract's TableSkeleton: its column names in place over `rows` rows, at most
+ * `SKELETON_ROWS`. Its rows are ruled as the table's and do not light under the pointer, as
+ * Laper's loading sheet's do not.
  */
-export function TableSkeleton(props: TableSkeletonProps & { empty?: React.ReactNode }) {
-  const { head, rows, empty, className, children } = props
+export function TableSkeleton({ head, rows, className, children }: TableSkeletonProps) {
   return (
     <div aria-hidden="true">
-      <Table head={head} empty={empty} className={className}>
-        {Array.from({ length: Math.min(rows, PAGE_SIZES[0]) }, (_, index) => (
+      <Table head={head} empty={null} className={className}>
+        {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
           <tr key={index} className={ROW_LINE}>
             {children}
@@ -86,13 +83,7 @@ export function TableSkeleton(props: TableSkeletonProps & { empty?: React.ReactN
 
 /** A row, lit under the pointer or while a control in it has the keyboard. A control may stretch its hit area over the whole row. */
 export function TableRow({ children }: TableRowProps) {
-  return (
-    <tr
-      className={`${ROW_LINE} relative transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft has-focus-visible:bg-hover-soft`}
-    >
-      {children}
-    </tr>
-  )
+  return <tr className={`${ROW_LINE} row-light relative`}>{children}</tr>
 }
 
 /** A column's name, in the table's first row: Laper's 13px medium grey, 32px tall. */

@@ -31,9 +31,9 @@ export function Swatch(props: { color?: string; shade?: number | 'hatch'; size?:
   )
 }
 
-/** Laper's keycap (t3): 24px tall, at least 48 wide, its word in small bold grey. */
+/** Laper's keycap (t3): 24px tall, at least 48 wide, 8px in, its word in semibold grey, at the size its owner sets. */
 export const KEYCAP =
-  'keycap inline-flex h-6 min-w-12 items-center justify-center rounded-lg px-2 text-micro font-semibold whitespace-nowrap text-ink-2 select-none'
+  'keycap inline-flex h-6 min-w-12 items-center justify-center rounded-lg px-2 font-semibold whitespace-nowrap text-ink-2 select-none'
 
 /**
  * A place in an order, as Laper's leaderboard ranks are: a small keycap with the number,
@@ -78,7 +78,7 @@ export function Kbd({ keys }: { keys: readonly string[] }) {
       {keys.map((key, index) => (
         <span key={key} className="contents">
           {index > 0 && <span className="px-0.5 text-micro text-ink-3">+</span>}
-          <kbd className={`${KEYCAP} font-sans tracking-wider`}>{key === 'mod' ? mod : key}</kbd>
+          <kbd className={`${KEYCAP} font-sans text-micro tracking-wider`}>{key === 'mod' ? mod : key}</kbd>
         </span>
       ))}
     </span>

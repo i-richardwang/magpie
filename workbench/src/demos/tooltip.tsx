@@ -1,17 +1,11 @@
-import type { TooltipSide } from '../../../registry/ui/contract/tooltip'
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Side } from '../../../registry/ui/contract/placement'
+import type { Style } from '../../../styles'
+import { Case, Send } from '../demo'
 
 export const title = 'Tooltip'
 export const group = 'Overlays'
 
-const SIDES: ReadonlyArray<TooltipSide> = ['top', 'right', 'bottom', 'left']
-
-const Send = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M4 12l16-8-6 16-3-7-7-1z" />
-  </svg>
-)
+const SIDES: ReadonlyArray<Side> = ['top', 'right', 'bottom', 'left']
 
 export default function TooltipDemo({ ui }: { ui: Style }) {
   return (

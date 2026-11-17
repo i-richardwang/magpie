@@ -12,15 +12,17 @@ function InfoIcon({ className }: { className?: string }) {
 }
 
 /**
- * Each tone's mark: Laper's alert-triangle for what is wrong (its danger toast) and for what to
- * watch (its chat's warning notice), its information-circle for news (its chat's info notice),
- * its check for what went well (its success toast). Nothing to report has no mark.
+ * Each tone's mark, in the status colour (the amber a step deeper on a light page, D36):
+ * Laper's alert-triangle for what is wrong (its danger toast) and for what to watch (its chat's
+ * warning notice), its information-circle for news (its chat's info notice), its check for what
+ * went well (its success toast). Nothing to report has no mark.
  */
-const MARKS: Record<Exclude<Tone, 'neutral'>, typeof AlertIcon> = {
-  info: InfoIcon,
-  success: CheckIcon,
-  warning: AlertIcon,
-  danger: AlertIcon,
+const MARKS: Record<Tone, { Icon: typeof AlertIcon; ink: string } | null> = {
+  danger: { Icon: AlertIcon, ink: 'text-danger' },
+  warning: { Icon: AlertIcon, ink: 'text-warning' },
+  info: { Icon: InfoIcon, ink: 'text-info' },
+  success: { Icon: CheckIcon, ink: 'text-success' },
+  neutral: null,
 }
 
 /**
@@ -39,14 +41,6 @@ const FRAMES: Record<Tone, { frame: string; notice?: string }> = {
   neutral: { frame: 'notice-plain notice-rise' },
 }
 
-/** Each tone's mark takes the status colour, the amber a step deeper on a light page (D36). */
-const MARK_INK: Record<Exclude<Tone, 'neutral'>, string> = {
-  danger: 'text-danger',
-  warning: 'text-warning',
-  info: 'text-info',
-  success: 'text-success',
-}
-
 /**
  * The contract's Alert, drawn as the app's one notice set over a page, its editor's word that
  * sync has failed: a frame 8px round, 16px by 10px inside, the mark (16px) by the first line,
@@ -58,7 +52,7 @@ const MARK_INK: Record<Exclude<Tone, 'neutral'>, string> = {
  */
 export function Alert(props: AlertProps) {
   const { tone = 'info', title, description, role, className = '', children } = props
-  const Mark = tone === 'neutral' ? null : MARKS[tone]
+  const mark = MARKS[tone]
   const { frame, notice } = FRAMES[tone]
   return (
     <div
@@ -66,7 +60,7 @@ export function Alert(props: AlertProps) {
       className={`flex items-start gap-2.5 rounded-lg px-4 py-2.5 text-caption leading-relaxed text-ink ${frame} ${className}`}
       style={notice ? ({ '--notice': notice } as React.CSSProperties) : undefined}
     >
-      {Mark && tone !== 'neutral' && <Mark className={`mt-0.5 size-4 ${MARK_INK[tone]}`} />}
+      {mark && <mark.Icon className={`mt-0.5 size-4 ${mark.ink}`} />}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-[1_1_16rem]">
           <p>{title}</p>

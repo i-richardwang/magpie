@@ -2,44 +2,52 @@
  * The wren style's stylesheets, from the one an app imports after Tailwind: the tokens, the
  * base rules the components are drawn against, then a sheet to each component, in the
  * components layer, so a utility an app passes one overrides what its sheet sets.
+ *
+ * A sheet comes after every sheet it builds on, so that where two set the same thing, the one
+ * that builds wins by coming later, with no selector doubled to beat the other. First the
+ * drawings other sheets build on, in order of what each of them builds on; then every other
+ * component's, alphabetically.
  */
 @import './tokens.css';
 @import './base.css';
+
+@import './components/button.css' layer(components);
+@import './components/choice.css' layer(components);
+@import './components/field.css' layer(components);
+@import './components/input.css' layer(components);
+@import './components/listbox.css' layer(components);
+@import './components/progress.css' layer(components);
+@import './components/scroll-area.css' layer(components);
+@import './components/panel.css' layer(components);
+@import './components/segmented.css' layer(components);
+@import './components/select.css' layer(components);
+
 @import './components/alert.css' layer(components);
 @import './components/autocomplete.css' layer(components);
 @import './components/avatar.css' layer(components);
-@import './components/button.css' layer(components);
 @import './components/checkbox.css' layer(components);
 @import './components/combobox.css' layer(components);
 @import './components/copy-button.css' layer(components);
 @import './components/copy-field.css' layer(components);
 @import './components/dialog.css' layer(components);
 @import './components/drawer.css' layer(components);
-@import './components/sheet.css' layer(components);
 @import './components/empty.css' layer(components);
-@import './components/field.css' layer(components);
 @import './components/form.css' layer(components);
-@import './components/input.css' layer(components);
-@import './components/listbox.css' layer(components);
 @import './components/menu.css' layer(components);
-@import './components/panel.css' layer(components);
 @import './components/meter.css' layer(components);
 @import './components/number-field.css' layer(components);
 @import './components/pagination.css' layer(components);
 @import './components/password-input.css' layer(components);
 @import './components/popover.css' layer(components);
-@import './components/progress.css' layer(components);
 @import './components/radio.css' layer(components);
-@import './components/scroll-area.css' layer(components);
-@import './components/segmented.css' layer(components);
-@import './components/select.css' layer(components);
+@import './components/sheet.css' layer(components);
 @import './components/skeleton.css' layer(components);
 @import './components/spinner.css' layer(components);
 @import './components/status.css' layer(components);
 @import './components/switch.css' layer(components);
 @import './components/table.css' layer(components);
-@import './components/tag.css' layer(components);
 @import './components/tabs.css' layer(components);
+@import './components/tag.css' layer(components);
 @import './components/textarea.css' layer(components);
 @import './components/toast.css' layer(components);
 @import './components/toolbar.css' layer(components);

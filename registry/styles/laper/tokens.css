@@ -4,14 +4,15 @@
  * 1. Reference values (:root, --ref-*): Laper's own values, copied from what its components
  *    run (measured live or read from its bundle), under neutral names. Nothing outside this
  *    file reads them.
- * 2. Role tokens (@theme): what components use, one meaning each. Each colour is one
- *    light-dark() of two references, so the scheme follows `color-scheme` on the root: the
- *    system by default, or the one the app lets its user choose (data-theme on <html>).
+ * 2. Role tokens (@theme): what components use, one meaning each. A colour that changes with
+ *    the scheme is a light-dark() of two references, so it follows `color-scheme` on the root:
+ *    the system by default, or the one the app lets its user choose (data-theme on <html>).
  *
- * A third layer, the recipes (styles/recipes/*.css, and the ui/ wrappers), reads role tokens
- * only. A token a single recipe needs lives in that recipe's file, in its own @theme.
- * Tailwind's stock colours, type sizes, radii, shadows and curves are switched off, so nothing
- * else can be reached for.
+ * The recipes (recipes/*.css) and the primitives (registry/ui/laper) read role tokens only. A
+ * token a single recipe needs lives in that recipe's file, in its own @theme, unless it is
+ * drawn from a reference; a token more than one recipe reads lives here. Tailwind's stock
+ * colours, type sizes, radii, shadows and curves are switched off, so nothing else can be
+ * reached for.
  */
 
 :root {
@@ -34,9 +35,10 @@
   --ref-zinc-800: #27272a;
   --ref-zinc-850: #1f1f22;
   --ref-zinc-900: #18181b;
-  /* Laper's primary, light and dark (its data green, --tech-green, is in recipes/data.css). */
+  /* Laper's primary, light and dark, and its data green (--tech-green, its dither chart's fill 15 169 88). */
   --ref-green-900: #1a4a35;
   --ref-green-500: #22c55e;
+  --ref-green-600: #0fa958;
   --ref-blue-500: #3b82f6;
   --ref-amber-600: #d97706;
   --ref-amber-500: #f59e0b;
@@ -88,14 +90,16 @@
   /*
    * Status, in fills only: a dot, a bar, each 3:1 or more against the page, since a dot may
    * stand alone (the amber a step deeper on a light page for that: deviation D36). Healthy is
-   * Laper's tech-green, and news its info blue, which it keeps for a chat's notices and badges. A standing is
-   * said in words, grey, as Laper says an invoice's status; red text is kept for what is
-   * destructive or wrong (ink-danger, which Laper means by text-error but never defines:
-   * deviation D5).
+   * Laper's tech-green, and news its info blue, which it keeps for a chat's notices and
+   * badges. A standing is said in words, grey, as Laper says an invoice's status; red text is
+   * kept for what is destructive or wrong (ink-danger, which Laper means by text-error but
+   * never defines: deviation D5).
    */
   --color-info: var(--ref-blue-500);
-  --color-success: #0fa958;
+  --color-success: var(--ref-green-600);
   --color-warning: light-dark(var(--ref-amber-600), var(--ref-amber-500));
+  /* The amber a warning notice is edged and washed in: a chat's warning capsule's, the same in both schemes. */
+  --color-notice-warning: var(--ref-amber-500);
   --color-danger: light-dark(var(--ref-red-600), var(--ref-red-500));
   --color-ink-danger: light-dark(var(--ref-red-700), var(--ref-red-300));
   /* Shadow is a tint of black; Laper's dark scheme deepens it to half. */
@@ -168,6 +172,7 @@
    * Curves, under the names of Laper's motion config (Wt) where it has one. standard: a control
    * answering, a tooltip, a dialog. out: Tailwind's ease-out, the sidebar and a switch. appear:
    * framer's easeOut, a menu popping up, a scrim. drawer: a panel sliding over the screen.
+   * glide: the sidebar's chevron drawing itself, a progress bar's fill moving to its width.
    * spring: Laper's panel spring (420/35/0.7) drawn over --duration-spring, the chosen segment
    * sliding.
    */
@@ -176,6 +181,7 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-appear: cubic-bezier(0, 0, 0.58, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
   /* Content arriving (Laper's settle): rows rising into a list, a sidebar chevron sliding in, the colours of a picker. */
   --ease-settle: cubic-bezier(0.22, 0.8, 0.36, 1);
   --ease-spring: linear(
@@ -205,6 +211,16 @@
     0.999,
     1
   );
+}
+
+@theme static {
+  /*
+   * A figure's mark where nothing gives it a colour of its own: a total, a series alone, a
+   * state that is well. Laper's data green, brighter than the brand's, which stays with
+   * actions and progress; one value in both schemes. A drawing reads it through var() from an
+   * inline style, which Tailwind does not see, so the block is static.
+   */
+  --color-data: var(--ref-green-600);
 }
 
 /*

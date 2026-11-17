@@ -21,10 +21,7 @@ export function Tabs(props: TabsProps) {
 export function TabsList(props: TabsListProps) {
   const { children, ...rest } = props
   return (
-    <BaseTabs.List
-      {...rest}
-      className="segmented inline-flex max-w-full self-start overflow-x-auto [scrollbar-width:none]"
-    >
+    <BaseTabs.List {...rest} className="segmented inline-flex max-w-full self-start overflow-x-auto scroll-hidden">
       <BaseTabs.Indicator className="segment-thumb top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width)" />
       {children}
     </BaseTabs.List>

@@ -10,12 +10,13 @@ import type {
   ButtonLinkProps as ContractLinkProps,
   ButtonProps as ContractProps,
 } from '../contract/button'
+import { hasContent } from '../contract/content'
 import { Spinner } from './spinner'
 
-// Buttons, as Laper's (its Pt): Laper's squircle in the looks and sizes the pages use. The brand's green
-// is kept for the one action a screen leads to. Only the filled looks (primary, danger) grow
-// under the pointer and give under a press (press); the edged, the ghost and the header pill
-// stay still, as Laper's do.
+// Buttons, as Laper's (its Pt): Laper's squircle in the looks and sizes the pages use. The
+// brand's green is kept for the one action a screen leads to. Only the filled looks (primary,
+// danger) grow under the pointer and give under a press (press); the edged, the ghost and the
+// header pill stay still, as Laper's do.
 
 /** The contract's looks, and one of Laper's own: the pill of a page's header. */
 type Variant = ButtonVariant | 'pill'
@@ -104,25 +105,23 @@ const PILL: Geometry = {
 /** A header pill's box, look and motion, for a control drawn as one: the pill select. */
 export const PILL_BUTTON = `${PILL.box} ${PILL.pad} rounded-full font-medium button-motion ${VARIANTS.pill}`
 
-/** The contract's looks, and Laper's header pill, which has one size of its own, so size is ignored for it. */
-interface Look {
-  variant?: Variant
-  size?: ButtonSize
-}
+/** The contract's looks in their sizes, or Laper's header pill, which has one size of its own. */
+type Look = { variant?: ButtonVariant; size?: ButtonSize } | { variant: 'pill'; size?: never }
 
 /** What a button holds, which sets its padding: words alone, an icon before them, or an icon alone. */
 type Content = 'words' | 'icon' | 'alone'
 
 /** A look's geometry, and the classes that draw it, padded for what it holds. */
-function drawLook({ variant = 'secondary', size = 'md' }: Look, content: Content) {
-  const geometry = variant === 'pill' ? PILL : SIZES[size]
+function drawLook(look: Look, content: Content) {
+  const variant = look.variant ?? 'secondary'
+  const geometry = look.variant === 'pill' ? PILL : SIZES[look.size ?? 'md']
   const pad = { words: geometry.pad, icon: geometry.padIcon, alone: geometry.padAlone }[content]
   const shape = variant === 'pill' ? 'rounded-full' : 'squircle'
   const className = `relative inline-flex shrink-0 items-center justify-center ${shape} font-medium whitespace-nowrap button-motion select-none ${geometry.box} ${pad} ${VARIANTS[variant]}`
   return { geometry, className }
 }
 
-export type ButtonProps = Omit<ContractProps, 'variant'> & Look
+export type ButtonProps = Omit<ContractProps, 'variant' | 'size'> & Look
 
 /**
  * The icon is sized and padded for the button's size as Laper's are, an icon alone in even
@@ -142,12 +141,12 @@ export function Button(props: ButtonProps) {
     onClickCapture,
     ...rest
   } = props
-  const words = children !== undefined && children !== null && children !== false && children !== ''
+  const words = hasContent(children)
   const content: Content = icon ? (words ? 'icon' : 'alone') : 'words'
-  const { geometry, className: looks } = drawLook({ variant, size }, content)
+  const { geometry, className: looks } = drawLook(props, content)
   const shaking = useShake()
   const busy = useBusyName(loading, rest)
-  const refused = disabled && !loading
+  const looksDisabled = disabled && !loading
   return (
     // A disabled button stays where focus and the pointer can reach it, as Laper's does (it
     // never sets `disabled`): it does nothing, shows the not-allowed cursor, and shakes when
@@ -159,10 +158,10 @@ export function Button(props: ButtonProps) {
       disabled={disabled || loading}
       focusableWhenDisabled
       onClickCapture={(event) => {
-        if (refused) shaking.start()
+        if (looksDisabled) shaking.start()
         onClickCapture?.(event)
       }}
-      className={`${looks} data-disabled:cursor-not-allowed ${refused ? 'opacity-60' : ''} ${shaking.on ? 'animate-shake motion-reduce:animate-none' : ''} ${className}`}
+      className={`${looks} data-disabled:cursor-not-allowed ${looksDisabled ? 'opacity-60' : ''} ${shaking.on ? 'animate-shake' : ''} ${className}`}
     >
       {icon && (
         <span className={`flex shrink-0 items-center justify-center [&>svg]:size-full ${geometry.icon}`}>
@@ -192,7 +191,7 @@ export function Button(props: ButtonProps) {
   )
 }
 
-export type ButtonLinkProps = Omit<ContractLinkProps, 'variant'> & Look
+export type ButtonLinkProps = Omit<ContractLinkProps, 'variant' | 'size'> & Look
 
 /** A link in a Button's looks and sizes: an `<a>`, or the router's link drawn in its place (`render`). */
 export function ButtonLink(props: ButtonLinkProps) {
@@ -200,7 +199,7 @@ export function ButtonLink(props: ButtonLinkProps) {
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>({ className: drawLook({ variant, size }, 'words').className }, rest),
+    props: mergeProps<'a'>({ className: drawLook(props, 'words').className }, rest),
   })
 }
 

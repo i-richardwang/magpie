@@ -1,17 +1,8 @@
 /*
- * CopyButton (ui/wren/copy-button.tsx): wren's ghost Button at its small size (button.css),
- * squared on the smallest radius. Its icon is in ink-3, as every icon at rest, in ink-2
- * under the pointer and in ink while pressed. Two classes, so it is drawn over the ghost look
- * whatever the order of the sheets.
+ * CopyButton (ui/wren/copy-button.tsx): wren's bare icon square (`wren-button-glyph`,
+ * button.css), its icon in ink while pressed.
  */
-.wren-copy-button.wren-button {
-  border-radius: var(--radius-xs);
-  color: var(--color-ink-3);
-
-  &:hover:not([data-disabled]) {
-    color: var(--color-ink-2);
-  }
-
+.wren-copy-button {
   &:active:not([data-disabled]) {
     color: var(--color-ink);
   }

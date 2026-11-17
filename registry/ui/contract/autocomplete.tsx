@@ -1,11 +1,14 @@
+import { Autocomplete } from '@base-ui/react/autocomplete'
+import { useState } from 'react'
+
 // A line of text with suggestions offered under it, in every style: Base UI's Autocomplete,
 // which a style dresses. Its value is the text, whatever is typed: a suggestion only fills it
 // in. To a keyboard and a screen reader the field is a combobox, named by the label of the
 // field it is in or by `aria-label`. What is typed is reported as it is typed, and the owner
 // answers with the suggestions for it (Base UI's async search): nothing is filtered here. The
-// list opens as one types, or on the down arrow, while there is something in it; the arrow
-// keys move through it, Enter or a press puts a suggestion's text in the field and closes it,
-// and Escape closes it with the text as it was. While the suggestions are on their way it says
+// list opens as one types, on a press on the field, or on the down arrow, while there is
+// something in it; the arrow keys move through it, Enter or a press puts a suggestion's text in
+// the field and closes it, and Escape closes it with the text as it was. While the suggestions are on their way it says
 // it is searching, and where there are none it says `empty`, if given, both politely to
 // assistive technology. Inside a Base UI field it takes part in it.
 
@@ -40,4 +43,39 @@ export interface AutocompleteProps {
   name?: string
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string
+}
+
+/**
+ * Base UI's Autocomplete root as the contract has it, which a style draws its Autocomplete's
+ * parts inside: the owner's `options` as they come, nothing filtered here, each filling in its
+ * `value`; the list opened by typing, a press on the field or the down arrow, and kept shut
+ * while it would show nothing (no suggestions, no search under way, no `empty` to say), where
+ * Base UI's own would open on an empty one.
+ */
+export function AutocompleteRoot(
+  props: Pick<
+    AutocompleteProps,
+    'options' | 'value' | 'defaultValue' | 'onValueChange' | 'searching' | 'empty' | 'disabled' | 'name'
+  > & { children: React.ReactNode },
+) {
+  const { options, value, defaultValue, onValueChange, searching = false, empty, disabled, name, children } = props
+  const [wanted, setWanted] = useState(false)
+  const showing = options.length > 0 || searching || empty !== undefined
+  return (
+    <Autocomplete.Root
+      items={options}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={(text) => onValueChange?.(text)}
+      itemToStringValue={(option: AutocompleteOption) => option.value}
+      filter={null}
+      open={wanted && showing}
+      onOpenChange={setWanted}
+      openOnInputClick
+      disabled={disabled}
+      name={name}
+    >
+      {children}
+    </Autocomplete.Root>
+  )
 }

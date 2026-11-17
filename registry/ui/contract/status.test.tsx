@@ -3,14 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-import type { Tone } from './tone'
+import { TONES } from './tone'
 
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
 })
-
-const TONES: Tone[] = ['neutral', 'info', 'success', 'warning', 'danger']
 
 describe.each(EACH_STYLE)('a Status drawn by %s', (_, { Status }) => {
   test.each(TONES)('in the %s tone with words, is read as its words, its mark drawn only', (tone) => {

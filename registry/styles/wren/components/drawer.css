@@ -1,44 +1,9 @@
 /*
- * Drawer (ui/wren/drawer.tsx): the veil over the page, the viewport the panel is laid in, the
- * panel, then its parts. The veil fades in, and thins as the panel is dragged down. The panel
- * rises from the bottom edge, follows a drag by `--drawer-swipe-movement-y`, and goes back down
- * faster than it came, quicker still after a fast swipe (`--drawer-swipe-strength`). The veil
- * and the viewport share the `--z-index-popup` step, and the viewport, coming after, covers the
- * veil.
+ * Drawer (ui/wren/drawer.tsx): an edge panel (panel.css) along the bottom of the screen, as wide
+ * as the screen, as tall as what it holds up to a height that leaves the screen's top in view.
  */
 
-.wren-drawer-backdrop {
-  /* Drawers darken the page, as sheets do: what is behind the panel is set aside. */
-  --wren-drawer-scrim: rgb(0 0 0 / 0.44);
-  --wren-drawer-scrim-fade: 180ms;
-
-  position: fixed;
-  z-index: var(--z-index-popup);
-  inset: 0;
-  background: var(--wren-drawer-scrim);
-  opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity var(--wren-drawer-scrim-fade) var(--ease-soft);
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    opacity: 0;
-  }
-
-  &[data-swiping] {
-    transition-duration: 0ms;
-  }
-}
-
-/* A press on it, above the panel, is a press outside the drawer. */
-.wren-drawer-viewport {
-  position: fixed;
-  z-index: var(--z-index-popup);
-  inset: 0;
-}
-
 .wren-drawer {
-  --wren-drawer-enter: 300ms;
-  --wren-drawer-exit: 220ms;
   /* How much of the screen's top it leaves in view at its tallest: a header's height. */
   --wren-drawer-gap: 56px;
   /*
@@ -54,52 +19,18 @@
   --wren-panel-inset: max(16px, calc((100% - 1024px) / 2));
   /* The body's column is the same 1024px, its words a further 16px in from its sides. */
   --wren-panel-body-inset: calc(16px + max(0px, (100% - 1024px) / 2));
-  /* Its shadow falls upwards, away from the edge it is on. */
-  --wren-drawer-shadow:
-    0 -6px 16px 0 color-mix(in srgb, var(--color-shadow) 8%, transparent),
-    0 -3px 6px -4px color-mix(in srgb, var(--color-shadow) 12%, transparent),
-    0 -9px 28px 8px color-mix(in srgb, var(--color-shadow) 5%, transparent);
+  --wren-panel-edge-x: 0;
+  --wren-panel-edge-y: 1;
+  /* Just out of sight below the screen's edge, where it starts and ends. */
+  --wren-panel-away: calc(100% - var(--wren-drawer-bleed));
 
-  position: absolute;
   inset-inline: 0;
   bottom: calc(-1 * var(--wren-drawer-bleed));
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
   max-height: calc(100dvh - var(--wren-drawer-gap) + var(--wren-drawer-bleed));
   /* Its foot is kept clear of a phone's home bar, and of the part past the screen's edge. */
   padding-block-end: calc(env(safe-area-inset-bottom) + var(--wren-drawer-bleed));
-  color: var(--color-ink);
-  /* The page's own surface, not what is raised: a panel along the edge reads as one more pane of it. */
-  background: var(--color-page);
-  outline: none;
   /* Only the edge and the two corners facing the page are lined and rounded; the foot on the screen's edge stays square and bare. */
   border-block-start: 1px solid var(--color-line);
   border-start-start-radius: var(--radius-lg);
   border-start-end-radius: var(--radius-lg);
-  box-shadow: var(--wren-drawer-shadow);
-  transform: translateY(var(--drawer-swipe-movement-y, 0px));
-  transition: transform var(--wren-drawer-enter) var(--ease-soft);
-
-  /* Just out of sight below the screen's edge, where it starts and ends. */
-  &[data-starting-style],
-  &[data-ending-style] {
-    transform: translateY(calc(100% - var(--wren-drawer-bleed)));
-  }
-
-  &[data-ending-style] {
-    transition-timing-function: var(--ease-accelerate);
-    transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--wren-drawer-exit));
-  }
-
-  /* Swiped away, it is already moving, so it carries on and slows to the edge rather than gathering speed. */
-  &[data-swipe-dismiss] {
-    transition-timing-function: var(--ease-out);
-  }
-
-  /* Under a drag it is where the finger is, at once. */
-  &[data-swiping] {
-    transition-duration: 0ms;
-  }
 }

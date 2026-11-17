@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
 import type { PageSize } from '../../../registry/ui/contract/pagination'
-import { PAGE_SIZES, pageCount } from '../../../registry/ui/contract/pagination'
-import type { Style } from '../../../testing/styles'
+import { pageCount } from '../../../registry/ui/contract/pagination'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Pagination'
@@ -59,9 +59,8 @@ function DefaultSizes({ ui }: { ui: Style }) {
         total={480}
         pageSize={pageSize}
         onPageSizeChange={(size) => {
-          const chosen = PAGE_SIZES.find((each) => each === size) ?? PAGE_SIZES[0]
-          setPage(Math.floor(((page - 1) * pageSize) / chosen) + 1)
-          setPageSize(chosen)
+          setPage(Math.floor(((page - 1) * pageSize) / size) + 1)
+          setPageSize(size)
         }}
       />
       <p className="text-caption text-ink-2">

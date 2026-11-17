@@ -75,11 +75,18 @@ const EDGE = 48
 /** It stands this share of its own height above the point (translate -115%). */
 const LIFT = 1.15
 
+/** A value on the spring: where it is, how fast it moves, where it goes, and how near that counts as there. */
+interface Sprung {
+  at: number
+  speed: number
+  to: number
+  near: number
+}
+
 interface Motion {
-  /** Where it is and how fast it moves, per value: left, top, opacity. */
-  at: [number, number, number]
-  speed: [number, number, number]
-  to: [number, number, number]
+  left: Sprung
+  top: Sprung
+  opacity: Sprung
   fresh: boolean
   frame: number
   time: number
@@ -106,7 +113,14 @@ export function Readout(props: {
   const card = useRef<HTMLDivElement>(null)
   const [present, setPresent] = useState(open)
   if (open && !present) setPresent(true)
-  const motion = useRef<Motion>({ at: [0, 0, 0], speed: [0, 0, 0], to: [0, 0, 0], fresh: true, frame: 0, time: 0 })
+  const motion = useRef<Motion>({
+    left: { at: 0, speed: 0, to: 0, near: 0.25 },
+    top: { at: 0, speed: 0, to: 0, near: 0.25 },
+    opacity: { at: 0, speed: 0, to: 0, near: 0.005 },
+    fresh: true,
+    frame: 0,
+    time: 0,
+  })
 
   useLayoutEffect(() => {
     const element = card.current
@@ -119,19 +133,28 @@ export function Readout(props: {
     let top = anchor.y - LIFT * h
     if (top < 0) top = anchor.below !== undefined ? anchor.y + anchor.below + (LIFT - 1) * h : 0
     const m = motion.current
-    m.to = [centre - w / 2, top, open ? 1 : 0]
+    const values = [m.left, m.top, m.opacity]
+    m.left.to = centre - w / 2
+    m.top.to = top
+    m.opacity.to = open ? 1 : 0
     const apply = () => {
-      element.style.left = `${m.at[0]}px`
-      element.style.top = `${m.at[1]}px`
-      element.style.opacity = String(m.at[2])
+      element.style.left = `${m.left.at}px`
+      element.style.top = `${m.top.at}px`
+      element.style.opacity = String(m.opacity.at)
+    }
+    const arrive = () => {
+      for (const value of values) value.at = value.to
     }
     if (m.fresh) {
-      m.at = [m.to[0], m.to[1], 0]
-      m.speed = [0, 0, 0]
+      for (const value of values) {
+        value.at = value.to
+        value.speed = 0
+      }
+      m.opacity.at = 0
       m.fresh = false
     }
     if (prefersReducedMotion()) {
-      m.at = [...m.to]
+      arrive()
       apply()
       if (!open) {
         m.fresh = true
@@ -148,23 +171,21 @@ export function Readout(props: {
       while (left > 0) {
         const dt = Math.min(left, 0.004)
         left -= dt
-        for (let i = 0; i < 3; i++) {
-          const force = -SPRING.stiffness * (m.at[i] - m.to[i]) - SPRING.damping * m.speed[i]
-          m.speed[i] += (force / SPRING.mass) * dt
-          m.at[i] += m.speed[i] * dt
+        for (const value of values) {
+          const force = -SPRING.stiffness * (value.at - value.to) - SPRING.damping * value.speed
+          value.speed += (force / SPRING.mass) * dt
+          value.at += value.speed * dt
         }
       }
-      const settled = m.at.every(
-        (value, i) => Math.abs(value - m.to[i]) < (i === 2 ? 0.005 : 0.25) && Math.abs(m.speed[i]) < 1,
-      )
-      if (settled) m.at = [...m.to]
+      const settled = values.every((value) => Math.abs(value.at - value.to) < value.near && Math.abs(value.speed) < 1)
+      if (settled) arrive()
       apply()
       if (!settled) {
         m.frame = requestAnimationFrame(step)
         return
       }
       m.frame = 0
-      if (m.to[2] === 0) {
+      if (m.opacity.to === 0) {
         m.fresh = true
         setPresent(false)
       }

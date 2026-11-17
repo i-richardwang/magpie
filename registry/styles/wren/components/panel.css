@@ -1,23 +1,37 @@
 /*
- * What a panel slid over the page wears inside, a Sheet's and a Drawer's alike
- * (ui/wren/sheet.tsx, ui/wren/drawer.tsx): the header with its title and close button, the
- * body that scrolls, and the foot. How far its words stand from the panel's sides is
- * `--wren-panel-inset`, which the panel sets, and the body's `--wren-panel-body-inset` where
- * the panel sets it apart.
+ * What a Dialog, a Sheet and a Drawer wear alike (ui/wren/panel.tsx): inside, the header with
+ * its title and close button, the body that scrolls and the foot; and for a Sheet and a Drawer,
+ * a panel on an edge of the screen, its veil, the viewport it is laid in and how it moves. What
+ * one of them sets apart it sets on its own class:
+ *
+ * - `--wren-panel-inset`, how far its words stand from its sides, and `--wren-panel-body-inset`
+ *   where its body's differ;
+ * - `--wren-panel-header-block`, the room over and under its title, `--wren-panel-body-start`
+ *   and `--wren-panel-body-end`, over and under what its body holds;
+ * - `--wren-panel-rule`, the hairline under its header and over its foot while nothing scrolls
+ *   under them;
+ * - `--wren-panel-title-size` and `--wren-panel-title-tracking`;
+ * - `--wren-panel-close-radius` and `--wren-panel-close-press`, the scale its close button
+ *   gives to under a press;
+ * - on an edge panel, `--wren-panel-edge-x` and `--wren-panel-edge-y`, the edge it is on as a
+ *   direction (1 0 the right edge, -1 0 the left, 0 1 the bottom), and `--wren-panel-away`, how
+ *   far past that edge it starts and ends.
  */
 
-/* The title and the close button, over a hairline; the button is pulled 4px into the padding. */
+/* The title and the close button; the button is pulled 4px into the padding. */
 .wren-panel-header {
   display: flex;
   flex: none;
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  min-height: 56px;
+  /* The close button's 32px and the room round it, which a header without one keeps. */
+  min-height: calc(32px + 2 * var(--wren-panel-header-block, 12px));
   box-sizing: border-box;
-  padding-block: 12px;
+  padding-block: var(--wren-panel-header-block, 12px);
   padding-inline: var(--wren-panel-inset) calc(var(--wren-panel-inset) - 4px);
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--wren-panel-rule, var(--color-divider));
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 .wren-panel-heading {
@@ -26,12 +40,11 @@
 
 .wren-panel-title {
   margin: 0;
-  /* A step past the type scale's 16px, so a panel's title stands over a dialog's and a section's. */
-  font-size: 17px;
+  font-size: var(--wren-panel-title-size, var(--text-headline));
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--text-headline--line-height);
   color: var(--color-ink);
-  letter-spacing: -0.005em;
+  letter-spacing: var(--wren-panel-title-tracking, -0.005em);
 }
 
 .wren-panel-description {
@@ -53,7 +66,7 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--wren-panel-close-radius, var(--radius-md));
   color: var(--color-ink-3);
   background: transparent;
   transition-timing-function: var(--ease-soft);
@@ -76,7 +89,7 @@
   }
 
   &:active:not([data-disabled]) {
-    scale: 0.96;
+    scale: var(--wren-panel-close-press, 0.96);
   }
 
   /* Busy, it takes no press, and says so by fading. */
@@ -86,7 +99,7 @@
   }
 }
 
-/* Base UI's Content, round what the caller gave: the body and the foot, in a column. */
+/* Base UI's Content, round what the caller gave a Sheet or a Drawer: the body and the foot, in a column. */
 .wren-panel-content {
   display: flex;
   flex: 1 1 auto;
@@ -95,24 +108,22 @@
 }
 
 /*
- * It takes the height the panel has left, or what it holds where the panel grows with it, and
- * scrolls beyond that; the header and the foot keep theirs. While it scrolls the keyboard reaches it, and its ring is drawn inside, where the
- * panel's edge cannot cut it off.
+ * A ScrollArea that takes the height the panel has left, or what it holds where the panel grows
+ * with it, and scrolls beyond that; the header and the foot keep theirs. What scrolls in it does
+ * not carry on to the page once it reaches an end.
  */
 .wren-panel-body {
-  overflow: hidden auto;
   flex: 1 1 auto;
-  min-block-size: 0;
-  padding-block: 12px;
-  padding-inline: var(--wren-panel-body-inset, var(--wren-panel-inset));
-  overscroll-behavior: contain;
-  outline: none;
 
-  @apply focus-ring;
-
-  &:focus-visible {
-    outline-offset: -2px;
+  & > .wren-scroll-area-viewport {
+    overscroll-behavior: contain;
   }
+}
+
+/* What the body holds, inset from its sides and ends, inside what scrolls. */
+.wren-panel-body-content {
+  padding-block: var(--wren-panel-body-start, 12px) var(--wren-panel-body-end, 12px);
+  padding-inline: var(--wren-panel-body-inset, var(--wren-panel-inset));
 }
 
 .wren-panel-footer {
@@ -123,5 +134,95 @@
   justify-content: flex-end;
   padding-block: 12px;
   padding-inline: var(--wren-panel-inset);
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--wren-panel-rule, var(--color-divider));
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+/*
+ * An edge panel's veil, which darkens the page, where a dialog's lightens it: what is beside the
+ * panel is set aside. It fades in, and thins as the panel is dragged back towards its edge. It
+ * and the viewport share the `--z-index-popup` step, and the viewport, coming after, covers it.
+ */
+.wren-panel-edge-backdrop {
+  --wren-panel-edge-scrim: rgb(0 0 0 / 0.44);
+  --wren-panel-edge-scrim-fade: 180ms;
+
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  background: var(--wren-panel-edge-scrim);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--wren-panel-edge-scrim-fade) var(--ease-soft);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}
+
+/* A press on it, beside the panel, is a press outside the panel. */
+.wren-panel-edge-viewport {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+}
+
+/*
+ * An edge panel on the page's own surface, not what is raised: a panel along the edge reads as
+ * one more pane of it. Its shadow falls away from its edge. It comes in from past its edge,
+ * follows a drag along its axis by Base UI's `--drawer-swipe-movement-*` (`max(e, -e)` is 1 on
+ * the axis and 0 across it), and goes back faster than it came, quicker still after a fast
+ * swipe (`--drawer-swipe-strength`).
+ */
+.wren-panel-edge {
+  --wren-panel-enter: 300ms;
+  --wren-panel-exit: 220ms;
+
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--color-ink);
+  background: var(--color-page);
+  outline: none;
+  box-shadow:
+    calc(-6px * var(--wren-panel-edge-x)) calc(-6px * var(--wren-panel-edge-y)) 16px 0
+    color-mix(in srgb, var(--color-shadow) 8%, transparent),
+    calc(-3px * var(--wren-panel-edge-x)) calc(-3px * var(--wren-panel-edge-y)) 6px -4px
+    color-mix(in srgb, var(--color-shadow) 12%, transparent),
+    calc(-9px * var(--wren-panel-edge-x)) calc(-9px * var(--wren-panel-edge-y)) 28px 8px
+    color-mix(in srgb, var(--color-shadow) 5%, transparent);
+  transform: translate(
+    calc(var(--drawer-swipe-movement-x, 0px) * max(var(--wren-panel-edge-x), -1 * var(--wren-panel-edge-x))),
+    calc(var(--drawer-swipe-movement-y, 0px) * max(var(--wren-panel-edge-y), -1 * var(--wren-panel-edge-y)))
+  );
+  transition: transform var(--wren-panel-enter) var(--ease-soft);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translate(
+      calc(var(--wren-panel-away) * var(--wren-panel-edge-x)),
+      calc(var(--wren-panel-away) * var(--wren-panel-edge-y))
+    );
+  }
+
+  &[data-ending-style] {
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--wren-panel-exit));
+  }
+
+  /* Swiped away, it is already moving, so it carries on and slows to its edge rather than gathering speed. */
+  &[data-swipe-dismiss] {
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* Under a drag it is where the finger is, at once. */
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
 }

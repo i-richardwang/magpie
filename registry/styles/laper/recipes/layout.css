@@ -14,8 +14,6 @@
   --container-paper: 240px;
   /* The sidebar's account card, lit along its top edge: Laper's inset 0 1px 0 (background 85%, white 15%). */
   --shadow-rim: inset 0 1px 0 color-mix(in srgb, var(--color-card) 85%, white 15%);
-  /* Laper's glide (Wt.glide): the sidebar's chevron drawing itself. */
-  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
@@ -62,7 +60,7 @@
 /* The sidebar folded to its icons (D14): data-sidebar on <html>, set before the page paints and remembered. */
 @custom-variant collapsed (&:where([data-sidebar='collapsed'] *));
 
-/* A row that scrolls sideways without a bar of its own: a page's sub-pages across the top on a narrow screen. */
+/* What scrolls without a bar of its own: a page's sub-pages across the top on a narrow screen, a track of tabs wider than its place, an autocomplete's suggestions. */
 @utility scroll-hidden {
   scrollbar-width: none;
 
@@ -150,10 +148,6 @@
 @utility rise {
   animation: rise var(--duration-enter) var(--ease-settle) backwards;
   animation-delay: calc(min(var(--stagger-i, 0), 12) * 45ms);
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
 
 @keyframes rise {
@@ -164,35 +158,34 @@
 }
 
 /*
+ * A row of data, in a list or a table, as Laper's data rows are: lit in the tray's grey at half
+ * under the pointer, or while a control in it has the keyboard.
+ */
+@utility row-light {
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-hover-soft);
+    }
+  }
+
+  &:has(*:focus-visible) {
+    background-color: var(--color-hover-soft);
+  }
+}
+
+/*
  * An Empty arriving, as Laper's EmptyState does (.laper-empty): it rises 6px into its place
  * and fades in, on the settle curve.
  */
 @utility empty-rise {
   animation: empty-rise var(--duration-empty) var(--ease-settle) both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
 
 @keyframes empty-rise {
   from {
     opacity: 0;
     translate: 0 6px;
-  }
-}
-
-/*
- * Content that stays in view while a fresh copy of it is on its way (data-stale=true): it fades
- * back after a beat, so a quick answer does not flicker, and comes forward as soon as the
- * copy is in.
- */
-@utility stale {
-  transition: opacity var(--duration-fast) var(--ease-standard);
-
-  &[data-stale='true'] {
-    opacity: 0.4;
-    transition-duration: var(--duration-figure);
-    transition-delay: 150ms;
   }
 }

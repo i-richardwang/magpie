@@ -65,20 +65,6 @@
 }
 
 /*
- * A select's list: at least as wide as its trigger, and wider where its longest label needs
- * it, up to the room the window leaves, past which its labels are cut short.
- */
-.wren-listbox-grow {
-  width: auto;
-  min-width: var(--anchor-width);
-}
-
-/* Suggestions under a field typed into keep pace with the typing: they come a little sooner, and the field places them closer (4px). */
-.wren-listbox-suggestions {
-  --wren-listbox-enter: 140ms;
-}
-
-/*
  * What the card says in place of options, that it is searching or that it found none, set as
  * an option is, in italics, so it is not taken for one. It is read, so it is in ink-hint,
  * which holds 4.5:1 on the raised surface.
@@ -92,7 +78,7 @@
   color: var(--color-ink-hint);
 }
 
-/* The options fade while the next are on their way. */
+/* The options fade while the next are on their way: the card is marked `data-searching` meanwhile. */
 .wren-listbox-list {
   overflow-y: auto;
   flex: 1;
@@ -100,7 +86,7 @@
   scroll-padding-block: 4px;
   transition: opacity var(--duration-base) var(--ease-out);
 
-  [aria-busy] > & {
+  [data-searching] > & {
     opacity: 0.6;
   }
 }

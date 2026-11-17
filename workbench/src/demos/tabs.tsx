@@ -1,28 +1,14 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, Icon } from '../demo'
 
 export const title = 'Tabs'
 export const group = 'Data'
 
 /** An icon before a tab's words, 14px wherever the style does not size it. */
-const Glyph = ({ d }: { d: string }) => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d={d} />
-  </svg>
-)
+const Glyph = ({ d }: { d: string }) => <Icon d={d} width="14" height="14" strokeLinejoin="round" />
 
 const VIEWS = [
   {

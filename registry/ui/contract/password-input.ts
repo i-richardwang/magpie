@@ -6,7 +6,7 @@ import { useLabels } from './labels'
 
 /**
  * A password, in every style: an Input whose text is hidden, with a button at its end that
- * shows it while pressed (named by the labels' `showPassword`, its state read out as pressed
+ * shows it while it is on (named by the labels' `showPassword`, its state read out as pressed
  * or not). The button is disabled with the input, however the input is disabled (its own
  * `disabled`, or the Field or Fieldset it is in), and a press on it leaves the focus in the
  * input; the keyboard reaches it after the input. Only the input's `type` changes, so a

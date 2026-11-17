@@ -24,6 +24,17 @@ const highlighted = (label: string) =>
     expect(document.activeElement, label).toBe(option)
   })
 const closed = () => waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
+/**
+ * Presses outside the open list. While it is open Base UI lays a layer over the whole window,
+ * so a press outside lands on that, never on what is under it.
+ */
+const pressOutside = async (user: ReturnType<typeof userEvent.setup>) => {
+  const [layer] = screen.getAllByRole('presentation', { hidden: true })
+  if (!layer) throw new Error('No layer over the page to press')
+  expect(layer.style.position, 'a layer over the whole window').toBe('fixed')
+  expect(layer.style.inset, 'a layer over the whole window').toBe('0px')
+  await user.click(layer)
+}
 
 describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
   test('is found by its name, and shows the chosen option by its label', () => {
@@ -89,6 +100,33 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     expect(onValueChange).toHaveBeenCalledOnce()
     expect(onValueChange.mock.lastCall?.[0]).toBe('support')
     await closed()
+  })
+
+  test('closes on Escape with nothing changed, the focus back on its trigger', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Select aria-label="Team" value="design" onValueChange={onValueChange} options={TEAMS} />)
+    await user.click(trigger())
+    await highlighted('Design')
+    await user.keyboard('{ArrowDown}')
+    await highlighted('Research')
+    await user.keyboard('{Escape}')
+    await closed()
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(trigger().textContent).toContain('Design')
+    expect(document.activeElement).toBe(trigger())
+  })
+
+  test('is modal while open: a press outside only closes it', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Select aria-label="Team" value="design" onValueChange={onValueChange} options={TEAMS} />)
+    await user.click(trigger())
+    await list()
+    await pressOutside(user)
+    await closed()
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(trigger().textContent).toContain('Design')
   })
 
   test('shows what the app holds, and only asks for a change', async () => {

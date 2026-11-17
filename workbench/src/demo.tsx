@@ -1,4 +1,6 @@
-import type { Style } from '../../testing/styles'
+import { useEffect, useRef, useState } from 'react'
+
+import type { Style } from '../../styles'
 
 /** The order the workbench lists its groups in. */
 export const GROUPS = ['Actions', 'Forms', 'Choices', 'Data', 'Status', 'Overlays'] as const
@@ -39,4 +41,60 @@ const LAYOUTS = {
   row: 'flex flex-wrap items-center gap-4',
   stack: 'grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4',
   wide: 'grid grid-cols-[minmax(0,1fr)] gap-4',
+}
+
+/** An icon of the kind an app passes a primitive: a 24px square of 2px lines in the text's colour, `d` its path. */
+export function Icon({ d, children, ...props }: React.ComponentProps<'svg'> & { d?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      {...props}
+    >
+      {d && <path d={d} />}
+      {children}
+    </svg>
+  )
+}
+
+/** The icons more than one page passes. */
+export const Send = () => <Icon d="M4 12l16-8-6 16-3-7-7-1z" />
+export const Trash = () => <Icon d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+
+/** Stands in for a request to a server. */
+export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** The item `index` places in `list`, counting round it again past its end: a column's values over many rows. */
+export const cycled = <List extends readonly [unknown, ...unknown[]]>(list: List, index: number): List[number] =>
+  list[index % list.length]
+
+/**
+ * A search answered after `delay` as a server would, the last term typed winning: `find` gives
+ * what a term finds, and an empty term is answered at once, as no request is made for it.
+ */
+export function useSlowSearch<Found>(find: (term: string) => ReadonlyArray<Found>, delay: number) {
+  const [term, setTerm] = useState('')
+  const [found, setFound] = useState(() => find(''))
+  const [searching, setSearching] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const search = (next: string) => {
+    setTerm(next)
+    clearTimeout(timer.current)
+    if (delay === 0 || next.trim() === '') {
+      setFound(find(next))
+      setSearching(false)
+      return
+    }
+    setSearching(true)
+    timer.current = setTimeout(() => {
+      setFound(find(next))
+      setSearching(false)
+    }, delay)
+  }
+  return { term, found, searching, search }
 }

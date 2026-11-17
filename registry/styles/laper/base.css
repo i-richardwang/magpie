@@ -90,7 +90,8 @@
 
   /*
    * Those who ask for less motion get none (Laper's motion ignores the setting: deviation D4):
-   * transitions and animations end at once, at where they were going. The loading arc keeps
+   * transitions and animations end at once, at where they were going, with no wait before
+   * them, so what arrives a beat after another is there with it. The loading arc keeps
    * turning: it says work is under way, and still, it would read as stuck.
    */
   @media (prefers-reduced-motion: reduce) {
@@ -99,6 +100,7 @@
     ::after {
       /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0s !important;
       /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */

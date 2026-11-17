@@ -12,7 +12,7 @@ written against the contract, so its pages are drawn by whichever style it insta
 | Style | What it is |
 |---|---|
 | `laper` | A 1:1 copy of Laper's logged-in app (`docs/laper.md` is its standard) |
-| `wren` | A quiet, neutral style: a near-black brand, system typefaces, springs under a press (`docs/wren.md` is its standard). Its first components; the rest arrive one by one |
+| `wren` | A quiet, neutral style: a near-black brand, system typefaces, springs under a press, drawing every component of the contract (`docs/wren.md` is its standard) |
 
 ## Installing into an app
 
@@ -102,7 +102,9 @@ registry/ui/contract/      what every style promises: a type to each shared comp
 registry/ui/<style>/       a style's primitives, an item to each file, their tests, and the lock the build writes
 registry/styles/<style>/   a style's stylesheets, from index.css, the one an app imports
 registry/lock/             the test an app runs against the locks
-testing/styles.ts          every style by what it gives for the contract, which the contract's tests run over
+styles.ts                  the style table: every style by what it gives for the contract, which the build,
+                           the tests and the workbench read
+testing/                   what the tests share: each style as a test's case, and the document jsdom draws
 scripts/registry.ts        writes each style's lock and builds its registry from the sources
 public/r/<style>/          what the CLI reads
 fixture/                   an app before it installs Magpie, written against the contract alone
@@ -127,20 +129,21 @@ them.
 
 A component both styles have is the contract's: `docs/contract.md` says how one is brought into
 it. A new style is a folder in `registry/ui/` and one in `registry/styles/`, and a row in
-`testing/styles.ts`; the build, the tests and the fixture find it from there.
+`styles.ts`; the build, the tests, the workbench and the fixture find it from there.
 
 The workbench reads the sources as they are, so a change shows as it is saved. A component's
 page is a file in `workbench/src/demos/`, written against the contract alone and found by its
-name: a component brought into the contract comes with one. Each style is a page of its own
-(`laper.html`, `wren.html`), since two styles' sheets cannot share a document, and a new style
-adds its page, entry and sheet beside them.
+name: a component brought into the contract comes with one. The address names the style and
+the component, `/laper.html#/button`, and another style is another document, since two
+styles' sheets cannot share one. A new style adds its sheet, `workbench/src/styles/<style>.css`,
+and the workbench finds it with its entry in `styles.ts`.
 
 ## Releasing
 
 A release is a tag on `main`, `v` and the version `package.json` names, and an entry in
 `CHANGELOG.md` saying what an app gains and what it must change. Every style is released
-together, under the one version, which is in each lock's first line, so an app can see which
-release it holds. While Magpie is 0.x, a minor release may
+together, under the one version, which each lock names (`VERSION`), so an app can see which
+release it holds, and its lock test fails where the styles installed are of different releases. While Magpie is 0.x, a minor release may
 ask an app to change its code; a patch never does.
 
 1. Set `version` in `package.json`, `bun run build`, and add the entry, in the change that

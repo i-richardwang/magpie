@@ -13,8 +13,11 @@ export const POPUP_HEAD = '-mx-1.5 -mt-1.5 mb-1.5 border-b border-line-soft'
 /** A list of options in the card, scrolling past 320px or the room the window leaves. */
 export const OPTION_LIST = 'max-h-[min(var(--available-height),20rem)] scroll-py-1.5 overflow-y-auto'
 
-/** An option, clear on its right of the check that marks the chosen one (OPTION_CHECK). */
-export const OPTION = 'popup-item relative flex items-center py-2 pr-8 pl-2'
+/**
+ * An option's row, clear on its right of the check that marks the chosen one (OPTION_CHECK),
+ * drawn by the popup-item recipe its owner names: a select's lit in the hover grey.
+ */
+export const OPTION = 'relative flex items-center py-2 pr-8 pl-2'
 export const OPTION_CHECK = 'absolute right-2 flex text-ink'
 /** Where an option's check would be, the chevron of one that opens what lies in it. */
 export const OPTION_OPENS = 'absolute right-2 flex text-ink-3'

@@ -1,6 +1,8 @@
 import type { Menu } from '@base-ui/react/menu'
 import type { Separator } from '@base-ui/react/separator'
 
+import type { Align, Side } from './placement'
+
 // A list of actions opened from a button, in every style: Base UI's Menu, which a style
 // dresses. It is composed as Base UI's is, the caller writing its rows (MenuItem, MenuLink,
 // MenuSeparator) inside it, so a row can be a typed link of the app's router or anything a
@@ -9,12 +11,6 @@ import type { Separator } from '@base-ui/react/separator'
 // move through the rows, typing a row's first letters goes to it, Enter chooses, and Escape
 // closes it and gives focus back to the trigger. While open it is modal, as Base UI has it: a
 // press outside only closes it, and lands on nothing under it.
-
-/** The side of its trigger a menu opens on; it turns to the other where the window ends too soon. */
-export type MenuSide = 'top' | 'right' | 'bottom' | 'left'
-
-/** Which edge of its trigger a menu lines up with, along the side it opens on. */
-export type MenuAlign = 'start' | 'center' | 'end'
 
 export interface MenuProps {
   /**
@@ -26,9 +22,9 @@ export interface MenuProps {
   /** Its rows: MenuItem, MenuLink, MenuSeparator, and what the style adds. */
   children: React.ReactNode
   /** `bottom` unless given. */
-  side?: MenuSide
+  side?: Side
   /** `start` unless given. */
-  align?: MenuAlign
+  align?: Align
   /** Whether it is open, where the app holds that; it opens and closes by itself unless given. */
   open?: boolean
   /** It was opened or closed, by its trigger, a choice, Escape or a press outside: whether it is open now. */

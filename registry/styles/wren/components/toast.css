@@ -76,7 +76,7 @@
   box-shadow:
     var(--shadow-md),
     0 0 0 1px var(--color-raised-line);
-  transition-timing-function: var(--ease-snap), ease, var(--ease-out);
+  transition-timing-function: var(--ease-snap), var(--ease-standard), var(--ease-out);
   transition-duration: var(--wren-toast-motion), var(--wren-toast-motion), var(--wren-toast-resize);
   transition-property: transform, opacity, height;
 

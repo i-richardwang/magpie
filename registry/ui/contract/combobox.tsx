@@ -1,3 +1,5 @@
+import { Combobox } from '@base-ui/react/combobox'
+
 // One choice from many, found by a search, in every style: Base UI's Combobox with its input
 // inside the popup, which a style dresses. To a keyboard and a screen reader the trigger is a
 // combobox, named by the label of the field it is in or by `aria-label`, reading as the chosen
@@ -59,15 +61,36 @@ export interface ComboboxProps {
   className?: string
 }
 
-/** What a style's trigger takes so the keyboard can empty a clearable choice (Backspace or Delete), as the contract has it. */
-export function clearKeys(canClear: boolean, clear: () => void) {
-  if (!canClear) return {}
-  return {
-    'aria-keyshortcuts': 'Backspace Delete',
-    onKeyDown(event: React.KeyboardEvent) {
-      if (event.key !== 'Backspace' && event.key !== 'Delete') return
-      event.preventDefault()
-      clear()
-    },
-  }
+/**
+ * Base UI's Combobox root as the contract has it, which a style draws its Combobox's parts
+ * inside: the owner's `options` as they come, nothing filtered here; an option told from the
+ * others by its value and shown by its label; the first found highlighted, so Enter takes it;
+ * and the owner asked to search as each key is typed, and with `''` as the search is emptied,
+ * by Clear or as the popup closes.
+ */
+export function ComboboxRoot(
+  props: Pick<ComboboxProps, 'options' | 'value' | 'onValueChange' | 'onSearch' | 'disabled' | 'name'> & {
+    children: React.ReactNode
+  },
+) {
+  const { options, value, onValueChange, onSearch, disabled, name, children } = props
+  return (
+    <Combobox.Root
+      items={options}
+      value={value}
+      onValueChange={(next) => onValueChange(next)}
+      onInputValueChange={(typed, { reason }) => {
+        if (reason === 'input-change' || reason === 'input-clear' || reason === 'clear-press') onSearch(typed)
+      }}
+      itemToStringLabel={(option: ComboboxOption) => option.label}
+      itemToStringValue={(option: ComboboxOption) => option.value}
+      isItemEqualToValue={(option, chosen) => option.value === chosen.value}
+      filter={null}
+      autoHighlight
+      disabled={disabled}
+      name={name}
+    >
+      {children}
+    </Combobox.Root>
+  )
 }

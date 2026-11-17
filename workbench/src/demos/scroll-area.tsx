@@ -1,15 +1,15 @@
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, cycled } from '../demo'
 
 export const title = 'Scroll area'
 export const group = 'Data'
 
-const OWNERS = ['Ada Lin', 'Sam Reyes', 'Kim Osei', 'Noor Haddad']
+const OWNERS = ['Ada Lin', 'Sam Reyes', 'Kim Osei', 'Noor Haddad'] as const
 const ACTIVITY = Array.from({ length: 24 }, (_, index) => ({
   id: index,
-  who: OWNERS[index % OWNERS.length] ?? 'Ada Lin',
+  who: cycled(OWNERS, index),
   what: `sent Weekly numbers ${24 - index}`,
 }))
 

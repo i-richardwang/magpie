@@ -26,6 +26,20 @@ const pressOutside = (user: ReturnType<typeof userEvent.setup>) => {
   return user.click(backdrop)
 }
 
+/**
+ * The layer a press outside lands on: the viewport the panel is laid in, or, where it has none,
+ * the backdrop, the last of the layers laid under it.
+ */
+const layerOutside = (panel: HTMLElement) => {
+  const around = panel.parentElement
+  const layer =
+    around?.getAttribute('role') === 'presentation'
+      ? around
+      : [...(around?.querySelectorAll(':scope > [role="presentation"]') ?? [])].at(-1)
+  if (!(layer instanceof HTMLElement)) throw new Error('No layer round the panel to press')
+  return layer
+}
+
 describe.each(EACH_STYLE)('a Dialog drawn by %s', (_, { Dialog, DialogBody, DialogFooter, Button, UiProvider }) => {
   const rename = (props: Partial<React.ComponentProps<typeof Dialog>> = {}) => (
     <Dialog
@@ -123,6 +137,15 @@ describe.each(EACH_STYLE)('a Dialog drawn by %s', (_, { Dialog, DialogBody, Dial
     await user.click(screen.getByRole('textbox', { name: 'Name' }))
     await user.keyboard('{Escape}')
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  test('keeps the focus where it was through a press outside it refuses', async () => {
+    const user = userEvent.setup()
+    render(rename({ disablePointerDismissal: true }))
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(name)
+    await user.click(layerOutside(screen.getByRole('dialog', { name: 'Rename project' })))
+    expect(document.activeElement).toBe(name)
   })
 
   test('asks nothing while busy, from Escape, its close button or a press outside', async () => {
@@ -253,6 +276,15 @@ describe.each(EACH_STYLE)('a ConfirmDialog drawn by %s', (_, { ConfirmDialog, Ui
     await user.keyboard('{Escape}')
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(screen.getByRole('alertdialog', { name: 'Delete the project?' })).toBeTruthy()
+  })
+
+  test('keeps the focus on Cancel through a press outside it', async () => {
+    const user = userEvent.setup()
+    render(remove())
+    const cancel = screen.getByRole('button', { name: 'Cancel' })
+    await waitFor(() => expect(document.activeElement).toBe(cancel))
+    await user.click(layerOutside(screen.getByRole('alertdialog', { name: 'Delete the project?' })))
+    expect(document.activeElement).toBe(cancel)
   })
 
   test('is never answered by a press outside it', async () => {

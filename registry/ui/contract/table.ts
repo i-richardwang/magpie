@@ -5,7 +5,9 @@
 // cell holds anything: a figure, a link, a control. It shows every row it is given; a long list
 // is paged by its owner, through `foot` (`usePagedRows` holds the page). A cell's text stays on
 // one line, and a table wider than its frame scrolls sideways inside it, so its columns keep
-// their shape at any width. How it is framed, ruled and spaced is the style's.
+// their shape at any width; as every scroll body is, it is reached by the keyboard while it
+// does, so a reader with no pointer scrolls it with the arrow keys. How it is framed, ruled
+// and spaced is the style's.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
@@ -29,6 +31,12 @@ export interface TableProps extends TableName {
 }
 
 /**
+ * How many placeholder rows a TableSkeleton holds at most: a screen's worth, which is also all
+ * that is seen at first of a longer page.
+ */
+export const SKELETON_ROWS = 10
+
+/**
  * A table while its rows load: the same frame and column names over placeholder rows, so
  * nothing moves when the rows arrive. As a Skeleton is, it is hidden from assistive technology;
  * that the rows are on their way is said by the region it fills (`aria-busy`).
@@ -36,7 +44,7 @@ export interface TableProps extends TableName {
 export interface TableSkeletonProps {
   /** The column names of the table it stands for. */
   head: React.ReactNode
-  /** How many rows are coming; it holds that many, up to as many as fill a screen. */
+  /** How many rows are coming; it holds that many, up to `SKELETON_ROWS`. */
   rows: number
   /** The cells of one row, each holding a Skeleton the size of what the column holds. */
   children: React.ReactNode

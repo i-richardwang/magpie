@@ -1,10 +1,9 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
 import { Bell, CircleCheckBig, CircleX, Info, X } from 'lucide-react'
-import { useMemo } from 'react'
 
 import { useLabels } from '../contract/labels'
-import type { ToastMessage as ContractMessage, Toast } from '../contract/toast'
-import { TOAST, TOAST_LIMIT, TOAST_MS, URGENCY } from '../contract/toast'
+import type { ToastMessage as ContractMessage } from '../contract/toast'
+import { TOAST_LIMIT, TOAST_MS, ToastRaise, URGENCY } from '../contract/toast'
 import type { Tone } from '../contract/tone'
 
 // Toasts, drawn by styles/wren/components/toast.css: cards stacked at the bottom end of the
@@ -28,8 +27,9 @@ const MARKS: Record<Tone, typeof Info> = {
 }
 
 /**
- * What Base UI's manager is given for a message: the tone as the toast's type, and the urgency
- * it is told with, the contract's for its two tones and polite for the others.
+ * What Base UI's manager is given for a message `toast()` raises: as the contract's
+ * `ToastRaise` gives it, the tone as the toast's type and told with the contract's urgency for
+ * its two tones, and politely for the others.
  */
 const toToast = ({ tone = 'success', title, description }: ToastMessage) => ({
   type: tone,
@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const labels = useLabels()
   return (
     <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT} toastManager={manager}>
-      <Raise>{children}</Raise>
+      <ToastRaise>{children}</ToastRaise>
       <BaseToast.Portal>
         <BaseToast.Viewport aria-label={labels.notifications} className="wren-toast-viewport">
           <ToastStack />
@@ -65,13 +65,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       </BaseToast.Portal>
     </BaseToast.Provider>
   )
-}
-
-/** Gives what it holds the contract's toast function, adding straight to the stack. */
-function Raise({ children }: { children: React.ReactNode }) {
-  const { add } = BaseToast.useToastManager()
-  const raise = useMemo<Toast>(() => (message) => void add(toToast(message)), [add])
-  return <TOAST value={raise}>{children}</TOAST>
 }
 
 function ToastStack() {

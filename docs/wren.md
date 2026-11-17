@@ -1,10 +1,10 @@
 # The wren style
 
 `wren` is the quiet, neutral style that two of the apps Magpie serves each keep a copy of: a
-near-black brand, hue kept for status, the
-system's typefaces, springs under a press. This document is the standard every change to it
-follows. What it shares with every other style is in `docs/contract.md`, which comes first:
-a component the contract names is drawn here, not designed here.
+near-black brand, hue kept for status, the system's typefaces, springs under a press. This
+document is the standard every change to it follows. What it shares with every other style
+is in `docs/contract.md`, which comes first: a component the contract names is drawn here,
+not designed here.
 
 ## Principles
 
@@ -32,20 +32,29 @@ a component the contract names is drawn here, not designed here.
 
 ```
 registry/styles/wren/index.css          the one sheet an app imports: the sheets below, in this order
-registry/styles/wren/tokens.css         role tokens (@theme): the contract's, then wren's own
+registry/styles/wren/tokens.css         tokens (@theme): the contract's roles and wren's own, grouped by what they are
 registry/styles/wren/base.css           the page components are drawn against, the focus ring, reduced motion
 registry/styles/wren/components/*.css   a sheet to each component, imported in Tailwind's components layer
 ```
 
 - **A component's look is its sheet's**, in plain CSS under classes of its own. Its `.tsx`
   names those classes and carries no utilities, so nothing has to be merged: a utility an app
-  passes overrides the sheet because utilities come after the components layer.
+  passes overrides the sheet because utilities come after the components layer. The one
+  utility a component names is Tailwind's `sr-only`, on words only a screen reader hears: it
+  draws nothing, and is the same in every app.
+- **A sheet comes after every sheet it builds on**: `index.css` imports first the drawings
+  other sheets build on (a Button's, a Progress's, the homes below), each after any it builds
+  on itself, then every other component's sheet in alphabetical order. Where two sheets set
+  the same thing on one element, the one that builds wins by coming later, so no selector is
+  doubled to outweigh another sheet.
 - **Classes** are `wren-<component>`, then `wren-<component>-<part or modifier>`: `wren-button`,
   `wren-button-sm`, `wren-button-icon`. Blocks stand in the order they apply: the box, its
   sizes, its looks, what a prop adds, its parts.
 - **State is read from what Base UI writes**: `[data-disabled]`, `[data-checked]`,
-  `[data-invalid]`, `[data-pressed]`, `[data-open]`, `[data-starting-style]`. Not from
-  `:disabled` or an ARIA attribute.
+  `[data-invalid]`, `[data-pressed]`, `[data-open]`, `[data-starting-style]`. A state Base UI
+  does not mark, the component marks the same way (`data-measured` on a measured track,
+  `data-searching` on a list whose options are on their way). Not from `:disabled` or an ARIA
+  attribute.
 - **Colours are role tokens.** One that changes with the scheme and is not a token is one
   `light-dark()` of its two values; there is no `.dark` selector.
 - **A token one component needs lives in its sheet**, on the component's class, named
@@ -53,22 +62,29 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   role every style has is named as the contract names it (`ink`, `line`, `page`).
 - **A drawing more than one component wears has a home of its own**, named for what it is and
   not for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a
-  Combobox and an Autocomplete open, `panel.css` (`wren-panel-*`) is the header, body and foot
-  inside a Sheet and a Drawer, and the input's shell (`inputShell` in
-  `ui/wren/input.tsx`) is the field every component that is typed into is drawn in.
+  Combobox and an Autocomplete open, `choice.css` (`wren-choice-*`) is the label a Checkbox
+  and a Radio hold their words in, `panel.css` (`wren-panel-*`, drawn by `PanelHeader`,
+  `PanelBody` and `PanelFooter` in `ui/wren/panel.tsx`) is the header, body and foot inside a
+  Dialog, a Sheet and a Drawer, and the veil, viewport and motion of a panel on an edge of the
+  screen, and the input's shell (`inputShell` in `ui/wren/input.tsx`) is the field every
+  component that is typed into is drawn in. What one of its wearers draws apart, it sets as
+  the home's custom properties on its own class (`--wren-panel-inset` on `.wren-dialog`).
 - **A component drawn as another is** wears that one's classes and keeps only what differs in
   its own sheet: Tabs are a Segmented's track, thumb and options (`tabs.css` adds the shadow,
-  the brand colour and the panel), and a Combobox's trigger is a Select's.
+  the brand colour and the panel), a Combobox's trigger is a Select's, a Meter is a Progress
+  in a tone's hue, and a toolbar's buttons and a CopyButton are a Button's bare icon square
+  (`wren-button-glyph`).
 - **Focus** is `@apply focus-ring` on what takes it. A component that draws its ring on
   another element reads the `--focus-ring-*` variables.
-- **Motion** in a sheet uses the duration and curve tokens. What moves on a spring gets its
-  transition from `ui/wren/transitions.ts`, which ends it at once for a reader who prefers
-  less motion, as `base.css` does for the sheets.
+- **Motion** in a sheet uses the duration and curve tokens, or a timing of the component's
+  own declared on its class (`--wren-dialog-enter`); never a bare value. What moves on a
+  spring gets its transition from `ui/wren/transitions.ts`, which ends it at once for a reader
+  who prefers less motion, as `base.css` does for the sheets.
 
 ## What floats
 
 A tooltip, a menu, a select's list, a popover, a dialog: each is Base UI's part, and they
-share one footing (`styles/wren/components/tooltip.css` is the smallest whole example).
+share one footing (`styles/wren/components/popover.css` is the smallest whole example).
 
 - **It portals as Base UI portals it**, with no container given: to the end of `<body>`, or
   into the popup it was opened from, so it comes after that one and goes with it. The app
@@ -76,9 +92,9 @@ share one footing (`styles/wren/components/tooltip.css` is the smallest whole ex
 - **One step stacks them all**, `--z-index-popup`, set on the positioner: a later popup covers
   an earlier one by coming after it in the document.
 - **Its surface** is `raised`, edged by a hairline drawn with its shadow:
-  `box-shadow: var(--shadow-sm), 0 0 0 1px var(--color-raised-line)`. A shadow is a step of
-  `--shadow-*` by how large the thing is, `sm` for a tooltip; a larger step arrives with the
-  first component that casts it.
+  `box-shadow: var(--shadow-md), 0 0 0 1px var(--color-raised-line)`. A shadow is a step of
+  `--shadow-*` by how large the thing is: `sm` for a tooltip, `md` for a menu, a list of
+  options, a popover and a toast, `lg` for a dialog.
 - **It opens and goes by Base UI's marks**, on the popup: where it comes from and returns to is
   set under `[data-starting-style]` and `[data-ending-style]`, which side it is on is read from
   `[data-side]` (where it landed, not where it was asked for), it grows from

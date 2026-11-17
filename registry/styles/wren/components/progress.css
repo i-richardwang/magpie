@@ -1,10 +1,13 @@
 /*
  * Progress (ui/wren/progress.tsx): a thin round track on the faintest fill but one, 4px tall
- * or 2px where it sits under a figure or in a table's cell, filled in the brand colour to
- * where the task has got. Base UI writes the fill's width; it eases there.
+ * or 2px where it sits under a figure or in a table's cell, filled to where the task has got
+ * in `--wren-progress-fill`, the brand colour. Base UI writes the fill's width; it and its
+ * colour ease there. A Meter is drawn by these classes too (meter.css).
  */
 
 .wren-progress {
+  --wren-progress-fill: var(--color-brand);
+
   display: block;
   min-inline-size: 0;
 }
@@ -27,6 +30,8 @@
 .wren-progress-indicator {
   height: 100%;
   border-radius: inherit;
-  background: var(--color-brand);
-  transition: width var(--duration-slower) ease;
+  background: var(--wren-progress-fill);
+  transition:
+    width var(--duration-slower) var(--ease-standard),
+    background-color var(--duration-slower) var(--ease-standard);
 }

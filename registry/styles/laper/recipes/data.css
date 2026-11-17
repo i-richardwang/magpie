@@ -16,37 +16,12 @@
   --text-readout--line-height: 1.3333;
   /* A swatch's corner: Laper's tooltip swatch is rounded-[1px]. */
   --radius-swatch: 1px;
-  /*
-   * The amber a warning notice is edged and washed in: a chat's warning capsule's, the same in
-   * both schemes. Its mark keeps the status amber, deeper on a light page (D36).
-   */
-  --color-notice-warning: #f59e0b;
   /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
   --radius-rank: 0.4em;
   /* A progress bar's track: Laper's (kg), the foreground at 12% in the background's colour. */
   --color-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-page));
   /* Where its fill ends: the foreground at 34% in the background's colour (kg's gradient). */
   --color-progress-end: color-mix(in srgb, var(--color-ink) 34%, var(--color-page));
-}
-
-@theme static {
-  /*
-   * A figure's mark where nothing gives it a colour of its own: a total, a series alone, a
-   * state that is well. Laper's data green (--tech-green, and its dither chart's green fill
-   * 15 169 88), brighter than the brand's, which stays with actions and progress. One value
-   * in both schemes. A drawing reads it through var() from an inline style, which Tailwind
-   * does not see, so the block is static.
-   */
-  --color-data: #0fa958;
-}
-
-/*
- * A figure set in running type, as Laper's font-number sets credits and balances: lining,
- * tabular digits, drawn a little closer.
- */
-@utility figure {
-  font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.02em;
 }
 
 /*
@@ -66,12 +41,6 @@
     background-image: linear-gradient(90deg, transparent 0%, var(--color-skeleton-sweep) 50%, transparent 100%);
     translate: -100% 0;
     animation: skeleton-sweep var(--skeleton-duration, 1.5s) ease-in-out var(--skeleton-delay, 0s) infinite both;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &::after {
-      display: none;
-    }
   }
 }
 
@@ -276,7 +245,7 @@
     background-color: var(--color-hover-soft);
   }
 
-  &[aria-pressed='true'] {
+  &[data-pressed] {
     background-color: var(--color-hover);
   }
 }

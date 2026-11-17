@@ -1,7 +1,7 @@
 /*
- * Radio (ui/wren/radio.tsx): the circle, then the dot inside it, then the label it shares
- * with its words. It is edged and filled as a checkbox is, so the two read as one family in a
- * form.
+ * Radio (ui/wren/radio.tsx): the circle, then the dot inside it. It is edged and filled as a
+ * checkbox is, and held with its words in the same label (choice.css), so the two read as one
+ * family in a form.
  */
 
 .wren-radio {
@@ -27,7 +27,7 @@
   @apply focus-ring;
 
   &:hover:not([data-disabled], [data-checked]),
-  .wren-radio-label:hover > &:not([data-disabled], [data-checked]) {
+  .wren-choice-label:hover > &:not([data-disabled], [data-checked]) {
     border-color: var(--color-line);
   }
 
@@ -56,24 +56,4 @@
   height: 6px;
   border-radius: 50%;
   background: currentcolor;
-}
-
-.wren-radio-label {
-  cursor: pointer;
-  user-select: none;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-
-  &:has([data-disabled]) {
-    cursor: not-allowed;
-  }
-}
-
-.wren-radio-text {
-  color: var(--color-ink);
-
-  .wren-radio-label:has([data-disabled]) > & {
-    color: var(--color-ink-3);
-  }
 }

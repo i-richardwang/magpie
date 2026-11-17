@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Password input'
@@ -13,7 +13,7 @@ export default function PasswordInputDemo({ ui }: { ui: Style }) {
     <>
       <Case
         title="Empty with a placeholder, and filled"
-        note="The button at its end shows the text while it is pressed."
+        note="The button at its end shows the text while it is on."
         layout="stack"
       >
         <ui.Field label="Current password">

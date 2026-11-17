@@ -1,5 +1,6 @@
 import type { TagProps } from '../contract/tag'
 import type { Tone } from '../contract/tone'
+import { KEYCAP } from './indicator'
 
 /**
  * Each tone's edge, as Laper tints a keycap's edge in the colour of a rank (keycap-tone): the
@@ -24,10 +25,7 @@ const TAG_TONES = {
 export function Tag(props: TagProps) {
   const { tone = 'neutral', icon, className = '', children, ...rest } = props
   return (
-    <span
-      {...rest}
-      className={`keycap -my-1 inline-flex h-6 min-w-12 items-center justify-center gap-1 rounded-lg px-2 text-title leading-none font-semibold whitespace-nowrap text-ink-2 select-none ${TAG_TONES[tone]} ${className}`}
-    >
+    <span {...rest} className={`${KEYCAP} -my-1 gap-1 text-title leading-none ${TAG_TONES[tone]} ${className}`}>
       {icon && (
         <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center [&>svg]:size-full">
           {icon}

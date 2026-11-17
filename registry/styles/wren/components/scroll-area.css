@@ -1,9 +1,9 @@
 /*
  * ScrollArea (ui/wren/scroll-area.tsx). The root is a column its viewport fills, so whatever
  * bounds the root (a height, a maximum height, flex) bounds the viewport and its content
- * scrolls within. The scrollbar is a 3px pill laid over the content's edge, transparent until
- * the pointer is over the area or it scrolls, and widening to 6px under the pointer, which
- * finds it across 16px.
+ * scrolls within. The scrollbar is a 3px pill laid over the content's edge, the right or (for
+ * an area that scrolls across) the bottom, transparent until the pointer is over the area or
+ * it scrolls, and widening to 6px under the pointer, which finds it across 16px.
  */
 
 /*
@@ -104,28 +104,24 @@
 
 .wren-scroll-area-scrollbar {
   pointer-events: none;
-  width: 3px;
   margin: 3px;
   border-radius: var(--radius-sm);
   opacity: 0;
   background: transparent;
   transition:
-    opacity var(--wren-scroll-area-show) ease,
-    width var(--wren-scroll-area-show) ease;
+    opacity var(--wren-scroll-area-show) var(--ease-standard),
+    width var(--wren-scroll-area-show) var(--ease-standard),
+    height var(--wren-scroll-area-show) var(--ease-standard);
 
   /* Where the pointer finds it: 16px across, centred on the bar. */
   &::before {
     content: '';
     position: absolute;
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-    width: 16px;
-    height: 100%;
   }
 
   /* It shows at once when scrolled, and fades as the pointer comes. */
   &[data-scrolling] {
-    transition-duration: 0ms, var(--wren-scroll-area-show);
+    transition-duration: 0ms, var(--wren-scroll-area-show), var(--wren-scroll-area-show);
   }
 
   &[data-hovering],
@@ -134,8 +130,35 @@
     opacity: 1;
   }
 
-  &:hover {
-    width: 6px;
+  &[data-orientation='vertical'] {
+    width: 3px;
+
+    &::before {
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 100%;
+    }
+
+    &:hover {
+      width: 6px;
+    }
+  }
+
+  /* Across, the same turned on its side, along the bottom edge. */
+  &[data-orientation='horizontal'] {
+    height: 3px;
+
+    &::before {
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 16px;
+    }
+
+    &:hover {
+      height: 6px;
+    }
   }
 }
 

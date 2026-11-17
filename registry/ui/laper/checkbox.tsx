@@ -1,8 +1,8 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
-import { useId } from 'react'
 
 import type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'
+import { useLabelledByChildren } from '../contract/content'
 import { CheckIcon, Icon } from './icons'
 
 /**
@@ -15,11 +15,10 @@ import { CheckIcon, Icon } from './icons'
  */
 export function Checkbox(props: CheckboxProps) {
   const { children, ...rest } = props
-  const textId = useId()
-  const labelled = children !== undefined && children !== null && children !== false
+  const { labelled, control, words } = useLabelledByChildren(children)
   const mark = (
     <BaseCheckbox.Root
-      aria-labelledby={labelled ? textId : undefined}
+      {...control}
       {...rest}
       className={`option-mark rounded-sm${labelled ? '' : ' data-disabled:opacity-60'}`}
     >
@@ -43,7 +42,7 @@ export function Checkbox(props: CheckboxProps) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the mark inside is the control, named by the words through aria-labelledby
     <label className="option-row">
-      <span id={textId} className="min-w-0 flex-1 truncate">
+      <span {...words} className="min-w-0 flex-1 truncate">
         {children}
       </span>
       {mark}

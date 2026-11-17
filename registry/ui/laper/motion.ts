@@ -18,10 +18,3 @@ export function hashUnits(text: string): [number, number] {
 
 /** The style that puts an item `index` beats into a list's arrival; see the rise utility. */
 export const staggered = (index: number): React.CSSProperties => ({ '--stagger-i': index }) as React.CSSProperties
-
-/**
- * What a row of data does, in a list or a table, as Laper's data rows do: it rises into
- * place, and is lit under the pointer or while a control in it has the keyboard.
- */
-export const DATA_ROW =
-  'rise transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft has-focus-visible:bg-hover-soft'

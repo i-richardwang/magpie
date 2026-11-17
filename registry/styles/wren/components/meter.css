@@ -1,49 +1,17 @@
 /*
- * Meter (ui/wren/meter.tsx), drawn as Progress is: a thin round track on the faintest fill but
- * one, 4px tall or 2px under a figure, filled to the reading in the brand colour, or in the
- * hue of the tone the caller gives it. A bar stands alone, so warning takes its deepened mark,
- * which holds 3:1. Base UI writes the fill's width; it and its colour ease there.
+ * Meter (ui/wren/meter.tsx), drawn by Progress's classes (progress.css): what it adds is the
+ * hue of the tone the caller gives its reading. A bar stands alone, so warning takes its
+ * deepened mark, which holds 3:1.
  */
 
-.wren-meter {
-  --wren-meter-fill: var(--color-brand);
-
-  display: block;
-  min-inline-size: 0;
-}
-
-.wren-meter-md {
-  --wren-meter-height: 4px;
-}
-
-.wren-meter-sm {
-  --wren-meter-height: 2px;
-}
-
 .wren-meter-success {
-  --wren-meter-fill: var(--color-success);
+  --wren-progress-fill: var(--color-success);
 }
 
 .wren-meter-warning {
-  --wren-meter-fill: var(--color-warning-mark);
+  --wren-progress-fill: var(--color-warning-mark);
 }
 
 .wren-meter-danger {
-  --wren-meter-fill: var(--color-danger);
-}
-
-.wren-meter-track {
-  overflow: hidden;
-  height: var(--wren-meter-height);
-  border-radius: 9999px;
-  background: var(--color-fill-tertiary);
-}
-
-.wren-meter-indicator {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--wren-meter-fill);
-  transition:
-    width var(--duration-slower) ease,
-    background-color var(--duration-slower) ease;
+  --wren-progress-fill: var(--color-danger);
 }

@@ -1,4 +1,6 @@
-import type { Field } from '@base-ui/react/field'
+import { Field } from '@base-ui/react/field'
+
+import { hasContent } from './content'
 
 /**
  * A labelled control in a form, in every style: Base UI's field, which names, describes and
@@ -32,6 +34,29 @@ export interface FieldProps extends Omit<Field.Root.Props, 'className' | 'style'
   className?: string
 }
 
-/** Whether a field's `error` is one to show. */
-export const hasError = (error: React.ReactNode) =>
-  error !== undefined && error !== null && error !== false && error !== ''
+/**
+ * What a style's field gives Base UI's field root of what it was given, less what it draws
+ * (its label, hint, control and place): checked as its control is left unless
+ * `validationMode` says otherwise, and invalid while the caller gives an `error`.
+ */
+export function fieldRootProps<Given extends Omit<FieldProps, 'label' | 'hint' | 'children' | 'className'>>(
+  given: Given,
+) {
+  const { error, ...root } = given
+  return { validationMode: 'onBlur' as const, ...root, invalid: hasContent(error) }
+}
+
+/**
+ * Where a style shows what is wrong with the value, under the control: the caller's `error`
+ * while it gives one, and otherwise whatever the field's own checks find.
+ */
+export function FieldError(props: { error: React.ReactNode; className: string }) {
+  const { error, className } = props
+  return hasContent(error) ? (
+    <Field.Error match className={className}>
+      {error}
+    </Field.Error>
+  ) : (
+    <Field.Error className={className} />
+  )
+}

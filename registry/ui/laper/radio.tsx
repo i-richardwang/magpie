@@ -1,7 +1,7 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
-import { useId } from 'react'
 
+import { useLabelledByChildren } from '../contract/content'
 import type { RadioGroupProps, RadioProps } from '../contract/radio'
 
 /** Holds which radio inside is chosen; how they are laid out is the caller's. */
@@ -18,11 +18,10 @@ export function RadioGroup<Value>(props: RadioGroupProps<Value>) {
  */
 export function Radio<Value>(props: RadioProps<Value>) {
   const { children, ...rest } = props
-  const textId = useId()
-  const labelled = children !== undefined && children !== null && children !== false
+  const { labelled, control, words } = useLabelledByChildren(children)
   const mark = (
     <BaseRadio.Root<Value>
-      aria-labelledby={labelled ? textId : undefined}
+      {...control}
       {...rest}
       className={`option-mark rounded-full${labelled ? '' : ' data-disabled:opacity-60'}`}
     >
@@ -33,7 +32,7 @@ export function Radio<Value>(props: RadioProps<Value>) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the mark inside is the control, named by the words through aria-labelledby
     <label className="option-row">
-      <span id={textId} className="min-w-0 flex-1 truncate">
+      <span {...words} className="min-w-0 flex-1 truncate">
         {children}
       </span>
       {mark}

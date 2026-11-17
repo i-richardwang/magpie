@@ -9,8 +9,8 @@ import { Tooltip } from './tooltip'
 // the tone's hue (or the icon given, at 12px) and the words in the ink. Alone, the bare dot,
 // whose name shows in a tooltip.
 //
-// A mark whose tone changes while it is on the page springs in anew, so the change is seen
-// where it happened; one that arrives with the page is still.
+// A mark whose tone changes while it is on the page grows in anew, from half its size, so the
+// change is seen where it happened; one that arrives with the page is still.
 
 /** How many times the tone has changed since the mark arrived; none until the first. */
 function useToneChanges(tone: Tone): number {
@@ -22,7 +22,7 @@ function useToneChanges(tone: Tone): number {
 /** The contract's Status: a `<span>` that passes on what a `<span>` takes, so it can open a Tooltip. */
 export function Status(props: StatusProps) {
   const { tone, icon, className, children, ...rest } = props
-  // The mark is remounted on each change (its key), so the spring plays again.
+  // The mark is remounted on each change (its key), so it grows in again.
   const changes = useToneChanges(tone)
   const changed = changes > 0 || undefined
   if (children === undefined) {

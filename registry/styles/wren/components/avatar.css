@@ -11,9 +11,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: calc(28px / 6);
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: calc(var(--size-avatar) / 6);
   font-size: var(--text-body);
   font-weight: bolder;
   line-height: 1;

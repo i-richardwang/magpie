@@ -5,10 +5,11 @@ import { Link, useRouter } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useId, useRef } from 'react'
 
 import { useLabels } from '../contract/labels'
+import { SearchStatus } from '../contract/search'
 import { ArrowRightIcon, CloseIcon, SearchIcon } from './icons'
 import { Kbd } from './indicator'
 import { ScrollArea } from './scroll-area'
-import { Highlight, SearchField, SearchSkeleton, SearchStatus } from './search'
+import { Highlight, SearchField, SearchSkeleton } from './search'
 
 // The command palette: what is found by a name from anywhere, each opening its page. It is
 // Laper's (EP, opened by its Pne and Nne) on Base UI's command palette, a Dialog holding an
@@ -158,7 +159,7 @@ export function CommandPalette(props: {
                               if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey)
                                 onOpenChange(false)
                             }}
-                            className="group/item flex w-full cursor-default items-center gap-3 rounded-lg px-2 py-1.5 outline-none transition-colors duration-(--duration-fast) ease-standard not-last:mb-0.5 data-highlighted:bg-tray"
+                            className="popup-item group/item flex w-full items-center gap-3 px-2 py-1.5 not-last:mb-0.5"
                           >
                             <span className="flex min-w-0 flex-1 items-center gap-2">
                               <span className="truncate text-body">

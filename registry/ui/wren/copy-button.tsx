@@ -7,9 +7,10 @@ import { useLabels } from '../contract/labels'
 import { Button } from './button'
 import { Tooltip } from './tooltip'
 
-// A button that copies, drawn by styles/wren/components/copy-button.css over wren's ghost
-// Button at its small size: a borderless square of 24px with a 14px icon, giving under a
-// press as every Button does, its name in a tooltip above it.
+// A button that copies, drawn as wren's bare icon square (a ghost Button at its small size,
+// `wren-button-glyph`) and by styles/wren/components/copy-button.css: a borderless square of
+// 24px with a 14px icon, giving under a press as every Button does, its name in a tooltip
+// above it.
 
 /** While the copy is fresh its icon is a tick on a lit ground; the toast is what says so. */
 export function CopyButton(props: CopyButtonProps) {
@@ -30,7 +31,7 @@ export function CopyButton(props: CopyButtonProps) {
           onClick?.(event)
           void copy()
         }}
-        className={clsx('wren-copy-button', className)}
+        className={clsx('wren-button-glyph wren-copy-button', className)}
       />
     </Tooltip>
   )

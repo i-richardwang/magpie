@@ -1,4 +1,4 @@
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Copy'
@@ -30,7 +30,7 @@ export default function CopyDemo({ ui }: { ui: Style }) {
         ))}
       </Case>
       <Case title="A field to copy from" layout="stack">
-        <ui.CopyField label="Install command" value="bunx magpie add button" />
+        <ui.CopyField label="Install command" value="bunx shadcn add @magpie/button" />
         <ui.CopyField label="Link to this report" value="https://reports.example.com/r/0412" />
       </Case>
       <Case

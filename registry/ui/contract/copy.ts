@@ -4,7 +4,7 @@ import { useLabels } from './labels'
 import { useToast } from './toast'
 
 // What copying a value is, in every style: the value is written to the clipboard, and a toast
-// says how it went, through the style's UiProvider (toast.ts). A copy done is told politely,
+// says how it went, through the style's UiProvider (toast.tsx). A copy done is told politely,
 // with what was copied under it; one that failed is told at once, as an alert, since the
 // reader would otherwise paste something else. The toast, not a change to the control alone,
 // is what a screen reader hears: an icon that turns into a tick is seen and not said. While

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 import type { SheetSide } from './sheet'
@@ -26,6 +26,20 @@ const pressOutside = (user: ReturnType<typeof userEvent.setup>) => {
   const [backdrop] = screen.getAllByRole('presentation', { hidden: true })
   if (!backdrop) throw new Error('No layer under the sheet to press')
   return user.click(backdrop)
+}
+
+/**
+ * The layer a press outside lands on: the viewport the panel is laid in, or, where it has none,
+ * the backdrop, the last of the layers laid under it.
+ */
+const layerOutside = (panel: HTMLElement) => {
+  const around = panel.parentElement
+  const layer =
+    around?.getAttribute('role') === 'presentation'
+      ? around
+      : [...(around?.querySelectorAll(':scope > [role="presentation"]') ?? [])].at(-1)
+  if (!(layer instanceof HTMLElement)) throw new Error('No layer round the panel to press')
+  return layer
 }
 
 /** A sheet holding a detail to note and save, open unless told otherwise. */
@@ -135,6 +149,15 @@ describe.each(EACH_STYLE)('a Sheet drawn by %s', (_, style) => {
     await user.click(screen.getByRole('textbox', { name: 'Note' }))
     await user.keyboard('{Escape}')
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  test('keeps the focus where it was through a press outside it refuses', async () => {
+    const user = userEvent.setup()
+    render(show({ disablePointerDismissal: true }))
+    const note = screen.getByRole('textbox', { name: 'Note' })
+    await user.click(note)
+    await user.click(layerOutside(screen.getByRole('dialog', { name: 'Order details' })))
+    expect(document.activeElement).toBe(note)
   })
 
   test('asks nothing while busy, from Escape, its close button or a press outside', async () => {

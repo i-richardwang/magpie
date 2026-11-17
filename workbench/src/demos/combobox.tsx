@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import type { ComboboxOption } from '../../../registry/ui/contract/combobox'
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, useSlowSearch } from '../demo'
 
 export const title = 'Combobox'
 export const group = 'Forms'
@@ -23,37 +23,16 @@ const PEOPLE: ReadonlyArray<ComboboxOption> = [
 const matching = (term: string) =>
   PEOPLE.filter((person) => person.label.toLowerCase().includes(term.trim().toLowerCase()))
 
-/** The owner's search, answered after `delay` as a server would, the last term typed winning. */
-function usePeopleSearch(delay: number) {
-  const [found, setFound] = useState(PEOPLE)
-  const [searching, setSearching] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const search = (term: string) => {
-    clearTimeout(timer.current)
-    if (delay === 0) {
-      setFound(matching(term))
-      return
-    }
-    setSearching(true)
-    timer.current = setTimeout(() => {
-      setFound(matching(term))
-      setSearching(false)
-    }, delay)
-  }
-  return { found, searching, search }
-}
-
 export default function ComboboxDemo({ ui }: { ui: Style }) {
-  const slow = usePeopleSearch(800)
+  const slow = useSlowSearch(matching, 800)
   const [owner, setOwner] = useState<ComboboxOption | null>(null)
-  const quick = usePeopleSearch(0)
+  const quick = useSlowSearch(matching, 0)
   const [reviewer, setReviewer] = useState<ComboboxOption | null>(PEOPLE[1] ?? null)
-  const named = usePeopleSearch(0)
+  const named = useSlowSearch(matching, 0)
   const [assignee, setAssignee] = useState<ComboboxOption | null>(null)
-  const required = usePeopleSearch(0)
+  const required = useSlowSearch(matching, 0)
   const [approver, setApprover] = useState<ComboboxOption | null>(null)
-  const narrow = usePeopleSearch(0)
+  const narrow = useSlowSearch(matching, 0)
   const [lead, setLead] = useState<ComboboxOption | null>(PEOPLE[5] ?? null)
   return (
     <>

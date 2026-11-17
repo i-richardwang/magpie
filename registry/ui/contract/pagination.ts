@@ -45,6 +45,27 @@ export interface PaginationProps<Size extends number = number> {
   className?: string
 }
 
+/**
+ * What a style's Select of how many rows a page shows takes, its values strings: the size in
+ * view, each size offered (`pageSizes`, or `PAGE_SIZES`, which a list that offers none holds as
+ * its `Size`) labelled by `label`, and the size a choice stands for, reported to
+ * `onPageSizeChange`.
+ */
+export function pageSizeChoice<Size extends number>(
+  props: { pageSize: Size; pageSizes?: readonly Size[]; onPageSizeChange: (pageSize: Size) => void },
+  label: (size: Size) => string,
+) {
+  const sizes = (props.pageSizes ?? PAGE_SIZES) as readonly Size[]
+  return {
+    value: String(props.pageSize),
+    options: sizes.map((size) => ({ value: String(size), label: label(size) })),
+    onValueChange: (chosen: string) => {
+      const size = sizes.find((offered) => String(offered) === chosen)
+      if (size !== undefined) props.onPageSizeChange(size)
+    },
+  }
+}
+
 /** How many pages `total` rows fill at `pageSize` to a page: one, at least, for a list of none. */
 export const pageCount = (total: number, pageSize: number) => Math.max(1, Math.ceil(total / pageSize))
 

@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-
 import type { AutocompleteOption } from '../../../registry/ui/contract/autocomplete'
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, useSlowSearch } from '../demo'
 
 export const title = 'Autocomplete'
 export const group = 'Forms'
@@ -24,40 +22,18 @@ const TEAMS: ReadonlyArray<AutocompleteOption> = [
   { value: 'finance@example.com', label: 'Finance · finance@example.com' },
 ]
 
-const suggest = (from: ReadonlyArray<AutocompleteOption>, text: string) =>
+/** What a text suggests of `from`: those that hold it, and nothing for no text. */
+const suggestions = (from: ReadonlyArray<AutocompleteOption>) => (text: string) =>
   text.trim() === ''
     ? []
     : from.filter((option) => (option.label ?? option.value).toLowerCase().includes(text.trim().toLowerCase()))
 
-/** Suggestions for what is typed, answered after `delay` as a server would, the last text typed winning. */
-function useSuggestions(from: ReadonlyArray<AutocompleteOption>, delay: number) {
-  const [text, setText] = useState('')
-  const [options, setOptions] = useState<ReadonlyArray<AutocompleteOption>>([])
-  const [searching, setSearching] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const change = (next: string) => {
-    setText(next)
-    clearTimeout(timer.current)
-    if (delay === 0) {
-      setOptions(suggest(from, next))
-      return
-    }
-    setSearching(next.trim() !== '')
-    timer.current = setTimeout(() => {
-      setOptions(suggest(from, next))
-      setSearching(false)
-    }, delay)
-  }
-  return { text, change, options, searching }
-}
-
 export default function AutocompleteDemo({ ui }: { ui: Style }) {
-  const subject = useSuggestions(SUBJECTS, 0)
-  const slow = useSuggestions(SUBJECTS, 800)
-  const recipient = useSuggestions(TEAMS, 0)
-  const required = useSuggestions(SUBJECTS, 0)
-  const narrow = useSuggestions(SUBJECTS, 0)
+  const subject = useSlowSearch(suggestions(SUBJECTS), 0)
+  const slow = useSlowSearch(suggestions(SUBJECTS), 800)
+  const recipient = useSlowSearch(suggestions(TEAMS), 0)
+  const required = useSlowSearch(suggestions(SUBJECTS), 0)
+  const narrow = useSlowSearch(suggestions(SUBJECTS), 0)
   return (
     <>
       <Case
@@ -69,12 +45,12 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
           <ui.Autocomplete
             className="max-w-sm"
             placeholder="Weekly numbers"
-            options={subject.options}
-            value={subject.text}
-            onValueChange={subject.change}
+            options={subject.found}
+            value={subject.term}
+            onValueChange={subject.search}
           />
         </ui.Field>
-        <p className="text-caption text-ink-2">Value: “{subject.text}”</p>
+        <p className="text-caption text-ink-2">Value: “{subject.term}”</p>
       </Case>
       <Case
         title="Searching, and nothing found"
@@ -85,15 +61,15 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
           <ui.Autocomplete
             className="max-w-sm"
             placeholder="Search past subjects"
-            options={slow.options}
+            options={slow.found}
             searching={slow.searching}
             empty="No past subject matches."
-            value={slow.text}
-            onValueChange={slow.change}
+            value={slow.term}
+            onValueChange={slow.search}
           />
         </ui.Field>
         <p className="text-caption text-ink-2">
-          Value: “{slow.text}” · {slow.searching ? 'searching' : `${slow.options.length} suggestions`}
+          Value: “{slow.term}” · {slow.searching ? 'searching' : `${slow.found.length} suggestions`}
         </p>
       </Case>
       <Case
@@ -104,11 +80,11 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
           aria-label="Send to"
           className="w-72"
           placeholder="Team or address"
-          options={recipient.options}
-          value={recipient.text}
-          onValueChange={recipient.change}
+          options={recipient.found}
+          value={recipient.term}
+          onValueChange={recipient.search}
         />
-        <p className="text-caption text-ink-2">Value: “{recipient.text}”</p>
+        <p className="text-caption text-ink-2">Value: “{recipient.term}”</p>
       </Case>
       <Case title="Holding its own text" layout="stack">
         <ui.Field label="Subject" hint="Uncontrolled, with a default and no suggestions.">
@@ -124,12 +100,12 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
         </ui.Field>
       </Case>
       <Case title="Invalid" note="The error stands while the subject is empty." layout="stack">
-        <ui.Field label="Subject" error={required.text.trim() === '' && 'A report needs a subject.'}>
+        <ui.Field label="Subject" error={required.term.trim() === '' && 'A report needs a subject.'}>
           <ui.Autocomplete
             className="max-w-sm"
-            options={required.options}
-            value={required.text}
-            onValueChange={required.change}
+            options={required.found}
+            value={required.term}
+            onValueChange={required.search}
           />
         </ui.Field>
       </Case>
@@ -137,9 +113,9 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
         <ui.Autocomplete
           aria-label="Subject"
           className="w-56"
-          options={narrow.options}
-          value={narrow.text}
-          onValueChange={narrow.change}
+          options={narrow.found}
+          value={narrow.term}
+          onValueChange={narrow.search}
         />
       </Case>
     </>

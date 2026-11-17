@@ -1,75 +1,20 @@
 /*
- * Sheet (ui/wren/sheet.tsx): the veil over the page, the viewport the panel is laid in, the
- * panel, then its parts. The veil fades in, and thins as the panel is dragged back towards
- * its edge. The panel slides in from its edge, which Base UI writes as `data-swipe-direction`,
- * follows a drag by `--drawer-swipe-movement-x`, and slides out faster than it came, quicker
- * still after a fast swipe (`--drawer-swipe-strength`). The veil and the viewport share the
- * `--z-index-popup` step, and the viewport, coming after, covers the veil.
+ * Sheet (ui/wren/sheet.tsx): an edge panel (panel.css) the screen's full height along its left or
+ * right side, which Base UI writes as `data-swipe-direction`. Only the two corners facing the
+ * page are rounded, and only that edge is lined; the edge on the screen's stays square and bare.
  */
 
-.wren-sheet-backdrop {
-  /* Sheets darken the page, where a dialog lightens it: what is beside the panel is set aside. */
-  --wren-sheet-scrim: rgb(0 0 0 / 0.44);
-  --wren-sheet-scrim-fade: 180ms;
-
-  position: fixed;
-  z-index: var(--z-index-popup);
-  inset: 0;
-  background: var(--wren-sheet-scrim);
-  opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity var(--wren-sheet-scrim-fade) var(--ease-soft);
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    opacity: 0;
-  }
-
-  &[data-swiping] {
-    transition-duration: 0ms;
-  }
-}
-
-/* A press on it, beside the panel, is a press outside the sheet. */
-.wren-sheet-viewport {
-  position: fixed;
-  z-index: var(--z-index-popup);
-  inset: 0;
-}
-
 .wren-sheet {
-  --wren-sheet-enter: 300ms;
   --wren-panel-inset: 16px;
-  --wren-sheet-exit: 220ms;
   --wren-sheet-width: 378px;
-  /* Which way its shadow falls, away from the edge it is on: 1 for the left edge, -1 for the right. */
-  --wren-sheet-cast: -1;
-  --wren-sheet-shadow:
-    calc(6px * var(--wren-sheet-cast)) 0 16px 0 color-mix(in srgb, var(--color-shadow) 8%, transparent),
-    calc(3px * var(--wren-sheet-cast)) 0 6px -4px color-mix(in srgb, var(--color-shadow) 12%, transparent),
-    calc(9px * var(--wren-sheet-cast)) 0 28px 8px color-mix(in srgb, var(--color-shadow) 5%, transparent);
-  /* Off its edge, where it starts and ends. */
-  --wren-sheet-away: 100%;
+  --wren-panel-edge-x: 1;
+  --wren-panel-edge-y: 0;
+  --wren-panel-away: 100%;
 
-  position: absolute;
   inset-block: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
   width: var(--wren-sheet-width);
   max-width: 100%;
-  color: var(--color-ink);
-  /* The page's own surface, not what is raised: a panel along the edge reads as one more pane of it. */
-  background: var(--color-page);
-  outline: none;
-  box-shadow: var(--wren-sheet-shadow);
-  transform: translateX(var(--drawer-swipe-movement-x, 0px));
-  transition: transform var(--wren-sheet-enter) var(--ease-soft);
 
-  /*
-   * Only the two corners facing the page are rounded, and only that edge is lined; the edge on
-   * the screen's stays square and bare.
-   */
   &[data-swipe-direction='right'] {
     right: 0;
     border-inline-start: 1px solid var(--color-line);
@@ -78,32 +23,11 @@
   }
 
   &[data-swipe-direction='left'] {
-    --wren-sheet-cast: 1;
-    --wren-sheet-away: -100%;
+    --wren-panel-edge-x: -1;
 
     left: 0;
     border-inline-end: 1px solid var(--color-line);
     border-start-end-radius: var(--radius-lg);
     border-end-end-radius: var(--radius-lg);
-  }
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    transform: translateX(var(--wren-sheet-away));
-  }
-
-  &[data-ending-style] {
-    transition-timing-function: var(--ease-accelerate);
-    transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--wren-sheet-exit));
-  }
-
-  /* Swiped away, it is already moving, so it carries on and slows to its edge rather than gathering speed. */
-  &[data-swipe-dismiss] {
-    transition-timing-function: var(--ease-out);
-  }
-
-  /* Under a drag it is where the finger is, at once. */
-  &[data-swiping] {
-    transition-duration: 0ms;
   }
 }

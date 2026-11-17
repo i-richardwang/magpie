@@ -164,18 +164,6 @@ export function SearchInput(props: {
 export const TYPING_MS = 200
 
 /**
- * What a search's status line says to assistive technology: that it is searching, or how many
- * it found, and how many of them are listed where that is fewer; nothing before anything is
- * found, as a list that found nothing says so itself.
- */
-export function SearchStatus(props: { searching?: boolean; found: number; listed?: number }) {
-  const labels = useLabels()
-  const { searching = false, found, listed = found } = props
-  if (searching) return labels.searching
-  return found === 0 ? null : labels.found(found, listed)
-}
-
-/**
  * `text` with what `term` matched in it marked, as Laper's palette marks it (n3): each word of
  * the term, wherever it is, whatever its case, on the brand's light green.
  */

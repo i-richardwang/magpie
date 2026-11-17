@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-r
 
 import { useLabels } from '../contract/labels'
 import type { PageSize, PaginationProps } from '../contract/pagination'
-import { PAGE_SIZES, pageCount, rowsInView } from '../contract/pagination'
+import { pageCount, pageSizeChoice, rowsInView } from '../contract/pagination'
 import { Select } from './select'
 
 // The way between a list's pages, drawn by styles/wren/components/pagination.css: at the list's
@@ -39,8 +39,6 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
   const labels = useLabels()
   const last = pageCount(total, pageSize)
   const { from, to } = rowsInView(page, pageSize, total)
-  // The app's sizes, or the default ones, which a list that gives none holds as its `Size`.
-  const sizes = (pageSizes ?? PAGE_SIZES) as readonly Size[]
 
   return (
     <div className={clsx('wren-pagination', className)}>
@@ -105,12 +103,7 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
       {onPageSizeChange && (
         <Select
           aria-label={labels.pageSize}
-          value={String(pageSize)}
-          options={sizes.map((size) => ({ value: String(size), label: labels.pageSizeOption(size) }))}
-          onValueChange={(chosen) => {
-            const size = sizes.find((offered) => String(offered) === chosen)
-            if (size !== undefined) onPageSizeChange(size)
-          }}
+          {...pageSizeChoice({ pageSize, pageSizes, onPageSizeChange }, labels.pageSizeOption)}
           className="wren-pagination-size"
         />
       )}

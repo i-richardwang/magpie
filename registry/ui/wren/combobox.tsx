@@ -2,9 +2,11 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { clsx } from 'clsx'
 import { Check, ChevronDown, X } from 'lucide-react'
 
+import { clearKeys } from '../contract/clearable'
 import type { ComboboxOption, ComboboxProps } from '../contract/combobox'
-import { clearKeys } from '../contract/combobox'
+import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
+import { SearchStatus } from '../contract/search'
 import { Spinner } from './spinner'
 
 // One choice from many, found by a search, drawn as a select that searches: the select's
@@ -33,19 +35,11 @@ export function Combobox(props: ComboboxProps) {
   const labels = useLabels()
   const canClear = clearable && value !== null && !disabled
   return (
-    <BaseCombobox.Root
-      items={options}
+    <ComboboxRoot
+      options={options}
       value={value}
-      onValueChange={(next) => onValueChange(next)}
-      onInputValueChange={(typed, { reason }) => {
-        // Typing searches, and so does the search emptied, by Clear or as the popup closes.
-        if (reason === 'input-change' || reason === 'input-clear' || reason === 'clear-press') onSearch(typed)
-      }}
-      itemToStringLabel={(option: ComboboxOption) => option.label}
-      itemToStringValue={(option: ComboboxOption) => option.value}
-      isItemEqualToValue={(option, chosen) => option.value === chosen.value}
-      filter={null}
-      autoHighlight
+      onValueChange={onValueChange}
+      onSearch={onSearch}
       disabled={disabled}
       name={name}
     >
@@ -74,7 +68,12 @@ export function Combobox(props: ComboboxProps) {
       </span>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner side="bottom" align="start" sideOffset={6} className="wren-listbox-positioner">
-          <BaseCombobox.Popup aria-label={label} aria-busy={searching || undefined} className="wren-listbox">
+          <BaseCombobox.Popup
+            aria-label={label}
+            aria-busy={searching || undefined}
+            data-searching={searching ? '' : undefined}
+            className="wren-listbox"
+          >
             <div className="wren-combobox-search">
               <BaseCombobox.Input
                 aria-label={label && labels.searchFor(label)}
@@ -84,7 +83,7 @@ export function Combobox(props: ComboboxProps) {
               {searching && <Spinner size="sm" />}
             </div>
             <BaseCombobox.Status className="sr-only">
-              {searching ? labels.searching : options.length > 0 && labels.found(options.length, options.length)}
+              <SearchStatus searching={searching} found={options.length} />
             </BaseCombobox.Status>
             <BaseCombobox.Empty className="wren-listbox-empty">
               {/* The status says it is searching; this line shows it, where nothing is listed yet. */}
@@ -106,6 +105,6 @@ export function Combobox(props: ComboboxProps) {
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>
       </BaseCombobox.Portal>
-    </BaseCombobox.Root>
+    </ComboboxRoot>
   )
 }

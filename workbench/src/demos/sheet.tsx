@@ -1,19 +1,16 @@
 import { useState } from 'react'
 
 import type { SheetSide } from '../../../registry/ui/contract/sheet'
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, cycled, wait } from '../demo'
 
 export const title = 'Sheet'
 export const group = 'Overlays'
 
-/** Stands in for a request to a server. */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
 const SENT = Array.from({ length: 24 }, (_, week) => ({
   week: week + 1,
-  to: ['Design', 'Sales', 'Support'][week % 3],
-  by: ['Ada Lin', 'Sam Reyes', 'Kim Osei'][week % 3],
+  to: cycled(['Design', 'Sales', 'Support'], week),
+  by: cycled(['Ada Lin', 'Sam Reyes', 'Kim Osei'], week),
 }))
 
 function Detail({ ui, side }: { ui: Style; side: SheetSide }) {

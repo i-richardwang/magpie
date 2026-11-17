@@ -1,8 +1,9 @@
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { clsx } from 'clsx'
 import { Check, ChevronDown, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
+import { clearKeys } from '../contract/clearable'
 import { useLabels } from '../contract/labels'
 import type { SelectProps as ContractProps } from '../contract/select'
 
@@ -54,7 +55,6 @@ export function Select<Value extends string | null = string>(props: SelectProps<
     className,
   } = props
   const labels = useLabels()
-  const trigger = useRef<HTMLButtonElement>(null)
   // What is chosen while the app holds none: a clear empties it here, which Base UI's own
   // uncontrolled value would not let it do.
   const [held, setHeld] = useState<Value | null>(defaultValue)
@@ -68,27 +68,14 @@ export function Select<Value extends string | null = string>(props: SelectProps<
   }
 
   const canClear = clearable && chosen !== null && !disabled
-  const clear = () => {
-    choose(null)
-    trigger.current?.focus()
-  }
+  const clear = () => choose(null)
 
   return (
     <span
       className={clsx('wren-select', SIZES[size], VARIANTS[variant], canClear && 'wren-select-clearable', className)}
     >
       <BaseSelect.Root<Value> items={options} value={chosen} onValueChange={choose} disabled={disabled} name={name}>
-        <BaseSelect.Trigger
-          ref={trigger}
-          aria-label={label}
-          aria-keyshortcuts={canClear ? 'Backspace Delete' : undefined}
-          onKeyDown={(event) => {
-            if (!canClear || (event.key !== 'Backspace' && event.key !== 'Delete')) return
-            event.preventDefault()
-            choose(null)
-          }}
-          className="wren-select-trigger"
-        >
+        <BaseSelect.Trigger aria-label={label} {...clearKeys(canClear, clear)} className="wren-select-trigger">
           <BaseSelect.Value placeholder={placeholder} className="wren-select-value" />
           <BaseSelect.Icon className="wren-select-chevron">
             <ChevronDown aria-hidden="true" size={14} />
@@ -102,7 +89,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
             alignItemWithTrigger={false}
             className="wren-listbox-positioner"
           >
-            <BaseSelect.Popup className="wren-listbox wren-listbox-grow">
+            <BaseSelect.Popup className="wren-listbox wren-select-popup">
               <BaseSelect.List className="wren-listbox-list">
                 {options.map((option) => (
                   <BaseSelect.Item

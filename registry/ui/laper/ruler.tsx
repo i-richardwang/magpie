@@ -1,6 +1,8 @@
+import { Slider } from '@base-ui/react/slider'
 import { useEffect, useRef, useState } from 'react'
 
-// A timeline's ruler, from which one step of many is chosen, as a week of a year is.
+// A timeline's ruler, from which one step of many is chosen, as a week of a year is: Base UI's
+// Slider, its thumb not drawn, over the ruler's own drawing.
 
 /** How wide a name is drawn in 10px mono: a digit or a Latin letter 6px, any other character 10px. */
 const nameWidth = (label: string) => [...label].reduce((width, char) => width + (char.charCodeAt(0) < 128 ? 6 : 10), 0)
@@ -9,15 +11,28 @@ const NAME_GAP = 8
 /** The least room between two steps for each to be ticked; closer (years of weeks), only the marks are. */
 const TICK_ROOM = 3
 
+/** The keys that step a slider back or on, by one or by four. */
+const STEP_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'])
+
+/**
+ * With nothing chosen, a step back or on lands on the first step, where Base UI, which rests
+ * the thumb there, would step from it; Home and End keep their own ends.
+ */
+function chooseFirstStep(event: React.KeyboardEvent, choose: (step: number) => void) {
+  if (!STEP_KEYS.has(event.key)) return
+  event.preventDefault()
+  choose(0)
+}
+
 /**
  * Laper's arrangement ruler (its beats board): an SVG 36px high, a line in the border colour
  * along its foot, a short tick (4px, muted at 35%) at each step and a taller one (9px, at 85%)
  * at each mark, the mark's name beside it in 10px mono, or before it where the ruler ends too
  * soon after. Where the marks stand closer than their names fit (on a phone), every second or
  * third is named, each still ticked. Laper's ruler only measures; this one is also chosen from
- * (D34): pressed or dragged along, or stepped with the arrow keys, the step chosen and
- * the `reach` steps either side of it shaded in the data's green from its names down, its foot
- * barred. `value` null shades nothing.
+ * (D34): pressed or dragged along, or stepped with the arrow keys (four at a time with Page Up
+ * and Page Down), the step chosen and the `reach` steps either side of it shaded in the data's
+ * green from its names down, its foot barred. `value` null shades nothing.
  */
 export function Ruler(props: {
   'aria-label': string
@@ -34,31 +49,6 @@ export function Ruler(props: {
 }) {
   const { steps, marks, value, reach = 0, onValueChange, valueText, className = '' } = props
   const at = (step: number) => `${(Math.min(Math.max(step, 0), steps) / steps) * 100}%`
-  const choose = (step: number) => {
-    const next = Math.min(Math.max(step, 0), steps - 1)
-    if (next !== value) onValueChange(next)
-  }
-  const fromPointer = (event: React.PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect()
-    choose(Math.floor(((event.clientX - box.left) / box.width) * steps))
-  }
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const from = value ?? -1
-    const moves: Record<string, number> = {
-      ArrowRight: from + 1,
-      ArrowUp: from + 1,
-      ArrowLeft: from - 1,
-      ArrowDown: from - 1,
-      PageUp: from + 4,
-      PageDown: from - 4,
-      Home: 0,
-      End: steps - 1,
-    }
-    const to = moves[event.key]
-    if (to === undefined) return
-    event.preventDefault()
-    choose(to)
-  }
   const marked = new Set(marks.map((mark) => mark.step))
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
@@ -89,25 +79,17 @@ export function Ruler(props: {
   const band =
     value === null ? '0' : `${((Math.min(value + reach + 1, steps) - Math.max(value - reach, 0)) / steps) * 100}%`
   return (
-    <div
+    <Slider.Root
       ref={box}
-      role="slider"
-      tabIndex={0}
-      aria-label={props['aria-label']}
-      aria-orientation="horizontal"
-      aria-valuemin={0}
-      aria-valuemax={steps - 1}
-      aria-valuenow={value ?? undefined}
-      aria-valuetext={value === null ? undefined : valueText(value)}
-      className={`relative h-9 cursor-pointer touch-none select-none rounded-sm ${className}`}
-      onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId)
-        fromPointer(event)
-      }}
-      onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) fromPointer(event)
-      }}
-      onKeyDown={onKeyDown}
+      // Nothing chosen lies before the first step: Base UI rests the thumb on the first step,
+      // and takes a press or a key landing there as a choice.
+      value={value ?? -1}
+      min={0}
+      max={steps - 1}
+      largeStep={4}
+      onValueChange={(next) => onValueChange(next)}
+      // The thumb's input has the focus; the ring is drawn round the whole ruler.
+      className={`relative h-9 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-brand/40 ${className}`}
     >
       <svg className="block h-9 w-full overflow-visible text-ink-2" aria-hidden>
         {value !== null && (
@@ -159,6 +141,21 @@ export function Ruler(props: {
           </g>
         ))}
       </svg>
-    </div>
+      {/*
+       * Over the whole ruler, inset by half a step at either end: Base UI takes a press to the
+       * nearest step across its inner width, which makes it the step whose span on the ruler
+       * was pressed, as the shading draws each step.
+       */}
+      <Slider.Control
+        className="absolute inset-0 cursor-pointer touch-none select-none"
+        style={{ paddingInline: `calc(50% / ${steps})` }}
+      >
+        <Slider.Thumb
+          aria-label={props['aria-label']}
+          getAriaValueText={value === null ? null : (_, step) => valueText(step)}
+          onKeyDown={value === null ? (event) => chooseFirstStep(event, onValueChange) : undefined}
+        />
+      </Slider.Control>
+    </Slider.Root>
   )
 }

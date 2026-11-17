@@ -2,7 +2,7 @@ import { Field as BaseField } from '@base-ui/react/field'
 import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
 
 import type { FieldProps } from '../contract/field'
-import { hasError } from '../contract/field'
+import { FieldError, fieldRootProps } from '../contract/field'
 
 /**
  * The name of a field. It is not a native <label>: a click focuses the control
@@ -30,23 +30,16 @@ const ERROR_LINE = 'text-caption leading-snug text-ink-danger'
  * otherwise.
  */
 export function Field(props: FieldProps) {
-  const { label, hint, error, className = '', children, ...rest } = props
-  const invalid = hasError(error)
+  const { label, hint, className = '', children, ...rest } = props
   return (
-    <BaseField.Root validationMode="onBlur" {...rest} invalid={invalid} className={`flex flex-col gap-2 ${className}`}>
+    <BaseField.Root {...fieldRootProps(rest)} className={`flex flex-col gap-2 ${className}`}>
       <div className="flex flex-col gap-1">
         <FieldLabel className="text-caption font-medium text-ink">{label}</FieldLabel>
         {hint && <BaseField.Description className={HINT_LINE}>{hint}</BaseField.Description>}
       </div>
       <div className="flex flex-col gap-1">
         {children}
-        {invalid ? (
-          <BaseField.Error match className={ERROR_LINE}>
-            {error}
-          </BaseField.Error>
-        ) : (
-          <BaseField.Error className={ERROR_LINE} />
-        )}
+        <FieldError error={props.error} className={ERROR_LINE} />
       </div>
     </BaseField.Root>
   )

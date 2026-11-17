@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { AutocompleteOption, AutocompleteProps } from './autocomplete'
 
@@ -94,6 +94,22 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     expect(onValueChange.mock.lastCall?.[0]).toBe('designer')
     expect(field().value).toBe('designer')
     await closed()
+  })
+
+  test('closes on Escape with the text as it was', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Owner Autocomplete={Autocomplete} onValueChange={onValueChange} />)
+    await user.type(field(), 'des')
+    await screen.findByRole('option', { name: 'designer' })
+    await user.keyboard('{ArrowDown}')
+    await highlighted('design')
+    onValueChange.mockClear()
+    await user.keyboard('{Escape}')
+    await closed()
+    expect(field().value).toBe('des')
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(field())
   })
 
   test('fills in the suggestion pressed', async () => {

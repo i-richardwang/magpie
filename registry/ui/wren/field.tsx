@@ -3,7 +3,7 @@ import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
 import { clsx } from 'clsx'
 
 import type { FieldProps as ContractProps } from '../contract/field'
-import { hasError } from '../contract/field'
+import { FieldError, fieldRootProps } from '../contract/field'
 
 // A labelled control, drawn by styles/wren/components/field.css: the label, with its hint
 // under it, then the control, with what is wrong with it under that. Stacked unless laid out
@@ -43,7 +43,6 @@ export function Field(props: FieldProps) {
   const {
     label,
     hint,
-    error,
     layout = 'vertical',
     required = false,
     labelHidden = false,
@@ -52,7 +51,6 @@ export function Field(props: FieldProps) {
     children,
     ...rest
   } = props
-  const invalid = hasError(error)
   const mark = required && (
     <span aria-hidden="true" className="wren-field-required">
       *
@@ -60,9 +58,7 @@ export function Field(props: FieldProps) {
   )
   return (
     <BaseField.Root
-      validationMode="onBlur"
-      {...rest}
-      invalid={invalid}
+      {...fieldRootProps(rest)}
       render={fieldset ? <BaseFieldset.Root /> : undefined}
       className={clsx('wren-field', LAYOUTS[layout], className)}
     >
@@ -82,13 +78,7 @@ export function Field(props: FieldProps) {
       </div>
       <div className="wren-field-control">
         {children}
-        {invalid ? (
-          <BaseField.Error match className="wren-field-error">
-            {error}
-          </BaseField.Error>
-        ) : (
-          <BaseField.Error className="wren-field-error" />
-        )}
+        <FieldError error={props.error} className="wren-field-error" />
       </div>
     </BaseField.Root>
   )

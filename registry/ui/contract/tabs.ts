@@ -6,8 +6,8 @@ import type { Tabs as BaseTabs } from '@base-ui/react/tabs'
 // and a screen reader the list is a `tablist`, each tab a `tab` that says whether it is the
 // selected one, each panel a `tabpanel` named by its tab. The list is one stop for Tab, which
 // lands on the selected tab; the arrow keys move between tabs, reaching a disabled one too so
-// it is found and read, and Enter or Space selects the one reached. The style marks the selected tab with what
-// moves to the next one selected.
+// it is found and read, and Enter or Space selects the one reached. How the selected tab is
+// marked, and how the mark goes to the next one selected, is the style's.
 
 /**
  * Base UI's Tabs.Root, so it takes what that takes, less what would redraw it. Its tabs are

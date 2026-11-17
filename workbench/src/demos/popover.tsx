@@ -1,20 +1,20 @@
 import { useState } from 'react'
 
-import type { PopoverAlign, PopoverSide } from '../../../registry/ui/contract/popover'
-import type { Style } from '../../../testing/styles'
+import type { Align, Side } from '../../../registry/ui/contract/placement'
+import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Popover'
 export const group = 'Overlays'
 
-const PERIODS = ['week', 'month', 'quarter'] as const
+type Period = 'week' | 'month' | 'quarter'
 
-const SIDES: ReadonlyArray<PopoverSide> = ['top', 'right', 'bottom', 'left']
-const ALIGNS: ReadonlyArray<PopoverAlign> = ['start', 'center', 'end']
+const SIDES: ReadonlyArray<Side> = ['top', 'right', 'bottom', 'left']
+const ALIGNS: ReadonlyArray<Align> = ['start', 'center', 'end']
 
 function Filters({ ui }: { ui: Style }) {
   const [owner, setOwner] = useState('')
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>('week')
+  const [period, setPeriod] = useState<Period>('week')
   const [sentOnly, setSentOnly] = useState(true)
   return (
     <>
@@ -27,7 +27,7 @@ function Filters({ ui }: { ui: Style }) {
             aria-label="Period"
             block
             value={period}
-            onValueChange={(value) => setPeriod(PERIODS.find((known) => known === value) ?? 'week')}
+            onValueChange={setPeriod}
             options={[
               { value: 'week', label: 'Week' },
               { value: 'month', label: 'Month' },

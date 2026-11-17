@@ -1,13 +1,25 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import type { Style } from '../../../testing/styles'
+import type { Style } from '../../../styles'
 import { EACH_STYLE } from '../../../testing/styles'
 import { usePagedRows } from './pagination'
+import { SKELETON_ROWS } from './table'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+/** Lays every element out 100px high and 200px wide, holding content `wide` pixels across, as the test page has no layout of its own. */
+function layOut(wide: number) {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(wide)
+}
 
 const PLANTS = [
   { name: 'Fern', count: 12 },
@@ -125,16 +137,40 @@ describe.each(EACH_STYLE)(
       expect(container.querySelector('table')?.closest('[aria-hidden="true"]')).toBeTruthy()
     })
 
-    test('while its rows load, holds no more of them than fill a screen', () => {
+    test('while its rows load, holds no more of them than SKELETON_ROWS', () => {
       const { container } = render(
         <TableSkeleton head={head} rows={500}>
           <TableCell>…</TableCell>
           <TableCell numeric>…</TableCell>
         </TableSkeleton>,
       )
-      const held = container.querySelectorAll('tbody tr').length
-      expect(held).toBeGreaterThan(0)
-      expect(held).toBeLessThan(500)
+      expect(container.querySelectorAll('tbody tr')).toHaveLength(SKELETON_ROWS)
+    })
+
+    test('is reached with the keyboard while it is wider than its frame', async () => {
+      layOut(600)
+      const user = userEvent.setup()
+      renderTable(PLANTS)
+      await user.tab()
+      expect(document.activeElement?.contains(screen.getByRole('table', { name: 'Plants' }))).toBe(true)
+    })
+
+    test('is passed over by the keyboard while it fits its frame', async () => {
+      layOut(200)
+      const user = userEvent.setup()
+      render(
+        <>
+          <Table aria-label="Plants" head={head} empty="No plants yet">
+            <TableRow>
+              <TableCell>Fern</TableCell>
+              <TableCell numeric>12</TableCell>
+            </TableRow>
+          </Table>
+          <button type="button">After</button>
+        </>,
+      )
+      await user.tab()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After' }))
     })
   },
 )

@@ -2,6 +2,7 @@ import { Field as BaseField } from '@base-ui/react/field'
 import { clsx } from 'clsx'
 
 import type { TextareaProps as ContractProps } from '../contract/textarea'
+import { splitTextareaProps } from '../contract/textarea'
 import { inputShell } from './input'
 
 // Text of several lines, drawn in the input's shell (styles/wren/components/input.css) with
@@ -15,8 +16,8 @@ export type TextareaProps = ContractProps & {
 }
 
 export function Textarea(props: TextareaProps) {
-  const { autoSize, className, value, defaultValue, onValueChange, disabled, id, name, autoFocus, rows, ...rest } =
-    props
+  const { control, textarea, className } = splitTextareaProps(props)
+  const { autoSize, rows, ...rest } = textarea
   const bounds = {
     '--wren-textarea-min-rows': autoSize?.minRows ?? rows,
     '--wren-textarea-max-height': autoSize?.maxRows && `calc(1.5em * ${autoSize.maxRows})`,
@@ -27,17 +28,7 @@ export function Textarea(props: TextareaProps) {
       style={bounds as React.CSSProperties}
     >
       {/* Base UI's field control, rendered as a textarea, so the field around it names, describes and judges it. */}
-      <BaseField.Control
-        value={value}
-        defaultValue={defaultValue}
-        onValueChange={onValueChange}
-        disabled={disabled}
-        id={id}
-        name={name}
-        autoFocus={autoFocus}
-        className="wren-input-control"
-        render={<textarea rows={rows} {...rest} />}
-      />
+      <BaseField.Control {...control} className="wren-input-control" render={<textarea rows={rows} {...rest} />} />
     </div>
   )
 }

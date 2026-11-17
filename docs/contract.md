@@ -10,9 +10,23 @@ drawn by whichever style it installs.
 
 | Layer | What it is | Where |
 |---|---|---|
-| The contract | What every style promises: each shared component's props as a type, and what has no look at all (the words primitives say, how a failure is explained) | `registry/ui/contract/` |
+| The contract | What every style promises: each shared component's props as a type, what has no look at all (the words primitives say, how a failure is explained), and what every style builds the same way on Base UI, as helpers its components are made of | `registry/ui/contract/` |
 | A style | How it is drawn and how it moves: stylesheets from one entry, and a component to each of the contract's, taking all the contract says | `registry/styles/<style>/`, `registry/ui/<style>/` |
 | The app | Which style draws it, the colours of its own brand over the style's role tokens, and everything that knows its data | its own `src/` |
+
+Beside the types, the contract holds what every style builds the same way on Base UI, which a
+style's component is made of rather than writing it again: a part's root as the contract has
+it (`ComboboxRoot`, `AutocompleteRoot`, `SpinnerRoot`, `ToastRaise`), how a field is checked
+and shows what is wrong (`fieldRootProps`, `FieldError`), how a component's props are parted
+between Base UI's parts (`splitTextareaProps`, `useNumberFieldProps`), the choice of a page's
+size (`pageSizeChoice`), what a search tells assistive technology (`SearchStatus`,
+`search.ts`), the keys that empty a choice (`clearKeys`, `clearable.ts`), whether a caller's
+content draws anything and how words beside a box name it (`hasContent`,
+`useLabelledByChildren`, `content.ts`), how a busy button says so (`useBusyName`, `busy.ts`),
+what an overlay gives Base UI's parts to refuse a close while busy, say it has closed and keep
+the focus through a press outside (`overlayParts`, `dismissibleParts`, `overlay.ts`), and the
+sides and alignments a popup takes (`Side`, `Align`, `placement.ts`). A style draws around
+them; what it draws is its own.
 
 Under them is machinery no style owns: the build that turns the sources into registries, the
 lock that holds an app's installed files to what was built, and the fixture that installs each
@@ -47,10 +61,31 @@ The colour scheme is the contract's too: every style follows `color-scheme` on t
 system's by default, and `data-theme="light"` or `"dark"` on `<html>` where the app lets its
 user choose. An app's theme switch works under any style.
 
-Both styles in one build, switched while the app runs, is not offered yet. Two styles' tokens
-share names (`--color-canvas`), and each style's base rules claim the whole page; that needs
-each style's sheets scoped to an attribute on the root and its components loaded on demand.
-The contract is what makes that step a matter of loading, not of rewriting pages.
+### Switching while the app runs
+
+Both styles in one build, switched while the app runs, is not offered yet. Four things stand in
+the way, each a step of its own:
+
+1. **Each style's sheets claim the whole page.** Both set the role tokens and their own on
+   `:root` (through `@theme`), and both clear Tailwind's own colours, type, radii and the rest
+   (`--color-*: initial`), so two styles' sheets in one document overwrite each other. Each
+   would be scoped to an attribute on the root (`[data-style="wren"]`), its base rules too.
+2. **What a style keeps to itself is not named for it.** `laper`'s own utilities (`field`,
+   `squircle`, `emphasis`) and both styles' own tokens (`laper`'s `tray`, `wren`'s `fill`) carry
+   no prefix, so two styles may define one name two ways. Each would carry its style's name, as
+   `wren`'s classes do (`wren-tag`).
+3. **Every style installs as `@magpie`, with the same item names.** An app's `components.json`
+   names one registry per name, and `button` is an item in each, so an app installs one style.
+   Each would be a registry under a name of its own (`@magpie-laper`), or its items prefixed.
+4. **The app chooses its components when it is built**, in its index: `export { Button } from
+   './laper/button'`. A switch would choose them as it runs, each style's loaded on demand.
+
+What the layout already gives that step: each style's files are in folders of their own
+(`components/ui/<style>/`, `styles/<style>/`), so two can be installed side by side; the
+contract's files are installed once, the same from every style, and its types make one
+style's component stand in for another's; an app's pages import from its index alone and are
+styled with role tokens every style defines. Once the four are done, switching is a matter of
+loading, not of rewriting pages.
 
 ## Role tokens
 
@@ -89,8 +124,10 @@ with Base UI's own tools for one (`useRender`, `mergeProps`).
 
 What the contract says of every component it names:
 
-- **Names** are Base UI's where it has the part: Button, Dialog, Menu, Select, Popover, Tooltip,
-  Toast, Switch.
+- **Names** are Base UI's where a component is the part Base UI names: Button, Dialog, Menu,
+  Select, Popover, Tooltip, Toast, Switch. Where one part of Base UI's makes more than one
+  component, each is named for what it is: Base UI's drawer is the `Sheet` from the side and
+  the `Drawer` from the bottom.
 - **Looks and sizes** are `variant` and `size`. A size is `sm`, `md` or `lg`; a variant is named
   for what the control is for (`primary`, `danger`), never for how one style draws it.
 - **State** is given and reported as Base UI does: `value` and `onValueChange`, `open` and
@@ -134,7 +171,8 @@ meaning.
 
 ## How a style is held to it
 
-1. **By its types.** `testing/styles.ts` lists every style by what it gives for the contract.
+1. **By its types.** `styles.ts`, at the repository's root, lists every style by what it gives
+   for the contract.
    A component fits its place there only if all the contract says can be passed to it and it
    names every prop the contract names. The build refuses a style that is not listed.
 2. **By its behaviour.** The tests beside the contract (`registry/ui/contract/*.test.tsx`) run
@@ -147,49 +185,53 @@ meaning.
 
 ## The contract today
 
-| Contract | What it settles | `laper` adds | `wren` adds |
-|---|---|---|---|
-| `Button` (`button.ts`, `busy.ts`) | Base UI's Button, with `variant` (`primary`, `secondary`, `ghost`, `danger`), `size`, `icon` and `loading`, which keeps focus on the button and is said in its name ("Save in progress"). Disabled, it stays in the Tab order and under the pointer, is said to be unavailable (`aria-disabled`), and a press does nothing, as while loading | `variant="pill"`; a disabled button shakes when pressed | `variant="dashed"`, `block`, `iconPosition` |
-| `ButtonLink` (`button.ts`) | A link in a button's `variant` and `size`: an `<a>`, or the router's link through `render` | `variant="pill"` | `variant="dashed"`, `block` |
-| `Input` (`input.ts`) | Base UI's Input: `value`, `defaultValue`, `onValueChange`, and an `<input>`'s own; it takes part in the Base UI field it is in | | `size`, `prefix`, `suffix` |
-| `Field` (`field.ts`) | Base UI's field around one control: `label`, `hint`, `error`, and the field's own `name`, `disabled`, `validate`, `validationMode`. It checks the control as it is left (unless `validationMode` says otherwise) and clears the error once the value is put right. Whatever finds the value wrong (`error`, the form's errors for its `name`, the browser's constraints, `validate`) marks the control invalid, and its message is shown under the control and read out as its description, after the hint, which stays. A press on the label focuses the control and does nothing else: a select does not open, a switch does not flip, a checkbox is not ticked | `SettingRow`, `FieldGroup` | `layout`, `required`, `labelHidden`, `fieldset`; `Form`, `FormGroup` |
-| `Select` (`select.ts`) | Base UI's select over `options` (`value`, `label`, `disabled`): `value`, `defaultValue`, `onValueChange`, `placeholder`, `disabled`, a form's `name`; an option whose value is `null` stands for none. Its list is modal while open, as Base UI has it: a press outside only closes it | `variant` (`field`, `pill`, `compact`), `loading` | `size`, `variant` (`field`, `ghost`), `clearable` |
-| `Switch` (`switch.ts`) | Base UI's switch: `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, a form's `name` | | `size` (`sm`, `md`) |
-| `Segmented` (`segmented.ts`) | One choice of a few, always one chosen, on Base UI's radio group: `aria-label`, `value`, `onValueChange`, `options` (`value`, `label`, `icon`, `disabled`), `block` | | `size` (`sm`, `md`) |
-| `Tooltip` (`tooltip.ts`) | Base UI's tooltip on the one element it describes, which keeps its own name: `content`, `side` | Its delay is `UiProvider`'s | |
-| `Popover` (`popover.ts`) | Base UI's popover: the `trigger` button, what it holds as `children`, its name (`aria-label`), `side`, `align`, `open`, `onOpenChange` | `PopoverPill`, a header's pill to open it from | `openOnHover` |
-| `Menu`, `MenuItem`, `MenuLink`, `MenuSeparator` (`menu.ts`) | Base UI's menu, composed: the `trigger` button, `side`, `align`, `open`, `onOpenChange`; an item's `icon`, `variant` (`action`, `danger`), `disabled`; a link that is an `<a>`, or the router's through `render`. It is modal while open, as Base UI has it: a press outside only closes it | `kind`, `MenuHeader` | `MenuGroup`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `Submenu` |
-| `Dialog`, `DialogBody`, `DialogFooter` (`dialog.ts`) | Base UI's dialog, controlled: `open`, `onOpenChange`, `onClosed`, `title`, `description`, `size` (`md`, `lg`), `busy`, `disablePointerDismissal`; the footer holds the caller's Buttons; the body is reached by the keyboard, with its ring, while it scrolls | `DialogForm`, and `DialogFormFooter` for its drafts | A refused press outside shakes the panel |
-| `ConfirmDialog` (`dialog.ts`) | Base UI's alert dialog as one set of props: `title`, `description`, `confirmLabel`, `onConfirm`, `variant` (`primary`, `danger`), `busy`. Cancel and the action are its only buttons, and Cancel has the focus as it opens; Escape answers it as Cancel unless it is busy, and a press outside never does | `ConfirmButton` | |
-| `useToast` (`toast.ts`) | Raises a toast in the style's stack, which its `UiProvider` holds: `title`, `description`, `tone` (`success`, `danger`, told at once as an alert). At most three show at once (`TOAST_LIMIT`), and each stays five seconds (`TOAST_MS`) | | `toast()`, for where a hook cannot reach |
-| `Avatar` (`avatar.ts`) | Someone's initials, drawn from `name` beside where the name is written | `size`, and `children` drawn in the initials' place | |
-| `Checkbox`, `CheckboxGroup` (`checkbox.ts`) | Base UI's checkbox: `checked`, `defaultChecked`, `onCheckedChange`, `indeterminate`, `disabled`, a form's `name`; its `children` are its label, and a press on them ticks it. The group holds the `value` of each box ticked, and a `parent` box ticks them all | | |
-| `RadioGroup`, `Radio` (`radio.ts`) | Base UI's radio group: `value`, `defaultValue`, `onValueChange`, `disabled`, a form's `name`; a radio's `children` are its label | | |
-| `Tabs`, `TabsList`, `Tab`, `TabLink`, `TabsPanel` (`tabs.ts`) | Base UI's tabs, composed: `value`, `defaultValue`, `onValueChange`; a tab's `value` and `disabled`; a tab that is an `<a>`, or the router's link through `render`; a panel's `keepMounted` | | |
-| `Table`, `TableRow`, `TableHead`, `TableCell`, `TableSkeleton` (`table.ts`) | The page's own table, composed: `head`, the rows as `children`, `empty`, `foot`, a name; a column's `numeric` on its head and cells; the skeleton's `rows`. It shows every row it is given: a long list is paged by its owner, through `foot` (`usePagedRows`, in `pagination.ts`, holds the page). A cell's text stays on one line; a table wider than its frame scrolls sideways inside it | A column's own inset | |
-| `Pagination` (`pagination.ts`) | The way between a list's pages: `page`, `onPageChange`, `total`, `pageSize`, and the choice of a size where `onPageSizeChange` is given. The rows in view out of how many are shown and said politely as the page changes; the steps are a landmark. On a single page there is nothing to step: the steps are not shown, only the count | Steps to the first and last, a page's number typed; `PaginationLinks`, its steps links of the app's router | The pages around the one in view |
-| `Toolbar`, `ToolbarButton` (`toolbar.ts`) | Base UI's toolbar, a few controls floating over what they act on: its `aria-label`; a button's `label`, its name and its tooltip, and its `icon` | | `ToolbarSeparator`; its buttons share one tooltip, which glides between them |
-| `Tone` (`tone.ts`) | How something stands, in the words every component that shows a state takes: `neutral`, `info`, `success`, `warning`, `danger` | | |
-| `Tag` (`tag.ts`) | A short word beside a name: `children`, `tone`, `icon` | | `size`, `variant` (`filled`, `outlined`) |
-| `Status` (`status.ts`) | A mark in a `tone`'s colour with the words that say the state, or alone and named by `aria-label`, which it also shows under the pointer | | Its mark springs as the tone changes |
-| `Alert` (`alert.ts`) | A notice of a lasting state, in the page: `tone`, `title`, `description`, the way forward as `children`, and `role` (`alert`, `status`) where it appears in answer to something | | |
-| `Empty` (`empty.ts`) | What stands where there is no content: `title`, `description`, `icon`, the way forward as `children` | `SectionEmpty`, `PanelEmpty`, for those two places | `size` (`md`, `lg`) |
-| `Meter` (`meter.ts`) | Base UI's meter, a measurement in a known range as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`), `tone` (`success`, `warning`, `danger`), in which it is drawn only when given one. `usageTone` is the tone of a meter of what is used against a limit, for its caller to give it | `MeterSkeleton` | |
-| `Progress` (`progress.ts`) | Base UI's progress, how far a task has got as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`) | | |
-| `Spinner` (`spinner.ts`) | Work of no known length under way: `size` (`sm`, `md`, `lg`); given an `aria-label` it is said as a progress bar with no end | A `size` in pixels | |
-| `ScrollArea` (`scroll-area.ts`) | Base UI's scroll area, scrolling down inside the page, reached by the keyboard while there is more: `children`, `fade`, `className` for its size | `axis`; a name the app's router keeps its place by, where asked (`scrollRestoration`) | |
-| `Sheet`, `SheetBody`, `SheetFooter` (`sheet.ts`) | Base UI's drawer as a side panel: a panel from the side of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `side` (`right`, `left`), `busy`, `disablePointerDismissal`. Escape, its close button, a press outside and a swipe towards its edge close it, unless it is busy; a press outside does not under `disablePointerDismissal`. The body is reached by the keyboard, with its ring, while it scrolls | | |
-| `Drawer`, `DrawerBody`, `DrawerFooter` (`drawer.ts`) | Base UI's drawer as a bottom panel, for a phone first: a panel risen from the bottom edge of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `busy`, `disablePointerDismissal`. It is as tall as what it holds, up to a height that leaves the top of the screen in view. Escape, its close button, a press outside and a swipe down close it, unless it is busy; a press outside does not under `disablePointerDismissal`. The body is reached by the keyboard, with its ring, while it scrolls, and a swipe down in it scrolls it to its top before it moves the drawer | | |
-| `NumberField` (`number-field.ts`) | Base UI's number field, a number or nothing: `value`, `onValueChange`, `min`, `max`, `step`, `format`, and the rest of what Base UI's takes. Unless `format` says otherwise it is written as `Intl.NumberFormat` writes it in the page's language (1234 as 1,234) | A `unit` set in the field | |
-| `Textarea` (`textarea.ts`) | Text of several lines, in a `Field` as an `Input` is: `value`, `onValueChange`, `rows`; given `rows`, it is drawn that many lines tall | | Growing with what is typed (`autoSize`) |
-| `PasswordInput` (`password-input.ts`) | An `Input` for a password, with a button that shows what was typed, pressed while it does, disabled with the field however it is disabled (its own `disabled`, a disabled `Field`); a press on it leaves the focus in the input | | |
-| `Combobox` (`combobox.ts`) | Base UI's combobox with its input in the popup: one option chosen from a list its owner searches. A trigger showing the choice (or `placeholder`) opens a popup headed by the search, the focus in it, the first option found highlighted for Enter; Escape closes it, the focus back on the trigger. `options`, `value` (the option), `onValueChange`, `onSearch` (each key typed, and `''` as the search empties), `searching`, `empty`, `clearable` (a button by the trigger; Backspace or Delete on it), `placeholder`, `searchPlaceholder`, `disabled`, `name` | `variant` (`field`, `pill`), `loading`; `TreeSelect` | |
-| `Autocomplete` (`autocomplete.ts`) | Base UI's autocomplete: a text field whose value is the text, with suggestions under it. `options`, `value`, `onValueChange`, `searching`, `empty`, `placeholder`, `disabled`, `name` | | A `suffix` |
-| `CopyButton`, `CopyField` (`copy-button.ts`, `copy-field.ts`, `copy.ts`) | A value copied to the clipboard, by a small button or shown on its own with the way to copy it: `label`, `value`. A CopyField's `label` is not drawn: it names the control that copies, for a screen reader, and the toast. A toast says that it was copied, or that it could not be, and is what a screen reader hears. While the copy is fresh, `copied` is true and the control carries `data-copied`; a style draws it where its look has a mark for it. A CopyField's value is read out with the control that copies it | The value cut short where it does not fit, a link's way to it in the secondary ink | The value scrolled where it does not fit; a `prefix` before it (a command's `$`) |
-| `Skeleton` (`skeleton.ts`) | A placeholder sized by `className`, hidden from assistive technology; the region it fills says that it is loading | `shape` | `SkeletonText`, `SkeletonAvatar`, `SkeletonButton` |
-| `UiProvider` (`provider.ts`) | `labels`, `explain`, and around the app the stack its toasts are shown in | Its tooltips' delay | Its tooltips grouped, so one after another skips the wait |
-| `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves | | |
-| `Explain` (`explain.ts`) | How a failure is worded | | |
+What each style adds is what it takes beyond the contract, props and components, which ties an
+app that uses them to that style and which the type-checker names when it switches. The last
+column is what a style does of its own within the contract, which no type reports.
+
+| Contract | What it settles | `laper` adds | `wren` adds | Of each style's own |
+|---|---|---|---|---|
+| `Button` (`button.ts`, `busy.ts`) | Base UI's Button, with `variant` (`primary`, `secondary`, `ghost`, `danger`), `size`, `icon` and `loading`, which keeps focus on the button and is said in its name ("Save in progress"). Disabled, it stays in the Tab order and under the pointer, is said to be unavailable (`aria-disabled`), and a press does nothing, as while loading | `variant="pill"` | `variant="dashed"`, `block`, `iconPosition` | `laper`: a disabled button shakes when pressed |
+| `ButtonLink` (`button.ts`) | A link in a button's `variant` and `size`: an `<a>`, or the router's link through `render` | `variant="pill"` | `variant="dashed"`, `block` | |
+| `Input` (`input.ts`) | Base UI's Input: `value`, `defaultValue`, `onValueChange`, and an `<input>`'s own; it takes part in the Base UI field it is in | | `size`, `prefix`, `suffix` | |
+| `Field` (`field.tsx`) | Base UI's field around one control: `label`, `hint`, `error`, and the field's own `name`, `disabled`, `validate`, `validationMode`. It checks the control as it is left (unless `validationMode` says otherwise) and clears the error once the value is put right. Whatever finds the value wrong (`error`, the form's errors for its `name`, the browser's constraints, `validate`) marks the control invalid, and its message is shown under the control and read out as its description, after the hint, which stays. A press on the label focuses the control and does nothing else: a select does not open, a switch does not flip, a checkbox is not ticked | `SettingRow`, `FieldGroup` | `layout`, `required`, `labelHidden`, `fieldset`; `Form`, `FormGroup` | |
+| `Select` (`select.ts`) | Base UI's select over `options` (`value`, `label`, `disabled`): `value`, `defaultValue`, `onValueChange`, `placeholder`, `disabled`, a form's `name`; an option whose value is `null` stands for none. Its list is modal while open, as Base UI has it: a press outside only closes it; Escape closes it with nothing changed | `variant` (`field`, `pill`, `compact`), `loading` | `size`, `variant` (`field`, `ghost`), `clearable` | |
+| `Switch` (`switch.ts`) | Base UI's switch: `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, a form's `name` | | `size` (`sm`, `md`) | |
+| `Segmented` (`segmented.ts`) | One choice of a few, always one chosen, on Base UI's radio group: `aria-label`, `value`, `onValueChange`, `options` (`value`, `label`, `icon`, `disabled`), `block` | | `size` (`sm`, `md`) | |
+| `Tooltip` (`tooltip.ts`) | Base UI's tooltip on the one element it describes, which keeps its own name: `content`, `side` (a `Side`, `placement.ts`) | | `TooltipGroup`, whose tooltips share one card that glides between them | Both group the tooltips under `UiProvider`, so one opened soon after another closes skips the wait. `laper` waits Base UI's 600ms and skips it within 300ms of the last; `wren` waits 400ms |
+| `Popover` (`popover.ts`) | Base UI's popover: the `trigger` button, what it holds as `children`, its name (`aria-label`), `side` and `align` (a `Side` and an `Align`, `placement.ts`), `open`, `onOpenChange` | `PopoverPill`, a header's pill to open it from | `openOnHover` | |
+| `Menu`, `MenuItem`, `MenuLink`, `MenuSeparator` (`menu.ts`) | Base UI's menu, composed: the `trigger` button, `side` and `align` (as a Popover's), `open`, `onOpenChange`; an item's `icon`, `variant` (`action`, `danger`), `disabled`; a link that is an `<a>`, or the router's through `render`. It is modal while open, as Base UI has it: a press outside only closes it | `kind`, `MenuHeader` | `MenuGroup`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `Submenu` | |
+| `Dialog`, `DialogBody`, `DialogFooter` (`dialog.ts`, `overlay.ts`) | Base UI's dialog, controlled, as every overlay is: `open`, `onOpenChange`, `onClosed`, `title`, `description`, `size` (`md`, `lg`), `busy`, `disablePointerDismissal`. Escape, its close button and a press outside close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The footer holds the caller's Buttons; the body is reached by the keyboard, with its ring, while it scrolls | `DialogForm`, which keeps the dialog from a press outside while it holds drafts, and `DialogFormFooter` for them | | `wren`: a refused press outside shakes the panel |
+| `ConfirmDialog` (`dialog.ts`, `overlay.ts`) | Base UI's alert dialog as one set of props: `title`, `description`, `confirmLabel`, `onConfirm`, `variant` (`primary`, `danger`), `busy`. Cancel and the action are its only buttons, and Cancel has the focus as it opens; Escape answers it as Cancel unless it is busy, and a press outside never does, nor takes the focus from it | `ConfirmButton` | | |
+| `useToast` (`toast.tsx`) | Raises a toast in the style's stack, which its `UiProvider` holds: `title`, `description`, `tone` (`success`, `danger`, told at once as an alert). At most three show at once (`TOAST_LIMIT`), and each stays five seconds (`TOAST_MS`) | | `toast()`, for where a hook cannot reach, and its `ToastMessage`, which take every `Tone` | |
+| `Avatar` (`avatar.ts`) | Someone's initials, drawn from `name` beside where the name is written | `size`, and `children` drawn in the initials' place | | |
+| `Checkbox`, `CheckboxGroup` (`checkbox.ts`) | Base UI's checkbox: `checked`, `defaultChecked`, `onCheckedChange`, `indeterminate`, `disabled`, a form's `name`; its `children` are its label, and a press on them ticks it. The group holds the `value` of each box ticked, and a `parent` box ticks them all | | | |
+| `RadioGroup`, `Radio` (`radio.ts`) | Base UI's radio group: `value`, `defaultValue`, `onValueChange`, `disabled`, a form's `name`; a radio's `children` are its label | | | |
+| `Tabs`, `TabsList`, `Tab`, `TabLink`, `TabsPanel` (`tabs.ts`) | Base UI's tabs, composed: `value`, `defaultValue`, `onValueChange`; a tab's `value` and `disabled`; a tab that is an `<a>`, or the router's link through `render`; a panel's `keepMounted` | | | |
+| `Table`, `TableRow`, `TableHead`, `TableCell`, `TableSkeleton` (`table.ts`) | The page's own table, composed: `head`, the rows as `children`, `empty`, `foot`, a name; a column's `numeric` on its head and cells; the skeleton's `rows`, of which it holds at most `SKELETON_ROWS` (10). It shows every row it is given: a long list is paged by its owner, through `foot` (`usePagedRows`, in `pagination.ts`, holds the page). A cell's text stays on one line; a table wider than its frame scrolls sideways inside it, reached by the keyboard while it does | | | |
+| `Pagination` (`pagination.ts`) | The way between a list's pages: `page`, `onPageChange`, `total`, `pageSize`, and the choice of a size where `onPageSizeChange` is given. The rows in view out of how many are shown and said politely as the page changes; the steps are a landmark. On a single page there is nothing to step: the steps are not shown, only the count | `PaginationLinks`, its steps links of the app's router | | `laper`: steps to the first and last page, and a page's number typed. `wren`: the pages around the one in view |
+| `Toolbar`, `ToolbarButton` (`toolbar.ts`) | Base UI's toolbar, a few controls floating over what they act on: its `aria-label`; a button's `label`, its name and its tooltip, and its `icon` | | `ToolbarSeparator` | `wren`: its buttons share one tooltip, which glides between them |
+| `Tone` (`tone.ts`) | How something stands, in the words every component that shows a state takes: `neutral`, `info`, `success`, `warning`, `danger`, listed as `TONES` | | | |
+| `Tag` (`tag.ts`) | A short word beside a name: `children`, `tone`, `icon` | | `size`, `variant` (`filled`, `outlined`) | |
+| `Status` (`status.ts`) | A mark in a `tone`'s colour with the words that say the state, or alone and named by `aria-label`, which it also shows under the pointer | | | `wren`: its mark grows in from half its size as the tone changes |
+| `Alert` (`alert.ts`) | A notice of a lasting state, in the page: `tone`, `title`, `description`, the way forward as `children`, and `role` (`alert`, `status`) where it appears in answer to something | | | |
+| `Empty` (`empty.ts`) | What stands where there is no content: `title`, `description`, `icon`, the way forward as `children` | `SectionEmpty`, `PanelEmpty`, for those two places | `size` (`md`, `lg`) | |
+| `Meter` (`meter.ts`) | Base UI's meter, a measurement in a known range as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`), `tone` (`success`, `warning`, `danger`), in which it is drawn only when given one. `usageTone` is the tone of a meter of what is used against a limit, for its caller to give it | `MeterSkeleton` | | |
+| `Progress` (`progress.ts`) | Base UI's progress, how far a task has got as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`) | | | |
+| `Spinner` (`spinner.tsx`) | Work of no known length under way: `size` (`sm`, `md`, `lg`); given an `aria-label` it is said as a progress bar with no end | A `size` in pixels | | |
+| `ScrollArea` (`scroll-area.ts`) | Base UI's scroll area, scrolling down inside the page, reached by the keyboard while there is more: `children`, `fade`, `className` for its size | `axis`; `scrollRestoration`, a name the app's router keeps its place by | `axis`; `overflowEdgeThreshold`, Base UI's | |
+| `Sheet`, `SheetBody`, `SheetFooter` (`sheet.ts`, `overlay.ts`) | Base UI's drawer as a side panel: a panel from the side of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `side` (`right`, `left`), `busy`, `disablePointerDismissal`. Escape, its close button, a press outside and a swipe towards its edge close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The body is reached by the keyboard, with its ring, while it scrolls | | | |
+| `Drawer`, `DrawerBody`, `DrawerFooter` (`drawer.ts`, `overlay.ts`) | Base UI's drawer as a bottom panel, for a phone first: a panel risen from the bottom edge of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `busy`, `disablePointerDismissal`. It is as tall as what it holds, up to a height that leaves the top of the screen in view. Escape, its close button, a press outside and a swipe down close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The body is reached by the keyboard, with its ring, while it scrolls, and a swipe down in it scrolls it to its top before it moves the drawer | | | |
+| `NumberField` (`number-field.ts`) | Base UI's number field, a number or nothing: `value`, `onValueChange`, `onValueCommitted`, `min`, `max`, `step` (and `smallStep`, `largeStep`), `format`, `locale`, and what a form makes of it (`name`, `required`, `disabled`, `readOnly`): what of Base UI's a caller decides. Unless `format` says otherwise it is written as `Intl.NumberFormat` writes it in the page's language (1234 as 1,234) | A `unit` set in the field | `size` | |
+| `Textarea` (`textarea.ts`) | Text of several lines, in a `Field` as an `Input` is: `value`, `onValueChange`, `rows`; given `rows`, it is drawn that many lines tall | | `autoSize`, growing with what is typed | |
+| `PasswordInput` (`password-input.ts`) | An `Input` for a password, with a toggle that shows what was typed while it is on (said to be pressed), disabled with the field however it is disabled (its own `disabled`, a disabled `Field`); a press on it leaves the focus in the input | | `size`, `prefix` | |
+| `Combobox` (`combobox.tsx`) | Base UI's combobox with its input in the popup: one option chosen from a list its owner searches. A trigger showing the choice (or `placeholder`) opens a popup headed by the search, the focus in it, the first option found highlighted for Enter; Escape closes it, the focus back on the trigger. A letter typed on the shut trigger moves the choice to the option it begins. `options`, `value` (the option), `onValueChange`, `onSearch` (each key typed, and `''` as the search empties), `searching`, `empty`, `clearable` (a button by the trigger; Backspace or Delete on it), `placeholder`, `searchPlaceholder`, `disabled`, `name` | `variant` (`field`, `pill`), `loading`; `TreeSelect` | | |
+| `Autocomplete` (`autocomplete.tsx`) | Base UI's autocomplete: a text field whose value is the text, with suggestions under it, opened as one types, by a press on the field or the down arrow, and shut while it would show nothing; Escape closes it with the text as it was. `options`, `value`, `onValueChange`, `searching`, `empty`, `placeholder`, `disabled`, `name` | | `suffix` | |
+| `CopyButton`, `CopyField` (`copy-button.ts`, `copy-field.ts`, `copy.ts`) | A value copied to the clipboard, by a small button or shown on its own with the way to copy it: `label`, `value`. A CopyField's `label` is not drawn: it names the control that copies, for a screen reader, and the toast. A toast says that it was copied, or that it could not be, and is what a screen reader hears. While the copy is fresh, `copied` is true and the control carries `data-copied`; a style draws it where its look has a mark for it. A CopyField's value is read out with the control that copies it | | A CopyField's `prefix` (a command's `$`) | `laper`: the value cut short where it does not fit, a link's way to it in the secondary ink. `wren`: the value scrolled where it does not fit |
+| `Skeleton` (`skeleton.ts`) | A placeholder sized by `className`, hidden from assistive technology; the region it fills says that it is loading | `shape` | `SkeletonText`, `SkeletonAvatar`, `SkeletonButton` | |
+| `UiProvider` (`provider.ts`) | `labels`, `explain`, and around the app the stack its toasts are shown in | | | |
+| `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves: every word any style says, in one dictionary, so an app sets its words once whatever style it installs. They are grouped by who says them: the contract and every style, `laper` alone, `wren` alone | | | |
+| `Explain` (`explain.ts`) | How a failure is worded | | | |
 
 Everything else `laper` has is, for now, its own: a component enters the contract when a second
 style draws it.
@@ -198,9 +240,9 @@ style draws it.
 
 - **`laper`** copies Laper's logged-in app, 1:1. `docs/laper.md` is its standard.
 - **`wren`** is the quiet, neutral style that two of the apps Magpie serves each keep a copy
-  of: a near-black primary, hue kept for status, system
-  typefaces, springs under a press. It arrives here component by component, each brought to
-  the contract and the two copies reconciled as it comes. `docs/wren.md` is its standard.
+  of: a near-black primary, hue kept for status, system typefaces, springs under a press. It
+  draws every component of the contract, the two copies reconciled in each. `docs/wren.md` is
+  its standard.
 
 ## Scope
 
@@ -235,7 +277,10 @@ the mark, the motion) and what names the app stays behind.
 1. Read what each style's source does with it, and what the apps pass it. Settle one set of
    props by the conventions above; what only one style has stays that style's.
 2. Write its type in `registry/ui/contract/`, saying what each prop means in words that hold
-   for every style.
+   for every style. What every style would build the same way on Base UI (how a prop reaches
+   Base UI's parts, a behaviour no look changes) is written there too, as a helper each
+   style's component is made of.
 3. Write, beside it, the tests of what it promises, over `EACH_STYLE`.
-4. Bring each style's component to it, and add it to `Style` in `testing/styles.ts`.
+4. Bring each style's component to it, and add it to the `Contract` interface in `styles.ts`
+   and to each style's entry in `STYLES` there.
 5. Use it in the fixture's page, so every style is installed and built with it.

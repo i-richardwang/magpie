@@ -1,6 +1,7 @@
 import type { LinkProps } from '@tanstack/react-router'
 import { Link, useNavigate } from '@tanstack/react-router'
 
+import { pageCount } from '../contract/pagination'
 import type { StepProps } from './pagination'
 import { PaginationFoot, PaginationSteps, STEP } from './pagination'
 
@@ -19,14 +20,7 @@ const at = (page: number) =>
 /** A step that is a link to its page; faded and still where there is none that way. */
 function LinkStep({ label, page, disabled, children }: StepProps) {
   return (
-    <Link
-      to="."
-      search={at(page)}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`${STEP} not-aria-disabled:hover:bg-hover aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
-    >
+    <Link to="." search={at(page)} disabled={disabled} aria-label={label} title={label} className={STEP}>
       {children}
     </Link>
   )
@@ -44,7 +38,7 @@ export function PaginationLinks({ page, pageSize, total }: { page: number; pageS
     <PaginationFoot page={page} pageSize={pageSize} total={total}>
       <PaginationSteps
         page={page}
-        last={Math.ceil(total / pageSize)}
+        last={pageCount(total, pageSize)}
         onPage={(asked) => void navigate({ to: '.', search: at(asked) })}
         step={(given) => <LinkStep {...given} />}
       />

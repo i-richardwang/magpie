@@ -70,11 +70,11 @@
   color: var(--color-ink);
   text-wrap: balance;
 
-  /* A step past the type scale's 16px, so a pane's empty title reads as the pane's heading. */
+  /* A pane's empty title reads as the pane's heading. */
   .wren-empty-lg & {
-    font-size: 18px;
+    font-size: var(--text-subtitle);
     font-weight: 600;
-    line-height: calc(22 / 14);
+    line-height: var(--text-subtitle--line-height);
   }
 }
 

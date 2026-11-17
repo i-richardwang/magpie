@@ -34,21 +34,21 @@
 }
 
 .wren-button-sm {
-  height: 24px;
+  height: var(--size-button-sm);
   padding-inline: 8px;
   border-radius: var(--radius-sm);
   font-size: var(--text-caption);
 }
 
 .wren-button-md {
-  height: 32px;
+  height: var(--size-button-md);
   padding-inline: 14px;
   border-radius: var(--radius-sm);
   font-size: var(--text-control);
 }
 
 .wren-button-lg {
-  height: 40px;
+  height: var(--size-button-lg);
   padding-inline: 16px;
   border-radius: var(--radius-md);
   font-size: var(--text-body);
@@ -61,13 +61,8 @@
  */
 .wren-button-secondary,
 .wren-button-dashed {
+  color: var(--color-ink);
   background-color: var(--color-page);
-
-  &,
-  &:hover,
-  &:active {
-    color: var(--color-ink);
-  }
 
   &:hover:not([data-disabled]) {
     border-color: var(--color-line-hover);
@@ -90,13 +85,8 @@
  */
 .wren-button-primary {
   border-color: var(--color-brand);
+  color: var(--color-brand-ink);
   background: var(--color-brand);
-
-  &,
-  &:hover,
-  &:active {
-    color: var(--color-brand-ink);
-  }
 
   &:hover:not([data-disabled]) {
     border-color: var(--color-brand-hover);
@@ -112,29 +102,33 @@
 /* One repeated on every row: no edge and no ground until the pointer is over it. */
 .wren-button-ghost {
   border-color: transparent;
+  color: var(--color-ink);
   background: transparent;
-
-  &,
-  &:hover,
-  &:active {
-    color: var(--color-ink);
-  }
 
   &:hover:not([data-disabled]) {
     background: var(--color-fill-secondary);
   }
 }
 
+/*
+ * A bare icon square, the ghost look at the small size on the smallest radius: its icon is in
+ * ink-3 at rest, as every icon, and in ink-2 under the pointer. A toolbar's buttons and a
+ * CopyButton are drawn so.
+ */
+.wren-button-glyph {
+  border-radius: var(--radius-xs);
+  color: var(--color-ink-3);
+
+  &:hover:not([data-disabled]) {
+    color: var(--color-ink-2);
+  }
+}
+
 /* One that cannot be undone, filled as the primary is, on danger's solid ground, under the same ink. */
 .wren-button-danger {
   border-color: var(--color-danger-solid);
+  color: var(--color-brand-ink);
   background: var(--color-danger-solid);
-
-  &,
-  &:hover,
-  &:active {
-    color: var(--color-brand-ink);
-  }
 
   &:hover:not([data-disabled]) {
     border-color: var(--color-danger-hover);

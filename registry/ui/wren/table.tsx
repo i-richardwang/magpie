@@ -2,14 +2,14 @@ import { clsx } from 'clsx'
 import { Children } from 'react'
 
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
+import { SKELETON_ROWS } from '../contract/table'
+import { ScrollArea } from './scroll-area'
 
 // The contract's table, drawn by styles/wren/components/table.css: laid straight on what holds
 // it, with no frame, the column names on a faint band over a rule, a rule under every row,
 // roomy cells, and the row under the pointer lit. Wider than what holds it, it scrolls
-// sideways; the foot stands under the rows, at the end.
-
-/** How many placeholder rows fill a screen: a skeleton holds no more, however many are coming. */
-const SCREEN_OF_ROWS = 10
+// sideways in wren's ScrollArea, which the keyboard reaches while it does; the foot stands
+// under the rows, at the end.
 
 /** The contract's Table. With no rows it is `empty`, centred in the table's stead. */
 export function Table(props: TableProps) {
@@ -19,25 +19,25 @@ export function Table(props: TableProps) {
   }
   return (
     <div className="wren-table">
-      <div className="wren-table-scroll">
+      <ScrollArea axis="x">
         <table {...name} className={clsx('wren-table-grid', className)}>
           <thead>
             <tr>{head}</tr>
           </thead>
           <tbody>{children}</tbody>
         </table>
-      </div>
+      </ScrollArea>
       {foot != null && <div className="wren-table-foot">{foot}</div>}
     </div>
   )
 }
 
-/** The contract's TableSkeleton: the table's column names over `rows` rows of `children`, at most a screen's worth. */
+/** The contract's TableSkeleton: the table's column names over `rows` rows of `children`, at most `SKELETON_ROWS`. */
 export function TableSkeleton({ head, rows, className, children }: TableSkeletonProps) {
   return (
     <div aria-hidden="true">
       <Table head={head} empty={null} className={className}>
-        {Array.from({ length: Math.min(rows, SCREEN_OF_ROWS) }, (_, index) => (
+        {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's rows are places, not items; they never move
           <TableRow key={index}>{children}</TableRow>
         ))}

@@ -1,13 +1,9 @@
 /*
  * NumberField (ui/wren/number-field.tsx): the input's shell (input.css) and its control, the
- * number set in figures of one width; at the shell's end a slim column, a step up over a step
- * down, each a small rounded box that fills under the pointer. A step that would go past
- * `min` or `max` is disabled by Base UI, and fades.
+ * number in the page's figures of one width (base.css); at the shell's end a slim column, a
+ * step up over a step down, each a small rounded box that fills under the pointer. A step that
+ * would go past `min` or `max` is disabled by Base UI, and fades.
  */
-
-.wren-number-field-control {
-  font-variant-numeric: tabular-nums;
-}
 
 /* The column stands centred in the shell, 3px clear of its edges, reaching into its padding. */
 .wren-number-field-steps {

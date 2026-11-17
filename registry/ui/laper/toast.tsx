@@ -1,9 +1,7 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
-import { useMemo } from 'react'
 
 import { useLabels } from '../contract/labels'
-import type { Toast } from '../contract/toast'
-import { TOAST, TOAST_LIMIT, TOAST_MS, URGENCY } from '../contract/toast'
+import { TOAST_LIMIT, TOAST_MS, ToastRaise } from '../contract/toast'
 import { CloseButton } from './close-button'
 import { AlertIcon, CheckIcon } from './icons'
 
@@ -15,7 +13,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const labels = useLabels()
   return (
     <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT}>
-      <Raise>{children}</Raise>
+      <ToastRaise>{children}</ToastRaise>
       <BaseToast.Portal>
         <BaseToast.Viewport
           aria-label={labels.notifications}
@@ -29,26 +27,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Gives what it holds the contract's toast function. Laper's toast has two lines: a bold one
- * on how it went, and under it, in a lighter shade, what happened. Its bold line is only the
- * kind ("Success"), which the badge already says, so ours names the outcome instead: the
- * title. The tone picks the badge and colour, and how urgently a screen reader is told.
- */
-function Raise({ children }: { children: React.ReactNode }) {
-  const { add } = BaseToast.useToastManager()
-  const toast = useMemo<Toast>(
-    () =>
-      ({ tone = 'success', title, description }) =>
-        void add({ type: tone, priority: URGENCY[tone], title, description }),
-    [add],
-  )
-  return <TOAST value={toast}>{children}</TOAST>
-}
-
-/**
  * Each toast: its badge, what it says, and its close button ringed by the time it has left.
- * Behind the front one only its edge shows, so its content fades out until the stack is
- * spread out.
+ * Laper's toast has two lines: a bold one on how it went, and under it, in a lighter shade,
+ * what happened. Its bold line is only the kind ("Success"), which the badge already says, so
+ * ours names the outcome instead: the title (D21). The tone picks the badge and colour. Behind
+ * the front one only its edge shows, so its content fades out until the stack is spread out.
  */
 function ToastStack() {
   const { toasts } = BaseToast.useToastManager()

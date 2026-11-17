@@ -13,8 +13,12 @@
   height: 1em;
   border-radius: var(--radius-md);
   background: var(--color-fill-secondary);
+  /* One breath, to half and back, eased at both ends. */
+  --wren-skeleton-breath: 1.6s;
+  --wren-skeleton-breath-ease: ease-in-out;
+
   will-change: opacity;
-  animation: wren-skeleton-pulse 1.6s ease-in-out infinite;
+  animation: wren-skeleton-pulse var(--wren-skeleton-breath) var(--wren-skeleton-breath-ease) infinite;
 }
 
 @keyframes wren-skeleton-pulse {
@@ -67,29 +71,30 @@
 /* The Avatar's box (avatar.css). */
 .wren-skeleton-avatar {
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: calc(28px / 6);
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: calc(var(--size-avatar) / 6);
 }
 
 .wren-skeleton-button {
   flex: none;
 }
 
+/* A Button's height at its size (button.css), and as wide as a short label, or square for an icon alone. */
 .wren-skeleton-button-sm {
   width: 72px;
-  height: 24px;
+  height: var(--size-button-sm);
 
   &.wren-skeleton-button-icon {
-    width: 24px;
+    width: var(--size-button-sm);
   }
 }
 
 .wren-skeleton-button-md {
   width: 96px;
-  height: 32px;
+  height: var(--size-button-md);
 
   &.wren-skeleton-button-icon {
-    width: 32px;
+    width: var(--size-button-md);
   }
 }

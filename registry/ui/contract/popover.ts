@@ -1,10 +1,6 @@
 import type { Popover } from '@base-ui/react/popover'
 
-/** The side of its trigger a popover opens on; it turns to the other where the window ends too soon. */
-export type PopoverSide = 'top' | 'right' | 'bottom' | 'left'
-
-/** Where along that side it lines up with its trigger: at the trigger's start, its middle, or its end. */
-export type PopoverAlign = 'start' | 'center' | 'end'
+import type { Align, Side } from './placement'
 
 /**
  * What a press opens beside its trigger, holding what a reader moves into and uses: a few
@@ -27,7 +23,7 @@ export interface PopoverProps extends Pick<Popover.Root.Props, 'open' | 'default
   /** What it is, said by a screen reader as it opens: the dialog's name. */
   'aria-label': string
   /** `bottom` unless given. */
-  side?: PopoverSide
+  side?: Side
   /** `center` unless given. */
-  align?: PopoverAlign
+  align?: Align
 }

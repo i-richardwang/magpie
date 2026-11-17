@@ -8,7 +8,7 @@ import { ToastProvider } from './toast'
 /**
  * What the controls share across the app, set once around it: what the app gives (how it
  * explains a failure, the words the primitives say for themselves), and Laper's own: a tooltip
- * waits 600ms, and one opened within 300ms of another closing skips the wait (its kP:
+ * waits Base UI's 600ms, and one opened within 300ms of another closing skips the wait (its kP:
  * delayDuration 600, skipDelayDuration 300), and the stack toasts are shown in.
  */
 export function UiProvider(props: UiProviderProps) {
@@ -16,7 +16,7 @@ export function UiProvider(props: UiProviderProps) {
   return (
     <EXPLAIN value={explain}>
       <LABELS value={labels}>
-        <BaseTooltip.Provider delay={600} timeout={300}>
+        <BaseTooltip.Provider timeout={300}>
           <ToastProvider>{children}</ToastProvider>
         </BaseTooltip.Provider>
       </LABELS>

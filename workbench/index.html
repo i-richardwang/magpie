@@ -2,11 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Magpie workbench</title>
-    <script>
-      // The style last looked at, or the first; the component being looked at is kept.
-      location.replace(`${localStorage.getItem('workbench-style') ?? 'laper'}.html${location.hash}`)
-    </script>
   </head>
-  <body></body>
+  <body>
+    <div id="root" style="isolation: isolate"></div>
+    <script type="module" src="/src/app.tsx"></script>
+  </body>
 </html>

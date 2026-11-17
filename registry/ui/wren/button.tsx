@@ -12,6 +12,7 @@ import type {
   ButtonLinkProps as ContractLinkProps,
   ButtonProps as ContractProps,
 } from '../contract/button'
+import { hasContent } from '../contract/content'
 import { springTransition } from './transitions'
 
 // Buttons, drawn by styles/wren/components/button.css: a quiet box with a hairline edge, the
@@ -45,6 +46,13 @@ interface Look {
 
 const drawLook = ({ variant = 'secondary', size = 'md', block = false }: Look) =>
   clsx('wren-button', SIZES[size], VARIANTS[variant], block && 'wren-button-block')
+
+/**
+ * The bare icon square's classes, `wren-button-glyph` over the ghost look at the small size,
+ * for a button that is Base UI's own part and not a Button: a toolbar's. Its icon goes in a
+ * `wren-button-icon` box.
+ */
+export const GLYPH_BUTTON = clsx(drawLook({ variant: 'ghost', size: 'sm' }), 'wren-button-icon-only wren-button-glyph')
 
 const PRESSED = { scale: 0.98 }
 const RELEASED = { scale: 1 }
@@ -90,15 +98,15 @@ export function Button(props: ButtonProps) {
     children,
     ...rest
   } = props
-  const refused = disabled || loading
+  const pressable = !disabled && !loading
   const busy = useBusyName(loading, rest)
-  const pressRef = usePressScale<HTMLButtonElement>(!refused)
-  const labelled = children !== undefined && children !== null && children !== false && children !== ''
+  const pressRef = usePressScale<HTMLButtonElement>(pressable)
+  const labelled = hasContent(children)
   return (
     <BaseButton
       {...rest}
       {...busy.button}
-      disabled={refused}
+      disabled={!pressable}
       focusableWhenDisabled
       // The element is Base UI's to draw; this only hands it the ref a press is felt through.
       render={<button type={type} ref={pressRef} />}

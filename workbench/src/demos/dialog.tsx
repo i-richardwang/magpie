@@ -1,13 +1,10 @@
 import { useState } from 'react'
 
-import type { Style } from '../../../testing/styles'
-import { Case } from '../demo'
+import type { Style } from '../../../styles'
+import { Case, wait } from '../demo'
 
 export const title = 'Dialog'
 export const group = 'Overlays'
-
-/** Stands in for a request to a server. */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const SECTIONS = [
   'Who receives it',
