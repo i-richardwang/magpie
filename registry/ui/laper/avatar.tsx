@@ -7,7 +7,7 @@ import { initialsOf } from '../contract/avatar'
 
 /**
  * How big a disc is, as Laper's: 36px on the sidebar's account card (`md`, 40px once the
- * sidebar is folded to its icons), 40px in the account menu's header and the drawer's account
+ * sidebar is folded to its icons), 40px in the account menu's header and the mobile menu's account
  * row (`lg`).
  */
 const AVATAR_SIZE = { md: 'size-9 collapsed:size-10', lg: 'size-10' }

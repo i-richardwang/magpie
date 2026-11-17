@@ -1,7 +1,7 @@
 # The wren style
 
-`wren` is the quiet, neutral style that VitroFlow (`web/src/ui/kit`) and talent-search
-(`src/components/ui`) each keep a copy of: a near-black brand, hue kept for status, the
+`wren` is the quiet, neutral style that two of the apps Magpie serves each keep a copy of: a
+near-black brand, hue kept for status, the
 system's typefaces, springs under a press. This document is the standard every change to it
 follows. What it shares with every other style is in `docs/contract.md`, which comes first:
 a component the contract names is drawn here, not designed here.
@@ -46,6 +46,10 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
 - **A token one component needs lives in its sheet**, on the component's class, named
   `--wren-<component>-<what>`. It moves to `tokens.css` when a second component reads it. A
   role every style has is named as the contract names it (`ink`, `line`, `page`).
+- **A drawing more than one component wears has a home of its own**, named for what it is and
+  not for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a
+  Combobox and an Autocomplete open, and the input's shell (`inputShell` in
+  `ui/wren/input.tsx`) is the field every component that is typed into is drawn in.
 - **Focus** is `@apply focus-ring` on what takes it. A component that draws its ring on
   another element reads the `--focus-ring-*` variables.
 - **Motion** in a sheet uses the duration and curve tokens. What moves on a spring gets its

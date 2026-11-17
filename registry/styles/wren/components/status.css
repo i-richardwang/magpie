@@ -28,12 +28,12 @@
 }
 
 .wren-status-success {
-  --wren-status-text: var(--color-success-ink);
+  --wren-status-text: var(--color-ink-success);
   --wren-status-mark: var(--color-success);
 }
 
 .wren-status-warning {
-  --wren-status-text: var(--color-warning-ink);
+  --wren-status-text: var(--color-ink-warning);
   --wren-status-mark: var(--color-warning);
 }
 

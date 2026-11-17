@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-drawer",
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/drawer.ts",
+      "content": "// What a drawer is in every style: Base UI's Drawer, a panel slid in over the page from one of\n// its edges, holding a detail or a short task beside what was in view. Like a dialog it holds\n// the keyboard's focus while it is open and leaves what is behind it inert, with its title, a\n// close button named by `Labels.close`, and what the caller puts in it: a body, and a foot of\n// the caller's own Buttons where it has actions. A swipe towards its edge asks to close it, as\n// Escape, the close button and a press outside do. It is controlled: it is open while the app\n// says so, and only asks to close.\n\n/** Which edge of the screen it slides in from, and is swiped back towards. */\nexport type DrawerSide = 'left' | 'right'\n\nexport interface DrawerProps {\n  /** Whether it is open. It is the app's to hold: the drawer never closes itself. */\n  open: boolean\n  /** Asks to open or close. Closing is asked once for each Escape, close button, press outside or swipe away. */\n  onOpenChange: (open: boolean) => void\n  /** Called once it has gone from the page, its closing movement done: the time to unmount it or drop what it showed. */\n  onClosed?: () => void\n  /** What it is called: its heading, and the name a screen reader gives it. */\n  title: React.ReactNode\n  /** A line under the title on what it is for, read out with its name. */\n  description?: React.ReactNode\n  /** `right` unless given. */\n  side?: DrawerSide\n  /** What it holds, under the title: a DrawerBody, and a DrawerFooter where it has actions. */\n  children: React.ReactNode\n}\n\n/** What a drawer shows, under its title, which scrolls when it outgrows the screen's height. */\nexport interface DrawerBodyProps {\n  children: React.ReactNode\n}\n\n/**\n * A drawer's foot, kept in view under its body while that scrolls: the caller's own Buttons,\n * at most one of them `primary`. A form in the body is submitted from here by a Button's\n * `type=\"submit\"` and `form`, naming the form's `id`.\n */\nexport interface DrawerFooterProps {\n  children: React.ReactNode\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/drawer.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

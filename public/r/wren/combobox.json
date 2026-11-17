@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "combobox",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-combobox",
+    "@magpie/contract-labels",
+    "@magpie/input",
+    "@magpie/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/combobox.tsx",
+      "content": "import { Combobox as BaseCombobox } from '@base-ui/react/combobox'\nimport { clsx } from 'clsx'\nimport { Check, Search, X } from 'lucide-react'\n\nimport type { ComboboxOption, ComboboxProps } from '../contract/combobox'\nimport { useComboboxItems } from '../contract/combobox'\nimport { useLabels } from '../contract/labels'\nimport { inputShell } from './input'\nimport { Spinner } from './spinner'\n\n// One choice from many, found by typing, drawn in the input's shell (styles/wren/components/\n// input.css) with combobox.css: a magnifying glass before what is typed, and under it the list\n// a select opens (listbox.css), on the raised surface, the chosen option ticked. It opens as\n// one types, not on a press, so it has no chevron to promise one.\n\nexport function Combobox(props: ComboboxProps) {\n  const {\n    options,\n    onValueChange,\n    onSearch,\n    searching = false,\n    empty,\n    placeholder,\n    'aria-label': label,\n    disabled = false,\n    clearable = false,\n    name,\n    className,\n  } = props\n  const labels = useLabels()\n  const { value, items } = useComboboxItems(props.value, options)\n  return (\n    <BaseCombobox.Root\n      items={items}\n      value={value}\n      onValueChange={(next, details) => {\n        // Emptying the field starts a new search; only a pick, or Clear (the button, or Escape\n        // on the closed field) where it is clearable, changes the choice.\n        if (details.reason === 'input-clear' || (details.reason === 'escape-key' && !clearable)) details.cancel()\n        else onValueChange(next)\n      }}\n      onInputValueChange={(typed, details) => {\n        if (details.reason === 'escape-key' && !clearable) details.cancel()\n        else if (details.reason === 'input-change' || details.reason === 'input-clear') onSearch(typed)\n      }}\n      itemToStringLabel={(option: ComboboxOption) => option.label}\n      itemToStringValue={(option: ComboboxOption) => option.value}\n      isItemEqualToValue={(option, chosen) => option.value === chosen.value}\n      filter={null}\n      openOnInputClick={false}\n      disabled={disabled}\n      name={name}\n    >\n      <BaseCombobox.InputGroup className={clsx(inputShell('md'), className)}>\n        {/* A magnifying glass: what is typed is searched, not opened. */}\n        <span className=\"wren-input-slot\">\n          <Search aria-hidden=\"true\" size={14} />\n        </span>\n        <BaseCombobox.Input aria-label={label} placeholder={placeholder} className=\"wren-input-control\" />\n        {searching ? (\n          <span className=\"wren-input-slot\">\n            <Spinner size=\"sm\" />\n          </span>\n        ) : (\n          clearable &&\n          value &&\n          !disabled && (\n            <BaseCombobox.Clear aria-label={labels.clear} className=\"wren-combobox-clear\">\n              <X aria-hidden=\"true\" size={14} />\n            </BaseCombobox.Clear>\n          )\n        )}\n      </BaseCombobox.InputGroup>\n      <BaseCombobox.Portal>\n        <BaseCombobox.Positioner side=\"bottom\" align=\"start\" sideOffset={6} className=\"wren-listbox-positioner\">\n          <BaseCombobox.Popup aria-busy={searching || undefined} className=\"wren-listbox\">\n            <BaseCombobox.Status className=\"sr-only\">\n              {searching ? labels.searching : options.length > 0 && labels.found(options.length, options.length)}\n            </BaseCombobox.Status>\n            <BaseCombobox.Empty className=\"wren-listbox-empty\">\n              {/* The status says it is searching; this line shows it, where nothing is listed yet. */}\n              {searching ? <span aria-hidden=\"true\">{labels.searching}</span> : empty}\n            </BaseCombobox.Empty>\n            <BaseCombobox.List className=\"wren-listbox-list\">\n              {(option: ComboboxOption) => (\n                <BaseCombobox.Item key={option.value} value={option} className=\"wren-listbox-item\">\n                  <span className=\"wren-combobox-item-text\">\n                    <span className=\"wren-combobox-item-label\">{option.label}</span>\n                    {option.detail && <span className=\"wren-combobox-item-detail\">{option.detail}</span>}\n                  </span>\n                  <BaseCombobox.ItemIndicator className=\"wren-listbox-item-tick\">\n                    <Check aria-hidden=\"true\" size={14} />\n                  </BaseCombobox.ItemIndicator>\n                </BaseCombobox.Item>\n              )}\n            </BaseCombobox.List>\n          </BaseCombobox.Popup>\n        </BaseCombobox.Positioner>\n      </BaseCombobox.Portal>\n    </BaseCombobox.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/combobox.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

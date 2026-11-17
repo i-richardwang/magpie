@@ -65,7 +65,7 @@ function ItemContent({ icon, children }: { icon?: React.ReactNode; children: Rea
 export function MenuItem(props: MenuItemProps) {
   const { icon, variant = 'action', children, ...rest } = props
   return (
-    <BaseMenu.Item {...rest} className={`${ITEM_ROW} ${variant === 'danger' ? 'text-danger-fg' : 'text-ink'}`}>
+    <BaseMenu.Item {...rest} className={`${ITEM_ROW} ${variant === 'danger' ? 'text-ink-danger' : 'text-ink'}`}>
       <ItemContent icon={icon}>{children}</ItemContent>
     </BaseMenu.Item>
   )

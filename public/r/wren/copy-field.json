@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-field",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-copy-field",
+    "@magpie/copy-button"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/copy-field.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { CopyFieldProps } from '../contract/copy-field'\nimport { CopyButton } from './copy-button'\n\n// A value to copy, drawn by styles/wren/components/copy-field.css: its label as a field's is\n// set, then the value in small monospaced type on a faint fill, on one line that scrolls\n// sideways when it must, with the button that copies it at the row's end.\n\nexport function CopyField(props: CopyFieldProps) {\n  const { label, value, className } = props\n  return (\n    <div className={clsx('wren-copy-field', className)}>\n      <div className=\"wren-copy-field-label\">{label}</div>\n      <div className=\"wren-copy-field-box\">\n        <code className=\"wren-copy-field-value\">{value}</code>\n        <CopyButton value={value} label={label} />\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/copy-field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

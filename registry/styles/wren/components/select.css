@@ -1,9 +1,8 @@
 /*
  * Select (ui/wren/select.tsx): the box that holds the trigger and its clear button, with its
- * sizes and looks, which the trigger reads; the trigger and its parts; then the list: the
- * positioner Base UI places, the card in it, the options. The trigger is drawn as wren's input
- * is, edged on a light page and filled on a dark one; the card opens from the trigger, a little
- * shorter, and folds back faster as it goes.
+ * sizes and looks, which the trigger reads; then the trigger and its parts. The trigger is
+ * drawn as wren's input is, edged on a light page and filled on a dark one; the list it opens
+ * is listbox.css.
  */
 
 .wren-select {
@@ -164,125 +163,4 @@
   .wren-select:has(:focus-visible) > & {
     opacity: 1;
   }
-}
-
-.wren-select-positioner {
-  z-index: var(--z-index-popup);
-  outline: none;
-}
-
-/*
- * The card: as wide as the trigger, its labels cut short where they are longer, and at most
- * 512px tall, within the room the window leaves. It opens on `--wren-select-enter` and goes
- * on `--wren-select-exit`.
- */
-.wren-select-popup {
-  --wren-select-enter: var(--duration-base);
-  --wren-select-exit: 120ms;
-  --wren-select-scale: 0.92;
-
-  transform-origin: var(--transform-origin);
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: var(--anchor-width);
-  max-width: var(--available-width);
-  max-height: min(var(--available-height), 512px);
-  padding: 4px;
-  border-radius: var(--radius-md);
-  background: var(--color-raised);
-  outline: none;
-  box-shadow:
-    var(--shadow-md),
-    0 0 0 1px var(--color-raised-line);
-  transition-timing-function: var(--ease-out);
-  transition-duration: var(--wren-select-enter);
-  transition-property: opacity, transform;
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    transform: scaleY(var(--wren-select-scale));
-    opacity: 0;
-  }
-
-  &[data-ending-style] {
-    transition-timing-function: var(--ease-accelerate);
-    transition-duration: var(--wren-select-exit);
-  }
-
-  /*
-   * The arrow keys move the highlight while the option under the pointer keeps its hover
-   * fill; while one is highlighted the others lose it, so two never light up together.
-   */
-  &:has([data-highlighted]) .wren-select-item:hover:not([data-highlighted]) {
-    background: transparent;
-  }
-}
-
-/* Wider than the trigger where its labels need it. */
-.wren-select-popup-content {
-  width: auto;
-  min-width: var(--anchor-width);
-}
-
-.wren-select-list {
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
-  scroll-padding-block: 4px;
-}
-
-.wren-select-item {
-  cursor: pointer;
-  user-select: none;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 32px;
-  padding-block: 6px;
-  padding-inline: 12px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-body);
-  line-height: 20px;
-  color: var(--color-ink);
-  outline: none;
-  transition: background var(--duration-base) var(--ease-out);
-
-  &:hover,
-  &[data-highlighted] {
-    background: var(--color-fill-tertiary);
-  }
-
-  &:active {
-    background: var(--color-fill-secondary);
-  }
-
-  &[data-disabled] {
-    cursor: not-allowed;
-    color: var(--color-ink-3);
-    opacity: 0.5;
-
-    &:hover {
-      background: transparent;
-    }
-  }
-}
-
-.wren-select-item-label {
-  overflow: hidden;
-  flex: 1;
-  min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.wren-select-item-tick {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  margin-inline-start: auto;
-  padding-inline-start: 8px;
-  color: var(--color-brand);
 }

@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, test } from 'vitest'
 
-import type { SearchOption } from './combobox'
-import { SearchSelect, TreeSelect } from './combobox'
+import type { ComboboxOption } from '../contract/combobox'
+import { Combobox, TreeSelect } from './combobox'
 import type { TreeOption } from './tree'
 
 afterEach(cleanup)
@@ -26,7 +26,7 @@ function Owner({ pill = false, clearable = false }: { pill?: boolean; clearable?
     value: chosen === null ? null : { value: chosen, label: chosen },
     options: found.map((tree) => ({ value: tree, label: tree })),
     onSearch: setTerm,
-    onValueChange: (next: SearchOption | null) => {
+    onValueChange: (next: ComboboxOption | null) => {
       setChosen(next?.value ?? null)
       setSaves((count) => count + 1)
     },
@@ -36,9 +36,9 @@ function Owner({ pill = false, clearable = false }: { pill?: boolean; clearable?
   return (
     <>
       {pill ? (
-        <SearchSelect {...search} variant="pill" hint="Name" />
+        <Combobox {...search} variant="pill" hint="Name" clearable />
       ) : (
-        <SearchSelect {...search} clearable={clearable} />
+        <Combobox {...search} clearable={clearable} />
       )}
       <output data-testid="saved">{`${chosen ?? 'none'} (${saves})`}</output>
       <output data-testid="term">{term}</output>
@@ -56,7 +56,7 @@ const listed = async (first: string) => {
   return screen.getAllByRole('option').map((option) => option.textContent)
 }
 
-describe('a search select drawn as a field', () => {
+describe('a combobox drawn as a field', () => {
   test('keeps each key typed into a field that holds a choice', async () => {
     const user = userEvent.setup()
     render(<Owner />)
@@ -102,7 +102,7 @@ describe('a search select drawn as a field', () => {
   })
 })
 
-describe('a search select drawn as a pill', () => {
+describe('a combobox drawn as a pill', () => {
   test('searches through its owner, what matched marked, and keeps the choice listed', async () => {
     const user = userEvent.setup()
     render(<Owner pill />)

@@ -13,7 +13,7 @@ import { Button } from './button'
 /** Why a form's last action failed, set beside its Save. */
 function FormError({ children }: { children: React.ReactNode }) {
   return (
-    <span role="alert" className="text-caption text-danger-fg">
+    <span role="alert" className="text-caption text-ink-danger">
       {children}
     </span>
   )

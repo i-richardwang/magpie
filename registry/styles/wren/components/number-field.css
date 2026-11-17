@@ -1,0 +1,45 @@
+/*
+ * NumberField (ui/wren/number-field.tsx): the input's shell (input.css) and its control, the
+ * number set in figures of one width; at the shell's end, split from the number by a
+ * hairline, a step up over a step down, each half the shell's height. A step that would go
+ * past `min` or `max` is disabled by Base UI, and fades.
+ */
+
+.wren-number-field-control {
+  font-variant-numeric: tabular-nums;
+}
+
+.wren-number-field-steps {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-self: stretch;
+  width: 22px;
+  margin-inline-end: -8px;
+  border-inline-start: 1px solid var(--color-line-soft);
+}
+
+/* In ink-2 rather than ink-3, which is too faint for a control's glyph (3:1 on the page). */
+.wren-number-field-step {
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: var(--color-ink-2);
+  background: none;
+  outline: none;
+  transition: color var(--duration-base) var(--ease-out);
+
+  &:hover:not([data-disabled]) {
+    color: var(--color-ink);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}

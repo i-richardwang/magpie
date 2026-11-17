@@ -1,0 +1,43 @@
+// A line of text with suggestions offered under it, in every style: Base UI's Autocomplete,
+// which a style dresses. Its value is the text, whatever is typed: a suggestion only fills it
+// in. To a keyboard and a screen reader the field is a combobox, named by the label of the
+// field it is in or by `aria-label`. What is typed is reported as it is typed, and the owner
+// answers with the suggestions for it (Base UI's async search): nothing is filtered here. The
+// list opens as one types, or on the down arrow, while there is something in it; the arrow
+// keys move through it, Enter or a press puts a suggestion's text in the field and closes it,
+// and Escape closes it with the text as it was. While the suggestions are on their way it says
+// it is searching, and where there are none it says `empty`, if given, both politely to
+// assistive technology. Inside a Base UI field it takes part in it.
+
+/** One suggestion: what it fills in, and how it is listed. */
+export interface AutocompleteOption {
+  /** The text it puts in the field. */
+  value: string
+  /** What the list shows for it, where that is not the text itself. */
+  label?: string
+}
+
+export interface AutocompleteProps {
+  /** The suggestions the owner has for what is typed. */
+  options: ReadonlyArray<AutocompleteOption>
+  /** The text, held by the owner. */
+  value?: string
+  /** The text at first, where the field holds its own; empty unless given. */
+  defaultValue?: string
+  /** The text changed, typed or filled in by a suggestion: the whole of it. */
+  onValueChange?: (value: string) => void
+  /** While the suggestions for what was typed are on their way. */
+  searching?: boolean
+  /** What the list says where there are no suggestions; unless given, the list stays shut. */
+  empty?: string
+  /** What the field shows while it is empty: what to type. */
+  placeholder?: string
+  /** What the text is, for an autocomplete with no field's label to name it. */
+  'aria-label'?: string
+  /** It cannot be typed into, and is passed over by Tab. */
+  disabled?: boolean
+  /** The name the text is sent under with a form. */
+  name?: string
+  /** Where it sits in a layout (a width, a margin), never how it looks. */
+  className?: string
+}

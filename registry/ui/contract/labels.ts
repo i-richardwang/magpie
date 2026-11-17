@@ -62,6 +62,13 @@ export interface Labels {
   retry: string
   /** What a button's name gains while the work its press started is under way: "Save in progress". */
   inProgress: string
+  /** What a number field is said to be: a text box a number is typed in, or stepped with the arrow keys. */
+  numberField: string
+  /** The steps beside a number field, up by one step and down by one. */
+  increase: string
+  decrease: string
+  /** The button in a password field that shows what is typed while it is pressed. */
+  showPassword: string
 }
 
 /** A count as English writes it, its thousands set apart (12,345). */
@@ -104,6 +111,10 @@ export const ENGLISH: Labels = {
   readFailed: "Couldn't load",
   retry: 'Try again',
   inProgress: 'in progress',
+  numberField: 'Number field',
+  increase: 'Increase',
+  decrease: 'Decrease',
+  showPassword: 'Show password',
 }
 
 /** The words in use, set by UiProvider. */

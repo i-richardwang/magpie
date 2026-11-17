@@ -1,19 +1,26 @@
 import type { AlertProps } from '../registry/ui/contract/alert'
+import type { AutocompleteProps } from '../registry/ui/contract/autocomplete'
 import type { AvatarProps } from '../registry/ui/contract/avatar'
 import type { ButtonLinkProps, ButtonProps } from '../registry/ui/contract/button'
 import type { CheckboxGroupProps, CheckboxProps } from '../registry/ui/contract/checkbox'
+import type { ComboboxProps } from '../registry/ui/contract/combobox'
+import type { CopyButtonProps } from '../registry/ui/contract/copy-button'
+import type { CopyFieldProps } from '../registry/ui/contract/copy-field'
 import type {
   ConfirmDialogProps,
   DialogBodyProps,
   DialogFooterProps,
   DialogProps,
 } from '../registry/ui/contract/dialog'
+import type { DrawerBodyProps, DrawerFooterProps, DrawerProps } from '../registry/ui/contract/drawer'
 import type { EmptyProps } from '../registry/ui/contract/empty'
 import type { FieldProps } from '../registry/ui/contract/field'
 import type { InputProps } from '../registry/ui/contract/input'
 import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from '../registry/ui/contract/menu'
 import type { MeterProps } from '../registry/ui/contract/meter'
+import type { NumberFieldProps } from '../registry/ui/contract/number-field'
 import type { PaginationProps } from '../registry/ui/contract/pagination'
+import type { PasswordInputProps } from '../registry/ui/contract/password-input'
 import type { PopoverProps } from '../registry/ui/contract/popover'
 import type { ProgressProps } from '../registry/ui/contract/progress'
 import type { UiProviderProps } from '../registry/ui/contract/provider'
@@ -34,18 +41,28 @@ import type {
 } from '../registry/ui/contract/table'
 import type { TabLinkProps, TabProps, TabsListProps, TabsPanelProps, TabsProps } from '../registry/ui/contract/tabs'
 import type { TagProps } from '../registry/ui/contract/tag'
+import type { TextareaProps } from '../registry/ui/contract/textarea'
 import type { ToolbarButtonProps, ToolbarProps } from '../registry/ui/contract/toolbar'
 import type { TooltipProps } from '../registry/ui/contract/tooltip'
 import { Alert as LaperAlert } from '../registry/ui/laper/alert'
+import { Autocomplete as LaperAutocomplete } from '../registry/ui/laper/autocomplete'
 import { Avatar as LaperAvatar } from '../registry/ui/laper/avatar'
 import { Button as LaperButton, ButtonLink as LaperButtonLink } from '../registry/ui/laper/button'
 import { Checkbox as LaperCheckbox, CheckboxGroup as LaperCheckboxGroup } from '../registry/ui/laper/checkbox'
+import { Combobox as LaperCombobox } from '../registry/ui/laper/combobox'
+import { CopyButton as LaperCopyButton } from '../registry/ui/laper/copy-button'
+import { CopyField as LaperCopyField } from '../registry/ui/laper/copy-field'
 import {
   ConfirmDialog as LaperConfirmDialog,
   Dialog as LaperDialog,
   DialogBody as LaperDialogBody,
   DialogFooter as LaperDialogFooter,
 } from '../registry/ui/laper/dialog'
+import {
+  Drawer as LaperDrawer,
+  DrawerBody as LaperDrawerBody,
+  DrawerFooter as LaperDrawerFooter,
+} from '../registry/ui/laper/drawer'
 import { Empty as LaperEmpty } from '../registry/ui/laper/empty'
 import { Field as LaperField } from '../registry/ui/laper/field'
 import { Input as LaperInput } from '../registry/ui/laper/input'
@@ -56,7 +73,9 @@ import {
   MenuSeparator as LaperMenuSeparator,
 } from '../registry/ui/laper/menu'
 import { Meter as LaperMeter } from '../registry/ui/laper/meter'
+import { NumberField as LaperNumberField } from '../registry/ui/laper/number-field'
 import { Pagination as LaperPagination } from '../registry/ui/laper/pagination'
+import { PasswordInput as LaperPasswordInput } from '../registry/ui/laper/password-input'
 import { Popover as LaperPopover } from '../registry/ui/laper/popover'
 import { Progress as LaperProgress } from '../registry/ui/laper/progress'
 import { UiProvider as LaperUiProvider } from '../registry/ui/laper/provider'
@@ -83,18 +102,28 @@ import {
   TabsPanel as LaperTabsPanel,
 } from '../registry/ui/laper/tabs'
 import { Tag as LaperTag } from '../registry/ui/laper/tag'
+import { Textarea as LaperTextarea } from '../registry/ui/laper/textarea'
 import { Toolbar as LaperToolbar, ToolbarButton as LaperToolbarButton } from '../registry/ui/laper/toolbar'
 import { Tooltip as LaperTooltip } from '../registry/ui/laper/tooltip'
 import { Alert as WrenAlert } from '../registry/ui/wren/alert'
+import { Autocomplete as WrenAutocomplete } from '../registry/ui/wren/autocomplete'
 import { Avatar as WrenAvatar } from '../registry/ui/wren/avatar'
 import { Button as WrenButton, ButtonLink as WrenButtonLink } from '../registry/ui/wren/button'
 import { Checkbox as WrenCheckbox, CheckboxGroup as WrenCheckboxGroup } from '../registry/ui/wren/checkbox'
+import { Combobox as WrenCombobox } from '../registry/ui/wren/combobox'
+import { CopyButton as WrenCopyButton } from '../registry/ui/wren/copy-button'
+import { CopyField as WrenCopyField } from '../registry/ui/wren/copy-field'
 import {
   ConfirmDialog as WrenConfirmDialog,
   Dialog as WrenDialog,
   DialogBody as WrenDialogBody,
   DialogFooter as WrenDialogFooter,
 } from '../registry/ui/wren/dialog'
+import {
+  Drawer as WrenDrawer,
+  DrawerBody as WrenDrawerBody,
+  DrawerFooter as WrenDrawerFooter,
+} from '../registry/ui/wren/drawer'
 import { Empty as WrenEmpty } from '../registry/ui/wren/empty'
 import { Field as WrenField } from '../registry/ui/wren/field'
 import { Input as WrenInput } from '../registry/ui/wren/input'
@@ -105,7 +134,9 @@ import {
   MenuSeparator as WrenMenuSeparator,
 } from '../registry/ui/wren/menu'
 import { Meter as WrenMeter } from '../registry/ui/wren/meter'
+import { NumberField as WrenNumberField } from '../registry/ui/wren/number-field'
 import { Pagination as WrenPagination } from '../registry/ui/wren/pagination'
+import { PasswordInput as WrenPasswordInput } from '../registry/ui/wren/password-input'
 import { Popover as WrenPopover } from '../registry/ui/wren/popover'
 import { Progress as WrenProgress } from '../registry/ui/wren/progress'
 import { UiProvider as WrenUiProvider } from '../registry/ui/wren/provider'
@@ -132,6 +163,7 @@ import {
   TabsPanel as WrenTabsPanel,
 } from '../registry/ui/wren/tabs'
 import { Tag as WrenTag } from '../registry/ui/wren/tag'
+import { Textarea as WrenTextarea } from '../registry/ui/wren/textarea'
 import { Toolbar as WrenToolbar, ToolbarButton as WrenToolbarButton } from '../registry/ui/wren/toolbar'
 import { Tooltip as WrenTooltip } from '../registry/ui/wren/tooltip'
 
@@ -142,15 +174,22 @@ import { Tooltip as WrenTooltip } from '../registry/ui/wren/tooltip'
 /** The contract: what each of its components takes. */
 interface Contract {
   Alert: AlertProps
+  Autocomplete: AutocompleteProps
   Avatar: AvatarProps
   Button: ButtonProps
   ButtonLink: ButtonLinkProps
   Checkbox: CheckboxProps
   CheckboxGroup: CheckboxGroupProps
+  Combobox: ComboboxProps
   ConfirmDialog: ConfirmDialogProps
+  CopyButton: CopyButtonProps
+  CopyField: CopyFieldProps
   Dialog: DialogProps
   DialogBody: DialogBodyProps
   DialogFooter: DialogFooterProps
+  Drawer: DrawerProps
+  DrawerBody: DrawerBodyProps
+  DrawerFooter: DrawerFooterProps
   Empty: EmptyProps
   Field: FieldProps
   Input: InputProps
@@ -159,7 +198,9 @@ interface Contract {
   MenuLink: MenuLinkProps
   MenuSeparator: MenuSeparatorProps
   Meter: MeterProps
+  NumberField: NumberFieldProps
   Pagination: PaginationProps
+  PasswordInput: PasswordInputProps
   Popover: PopoverProps
   Progress: ProgressProps
   Radio: RadioProps
@@ -183,6 +224,7 @@ interface Contract {
   TabsList: TabsListProps
   TabsPanel: TabsPanelProps
   Tag: TagProps
+  Textarea: TextareaProps
   Toolbar: ToolbarProps
   ToolbarButton: ToolbarButtonProps
   Tooltip: TooltipProps
@@ -209,15 +251,22 @@ const style = <Given extends Style>(given: Given & Conforming<Given>): Style => 
 export const STYLES: Record<string, Style> = {
   laper: style({
     Alert: LaperAlert,
+    Autocomplete: LaperAutocomplete,
     Avatar: LaperAvatar,
     Button: LaperButton,
     ButtonLink: LaperButtonLink,
     Checkbox: LaperCheckbox,
     CheckboxGroup: LaperCheckboxGroup,
+    Combobox: LaperCombobox,
     ConfirmDialog: LaperConfirmDialog,
+    CopyButton: LaperCopyButton,
+    CopyField: LaperCopyField,
     Dialog: LaperDialog,
     DialogBody: LaperDialogBody,
     DialogFooter: LaperDialogFooter,
+    Drawer: LaperDrawer,
+    DrawerBody: LaperDrawerBody,
+    DrawerFooter: LaperDrawerFooter,
     Empty: LaperEmpty,
     Field: LaperField,
     Input: LaperInput,
@@ -226,7 +275,9 @@ export const STYLES: Record<string, Style> = {
     MenuLink: LaperMenuLink,
     MenuSeparator: LaperMenuSeparator,
     Meter: LaperMeter,
+    NumberField: LaperNumberField,
     Pagination: LaperPagination,
+    PasswordInput: LaperPasswordInput,
     Popover: LaperPopover,
     Progress: LaperProgress,
     Radio: LaperRadio,
@@ -249,6 +300,7 @@ export const STYLES: Record<string, Style> = {
     TabsList: LaperTabsList,
     TabsPanel: LaperTabsPanel,
     Tag: LaperTag,
+    Textarea: LaperTextarea,
     Toolbar: LaperToolbar,
     ToolbarButton: LaperToolbarButton,
     Tooltip: LaperTooltip,
@@ -256,15 +308,22 @@ export const STYLES: Record<string, Style> = {
   }),
   wren: style({
     Alert: WrenAlert,
+    Autocomplete: WrenAutocomplete,
     Avatar: WrenAvatar,
     Button: WrenButton,
     ButtonLink: WrenButtonLink,
     Checkbox: WrenCheckbox,
     CheckboxGroup: WrenCheckboxGroup,
+    Combobox: WrenCombobox,
     ConfirmDialog: WrenConfirmDialog,
+    CopyButton: WrenCopyButton,
+    CopyField: WrenCopyField,
     Dialog: WrenDialog,
     DialogBody: WrenDialogBody,
     DialogFooter: WrenDialogFooter,
+    Drawer: WrenDrawer,
+    DrawerBody: WrenDrawerBody,
+    DrawerFooter: WrenDrawerFooter,
     Empty: WrenEmpty,
     Field: WrenField,
     Input: WrenInput,
@@ -273,7 +332,9 @@ export const STYLES: Record<string, Style> = {
     MenuLink: WrenMenuLink,
     MenuSeparator: WrenMenuSeparator,
     Meter: WrenMeter,
+    NumberField: WrenNumberField,
     Pagination: WrenPagination,
+    PasswordInput: WrenPasswordInput,
     Popover: WrenPopover,
     Progress: WrenProgress,
     Radio: WrenRadio,
@@ -296,6 +357,7 @@ export const STYLES: Record<string, Style> = {
     TabsList: WrenTabsList,
     TabsPanel: WrenTabsPanel,
     Tag: WrenTag,
+    Textarea: WrenTextarea,
     Toolbar: WrenToolbar,
     ToolbarButton: WrenToolbarButton,
     Tooltip: WrenTooltip,

@@ -4,16 +4,23 @@ import { createRoot } from 'react-dom/client'
 
 import {
   Alert,
+  Autocomplete,
   Avatar,
   Button,
   ButtonLink,
   CHINESE,
   Checkbox,
   CheckboxGroup,
+  Combobox,
   ConfirmDialog,
+  CopyButton,
+  CopyField,
   Dialog,
   DialogBody,
   DialogFooter,
+  Drawer,
+  DrawerBody,
+  DrawerFooter,
   Empty,
   Field,
   Input,
@@ -22,7 +29,9 @@ import {
   MenuLink,
   MenuSeparator,
   Meter,
+  NumberField,
   Pagination,
+  PasswordInput,
   Popover,
   Progress,
   Radio,
@@ -45,6 +54,7 @@ import {
   TabsList,
   TabsPanel,
   Tag,
+  Textarea,
   Toolbar,
   ToolbarButton,
   Tooltip,
@@ -74,6 +84,11 @@ const reports = createRoute({
   component: Reports,
 })
 
+const OWNERS = [
+  { value: 'ada', label: 'Ada Lin' },
+  { value: 'sam', label: 'Sam Reyes' },
+]
+
 function Reports() {
   const { page = 1 } = reports.useSearch()
   const [weekly, setWeekly] = useState(false)
@@ -85,6 +100,12 @@ function Reports() {
   const [sent, setSent] = useState<string[]>(['email'])
   const [format, setFormat] = useState('pdf')
   const [listed, setListed] = useState(1)
+  const [copies, setCopies] = useState<number | null>(1)
+  const [note, setNote] = useState('')
+  const [owner, setOwner] = useState<{ value: string; label: string } | null>(null)
+  const [found, setFound] = useState(OWNERS)
+  const [subject, setSubject] = useState('')
+  const [reading, setReading] = useState(false)
   const toast = useToast()
   return (
     // Styled with the contract's role tokens alone, as an app's own pages are.
@@ -243,6 +264,47 @@ function Reports() {
       <ScrollArea fade className="h-24 max-w-64">
         <p>Everyone who follows a report is told when it is sent, and again when it is changed.</p>
       </ScrollArea>
+      <Field label="Copies">
+        <NumberField className="max-w-64" value={copies} onValueChange={setCopies} min={1} max={9} />
+      </Field>
+      <Field label="Note">
+        <Textarea className="max-w-64" rows={3} value={note} onValueChange={setNote} />
+      </Field>
+      <Field label="Passphrase">
+        <PasswordInput className="max-w-64" autoComplete="new-password" />
+      </Field>
+      <Combobox
+        aria-label="Owner"
+        className="max-w-64"
+        clearable
+        value={owner}
+        onValueChange={setOwner}
+        options={found}
+        onSearch={(term) =>
+          setFound(OWNERS.filter((option) => option.label.toLowerCase().includes(term.toLowerCase())))
+        }
+        empty="No one by that name."
+      />
+      <Autocomplete
+        aria-label="Subject"
+        className="max-w-64"
+        value={subject}
+        onValueChange={setSubject}
+        options={[{ value: 'Weekly report' }, { value: 'Monthly report' }]}
+      />
+      <CopyField label="Link to this report" value="https://example.com/reports/1" />
+      <CopyButton label="Report number" value="R-0001" />
+      <Button onClick={() => setReading(true)}>Read the report</Button>
+      <Drawer open={reading} onOpenChange={setReading} title="Weekly report" description="Sent on Monday.">
+        <DrawerBody>
+          <p>Everything that was sent this week.</p>
+        </DrawerBody>
+        <DrawerFooter>
+          <Button variant="primary" onClick={() => setReading(false)}>
+            Done
+          </Button>
+        </DrawerFooter>
+      </Drawer>
       <Toolbar aria-label="Report">
         <ToolbarButton label="Send again" icon={<span aria-hidden="true">↻</span>} onClick={() => setListed(1)} />
       </Toolbar>

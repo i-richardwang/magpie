@@ -4,7 +4,7 @@ import { ToneDot } from './status'
 /**
  * The contract's Alert, drawn in Laper's manner: a tray pressed into the page, as a Section's
  * is, with the tone's dot by the title, the line under it in grey and the way forward at its
- * end (under the words where the line is too narrow). The title is ink, and red (danger-fg)
+ * end (under the words where the line is too narrow). The title is ink, and red (ink-danger)
  * only for what is wrong, as Laper keeps red text for that.
  */
 export function Alert(props: AlertProps) {
@@ -20,7 +20,7 @@ export function Alert(props: AlertProps) {
           <ToneDot tone={tone} />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <div className={`font-medium ${tone === 'danger' ? 'text-danger-fg' : ''}`}>{title}</div>
+          <div className={`font-medium ${tone === 'danger' ? 'text-ink-danger' : ''}`}>{title}</div>
           {description && <div className="text-ink-2">{description}</div>}
         </div>
       </div>

@@ -83,22 +83,44 @@ Every app changes where it installs from and where the files land:
 - `Spinner` takes `size` as `sm`, `md` or `lg`, as well as in pixels, and is said to a screen
   reader where it is given an `aria-label`. A `ScrollArea` that scrolls shows the focus ring
   when the keyboard reaches it.
+- The narrow screen's menu is in `mobile-nav`, no longer in `drawer`, and its parts are named
+  for it: `Drawer` is `MobileNav`, `DrawerClose` `MobileNavClose`, `DrawerNav`
+  `MobileNavLinks`, `DrawerLink` `MobileNavLink`, `DrawerFootLink` `MobileNavFootLink`,
+  `DrawerAction` `MobileNavAction`, `DrawerAccount` `MobileNavAccount`, `DrawerFoot`
+  `MobileNavFoot`. `MobileBar` and `BarButton` come with it. `drawer` now holds the contract's
+  `Drawer`, a panel from the screen's edge.
+- `SearchSelect` is `Combobox`, and its option's type, `SearchOption`, is the contract's
+  `ComboboxOption` (`./contract/combobox`). A choice is emptied, by its button or by Escape,
+  only where the combobox is given `clearable`.
+- `NumberInput`, in `input`, is `NumberField`, in `number-field`, and takes what Base UI's
+  takes: `decimals={2}` is `format={{ maximumFractionDigits: 2 }} step={0.01}`, and a field
+  that took whole numbers by default says so, `format={{ maximumFractionDigits: 0 }}`.
+- `CopyField` takes `className`, and says what it did through the contract's `useCopy`.
+- Status colours are roles every style defines: `info`, `success`, `warning`, `danger`, and
+  `ink-danger` for what is wrong, as text. A page that named `warn` names `warning`
+  (`bg-warn` is `bg-warning`), and `danger-fg` is `ink-danger` (`text-danger-fg` is
+  `text-ink-danger`). On a light page the warning amber is a step deeper, to be seen where a
+  dot stands alone.
+- `Labels` gains `numberField`, `increase`, `decrease` and `showPassword`; an app with its
+  own labels adds them.
 - An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
   element it renders into.
 
 What is new:
 
 - The contract's role tokens, the names an app's own pages are styled with (`ink`, `line`,
-  `page`, `text-caption`), which every style defines. They are `laper`'s names, so a page
-  written on it changes nothing.
+  `page`, `text-caption`), which every style defines. They are `laper`'s names but for
+  the status colours above, so a page written on it changes nothing else.
 - The contract's first components, the same in every style: `Button`, `ButtonLink`, `Input`,
   `Field`, `Select`, `Switch`, `Segmented`, `Tooltip`, `Popover`, `Menu`, `Dialog`,
   `ConfirmDialog`, `useToast`, `Avatar`, `Skeleton`, `Checkbox`, `CheckboxGroup`, `RadioGroup`,
   `Tabs`, `Table`, `Pagination`, `Toolbar`, `Tag`, `Status`, `Alert`, `Empty`, `Meter`,
-  `Progress`, `Spinner`, `ScrollArea` and `UiProvider`. What shows a state takes one set of
-  tones, `Tone`: `neutral`, `info`, `success`, `warning`, `danger`.
+  `Progress`, `Spinner`, `ScrollArea`, `Drawer`, `NumberField`, `Textarea`, `PasswordInput`,
+  `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` and `UiProvider`. What shows a state
+  takes one set of tones, `Tone`: `neutral`, `info`, `success`, `warning`, `danger`.
 - New in `laper`, drawn in its own manner: `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Tabs`,
-  `Alert`, `Empty` and `Progress`.
+  `Alert`, `Empty`, `Progress`, `Drawer`, `Textarea`, `PasswordInput`, `Autocomplete` and
+  `CopyButton`.
 - The `wren` style: its tokens and base rules, `Button` and `ButtonLink` (with a `dashed` look,
   `block` and `iconPosition` of its own), `Input` (in three sizes, with a `prefix` and a
   `suffix`), `Field` (in a row or stacked, with `Form` and `FormGroup` around it), `Switch` and
@@ -108,7 +130,9 @@ What is new:
   reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
   and `RadioGroup`, `Tabs`, `Table`, `Pagination`, `Toolbar` (with a separator), `Tag` (in two
   sizes and two looks), `Status`, `Alert`, `Empty` (in two sizes), `Meter`, `Progress`,
-  `Spinner`, `ScrollArea` and `UiProvider`. It brings `motion`, `clsx` and `lucide-react`.
+  `Spinner`, `ScrollArea`, `Drawer`, `NumberField`, `Textarea` (which may grow with what is
+  typed), `PasswordInput`, `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` and
+  `UiProvider`. It brings `motion`, `clsx` and `lucide-react`.
 
 ## 0.3.0 — 2026-11-15
 

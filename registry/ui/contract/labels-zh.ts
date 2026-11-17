@@ -39,4 +39,8 @@ export const CHINESE: Labels = {
   readFailed: '读取失败',
   retry: '刷新',
   inProgress: '进行中',
+  numberField: '数字输入框',
+  increase: '增加',
+  decrease: '减少',
+  showPassword: '显示密码',
 }

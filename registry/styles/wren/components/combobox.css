@@ -1,0 +1,43 @@
+/*
+ * Combobox (ui/wren/combobox.tsx): what is its own in the input's shell (input.css) and in the
+ * list it opens (listbox.css): the button that empties the choice, then an option's label
+ * over the line on it.
+ */
+
+/* For a pointer: the keyboard does not stop on it, and a press leaves the focus in the field. */
+.wren-combobox-clear {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0;
+  border: none;
+  color: var(--color-ink-3);
+  background: none;
+  transition: color var(--duration-base) var(--ease-out);
+
+  &:hover {
+    color: var(--color-ink-2);
+  }
+}
+
+.wren-combobox-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wren-combobox-item-label,
+.wren-combobox-item-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The line on an option, under its label, in the secondary ink, which is read at 4.5:1. */
+.wren-combobox-item-detail {
+  font-size: var(--text-caption);
+  line-height: 18px;
+  color: var(--color-ink-2);
+}

@@ -1,0 +1,42 @@
+/* CopyField (ui/wren/copy-field.tsx): the field, its label, then the row the value is in, the value, and the button at its end. */
+
+.wren-copy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Set as a field's label is (field.css). */
+.wren-copy-field-label {
+  width: fit-content;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.wren-copy-field-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-block: 10px;
+  padding-inline: 12px 8px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-fill-quaternary);
+}
+
+/* The value stays on one line, whole, and scrolls sideways when it is wider than the row. */
+.wren-copy-field-value {
+  overflow-x: auto;
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink);
+  white-space: pre;
+  scrollbar-width: thin;
+}

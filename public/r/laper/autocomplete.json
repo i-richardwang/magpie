@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "autocomplete",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-autocomplete",
+    "@magpie/input",
+    "@magpie/popup",
+    "@magpie/search"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/autocomplete.tsx",
+      "content": "import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'\nimport { useState } from 'react'\n\nimport type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'\nimport { FIELD_INPUT } from './input'\nimport { OPTION_LIST, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'\nimport { Highlight, SearchSkeleton, SearchSpinner, SearchStatus } from './search'\n\n// A line of text with suggestions under it: Base UI's Autocomplete, drawn as Laper's field is\n// (the input's well) with the card its combobox opens, what was typed marked in each\n// suggestion as the combobox marks a search. Its value is the text; a suggestion fills it in.\n\n/** A suggestion's row: a select's option, with no check to keep room for. */\nconst SUGGESTION = 'popup-item flex items-center p-2'\n\n/**\n * Typed into, it reports the text through `onValueChange`, its owner answering with `options`,\n * `searching` while they are on their way; a spinner stands at the field's end meanwhile. The\n * list opens as one types, or on a press, while it has something to show.\n */\nexport function Autocomplete(props: AutocompleteProps) {\n  const { options, value, defaultValue, onValueChange, searching = false, empty, disabled = false } = props\n  // What was typed, which each suggestion marks; Base UI holds it where the owner does not.\n  const [typed, setTyped] = useState(defaultValue ?? '')\n  const term = value ?? typed\n  // Base UI opens the list on an empty one too; it is kept shut while it would show nothing.\n  const [wanted, setWanted] = useState(false)\n  const showing = options.length > 0 || searching || empty !== undefined\n  return (\n    <BaseAutocomplete.Root\n      items={options}\n      value={value}\n      defaultValue={defaultValue}\n      onValueChange={(text) => {\n        setTyped(text)\n        onValueChange?.(text)\n      }}\n      itemToStringValue={(option: AutocompleteOption) => option.value}\n      filter={null}\n      open={wanted && showing}\n      onOpenChange={setWanted}\n      openOnInputClick\n      disabled={disabled}\n      name={props.name}\n    >\n      <BaseAutocomplete.InputGroup className={`relative ${props.className ?? ''}`}>\n        <BaseAutocomplete.Input\n          aria-label={props['aria-label']}\n          placeholder={props.placeholder}\n          className={`${FIELD_INPUT} truncate ${searching ? 'pr-9' : ''}`}\n        />\n        {searching && (\n          <span className=\"absolute inset-y-0 right-1 flex items-center text-ink-3\">\n            <SearchSpinner />\n          </span>\n        )}\n      </BaseAutocomplete.InputGroup>\n      <BaseAutocomplete.Portal>\n        <BaseAutocomplete.Positioner sideOffset={POPUP_OFFSET} className={POPUP_LAYER}>\n          <BaseAutocomplete.Popup aria-busy={searching} className={`${POPUP_CARD} w-(--anchor-width)`}>\n            <BaseAutocomplete.Status className=\"sr-only\">\n              <SearchStatus searching={searching} found={options.length} />\n            </BaseAutocomplete.Status>\n            <BaseAutocomplete.Empty>\n              {searching ? <SearchSkeleton /> : empty && <p className=\"p-2 text-ink-2\">{empty}</p>}\n            </BaseAutocomplete.Empty>\n            <BaseAutocomplete.List\n              aria-busy={searching}\n              className={`${OPTION_LIST} transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60`}\n            >\n              {(option: AutocompleteOption) => (\n                <BaseAutocomplete.Item key={option.value} value={option} className={SUGGESTION}>\n                  <span className=\"truncate\">\n                    <Highlight text={option.label ?? option.value} term={term} />\n                  </span>\n                </BaseAutocomplete.Item>\n              )}\n            </BaseAutocomplete.List>\n          </BaseAutocomplete.Popup>\n        </BaseAutocomplete.Positioner>\n      </BaseAutocomplete.Portal>\n    </BaseAutocomplete.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/autocomplete.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

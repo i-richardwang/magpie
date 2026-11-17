@@ -10,18 +10,18 @@ import { Tooltip } from './tooltip'
  */
 const DOT_TONES = {
   neutral: 'border-[1.5px] border-ink-2',
-  info: 'bg-ink-2',
-  success: 'bg-data',
-  warning: 'bg-warn',
+  info: 'bg-info',
+  success: 'bg-success',
+  warning: 'bg-warning',
   danger: 'bg-danger',
 } satisfies Record<Tone, string>
 
 /** An icon in the dot's place takes the dot's colour. */
 const ICON_TONES = {
   neutral: 'text-ink-2',
-  info: 'text-ink-2',
-  success: 'text-data',
-  warning: 'text-warn',
+  info: 'text-info',
+  success: 'text-success',
+  warning: 'text-warning',
   danger: 'text-danger',
 } satisfies Record<Tone, string>
 

@@ -53,11 +53,11 @@
 }
 
 .wren-tag-success {
-  --wren-tag-tone: var(--color-success-ink);
+  --wren-tag-tone: var(--color-ink-success);
 }
 
 .wren-tag-warning {
-  --wren-tag-tone: var(--color-warning-ink);
+  --wren-tag-tone: var(--color-ink-warning);
 }
 
 .wren-tag-danger {

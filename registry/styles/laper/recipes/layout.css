@@ -6,7 +6,7 @@
   --color-brand-tint: color-mix(in oklab, var(--color-brand) 10%, transparent);
   /* The panel's edge: Laper's border/50. */
   --color-line-faint: color-mix(in oklab, var(--color-line) 50%, transparent);
-  /* Above the drawer's account row: Laper's border/40. */
+  /* Above the mobile menu's account row: Laper's border/40. */
   --color-line-ghost: color-mix(in oklab, var(--color-line) 40%, transparent);
   /* The widest a page's content runs, past which it is centred in its panel (D27). */
   --container-page: 64rem;

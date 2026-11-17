@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-drawer",
+    "@magpie/contract-labels"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/drawer.tsx",
+      "content": "import { Drawer as BaseDrawer } from '@base-ui/react/drawer'\nimport { X } from 'lucide-react'\n\nimport type { DrawerBodyProps, DrawerFooterProps, DrawerProps } from '../contract/drawer'\nimport { useLabels } from '../contract/labels'\n\n// Drawers, drawn by styles/wren/components/drawer.css: a full-height panel on the raised\n// surface along one edge of the screen, over a veil that darkens the page. It slides in from\n// its edge, follows a finger or a pointer that drags it back, and leaves faster than it came.\n// Its header holds the title and a quiet close button over a hairline, its body scrolls, and\n// the foot sets the caller's buttons at its end.\n\n/**\n * A modal panel at the screen's `side`. Escape, the close button, a press outside and a swipe\n * towards its edge each ask to close. The header stays outside Base UI's Content, so a drag\n * that starts on it moves the panel, while text in the body can still be selected.\n */\nexport function Drawer(props: DrawerProps) {\n  const labels = useLabels()\n  const { open, onOpenChange, onClosed, title, description, side = 'right', children } = props\n  return (\n    <BaseDrawer.Root\n      open={open}\n      swipeDirection={side}\n      onOpenChange={(next) => onOpenChange(next)}\n      onOpenChangeComplete={(next) => {\n        if (!next) onClosed?.()\n      }}\n    >\n      <BaseDrawer.Portal>\n        <BaseDrawer.Backdrop className=\"wren-drawer-backdrop\" />\n        <BaseDrawer.Viewport className=\"wren-drawer-viewport\">\n          <BaseDrawer.Popup className=\"wren-drawer\">\n            <div className=\"wren-drawer-header\">\n              <div className=\"wren-drawer-heading\">\n                <BaseDrawer.Title className=\"wren-drawer-title\">{title}</BaseDrawer.Title>\n                {description && (\n                  <BaseDrawer.Description className=\"wren-drawer-description\">{description}</BaseDrawer.Description>\n                )}\n              </div>\n              <BaseDrawer.Close aria-label={labels.close} className=\"wren-drawer-close\">\n                <X size={16} aria-hidden=\"true\" />\n              </BaseDrawer.Close>\n            </div>\n            <BaseDrawer.Content className=\"wren-drawer-content\">{children}</BaseDrawer.Content>\n          </BaseDrawer.Popup>\n        </BaseDrawer.Viewport>\n      </BaseDrawer.Portal>\n    </BaseDrawer.Root>\n  )\n}\n\n/** What a drawer shows: it takes the height the panel has left, and scrolls inside it. */\nexport function DrawerBody({ children }: DrawerBodyProps) {\n  return <div className=\"wren-drawer-body\">{children}</div>\n}\n\n/** The drawer's foot, over a hairline: the caller's buttons, at its end, a little apart. */\nexport function DrawerFooter({ children }: DrawerFooterProps) {\n  return <div className=\"wren-drawer-footer\">{children}</div>\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/drawer.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

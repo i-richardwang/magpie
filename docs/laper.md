@@ -65,7 +65,7 @@ Rules:
 
 ### Saving
 
-- A **choice** (select, switch, segmented control, search-select) saves on change. No button,
+- A **choice** (select, switch, segmented control, combobox) saves on change. No button,
   no success toast. A failure shows a danger toast, and the control returns to its saved value.
 - **Typed values** (text, numbers) are drafts until one Save, in a footer under the form:
   `px-6 py-4 border-t`, a primary `md` button on the left. On a page (PageForm, which draws it)
@@ -98,10 +98,10 @@ Rules:
 - A search of the server asks once typing has rested for 200ms (`TYPING_MS`), and a request
   typed past is aborted: `useTypedSearch`. Emptying the field ends the search at once and asks
   for nothing, so an earlier search's results never show under a new one.
-- Emptying a search-select's field only starts a new search: the choice, saved on change,
+- Emptying a combobox's field only starts a new search: the choice, saved on change,
   changes on a pick or on Clear, and the field shows it again when it loses focus.
 - A choice in a page's header is a pill naming it, opening a card with the search at its head
-  (a search-select's `pill`, a TreeSelect), or holding a few fields (a Popover). It applies as
+  (a combobox's `pill`, a TreeSelect), or holding a few fields (a Popover). It applies as
   it changes.
 - The command palette opens what is found rather than choosing it: each result is a link, so
   Cmd or Ctrl with a press, or with Enter, opens it in a new tab.
@@ -153,7 +153,7 @@ Rules:
 - A **log read from its newest end** (each page what came before the last entry shown) grows
   downwards instead: a button under its last entry brings the next older ones, kept with those
   shown. A new entry would move every page's numbers along, so it has none to link to.
-- The **phone drawer** ends with the account (avatar and name), with a sign-out button at its
+- The **phone menu** ends with the account (avatar and name), with a sign-out button at its
   end when there is a session to end.
 
 ## Deviation register
@@ -167,9 +167,9 @@ owner.
 | D2 | Secondary text `ink-2` | #6b7370 (4.29:1 on the canvas) | #676f6c | 4.5:1 contrast on every surface |
 | D3 | Focus ring | Browser blue on most controls, brand ring on a few | Brand ring (2px, brand 40%) on every control | Laper is inconsistent, and the blue clashes |
 | D4 | Reduced motion | Ignored (framer `reducedMotion: "never"`) | Honoured everywhere | Accessibility |
-| D5 | Error colour | `text-error` points at an undefined `--error`, so error text renders black | `danger-fg`, plus a red invalid state on fields | Laper bug |
+| D5 | Error colour | `text-error` points at an undefined `--error`, so error text renders black | `ink-danger`, plus a red invalid state on fields | Laper bug |
 | D6 | Keyboard | Escape on a select closes the whole dialog; menus don't return focus; segments ignore arrow keys | Escape closes only the popup; focus returns to the trigger; arrow keys work | Laper bugs |
-| D7 | Phones | Settings modal fixed at 900px; the drawer covers its own close control | Dialogs fit the screen; the drawer has its own bar with a close button | Laper is unusable there |
+| D7 | Phones | Settings modal fixed at 900px; the menu drawer covers its own close control | Dialogs fit the screen; the menu has its own bar with a close button | Laper is unusable there |
 | D8 | Loading button | Widens to fit the spinner | Keeps its width | No layout shift |
 | D9 | Chart readout | Built, but its opacity never leaves 0, so it never shows | Shown, as Laper's code intends | Laper bug |
 | D10 | Smallest text | 10px hints and errors in dialogs, and the command palette's group names | 12px | Legibility |
@@ -198,6 +198,7 @@ owner.
 | D33 | Results while searching | What was found last, unmarked, until the new results replace it | Faded to 60% until then | What is shown is seen to be on its way out |
 | D34 | Timeline ruler | The arrangement ruler only measures; nothing is chosen from it | The same ruler, chosen from by pointer or arrow keys (a slider to assistive technology), the step chosen shaded in the data's green from its names down, its foot barred | One control, not a slider over a ruler naming the same steps twice |
 | D35 | What could not be read | Its data cards centre the reason in the error colour, the way to reload under it | That it could not be read, in grey where the content would start, the way to read it again at the line's end; the reason not shown | Red is for what is destructive or wrong; the reason is nothing the viewer can act on |
+| D36 | Warning amber | One amber on both pages, 2.1:1 against the light one | A step deeper on a light page, 3.2:1 | A status dot may stand alone, with no words beside it, and must still be seen |
 
 ## Verifying parity
 

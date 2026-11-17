@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/button",
+    "@magpie/contract-copy",
+    "@magpie/contract-copy-button",
+    "@magpie/contract-labels",
+    "@magpie/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/copy-button.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { Check, Copy } from 'lucide-react'\n\nimport { useCopy } from '../contract/copy'\nimport type { CopyButtonProps } from '../contract/copy-button'\nimport { useLabels } from '../contract/labels'\nimport { Button } from './button'\nimport { Tooltip } from './tooltip'\n\n// A button that copies, drawn by styles/wren/components/copy-button.css over wren's ghost\n// Button at its small size: a borderless square of 24px with a 14px icon, giving under a\n// press as every Button does, its name in a tooltip above it.\n\n/** While the copy is fresh its icon is a tick on a lit ground; the toast is what says so. */\nexport function CopyButton(props: CopyButtonProps) {\n  const { value, label, onClick, className, ...rest } = props\n  const labels = useLabels()\n  const { copied, copy } = useCopy(value, label)\n  const name = labels.copy(label)\n  return (\n    <Tooltip content={name}>\n      <Button\n        {...rest}\n        variant=\"ghost\"\n        size=\"sm\"\n        aria-label={name}\n        data-copied={copied || undefined}\n        icon={copied ? <Check /> : <Copy />}\n        onClick={(event) => {\n          onClick?.(event)\n          void copy()\n        }}\n        className={clsx('wren-copy-button', className)}\n      />\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/copy-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

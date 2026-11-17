@@ -31,7 +31,7 @@ export function Section(props: {
       {/* Inset as far as the rows of the card, so the title and the content share one edge. */}
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className={`text-caption font-medium ${props.tone === 'danger' ? 'text-danger-fg' : ''}`}>
+          <h2 className={`text-caption font-medium ${props.tone === 'danger' ? 'text-ink-danger' : ''}`}>
             {props.title}
           </h2>
           {props.description && <p className="text-caption leading-snug text-ink-2">{props.description}</p>}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-textarea"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/textarea.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\n\nimport type { TextareaProps } from '../contract/textarea'\n\n/**\n * Text of several lines, in the same well as a line of text (the field utility): its edge, its\n * glow under the pointer and in focus, red once its field finds it wrong, faded while disabled.\n * It is as tall as its `rows`, and not resized by hand.\n */\nexport function Textarea(props: TextareaProps) {\n  const { className = '', value, defaultValue, onValueChange, disabled, id, name, autoFocus, ...rest } = props\n  return (\n    // Base UI's field control, rendered as a textarea, so the field around it names, describes and judges it.\n    <BaseField.Control\n      value={value}\n      defaultValue={defaultValue}\n      onValueChange={onValueChange}\n      disabled={disabled}\n      id={id}\n      name={name}\n      autoFocus={autoFocus}\n      className={`field block w-full resize-none rounded-xl px-3 py-2 text-body text-ink placeholder:text-ink-2 ${className}`}\n      render={<textarea {...rest} />}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/textarea.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

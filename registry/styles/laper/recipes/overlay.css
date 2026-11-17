@@ -1,7 +1,7 @@
 /* What floats over the page. Owned by the dialog, drawer, command palette, tooltip and toast primitives; tokens only this recipe needs are declared here. */
 @theme {
-  /* The veil behind the phone drawer: Laper's bg-foreground/30, blurred (backdrop-blur-sm). */
-  --color-drawer-scrim: color-mix(in oklab, var(--color-ink) 30%, transparent);
+  /* The veil behind a phone's menu: Laper's bg-foreground/30, blurred (backdrop-blur-sm). */
+  --color-nav-scrim: color-mix(in oklab, var(--color-ink) 30%, transparent);
   /* Behind the command palette, Laper's bg-foreground/40: what is behind darkens, as it is set aside rather than waited on. */
   --color-command-scrim: color-mix(in oklab, var(--color-ink) 40%, transparent);
   /* The command palette's foot, where its keys are named: Laper's bg-muted/50. */

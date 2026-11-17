@@ -1,0 +1,21 @@
+import type { Field } from '@base-ui/react/field'
+
+/**
+ * Text of several lines, in every style: a `<textarea>` that takes part in the Base UI field
+ * it is in as an Input does (Base UI's field control, rendered as one), so it is named by the
+ * field's label or by `aria-label`, described by its hint, and marked as wrong once the field
+ * finds it so. It takes what a `<textarea>` takes, less what would redraw it, and reports what
+ * is typed as an Input does.
+ */
+export interface TextareaProps
+  extends Omit<React.ComponentProps<'textarea'>, 'className' | 'style' | 'value' | 'defaultValue' | 'children'> {
+  /** What it holds, where the app holds it; `defaultValue` where it does not. */
+  value?: string
+  defaultValue?: string
+  /** What is typed into it, as it is typed. */
+  onValueChange?: (value: string, eventDetails: Field.Control.ChangeEventDetails) => void
+  /** How many lines tall it is drawn. */
+  rows?: number
+  /** Where it sits in a layout (a width, a margin), never how it looks. */
+  className?: string
+}

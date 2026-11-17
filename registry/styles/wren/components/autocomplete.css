@@ -1,0 +1,9 @@
+/*
+ * Autocomplete (ui/wren/autocomplete.tsx): what is its own in the list it opens (listbox.css)
+ * under the input's shell (input.css). Suggestions are glanced at while typing, so the list
+ * is kept shorter than a select's, scrolling past 320px.
+ */
+
+.wren-autocomplete-list {
+  max-height: min(320px, var(--available-height));
+}

@@ -8,7 +8,7 @@ import type { SelectProps as ContractProps } from '../contract/select'
 
 // One choice from a list, drawn by styles/wren/components/select.css: a trigger in the look of
 // wren's input, edged on a light page and filled on a dark one, its chevron turning over as
-// the list opens under it, on the raised surface, the chosen option ticked.
+// the list opens under it (listbox.css), on the raised surface, the chosen option ticked.
 
 const SIZES = {
   sm: 'wren-select-sm',
@@ -109,21 +109,19 @@ export function Select<Value extends string | null = string>(props: SelectProps<
             align="start"
             sideOffset={6}
             alignItemWithTrigger={false}
-            className="wren-select-positioner"
+            className="wren-listbox-positioner"
           >
-            <BaseSelect.Popup
-              className={clsx('wren-select-popup', popupWidth === 'content' && 'wren-select-popup-content')}
-            >
-              <BaseSelect.List className="wren-select-list">
+            <BaseSelect.Popup className={clsx('wren-listbox', popupWidth === 'content' && 'wren-listbox-content')}>
+              <BaseSelect.List className="wren-listbox-list">
                 {options.map((option) => (
                   <BaseSelect.Item
                     key={String(option.value)}
                     value={option.value}
                     disabled={option.disabled}
-                    className="wren-select-item"
+                    className="wren-listbox-item"
                   >
-                    <BaseSelect.ItemText className="wren-select-item-label">{option.label}</BaseSelect.ItemText>
-                    <BaseSelect.ItemIndicator className="wren-select-item-tick">
+                    <BaseSelect.ItemText className="wren-listbox-item-label">{option.label}</BaseSelect.ItemText>
+                    <BaseSelect.ItemIndicator className="wren-listbox-item-tick">
                       <Check aria-hidden="true" size={14} />
                     </BaseSelect.ItemIndicator>
                   </BaseSelect.Item>

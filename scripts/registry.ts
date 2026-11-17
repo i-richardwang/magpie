@@ -37,9 +37,22 @@ const entryOf = (style: string) => `styles/${style}/index.css`
  * which every style's sheets define, so that a page is drawn by any of them.
  */
 const ROLE_TOKENS = [
-  ...['canvas', 'page', 'line', 'line-soft', 'ink', 'ink-2', 'ink-3', 'brand', 'brand-ink', 'danger'].map(
-    (role) => `--color-${role}`,
-  ),
+  ...[
+    'canvas',
+    'page',
+    'line',
+    'line-soft',
+    'ink',
+    'ink-2',
+    'ink-3',
+    'ink-danger',
+    'brand',
+    'brand-ink',
+    'info',
+    'success',
+    'warning',
+    'danger',
+  ].map((role) => `--color-${role}`),
   ...['micro', 'caption', 'body', 'title', 'heading', 'headline', 'figure', 'hero'].map((step) => `--text-${step}`),
   ...['xs', 'sm', 'md', 'lg'].map((step) => `--radius-${step}`),
   '--font-sans',

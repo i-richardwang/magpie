@@ -66,7 +66,8 @@ and its own value, and the build refuses a style that leaves one out.
 | `line`, `line-soft` | An edge, and a fainter one |
 | `ink`, `ink-2`, `ink-3` | Text, by emphasis: what is read, what is secondary (4.5:1 or more on the canvas and the page), and what carries nothing that must be read |
 | `brand`, `brand-ink` | The one action to take and what is on, and what is written on it. A skin sets these two to give any style an app's own brand |
-| `danger` | What is destructive or wrong, as a fill and as text |
+| `info`, `success`, `warning`, `danger` | A status, as a mark or a fill: news, what is healthy, what to watch, what is destructive or wrong. 3:1 or more on the canvas and the page, since a mark may stand alone |
+| `ink-danger` | What is destructive or wrong, as text |
 | `text-micro`, `caption`, `body`, `title`, `heading`, `headline`, `figure`, `hero` | The type scale, by what is set in it: an axis's ticks, small print, running text, a page's title, a section's, a dialog's, the numbers a reader comes for, the one number a page leads with |
 | `rounded-xs`, `sm`, `md`, `lg` | Radii, from a mark's to a card's |
 | `font-sans`, `font-mono` | The style's faces |
@@ -170,6 +171,13 @@ meaning.
 | `Progress` (`progress.ts`) | Base UI's progress, how far a task has got as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`) | | |
 | `Spinner` (`spinner.ts`) | Work of no known length under way: `size` (`sm`, `md`, `lg`); given an `aria-label` it is said as a progress bar with no end | A `size` in pixels | |
 | `ScrollArea` (`scroll-area.ts`) | Base UI's scroll area, scrolling down inside the page, reached by the keyboard while there is more: `children`, `fade`, `className` for its size | `axis`; the page's own scroller | |
+| `Drawer`, `DrawerBody`, `DrawerFooter` (`drawer.ts`) | Base UI's drawer: a panel from an edge of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `side` (`right`, `left`). Escape, its close button, a press outside and a swipe towards its edge close it | | |
+| `NumberField` (`number-field.ts`) | Base UI's number field, a number or nothing: `value`, `onValueChange`, `min`, `max`, `step`, `format`, and the rest of what Base UI's takes | A `unit` set in the field | |
+| `Textarea` (`textarea.ts`) | Text of several lines, in a `Field` as an `Input` is: `value`, `onValueChange`, `rows` | | Growing with what is typed (`autoSize`) |
+| `PasswordInput` (`password-input.ts`) | An `Input` for a password, with a button that shows what was typed, pressed while it does | | |
+| `Combobox` (`combobox.ts`) | Base UI's combobox: one option chosen from a list its owner searches. `options`, `value` (the option), `onValueChange`, `onSearch`, `searching`, `empty`, `clearable`, `placeholder`, `disabled`, `name` | `variant` (`field`, `pill`), `loading`, `hint`; `TreeSelect` | |
+| `Autocomplete` (`autocomplete.ts`) | Base UI's autocomplete: a text field whose value is the text, with suggestions under it. `options`, `value`, `onValueChange`, `searching`, `empty`, `placeholder`, `disabled`, `name` | | A `suffix` |
+| `CopyButton`, `CopyField` (`copy-button.ts`, `copy-field.ts`, `copy.ts`) | A value copied to the clipboard, by a small button or shown under its `label` with the way to copy it: `label`, `value`. A toast says that it was copied, or that it could not be | The value cut short where it does not fit | The value scrolled where it does not fit |
 | `Skeleton` (`skeleton.ts`) | A placeholder sized by `className`, hidden from assistive technology; the region it fills says that it is loading | `shape` | `SkeletonText`, `SkeletonAvatar`, `SkeletonButton` |
 | `UiProvider` (`provider.ts`) | `labels`, `explain`, and around the app the stack its toasts are shown in | Its tooltips' delay | Its tooltips grouped, so one after another skips the wait |
 | `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves | | |
@@ -181,8 +189,8 @@ style draws it.
 ## The styles
 
 - **`laper`** copies Laper's logged-in app, 1:1. `docs/laper.md` is its standard.
-- **`wren`** is the quiet, neutral style that VitroFlow (`web/src/ui/kit`) and talent-search
-  (`src/components/ui`) each keep a copy of: a near-black primary, hue kept for status, system
+- **`wren`** is the quiet, neutral style that two of the apps Magpie serves each keep a copy
+  of: a near-black primary, hue kept for status, system
   typefaces, springs under a press. It arrives here component by component, each brought to
   the contract and the two copies reconciled as it comes. `docs/wren.md` is its standard.
 

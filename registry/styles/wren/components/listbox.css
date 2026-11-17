@@ -1,0 +1,148 @@
+/*
+ * The list of options a field opens (ui/wren/select.tsx, combobox.tsx, autocomplete.tsx): the
+ * positioner Base UI places, the card in it, what the card says in place of options, the list,
+ * an option and its parts. The card opens from its field a little shorter and folds back
+ * faster as it goes.
+ */
+
+.wren-listbox-positioner {
+  z-index: var(--z-index-popup);
+  outline: none;
+
+  /* Never shown while its field is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+/*
+ * The card: as wide as its field, its labels cut short where they are longer, and at most
+ * 512px tall, within the room the window leaves. It opens on `--wren-listbox-enter` and goes
+ * on `--wren-listbox-exit`.
+ */
+.wren-listbox {
+  --wren-listbox-enter: var(--duration-base);
+  --wren-listbox-exit: 120ms;
+  --wren-listbox-scale: 0.92;
+
+  transform-origin: var(--transform-origin);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--anchor-width);
+  max-width: var(--available-width);
+  max-height: min(var(--available-height), 512px);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  outline: none;
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-out);
+  transition-duration: var(--wren-listbox-enter);
+  transition-property: opacity, transform;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: scaleY(var(--wren-listbox-scale));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-listbox-exit);
+  }
+
+  /*
+   * The arrow keys move the highlight while the option under the pointer keeps its hover
+   * fill; while one is highlighted the others lose it, so two never light up together.
+   */
+  &:has([data-highlighted]) .wren-listbox-item:hover:not([data-highlighted]) {
+    background: transparent;
+  }
+}
+
+/* Wider than its field where its labels need it. */
+.wren-listbox-content {
+  width: auto;
+  min-width: var(--anchor-width);
+}
+
+/* What the card says in place of options: that it is searching, or that it found none. */
+.wren-listbox-empty:not(:empty) {
+  padding-block: 6px;
+  padding-inline: 12px;
+  font-size: var(--text-body);
+  line-height: 20px;
+  color: var(--color-ink-2);
+}
+
+/* The options fade while the next are on their way. */
+.wren-listbox-list {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  scroll-padding-block: 4px;
+  transition: opacity var(--duration-base) var(--ease-out);
+
+  [aria-busy] > & {
+    opacity: 0.6;
+  }
+}
+
+.wren-listbox-item {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body);
+  line-height: 20px;
+  color: var(--color-ink);
+  outline: none;
+  transition: background var(--duration-base) var(--ease-out);
+
+  &:hover,
+  &[data-highlighted] {
+    background: var(--color-fill-tertiary);
+  }
+
+  &:active {
+    background: var(--color-fill-secondary);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-3);
+    opacity: 0.5;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+}
+
+.wren-listbox-item-label {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-listbox-item-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  color: var(--color-brand);
+}

@@ -19,7 +19,7 @@ function FieldLabel(props: { className: string; children: React.ReactNode }) {
 /** A line of help under a label or a control, set snug as Laper's are (leading-snug). */
 const HINT_LINE = 'text-caption leading-snug text-ink-2'
 /** What is wrong with a field, in its place. */
-const ERROR_LINE = 'text-caption leading-snug text-danger-fg'
+const ERROR_LINE = 'text-caption leading-snug text-ink-danger'
 
 /**
  * The contract's Field, in a form laid out in columns: the label over the control, an

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-copy-button",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/copy-button.ts",
+      "content": "import type { Button } from '@base-ui/react/button'\n\n// A small button that copies a value it is given, in every style: Base UI's Button, shown as\n// an icon alone, set beside what it copies (the end of a line of code, a row's key). What a\n// press does, how it is told and how long the button shows it are the contract's (copy.ts).\n\n/**\n * Base UI's Button, so it takes what that takes, less what would redraw it and less the name\n * and the content, which `label` decides. A press copies `value` after running the caller's\n * `onClick`, if any.\n */\nexport interface CopyButtonProps\n  extends Omit<\n    Button.Props,\n    'className' | 'style' | 'render' | 'nativeButton' | 'focusableWhenDisabled' | 'children' | 'aria-label' | 'value'\n  > {\n  /** What is copied, whole. */\n  value: string\n  /**\n   * What the value is, in a few words (\"Install command\", \"API key\"): the button is named by\n   * it (`Labels.copy`, \"Copy API key\"), shows that name in a tooltip, and the toast says it.\n   */\n  label: string\n  /** Where it sits in a layout (a margin), never how it looks. */\n  className?: string\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/copy-button.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

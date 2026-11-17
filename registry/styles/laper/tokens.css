@@ -37,6 +37,7 @@
   /* Laper's primary, light and dark (its data green, --tech-green, is in recipes/data.css). */
   --ref-green-900: #1a4a35;
   --ref-green-500: #22c55e;
+  --ref-amber-600: #d97706;
   --ref-amber-500: #f59e0b;
   --ref-red-600: #dc2626;
   --ref-red-500: #ef4444;
@@ -84,13 +85,18 @@
   /* Text being selected: the brand at 15%, as Laper's ::selection; the bright green in the dark scheme, where the deep one would vanish (D15). */
   --color-selection: color-mix(in srgb, var(--color-brand) 15%, transparent);
   /*
-   * Status, in fills only: a dot, a bar. A standing is said in words, grey, as Laper says an
-   * invoice's status; red text is kept for what is destructive or wrong (danger-fg, which Laper
-   * means by text-error but never defines: deviation D5).
+   * Status, in fills only: a dot, a bar, each 3:1 or more against the page, since a dot may
+   * stand alone (the amber a step deeper on a light page for that: deviation D36). Healthy is
+   * Laper's tech-green; Laper has no hue for news, so info is the secondary ink. A standing is
+   * said in words, grey, as Laper says an invoice's status; red text is kept for what is
+   * destructive or wrong (ink-danger, which Laper means by text-error but never defines:
+   * deviation D5).
    */
-  --color-warn: var(--ref-amber-500);
+  --color-info: var(--color-ink-2);
+  --color-success: #0fa958;
+  --color-warning: light-dark(var(--ref-amber-600), var(--ref-amber-500));
   --color-danger: light-dark(var(--ref-red-600), var(--ref-red-500));
-  --color-danger-fg: light-dark(var(--ref-red-700), var(--ref-red-300));
+  --color-ink-danger: light-dark(var(--ref-red-700), var(--ref-red-300));
   /* Shadow is a tint of black; Laper's dark scheme deepens it to half. */
   --color-shade: light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.5));
   /* Laid over the page behind a dialog: the page's own colour, so what is behind fades out rather than darkens. */
@@ -207,7 +213,7 @@
 :root {
   --duration-fast: 150ms;
   --duration-quick: 200ms;
-  /* A panel sliding over the whole screen: a phone's menu (Laper's drawer). */
+  /* A panel sliding over the screen: a drawer, a phone's menu. */
   --duration-drawer: 250ms;
   /* Moving between places: the sidebar's pages (Laper's duration-300). */
   --duration-nav: 300ms;

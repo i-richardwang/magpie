@@ -13,7 +13,7 @@ const worse = (a: MeterTone, b: MeterTone): MeterTone => (METER_TONES.indexOf(a)
 
 const METER_FILLS: Record<MeterTone, string> = {
   success: 'bg-brand',
-  warning: 'bg-warn',
+  warning: 'bg-warning',
   danger: 'bg-danger-fill',
 }
 
