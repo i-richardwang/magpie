@@ -38,7 +38,11 @@ export interface DialogProps extends Controlled {
   children: React.ReactNode
 }
 
-/** What a dialog shows, under its title, which scrolls when it outgrows the window. */
+/**
+ * What a dialog shows, under its title, which scrolls when it outgrows the window. While there
+ * is more to scroll to, the keyboard reaches it, with the focus ring, so the arrow keys scroll
+ * it; while there is not, Tab passes it by.
+ */
 export interface DialogBodyProps {
   children: React.ReactNode
 }
@@ -57,9 +61,10 @@ export type ConfirmDialogVariant = Extract<ButtonVariant, 'primary' | 'danger'>
 
 /**
  * Asks once more before something goes ahead: Base UI's AlertDialog, read out as an alert
- * dialog, which a press outside never answers. It holds the title, what will happen, Cancel
- * (`Labels.cancel`), which has the focus as it opens so that Enter changes nothing, and the
- * action. Whether Escape answers it as Cancel is the style's to say.
+ * dialog, which a press outside never answers. It holds the title, what will happen, and its
+ * only two buttons: Cancel (`Labels.cancel`), which has the focus as it opens so that Enter
+ * changes nothing, and the action. Escape answers it as Cancel does, asking to close, unless
+ * it is busy.
  */
 export interface ConfirmDialogProps extends Controlled {
   /** The question, as its heading and its name. */

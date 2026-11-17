@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 import type { ToastMessage } from './toast'
-import { useToast } from './toast'
+import { TOAST_LIMIT, TOAST_MS, useToast } from './toast'
 
 // A toast stays for as long as its style says, and comes and goes on a transition. The clock is
 // the test's, so waiting is a step of it.
@@ -32,14 +32,8 @@ const wait = (ms: number) =>
     vi.advanceTimersByTime(ms)
   })
 
-/** Long enough for a toast to come or go, and well short of any style's time for one to stay. */
+/** Long enough for a toast to come or go, and well short of the time one stays. */
 const settle = () => wait(1000)
-
-/** Longer than any style keeps a toast. */
-const outlast = async () => {
-  await wait(30_000)
-  await settle()
-}
 
 /** A button that raises a toast saying `message`, numbered after the first so each is told apart. */
 function Raise({ message }: { message: ToastMessage }) {
@@ -149,37 +143,36 @@ describe.each(EACH_STYLE)('a toast drawn by %s', (_, { UiProvider }) => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  test('goes by itself once its time is up', async () => {
+  test('stays five seconds, then goes by itself', async () => {
     const pointer = user()
     render(
       <UiProvider>
         <Raise message={{ title: 'Copied' }} />
       </UiProvider>,
     )
+    expect(TOAST_MS).toBe(5000)
     await pointer.click(screen.getByRole('button', { name: 'Raise' }))
-    await settle()
+    await wait(TOAST_MS - 500)
     expect(screen.getByRole('dialog', { name: 'Copied' })).toBeTruthy()
-    await outlast()
+    await wait(1000)
+    await settle()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  test('stacks several, the newest in reach, up to as many as the style shows at once', async () => {
+  test('shows at most three at once, the newest in reach', async () => {
     const pointer = user()
     render(
       <UiProvider>
         <Raise message={{ title: 'Copied' }} />
       </UiProvider>,
     )
+    expect(TOAST_LIMIT).toBe(3)
     const raise = screen.getByRole('button', { name: 'Raise' })
-    for (let i = 0; i < 3; i++) await pointer.click(raise)
+    for (let i = 0; i < 2; i++) await pointer.click(raise)
+    expect(reachable()).toHaveLength(2)
+    for (let i = 0; i < 10; i++) await pointer.click(raise)
     expect(reachable()).toHaveLength(3)
-    for (let i = 0; i < 9; i++) await pointer.click(raise)
-    const shown = reachable().length
-    expect(shown).toBeGreaterThanOrEqual(3)
-    expect(shown).toBeLessThan(12)
-    await pointer.click(raise)
-    expect(reachable()).toHaveLength(shown)
-    expect(screen.getByRole('dialog', { name: 'Copied 13' }).closest('[inert]')).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Copied 12' }).closest('[inert]')).toBeNull()
   })
 })
 

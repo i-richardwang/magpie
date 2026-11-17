@@ -57,8 +57,8 @@ export function Autocomplete(props: AutocompleteProps) {
         {end && <span className="wren-input-slot">{end}</span>}
       </BaseAutocomplete.InputGroup>
       <BaseAutocomplete.Portal>
-        <BaseAutocomplete.Positioner sideOffset={6} className="wren-listbox-positioner">
-          <BaseAutocomplete.Popup aria-busy={searching || undefined} className="wren-listbox">
+        <BaseAutocomplete.Positioner sideOffset={4} className="wren-listbox-positioner">
+          <BaseAutocomplete.Popup aria-busy={searching || undefined} className="wren-listbox wren-listbox-suggestions">
             <BaseAutocomplete.Status className="sr-only">
               {searching ? labels.searching : options.length > 0 && labels.found(options.length, options.length)}
             </BaseAutocomplete.Status>

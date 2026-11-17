@@ -50,8 +50,8 @@ const PRESSED = { scale: 0.98 }
 const RELEASED = { scale: 1 }
 const PRESS_SPRING = { damping: 26, mass: 0.6, stiffness: 600 }
 
-/** A ref to the element that gives under a press while `enabled`, and springs back when let go. */
-function usePressScale<E extends HTMLElement>(enabled: boolean) {
+/** A ref to the element that gives under a press while `enabled`, and springs back when let go: every pressable wren control's. */
+export function usePressScale<E extends HTMLElement>(enabled: boolean) {
   const ref = useRef<E>(null)
   useEffect(() => {
     const element = ref.current
@@ -72,8 +72,9 @@ export type ButtonProps = Omit<ContractProps, 'variant'> &
 
 /**
  * The icon is drawn at 14px whatever the button's size, and alone, with no label, makes the
- * button a square. Loading, a turning ring grows into the icon's place, and the button keeps
- * the focus it had, as Base UI asks of one that is disabled by its own press.
+ * button a square. Loading, a turning ring grows into the icon's place. Disabled or loading,
+ * it stays where focus and the pointer reach it, so a tooltip on it still shows, and takes no
+ * press.
  */
 export function Button(props: ButtonProps) {
   const {
@@ -98,7 +99,7 @@ export function Button(props: ButtonProps) {
       {...rest}
       {...busy.button}
       disabled={refused}
-      focusableWhenDisabled={loading}
+      focusableWhenDisabled
       // The element is Base UI's to draw; this only hands it the ref a press is felt through.
       render={<button type={type} ref={pressRef} />}
       className={clsx(

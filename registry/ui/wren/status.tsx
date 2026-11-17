@@ -5,9 +5,9 @@ import type { StatusProps } from '../contract/status'
 import type { Tone } from '../contract/tone'
 import { Tooltip } from './tooltip'
 
-// How something stands, drawn by styles/wren/components/status.css. With words, a 6px dot (or
-// the icon given, at 12px) and the words, all in the tone's colour. Alone, an 8px dot in a
-// 3px halo of its tone, or a hollow ring for `neutral`, whose name shows in a tooltip.
+// How something stands, drawn by styles/wren/components/status.css. With words, a 6px dot in
+// the tone's hue (or the icon given, at 12px) and the words in the ink. Alone, the bare dot,
+// whose name shows in a tooltip.
 //
 // A mark whose tone changes while it is on the page springs in anew, so the change is seen
 // where it happened; one that arrives with the page is still.

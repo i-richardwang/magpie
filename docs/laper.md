@@ -98,8 +98,8 @@ Rules:
 - A search of the server asks once typing has rested for 200ms (`TYPING_MS`), and a request
   typed past is aborted: `useTypedSearch`. Emptying the field ends the search at once and asks
   for nothing, so an earlier search's results never show under a new one.
-- Emptying a combobox's field only starts a new search: the choice, saved on change,
-  changes on a pick or on Clear, and the field shows it again when it loses focus.
+- Emptying a combobox's search only starts a new search: the choice, saved on change,
+  changes on a pick, on Clear, or on Backspace or Delete over its trigger.
 - A choice in a page's header is a pill naming it, opening a card with the search at its head
   (a combobox's `pill`, a TreeSelect), or holding a few fields (a Popover). It applies as
   it changes.
@@ -117,8 +117,8 @@ Rules:
   so its drafts are not lost (D11).
 - An irreversible action is a filled red danger button in its own row of a section of such
   actions. Pressing it opens a confirm dialog (Cancel and the danger action on the right,
-  Cancel focused). Only those two answer it: neither Escape nor a press on the scrim closes it,
-  as Laper's.
+  Cancel focused). Only those two buttons are in it; Escape answers it as Cancel unless it is
+  busy (D54), and a press on the scrim does nothing, as Laper's.
 
 ### Buttons
 
@@ -142,12 +142,13 @@ Rules:
   icons before the actions on rows 33px tall, or the account menu (its user menu), 256px wide,
   a header with the avatar and name, then the actions with their icons at the row's end on rows
   34px tall (an 18px line).
-- A **table of more than 10 rows shows a page of them** (Table does this itself): Laper's
-  Pagination at the card's foot, under a line. The rows shown out of how many on the left;
+- A **table of more than 10 rows shows a page of them**, paged by its owner (`usePagedRows`,
+  D55): Laper's Pagination at its foot, under a line. The rows shown out of how many on the left;
   on the right the rows to a page (10, 25, 50, 100; Laper's invoices fix it at 10 and leave
   the choice out) and the joined controls: first, previous, the page's number to type over,
   next, last. Where the card is narrower than the row, the controls go under the count (D28).
-  A table whose rows change in number opens on its first page again.
+  A table whose rows change in number opens on its first page again, and a list of one page
+  shows only its count.
 - A **list read a page at a time** keeps its page in the URL (PaginationLinks, as a Table's
   `foot`): each step is a link, a list of one page has no foot, and the page size is fixed.
 - A **log read from its newest end** (each page what came before the last entry shown) grows
@@ -158,8 +159,8 @@ Rules:
 
 ## Deviation register
 
-Each entry names what Laper does, what we do instead, and why. Every one was approved by the
-owner.
+Each entry names what Laper does, what we do instead, and why. Every entry has the owner's
+approval; a new one waits for it before the code that needs it lands.
 
 | # | Where | Laper | Ours | Why |
 |---|---|---|---|---|
@@ -170,7 +171,7 @@ owner.
 | D5 | Error colour | `text-error` points at an undefined `--error`, so error text renders black | `ink-danger`, plus a red invalid state on fields | Laper bug |
 | D6 | Keyboard | Escape on a select closes the whole dialog; menus don't return focus; segments ignore arrow keys | Escape closes only the popup; focus returns to the trigger; arrow keys work | Laper bugs |
 | D7 | Phones | Settings modal fixed at 900px; the menu drawer covers its own close control | Dialogs fit the screen; the menu has its own bar with a close button | Laper is unusable there |
-| D8 | Loading button | Widens to fit the spinner | Keeps its width | No layout shift |
+| D8 | Loading button | The spinner in the icon's place, the words at half; with no icon the button widens to fit it | The same, its width kept: with no icon the spinner and words take the padding's room, centred | No layout shift |
 | D9 | Chart readout | Built, but its opacity never leaves 0, so it never shows | Shown, as Laper's code intends | Laper bug |
 | D10 | Smallest text | 10px hints and errors in dialogs, and the command palette's group names | 12px | Legibility |
 | D11 | Backdrop press | Closes every dialog, even with unsaved drafts | Closes only dialogs without a footer | Drafts are not lost |
@@ -181,8 +182,8 @@ owner.
 | D16 | Multi-series chart | Dithered area, never shown with several series | Dithered areas stacked (Laper's `stackType: "stacked"`) | Laper has no multi-series precedent |
 | D17 | Rank keycaps | Gold, silver and bronze | Keycap form; the active one in the brand, the rest neutral | Order means "active", not a podium |
 | D18 | Current sub-page | Settings modal: invisible tint | Laper's project-settings style (brand 10% fill, brand text) | The current page must be visible |
-| D19 | Table header | Billing table and cast table disagree on where column names go | Billing table: names inside the card, the card scrolls | Pick one; this one keeps the card's corners round |
-| D20 | Usage meter | (no precedent: what is metered is the app's own) | Fills with what is used, as Laper's usage meters do; red near the limit | Copy Laper's meaning |
+| D19 | Table | The billing table (names inside a card) and the cast table (on the page) disagree | The cast table: on the page with no card, head 32px in 13px medium grey, rows 64px under lines at half strength, cells 12px in; in a Section's table card where the page asks | The table Laper's users work in every day |
+| D20 | Usage meter | (no precedent: what is metered is the app's own) | Fills with what is used, as Laper's usage meters do; amber near the limit and red at it where the app asks (`usageTone`) | Copy Laper's meaning; a meter of anything else is in a tone only when given one |
 | D21 | Toast title | Names the kind ("Success" / "Error"), what happened in the line under it | Names what happened ("Copied"), the detail under it | The title alone tells the outcome |
 | D22 | Stacked chart hover | (no precedent: Laper's single-series chart glows the hovered line) | No glow on stacked areas | A glow on one band of a stack reads as a different total |
 | D23 | Form Save | Always pressable | Disabled (faded, D12) until the form has changed and every required field is filled | Saving nothing is never offered |
@@ -199,6 +200,29 @@ owner.
 | D34 | Timeline ruler | The arrangement ruler only measures; nothing is chosen from it | The same ruler, chosen from by pointer or arrow keys (a slider to assistive technology), the step chosen shaded in the data's green from its names down, its foot barred | One control, not a slider over a ruler naming the same steps twice |
 | D35 | What could not be read | Its data cards centre the reason in the error colour, the way to reload under it | That it could not be read, in grey where the content would start, the way to read it again at the line's end; the reason not shown | Red is for what is destructive or wrong; the reason is nothing the viewer can act on |
 | D36 | Warning amber | One amber on both pages, 2.1:1 against the light one | A step deeper on a light page, 3.2:1 | A status dot may stand alone, with no words beside it, and must still be seen |
+| D37 | Textarea height | The project description field is always 3 lines | 3 lines unless `rows` is given | The contract's `rows` is how many lines it is drawn |
+| D38 | Password show/hide | Passed over by Tab, with no name and no state; works while the field is disabled; a press takes the focus | A toggle reached after the field, named, pressed while the password shows, off however the field is disabled; a press leaves the focus in the field | A keyboard cannot use Laper's |
+| D39 | Empty | `EmptyState` is a status region, with Laper's own animated drawing (256×192) and a small size | No role; the caller's icon at 32px in the drawing's place; the one size; actions wrap | The contract's Empty is part of the page and takes an icon; the drawing is Laper's artwork. A card's empty line is `SectionEmpty` |
+| D40 | Progress | One bar in two heights, a rainbow tone, moving under reduced motion | `md` 8px and `sm` 6px, neutral only, at its value at once under reduced motion (D4) | The contract's sizes; the rainbow is decoration for Laper's own places |
+| D41 | Alert | One notice, the editor's sync banner: one sentence and a cloud mark; a chat's warning and info capsules; nothing for success or neutral | The banner's layout for every tone: the title its one line, an optional grey second line, actions at its end; danger in the banner's red, warning and info in the capsules' colours, success and neutral in the neutral capsule's; an alert triangle for danger | The contract's Alert has five tones and a second line; the cloud names a sync, a danger notice is any failure |
+| D42 | Tabs | A row of views is its segmented control | The segmented control's drawing; a disabled tab drawn as a disabled segment; the track scrolls sideways where the tabs do not fit | The contract's Tabs can disable a tab and outgrow its row |
+| D43 | Sheet | The edit panel a project's Characters page opens: from the right only, 540px (at most 90vw), 56px from the top and 24px from the bottom and side, its veil and card fading in under the layer's own fade | The same panel, veil, margins, motion, card, header and footer, from either side, swiped away, 48px narrower than a phone's screen, with Base UI's focus and dismissal | The contract's Sheet takes a side and is swiped away |
+| D44 | Copy button | An icon-only 32px button: the share button's link mark, nothing shown once copied; a reply's copy mark turning to a check for 1.4s | The reply's copy mark turning to a green check for 2s (`COPIED_MS`), named and tipped by what it copies | One copy button everywhere; a screen reader hears which value a press copies |
+| D45 | Password field | The sign-in page's: 44px, corners 24px, medium weight | The settings Input's shape (36px, corners 12px, regular), the sign-in page's eye at its end | It sits in forms, beside Inputs |
+| D46 | Checkbox | Option cards with the radio's round mark | The same cards; a square box with a tick, a dash while mixed, and no glow on a mixed card | A box must be told from a radio |
+| D47 | Autocomplete | Suggestions only under a chat's "@", with a heading, file icons and a fixed 288px width | Laper's Input with that list's card, rows and empty line, as wide as the field | The contract's Autocomplete is a field; its options carry no icon or heading |
+| D48 | Dialog and Sheet title | Runs the card's full width, under the close button | Keeps 64px clear of the close button | A long title would run under the button |
+| D49 | Avatar initials | The first two letters of a one-word name ("RI") | The contract's `initialsOf` ("R") | The contract settles initials |
+| D50 | Combobox | The selector card a script's chip opens: Tab and Enter named at its head, the whole card scrolling past 240px, no clear | A field or pill trigger opens the same card; Enter alone named; capped at 240px with only the list scrolling; a clear cross, and Backspace or Delete on the trigger, when `clearable` | A form has no next chip to Tab to; the search stays in view; the contract's `clearable` |
+| D51 | Confirm focus | Cancel for a destructive question, the action for any other | Cancel, always | Enter on a question just opened changes nothing |
+| D52 | Number field | Writes a number without its thousands set apart | As the page's language writes it (1,234), unless `format` says otherwise | The contract settles how a number is written |
+| D53 | Copy field | The pill is named for the copy; its value is not read | The same pill, named for the copy and described by its value | A screen reader hears what a press copies |
+| D54 | Confirm and Escape | Escape leaves it open: only Cancel or the action answers it | Escape answers it as Cancel, unless it is busy | Escape is how an alert dialog is answered from the keyboard |
+| D55 | Table paging | The invoices table pages itself at 10 rows | The Table shows every row it is given; its owner pages it through `foot` (`usePagedRows`) | One Table under every style; how a list is paged is the owner's |
+| D56 | Drawer | None: no panel rises from the bottom | The edit panel's veil, card, header, close button, body, footer and motion, set on the bottom edge: the full screen on a phone, 540px centred on a wider one, as tall as what it holds up to 3.5rem from the top, top corners 24px, rising its own height and swiped down | The contract's Drawer, built from the panel laper's Sheet copies |
+| D57 | Tag tones | The keycap has one tone | Neutral is the keycap; info, success, warning and danger edge it in their colour, as a rank keycap is edged, the words staying grey | The contract's tone must show on the tag, and grey words keep 4.5:1 |
+| D58 | Segment focus | The browser's ring, outside the segment | The brand ring (D3), 2px inside the segment | A track that scrolls would clip a ring drawn outside it |
+| D59 | Table head | Stays at the top of the page as the page scrolls | Scrolls with the rows | A table wider than its place scrolls sideways inside its own frame, where a head cannot hold to the page; a long list is paged (D55) |
 
 ## Verifying parity
 

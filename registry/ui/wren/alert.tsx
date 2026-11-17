@@ -10,8 +10,9 @@ import type { Tone } from '../contract/tone'
 // the way forward at its end. A title alone is centred on its mark; with a line under it the
 // band is roomier and the mark larger.
 
+// Neutral is a remark worth stopping at, so it wears the warning's triangle in the secondary ink.
 const MARKS = {
-  neutral: Info,
+  neutral: TriangleAlert,
   info: Info,
   success: CircleCheckBig,
   warning: TriangleAlert,

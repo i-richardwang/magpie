@@ -8,9 +8,13 @@ a component the contract names is drawn here, not designed here.
 
 ## Principles
 
-1. **Draw what the source draws.** A component's look, geometry and motion are the source's,
-   read from both copies. Where the copies differ, take the one that is more complete or more
-   correct, and say which in the component's comment only if a reader would otherwise wonder.
+1. **Draw what the source draws.** The source is the library both apps' copies were taken
+   from, as its current release draws it: a component's look, geometry and motion are read
+   from it live, in both schemes and every state. The apps' copies are older; they move to
+   this drawing when they take wren. Where the library has no component, part, size or state
+   the contract asks for, it is drawn from the library's nearest part (a Meter as its progress
+   line) and recorded in the register below. Where nothing comes near, it is not drawn here
+   until the owner agrees how.
 2. **The contract decides what it takes.** Names, props and behaviour are the contract's and
    Base UI's, not the source's: `variant` not `type`, `sm` not `small`, `onValueChange` not
    `onChange`. What only wren has is added beside the contract's props.
@@ -18,8 +22,9 @@ a component the contract names is drawn here, not designed here.
    documentation asks; where it has none, it is built with `useRender` and `mergeProps`.
 4. **Nothing waits for a use.** A token, a class or a helper arrives with the component that
    reads it.
-5. **What is read holds 4.5:1**, in both schemes. Where the source falls short, the value is
-   deepened here, and the token's comment says so.
+5. **What is read holds 4.5:1, and a mark that stands alone 3:1**, in both schemes. Where the
+   source falls short, the value is deepened here, the token's comment says so, and the
+   register records it.
 6. **It names nothing of its sources.** Its files land in apps, so they say what a thing is,
    never where it came from.
 
@@ -48,8 +53,12 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   role every style has is named as the contract names it (`ink`, `line`, `page`).
 - **A drawing more than one component wears has a home of its own**, named for what it is and
   not for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a
-  Combobox and an Autocomplete open, and the input's shell (`inputShell` in
+  Combobox and an Autocomplete open, `panel.css` (`wren-panel-*`) is the header, body and foot
+  inside a Sheet and a Drawer, and the input's shell (`inputShell` in
   `ui/wren/input.tsx`) is the field every component that is typed into is drawn in.
+- **A component drawn as another is** wears that one's classes and keeps only what differs in
+  its own sheet: Tabs are a Segmented's track, thumb and options (`tabs.css` adds the shadow,
+  the brand colour and the panel), and a Combobox's trigger is a Select's.
 - **Focus** is `@apply focus-ring` on what takes it. A component that draws its ring on
   another element reads the `--focus-ring-*` variables.
 - **Motion** in a sheet uses the duration and curve tokens. What moves on a spring gets its
@@ -93,3 +102,24 @@ share one footing (`styles/wren/components/tooltip.css` is the smallest whole ex
 - **A file imports the files beside it, the contract and packages**, and nothing else.
 - **Comments say what a thing is for and why it is so**, in plain English, as if it had always
   been this way: no history, no comparison with what it replaced.
+
+## Deviation register
+
+Each entry names what the source draws, what wren draws instead, and why. Every entry has the
+owner's approval; a new one waits for it before the code that needs it lands.
+
+| # | Where | Source | Ours | Why |
+|---|---|---|---|---|
+| D1 | Words in grey, in a hue, and on danger | A hint, a placeholder or a total in #8a8a8a; words in a hue at their text step; a destructive button's label on #f35837 | `ink-hint` #727272, the `ink-` steps and `danger-solid` deepened on a light page as little as reaches 4.5:1 | What is read holds 4.5:1 |
+| D2 | Warning standing alone | Amber #feb400, 1.8:1 on a light page | `warning-mark` #bd8600 on a light page (3.2:1) for a dot with no words, a notice's glyph and a meter's bar | A mark that stands alone holds 3:1 |
+| D3 | A neutral dot standing alone | #b0b0b0, 2.2:1 on a light page | `ink-3` | The same |
+| D4 | Status at work | A pulsing dot for work under way | No pulse; work under way is the Status's `icon`, a turning ring in the dot's place | No tone of the contract's means work under way |
+| D5 | Meter | None | The progress line, in success, warning (D2) and danger for its tones | The contract's Meter, drawn from the library's nearest part |
+| D6 | Spinner and reduced motion | Stops | Keeps turning | Still, it would read as stuck (the contract) |
+| D7 | Scroll area focus | Takes focus and shows nothing | The focus ring on its viewport | A keyboard sees where it is |
+| D8 | Password show/hide | Passed over by Tab | A toggle reached after the field, named, pressed while the password shows | The contract's toggle |
+| D9 | Confirm dialog | A close button in its corner | Cancel and the action only | The contract settles a confirmation's two buttons |
+| D10 | Drawer height | Fixed at 378px | As tall as what it holds | The contract's Drawer |
+| D11 | Group folding | Only a boxed group folds | A group under its rule folds too | The contract's `collapsible` |
+| D12 | An empty table | Keeps its column names over the empty line | The empty line alone | The contract's Table with no rows |
+| D13 | Tabs that do not fit | The tabs past the edge are gathered in a menu at the track's end | The track scrolls sideways | One way for every style's Tabs to outgrow its row |

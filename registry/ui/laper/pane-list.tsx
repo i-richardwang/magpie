@@ -1,5 +1,4 @@
-import { staggered } from './motion'
-import { DATA_ROW } from './row-list'
+import { DATA_ROW, staggered } from './motion'
 
 /** The items of a side panel, as Laper's leaderboard: one under another, a faint line under each. */
 export function PaneList({ children }: { children: React.ReactNode }) {

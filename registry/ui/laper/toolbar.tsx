@@ -7,13 +7,13 @@ import { Tooltip } from './tooltip'
 // (fit, zoom out, zoom in): each an icon, named in a tip. Base UI's Toolbar gives it one stop
 // for Tab and the arrow keys between its buttons.
 
-/** Laper's canvas toolbar: 44px high on 24px corners, the page's colour in a faint edge, shadow-md, its buttons 2px apart. Where it floats is the caller's. */
+/** Laper's canvas toolbar: 44px high on its squircle, the page's colour in a faint edge, shadow-md, its buttons 2px apart. Where it floats is the caller's. */
 export function Toolbar(props: ToolbarProps) {
   const { className = '', ...rest } = props
   return (
     <BaseToolbar.Root
       {...rest}
-      className={`flex h-11 items-center gap-0.5 rounded-2xl border border-line-soft bg-page px-1 shadow-md ${className}`}
+      className={`squircle flex h-11 items-center gap-0.5 border border-line-soft bg-page px-1 shadow-md ${className}`}
     />
   )
 }

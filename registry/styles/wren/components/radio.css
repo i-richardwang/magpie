@@ -15,7 +15,7 @@
   height: 16px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-fill);
+  border: 1px solid var(--color-line-soft);
   border-radius: 50%;
   color: var(--color-brand-ink);
   background: var(--color-page);
@@ -28,7 +28,7 @@
 
   &:hover:not([data-disabled], [data-checked]),
   .wren-radio-label:hover > &:not([data-disabled], [data-checked]) {
-    border-color: var(--color-line-hover);
+    border-color: var(--color-line);
   }
 
   &[data-invalid]:not([data-checked]) {

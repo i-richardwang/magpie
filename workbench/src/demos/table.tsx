@@ -1,0 +1,333 @@
+import { useState } from 'react'
+
+import type { PageSize } from '../../../registry/ui/contract/pagination'
+import { PAGE_SIZES, usePagedRows } from '../../../registry/ui/contract/pagination'
+import type { Tone } from '../../../registry/ui/contract/tone'
+import type { Style } from '../../../testing/styles'
+import { Case } from '../demo'
+
+export const title = 'Table'
+export const group = 'Data'
+
+interface Report {
+  id: number
+  name: string
+  owner: string
+  state: { tone: Tone; words: string }
+  readers: number
+  sizeMb: number
+  beta: boolean
+}
+
+const NAMES = ['Weekly numbers', 'Monthly review', 'Pipeline health', 'Churn by plan', 'Hiring funnel', 'Ad spend']
+const TEAMS = ['Design', 'Sales', 'Finance', 'Support', 'People']
+const OWNERS = ['Ada Lin', 'Sam Reyes', 'Kim Osei', 'Noor Haddad']
+const STATES: Report['state'][] = [
+  { tone: 'success', words: 'Sent' },
+  { tone: 'info', words: 'Scheduled' },
+  { tone: 'neutral', words: 'Draft' },
+  { tone: 'warning', words: 'Late' },
+  { tone: 'danger', words: 'Failed' },
+]
+
+const REPORTS: Report[] = Array.from({ length: 87 }, (_, index) => ({
+  id: index + 1,
+  name: `${NAMES[index % NAMES.length]} ${Math.floor(index / NAMES.length) + 1}`,
+  owner: OWNERS[index % OWNERS.length] ?? 'Ada Lin',
+  state: STATES[(index * 3) % STATES.length] ?? { tone: 'neutral', words: 'Draft' },
+  readers: (index * 37) % 1200,
+  sizeMb: ((index * 7.3) % 90) + 0.4,
+  beta: index % 9 === 0,
+}))
+
+const sizeOf = (megabytes: number) => `${megabytes.toFixed(1)} MB`
+
+function ReportsHead({ ui }: { ui: Style }) {
+  return (
+    <>
+      <ui.TableHead>Report</ui.TableHead>
+      <ui.TableHead>Owner</ui.TableHead>
+      <ui.TableHead>State</ui.TableHead>
+      <ui.TableHead numeric>Readers</ui.TableHead>
+      <ui.TableHead numeric>Size</ui.TableHead>
+    </>
+  )
+}
+
+function ReportRow({ ui, report }: { ui: Style; report: Report }) {
+  return (
+    <ui.TableRow>
+      <ui.TableCell>
+        <span className="inline-flex items-center gap-2">
+          {report.name}
+          {report.beta && <ui.Tag tone="info">Beta</ui.Tag>}
+        </span>
+      </ui.TableCell>
+      <ui.TableCell>
+        <span className="inline-flex items-center gap-2">
+          <ui.Avatar name={report.owner} />
+          {report.owner}
+        </span>
+      </ui.TableCell>
+      <ui.TableCell>
+        <ui.Status tone={report.state.tone}>{report.state.words}</ui.Status>
+      </ui.TableCell>
+      <ui.TableCell numeric>{report.readers.toLocaleString('en')}</ui.TableCell>
+      <ui.TableCell numeric>{sizeOf(report.sizeMb)}</ui.TableCell>
+    </ui.TableRow>
+  )
+}
+
+function SkeletonRow({ ui }: { ui: Style }) {
+  return (
+    <>
+      <ui.TableCell>
+        <ui.Skeleton className="h-4 w-36" />
+      </ui.TableCell>
+      <ui.TableCell>
+        <ui.Skeleton className="h-4 w-28" />
+      </ui.TableCell>
+      <ui.TableCell>
+        <ui.Skeleton className="h-4 w-16" />
+      </ui.TableCell>
+      <ui.TableCell numeric>
+        <ui.Skeleton className="ml-auto h-4 w-10" />
+      </ui.TableCell>
+      <ui.TableCell numeric>
+        <ui.Skeleton className="ml-auto h-4 w-14" />
+      </ui.TableCell>
+    </>
+  )
+}
+
+const NoReports = ({ ui }: { ui: Style }) => (
+  <ui.Empty title="No reports yet" description="A report shows here once someone on the team sends one.">
+    <ui.Button variant="primary">New report</ui.Button>
+  </ui.Empty>
+)
+
+function Paged({ ui }: { ui: Style }) {
+  const [pageSize, setPageSize] = useState<PageSize>(PAGE_SIZES[0])
+  const paged = usePagedRows(REPORTS, pageSize)
+  return (
+    <>
+      <ui.Table
+        aria-label="Reports"
+        head={<ReportsHead ui={ui} />}
+        empty={<NoReports ui={ui} />}
+        foot={
+          <ui.Pagination
+            {...paged.pagination}
+            onPageSizeChange={(size) => setPageSize(PAGE_SIZES.find((each) => each === size) ?? PAGE_SIZES[0])}
+          />
+        }
+      >
+        {paged.rows.map((report) => (
+          <ReportRow key={report.id} ui={ui} report={report} />
+        ))}
+      </ui.Table>
+      <p className="text-caption text-ink-2">
+        Page {paged.pagination.page}, {pageSize} a page, rows {paged.rows[0]?.id}–{paged.rows.at(-1)?.id} of{' '}
+        {REPORTS.length}
+      </p>
+    </>
+  )
+}
+
+const LOADS = ['loading', 'empty', 'rows'] as const
+
+function Loads({ ui }: { ui: Style }) {
+  const [load, setLoad] = useState<(typeof LOADS)[number]>('loading')
+  const rows = load === 'rows' ? REPORTS.slice(0, 4) : []
+  return (
+    <>
+      <ui.Segmented
+        aria-label="What the table has"
+        value={load}
+        onValueChange={(chosen) => setLoad(LOADS.find((each) => each === chosen) ?? 'loading')}
+        options={[
+          { value: 'loading', label: 'Loading' },
+          { value: 'empty', label: 'No rows' },
+          { value: 'rows', label: 'Four rows' },
+        ]}
+      />
+      <div aria-busy={load === 'loading'}>
+        {load === 'loading' ? (
+          <ui.TableSkeleton head={<ReportsHead ui={ui} />} rows={4}>
+            <SkeletonRow ui={ui} />
+          </ui.TableSkeleton>
+        ) : (
+          <ui.Table aria-label="Reports" head={<ReportsHead ui={ui} />} empty={<NoReports ui={ui} />}>
+            {rows.map((report) => (
+              <ReportRow key={report.id} ui={ui} report={report} />
+            ))}
+          </ui.Table>
+        )}
+      </div>
+    </>
+  )
+}
+
+const LONG = [
+  {
+    id: 1,
+    name: 'Quarterly revenue by region, plan and sales channel, with the year before beside it for comparison',
+    team: 'Sales',
+    owner: 'Sam Reyes',
+    note: 'Numbers for the Asia Pacific region arrive a day after the others, so the first send of each quarter leaves them out and a second send follows.',
+    readers: 1_204_311,
+  },
+  {
+    id: 2,
+    name: 'Design review',
+    team: 'Design',
+    owner: 'Ada Lin',
+    note: 'Short.',
+    readers: 12,
+  },
+  {
+    id: 3,
+    name: 'Supercalifragilisticexpialidocious-onboarding-funnel-breakdown-by-week',
+    team: 'People',
+    owner: 'Kim Osei',
+    note: 'A name with no spaces in it, which can only be cut or broken, not wrapped at a word.',
+    readers: 98_765,
+  },
+]
+
+export default function TableDemo({ ui }: { ui: Style }) {
+  return (
+    <>
+      <Case
+        layout="wide"
+        title="Paged at the foot"
+        note="A long list paged by its owner (usePagedRows): the rows of the page in view, and a Pagination with the choice of page size as the foot. A larger page keeps the row that led it in view. Numeric columns sit at their far end in digits of one width."
+      >
+        <Paged ui={ui} />
+      </Case>
+      <Case
+        layout="wide"
+        title="Loading, then empty or filled"
+        note="The skeleton keeps the frame and the column names, so nothing should move when the rows arrive. With no rows the table says its empty in their place."
+      >
+        <Loads ui={ui} />
+      </Case>
+      <Case layout="wide" title="With no rows">
+        <ui.Table aria-label="Reports" head={<ReportsHead ui={ui} />} empty={<NoReports ui={ui} />}>
+          {[]}
+        </ui.Table>
+      </Case>
+      <Case
+        layout="wide"
+        title="Skeleton"
+        note="Five rows coming, and then forty: a skeleton holds no more than fill a screen."
+      >
+        <ui.TableSkeleton head={<ReportsHead ui={ui} />} rows={5}>
+          <SkeletonRow ui={ui} />
+        </ui.TableSkeleton>
+        <ui.TableSkeleton head={<ReportsHead ui={ui} />} rows={40}>
+          <SkeletonRow ui={ui} />
+        </ui.TableSkeleton>
+      </Case>
+      <Case
+        layout="wide"
+        title="Many rows and no foot"
+        note="Twenty-three rows given at once and no foot: a table shows every row it is given."
+      >
+        <ui.Table aria-label="Reports" head={<ReportsHead ui={ui} />} empty={<NoReports ui={ui} />}>
+          {REPORTS.slice(0, 23).map((report) => (
+            <ReportRow key={report.id} ui={ui} report={report} />
+          ))}
+        </ui.Table>
+      </Case>
+      <Case
+        layout="wide"
+        title="Figures with a total"
+        note="The total row's label spans the columns before the figures."
+      >
+        <ui.Table
+          aria-label="Readers by team"
+          head={
+            <>
+              <ui.TableHead>Team</ui.TableHead>
+              <ui.TableHead>Lead</ui.TableHead>
+              <ui.TableHead numeric>Reports</ui.TableHead>
+              <ui.TableHead numeric>Readers</ui.TableHead>
+            </>
+          }
+          empty={<NoReports ui={ui} />}
+        >
+          {TEAMS.map((team, index) => (
+            <ui.TableRow key={team}>
+              <ui.TableCell>{team}</ui.TableCell>
+              <ui.TableCell>{OWNERS[index % OWNERS.length]}</ui.TableCell>
+              <ui.TableCell numeric>{(index + 2) * 3}</ui.TableCell>
+              <ui.TableCell numeric>{((index + 1) * 1111).toLocaleString('en')}</ui.TableCell>
+            </ui.TableRow>
+          ))}
+          <ui.TableRow>
+            <ui.TableCell colSpan={2}>Total</ui.TableCell>
+            <ui.TableCell numeric>60</ui.TableCell>
+            <ui.TableCell numeric>16,665</ui.TableCell>
+          </ui.TableRow>
+        </ui.Table>
+      </Case>
+      <Case
+        layout="wide"
+        title="Wider than its frame, with long text"
+        note="Given a least width of 64rem, the table scrolls sideways inside its frame rather than squeeze its columns. A cell's text stays on one line, however long; the note column's width is a floor that its text widens."
+      >
+        <ui.Table
+          aria-label="Reports with notes"
+          className="min-w-5xl"
+          head={
+            <>
+              <ui.TableHead>Report</ui.TableHead>
+              <ui.TableHead>Team</ui.TableHead>
+              <ui.TableHead>Owner</ui.TableHead>
+              <ui.TableHead className="w-96">Note</ui.TableHead>
+              <ui.TableHead numeric>Readers</ui.TableHead>
+            </>
+          }
+          empty={<NoReports ui={ui} />}
+        >
+          {LONG.map((report) => (
+            <ui.TableRow key={report.id}>
+              <ui.TableCell>{report.name}</ui.TableCell>
+              <ui.TableCell>
+                <ui.Tag>{report.team}</ui.Tag>
+              </ui.TableCell>
+              <ui.TableCell>{report.owner}</ui.TableCell>
+              <ui.TableCell className="w-96">{report.note}</ui.TableCell>
+              <ui.TableCell numeric>{report.readers.toLocaleString('en')}</ui.TableCell>
+            </ui.TableRow>
+          ))}
+        </ui.Table>
+      </Case>
+      <Case title="A mark alone in a dense row" layout="stack">
+        <ui.Table
+          aria-label="Sends"
+          head={
+            <>
+              <ui.TableHead>Send</ui.TableHead>
+              <ui.TableHead numeric>Minutes</ui.TableHead>
+            </>
+          }
+          empty={<NoReports ui={ui} />}
+        >
+          {STATES.map((state, index) => (
+            <ui.TableRow key={state.words}>
+              <ui.TableCell>
+                <span className="inline-flex items-center gap-2">
+                  Weekly numbers, run {index + 1}
+                  <ui.Status tone={state.tone} aria-label={state.words} />
+                </span>
+              </ui.TableCell>
+              <ui.TableCell numeric>{(index + 1) * 4}</ui.TableCell>
+            </ui.TableRow>
+          ))}
+        </ui.Table>
+      </Case>
+    </>
+  )
+}

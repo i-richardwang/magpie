@@ -8,7 +8,8 @@ import type { SelectProps as ContractProps } from '../contract/select'
 
 // One choice from a list, drawn by styles/wren/components/select.css: a trigger in the look of
 // wren's input, edged on a light page and filled on a dark one, its chevron turning over as
-// the list opens under it (listbox.css), on the raised surface, the chosen option ticked.
+// the list opens under it (listbox.css), on the raised surface, at least as wide as the
+// trigger and as wide as its longest option, the chosen option ticked.
 
 const SIZES = {
   sm: 'wren-select-sm',
@@ -29,8 +30,6 @@ export type SelectProps<Value extends string | null = string> = ContractProps<Va
    * the pointer is over it, for a toolbar or a table's cell, where a row of shells is noise.
    */
   variant?: keyof typeof VARIANTS
-  /** `trigger` unless given: the list as wide as the trigger. `content` lets it grow to fit its labels. */
-  popupWidth?: 'trigger' | 'content'
   /**
    * Offers to empty the choice: a cross in the trigger while something is chosen, and
    * Backspace or Delete on the trigger, each reporting `null`. Only a select whose value can
@@ -51,7 +50,6 @@ export function Select<Value extends string | null = string>(props: SelectProps<
     name,
     size = 'md',
     variant = 'field',
-    popupWidth = 'trigger',
     clearable = false,
     className,
   } = props
@@ -79,14 +77,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
     <span
       className={clsx('wren-select', SIZES[size], VARIANTS[variant], canClear && 'wren-select-clearable', className)}
     >
-      <BaseSelect.Root<Value>
-        items={options}
-        value={chosen}
-        onValueChange={choose}
-        disabled={disabled}
-        name={name}
-        modal={false}
-      >
+      <BaseSelect.Root<Value> items={options} value={chosen} onValueChange={choose} disabled={disabled} name={name}>
         <BaseSelect.Trigger
           ref={trigger}
           aria-label={label}
@@ -111,7 +102,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
             alignItemWithTrigger={false}
             className="wren-listbox-positioner"
           >
-            <BaseSelect.Popup className={clsx('wren-listbox', popupWidth === 'content' && 'wren-listbox-content')}>
+            <BaseSelect.Popup className="wren-listbox wren-listbox-grow">
               <BaseSelect.List className="wren-listbox-list">
                 {options.map((option) => (
                   <BaseSelect.Item

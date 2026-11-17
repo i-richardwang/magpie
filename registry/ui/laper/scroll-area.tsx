@@ -31,33 +31,39 @@ const THUMB_REACH = {
   x: 'h-full before:inset-x-0 before:-top-1.5 before:-bottom-0.5',
 }
 
-// The router keeps the place of whatever scrolls. A scroller it has no name for it knows by
-// where it lies in the document, and one lying there on the next page is taken for the same
-// one and opens where the last was left. So each is named: the page's own as the page, which
-// the router starts every new page at the top of and returns to its place in on the way back,
-// and any other for itself alone, so it opens where its content starts.
+// An app's router may keep the place of whatever scrolls. A scroller it has no name for it
+// knows by where it lies in the document, and one lying there on the next page is taken for
+// the same one and opens where the last was left. So a scroller in such an app is named, where
+// it asks to be (`scrollRestoration`): the page's own as the page, which the router starts
+// every new page at the top of and returns to its place in on the way back, and any other for
+// itself alone, so it opens where its content starts. Asked nothing, it writes nothing a
+// router reads, and works the same with no router at all.
 const PAGE_SCROLL_ID = 'page'
 
 /** The page's own scroller, as the router finds it. */
 export const PAGE_SCROLLER = `[data-scroll-restoration-id="${PAGE_SCROLL_ID}"]`
 
-/** The contract's ScrollArea, which Laper's also scrolls across, and gives the page its scroller. */
+/** The contract's ScrollArea, which Laper's also scrolls across, and names for the router where asked. */
 export type ScrollAreaProps = ContractProps & {
   /** Which way it scrolls: down, as a page or a list does, or across, as a wide table does. */
   axis?: 'y' | 'x'
-  /** The page's own scroller (PAGE_SCROLLER). */
-  page?: boolean
+  /**
+   * The name the app's router keeps its place by: the page's own scroller (`page`,
+   * PAGE_SCROLLER), or one of its own (`own`). Unless given, it has none.
+   */
+  scrollRestoration?: 'page' | 'own'
 }
 
 export function ScrollArea(props: ScrollAreaProps) {
-  const { axis = 'y', fade = false, className = '', page = false, children } = props
+  const { axis = 'y', fade = false, className = '', scrollRestoration, children } = props
   const vertical = axis === 'y'
   const own = useId()
+  const restorationId = { page: PAGE_SCROLL_ID, own }
   return (
     // Down, the viewport fills what the root is given, so a root sized by flex (flex-1 min-h-0) bounds it.
     <BaseScrollArea.Root className={`${vertical ? 'flex min-h-0 flex-col' : 'min-w-0'} ${className}`}>
       <BaseScrollArea.Viewport
-        data-scroll-restoration-id={page ? PAGE_SCROLL_ID : own}
+        data-scroll-restoration-id={scrollRestoration && restorationId[scrollRestoration]}
         className={`relative focus-visible:-outline-offset-2 ${vertical ? 'min-h-0 flex-1 overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : ''}`}
       >
         {children}

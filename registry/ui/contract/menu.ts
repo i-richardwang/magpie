@@ -7,7 +7,8 @@ import type { Separator } from '@base-ui/react/separator'
 // style adds. To a keyboard and a screen reader the trigger is a button that says it opens a
 // menu and whether it is open; the menu is a `menu`, each row a `menuitem`. The arrow keys
 // move through the rows, typing a row's first letters goes to it, Enter chooses, and Escape
-// closes it and gives focus back to the trigger.
+// closes it and gives focus back to the trigger. While open it is modal, as Base UI has it: a
+// press outside only closes it, and lands on nothing under it.
 
 /** The side of its trigger a menu opens on; it turns to the other where the window ends too soon. */
 export type MenuSide = 'top' | 'right' | 'bottom' | 'left'

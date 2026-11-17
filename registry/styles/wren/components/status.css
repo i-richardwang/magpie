@@ -1,51 +1,54 @@
 /*
- * Status (ui/wren/status.tsx): a state as a mark and its words in the tone's colour, or as a
- * dot alone in a halo of its tone. A mark whose tone has just changed springs in
+ * Status (ui/wren/status.tsx): a state as a 6px dot in its tone's hue beside the words in the
+ * ink, 8px apart, or the dot alone. A mark whose tone has just changed springs in
  * (`[data-changed]`); for a reader who prefers less motion it is simply there (base.css).
- * Each tone has the colour its words are set in (`--wren-status-text`, 4.5:1 or more on the
- * canvas) and the one its mark is drawn in (`--wren-status-mark`, 3:1 or more).
+ * Each tone has the colour its dot takes beside words (`--wren-status-mark`) and the one it
+ * takes alone (`--wren-status-mark-alone`), which holds 3:1 on the canvas and the page, as a
+ * mark with nothing beside it must: neutral's is ink-3 on a light page and warning's its
+ * deepened mark.
  */
 
 .wren-status {
   display: inline-flex;
-  gap: 4px;
+  gap: 8px;
   align-items: center;
-  font-size: var(--text-caption);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--wren-status-text);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
   white-space: nowrap;
 }
 
 .wren-status-neutral {
-  --wren-status-text: var(--color-ink-2);
-  --wren-status-mark: var(--color-ink-2);
+  --wren-status-mark: var(--color-ink-4);
+  /* ink-4 falls short of 3:1 on a light page only, where alone it takes ink-3. */
+  --wren-status-mark-alone: light-dark(var(--color-ink-3), var(--color-ink-4));
 }
 
 .wren-status-info {
-  --wren-status-text: var(--color-info);
   --wren-status-mark: var(--color-info);
+  --wren-status-mark-alone: var(--color-info);
 }
 
 .wren-status-success {
-  --wren-status-text: var(--color-ink-success);
   --wren-status-mark: var(--color-success);
+  --wren-status-mark-alone: var(--color-success);
 }
 
 .wren-status-warning {
-  --wren-status-text: var(--color-ink-warning);
   --wren-status-mark: var(--color-warning);
+  --wren-status-mark-alone: var(--color-warning-mark);
 }
 
 .wren-status-danger {
-  --wren-status-text: var(--color-danger);
   --wren-status-mark: var(--color-danger);
+  --wren-status-mark-alone: var(--color-danger);
 }
 
-/* The mark before the words: the dot, or the icon given in its place. */
+/* The mark before the words: the dot, or the icon given in its place, in the tone's hue. */
 .wren-status-mark {
   display: inline-flex;
   flex-shrink: 0;
+  color: var(--wren-status-mark);
 
   > svg {
     width: 12px;
@@ -61,7 +64,6 @@
   flex-shrink: 0;
   width: 6px;
   height: 6px;
-  margin-inline: 3px;
   border-radius: 50%;
   background: currentcolor;
 }
@@ -69,19 +71,11 @@
 .wren-status-dot-alone {
   display: inline-block;
   flex: none;
-  box-sizing: border-box;
-  width: 8px;
-  height: 8px;
-  margin: 3px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--wren-status-mark);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wren-status-mark) 20%, transparent);
-
-  &.wren-status-neutral {
-    border: 1.5px solid var(--wren-status-mark);
-    background: none;
-    box-shadow: none;
-  }
+  vertical-align: middle;
+  background: var(--wren-status-mark-alone);
 
   &[data-changed] {
     animation: wren-status-pop 0.2s ease-out both;

@@ -12,7 +12,7 @@ import type {
 } from '../contract/button'
 import { Spinner } from './spinner'
 
-// Buttons, as Laper's (its Pt): a pill in the looks and sizes the pages use. The brand's green
+// Buttons, as Laper's (its Pt): Laper's squircle in the looks and sizes the pages use. The brand's green
 // is kept for the one action a screen leads to. Only the filled looks (primary, danger) grow
 // under the pointer and give under a press (press); the edged, the ghost and the header pill
 // stay still, as Laper's do.
@@ -23,8 +23,10 @@ type Variant = ButtonVariant | 'pill'
 const VARIANTS: Record<Variant, string> = {
   /** In the brand's green. */
   primary: 'emphasis press cursor-pointer',
-  secondary: 'cursor-pointer border border-line bg-page text-ink shadow-sm not-data-disabled:hover:bg-hover',
-  ghost: 'cursor-pointer text-ink not-data-disabled:hover:bg-hover',
+  /** Held in the hover grey while the popup it opens is open, as Laper's popover triggers are. */
+  secondary:
+    'cursor-pointer border border-line bg-page text-ink shadow-sm not-data-disabled:hover:bg-hover data-popup-open:bg-hover',
+  ghost: 'cursor-pointer text-ink not-data-disabled:hover:bg-hover data-popup-open:bg-hover',
   /** Filled in Laper's destructive red. */
   danger: 'emphasis emphasis-danger press cursor-pointer',
   /** In a page's header, as Laper's are: the pill recipe, and the arrow kept over it. */
@@ -35,23 +37,52 @@ interface Geometry {
   box: string
   pad: string
   padIcon: string
+  padAlone: string
   icon: string
   spinner: number
+  room: string
+  shift: string
 }
 
-/** Laper's sizes: the box, its padding without and with a leading icon, the icon's size, and the spinner's in pixels. */
+/**
+ * Laper's sizes: the box, its padding without an icon, with a leading one and with an icon
+ * alone, the icon's size, the spinner's in pixels, and, for words with no icon while loading,
+ * the room the spinner and its gap take before them (drawn into the padding) and how far the
+ * two move over, half that, to stay centred.
+ */
 const SIZES: Record<ButtonSize, Geometry> = {
   /** Laper's small. */
-  sm: { box: 'h-7 gap-1.5 text-caption', pad: 'px-3', padIcon: 'pl-2.5 pr-3.5', icon: 'size-3.5', spinner: 14 },
+  sm: {
+    box: 'h-7 gap-1.5 text-caption',
+    pad: 'px-3',
+    padIcon: 'pl-2.5 pr-3.5',
+    padAlone: 'px-2.5',
+    icon: 'size-3.5',
+    spinner: 14,
+    room: '-ml-5',
+    shift: 'translate-x-2.5',
+  },
   /** Laper's medium. */
-  md: { box: 'h-8 gap-2 text-body', pad: 'px-4', padIcon: 'pl-3 pr-5', icon: 'size-4', spinner: 16 },
+  md: {
+    box: 'h-8 gap-2 text-body',
+    pad: 'px-4',
+    padIcon: 'pl-3 pr-5',
+    padAlone: 'px-3',
+    icon: 'size-4',
+    spinner: 16,
+    room: '-ml-6',
+    shift: 'translate-x-3',
+  },
   /** Laper's large. */
   lg: {
     box: 'h-9 gap-2 text-body xl:h-10',
     pad: 'px-4 xl:px-5',
     padIcon: 'pl-3.5 pr-5 xl:pl-4 xl:pr-6',
+    padAlone: 'px-3.5 xl:px-4',
     icon: 'size-4 xl:size-4.5',
-    spinner: 16,
+    spinner: 18,
+    room: '-ml-6.5',
+    shift: 'translate-x-3.25',
   },
 }
 
@@ -59,7 +90,16 @@ const SIZES: Record<ButtonSize, Geometry> = {
 export const EDGED_BUTTON = VARIANTS.secondary
 
 /** A header pill's own geometry (Laper's credits and Desktop pills, which are not its Pt): one size, the icon kept in the even padding. */
-const PILL: Geometry = { box: 'h-8 gap-1.5 text-caption', pad: 'px-3', padIcon: 'px-3', icon: 'size-4', spinner: 16 }
+const PILL: Geometry = {
+  box: 'h-8 gap-1.5 text-caption',
+  pad: 'px-3',
+  padIcon: 'px-3',
+  padAlone: 'px-3',
+  icon: 'size-4',
+  spinner: 16,
+  room: '-ml-5.5',
+  shift: 'translate-x-2.75',
+}
 
 /** A header pill's box, look and motion, for a control drawn as one: the pill select. */
 export const PILL_BUTTON = `${PILL.box} ${PILL.pad} rounded-full font-medium button-motion ${VARIANTS.pill}`
@@ -70,18 +110,25 @@ interface Look {
   size?: ButtonSize
 }
 
-/** A look's geometry, and the classes that draw it, padded for a leading icon or not. */
-function drawLook({ variant = 'secondary', size = 'md' }: Look, withIcon: boolean) {
+/** What a button holds, which sets its padding: words alone, an icon before them, or an icon alone. */
+type Content = 'words' | 'icon' | 'alone'
+
+/** A look's geometry, and the classes that draw it, padded for what it holds. */
+function drawLook({ variant = 'secondary', size = 'md' }: Look, content: Content) {
   const geometry = variant === 'pill' ? PILL : SIZES[size]
-  const className = `relative inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap button-motion select-none ${geometry.box} ${withIcon ? geometry.padIcon : geometry.pad} ${VARIANTS[variant]}`
+  const pad = { words: geometry.pad, icon: geometry.padIcon, alone: geometry.padAlone }[content]
+  const shape = variant === 'pill' ? 'rounded-full' : 'squircle'
+  const className = `relative inline-flex shrink-0 items-center justify-center ${shape} font-medium whitespace-nowrap button-motion select-none ${geometry.box} ${pad} ${VARIANTS[variant]}`
   return { geometry, className }
 }
 
 export type ButtonProps = Omit<ContractProps, 'variant'> & Look
 
 /**
- * The icon is sized and padded for the button's size as Laper's are; loading, the spinner
- * takes its place and the button keeps its width (D8).
+ * The icon is sized and padded for the button's size as Laper's are, an icon alone in even
+ * padding with no room kept for words. Loading, as Laper's: the spinner stands in the icon's
+ * place (before the words where there is no icon), the words at half, a faint band sweeping
+ * across; the button keeps its width (D8), the spinner and words taking the padding's room.
  */
 export function Button(props: ButtonProps) {
   const {
@@ -95,7 +142,9 @@ export function Button(props: ButtonProps) {
     onClickCapture,
     ...rest
   } = props
-  const { geometry, className: looks } = drawLook({ variant, size }, Boolean(icon))
+  const words = children !== undefined && children !== null && children !== false && children !== ''
+  const content: Content = icon ? (words ? 'icon' : 'alone') : 'words'
+  const { geometry, className: looks } = drawLook({ variant, size }, content)
   const shaking = useShake()
   const busy = useBusyName(loading, rest)
   const refused = disabled && !loading
@@ -120,20 +169,17 @@ export function Button(props: ButtonProps) {
           {loading ? <Spinner size={geometry.spinner} /> : icon}
         </span>
       )}
-      {/*
-        With an icon, the spinner takes its place and the label stays at half, as Laper's;
-        without one, the label keeps its space unseen under a centred spinner, so the width
-        never changes.
-      */}
-      <span
-        {...busy.label}
-        className={`inline-flex items-center gap-[inherit] ${loading ? (icon ? 'opacity-50' : 'opacity-0') : ''}`}
-      >
-        {children}
-      </span>
-      {loading && !icon && (
-        <span className="absolute inset-0 flex items-center justify-center">
-          <Spinner size={geometry.spinner} />
+      {words && (
+        <span
+          {...busy.label}
+          className={`inline-flex items-center gap-[inherit] ${loading && !icon ? geometry.shift : ''}`}
+        >
+          {loading && !icon && (
+            <span className={`flex ${geometry.room}`}>
+              <Spinner size={geometry.spinner} />
+            </span>
+          )}
+          <span className={`inline-flex items-center gap-[inherit] ${loading ? 'opacity-50' : ''}`}>{children}</span>
         </span>
       )}
       {loading && (
@@ -154,7 +200,7 @@ export function ButtonLink(props: ButtonLinkProps) {
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>({ className: drawLook({ variant, size }, false).className }, rest),
+    props: mergeProps<'a'>({ className: drawLook({ variant, size }, 'words').className }, rest),
   })
 }
 

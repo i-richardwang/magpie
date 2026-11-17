@@ -2,207 +2,168 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { useMemo, useRef, useState } from 'react'
 
 import type { ComboboxOption, ComboboxProps as ContractProps } from '../contract/combobox'
-import { useComboboxItems, withChosen } from '../contract/combobox'
+import { clearKeys } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
-import { CheckIcon, ChevronRightIcon } from './icons'
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from './icons'
+import { Kbd } from './indicator'
 import { FIELD_INPUT } from './input'
 import { PILL_TRIGGER, PillFace } from './pill'
 import { OPTION, OPTION_CHECK, OPTION_LIST, OPTION_OPENS, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
 import { Highlight, SearchClear, SearchField, SearchSkeleton, SearchSpinner, SearchStatus } from './search'
+import { Spinner } from './spinner'
 import type { TreeOption } from './tree'
 import { browsedLevel, hasChildren, pathTo, searchTree, treeOf } from './tree'
 
-// Choosing one of many, by searching for it: Base UI's Combobox, for a choice that is kept
-// (where what is searched for is opened rather than chosen, the command palette's Autocomplete
-// is the one). Combobox is the contract's, searching what its owner answers with, a step at a
-// time; TreeSelect offers options lying within one another, browsed a level at a time or
-// searched all at once.
+// Choosing one of many, by searching for it: Base UI's Combobox, its search inside the card it
+// opens, for a choice that is kept (where what is searched for is opened rather than chosen,
+// the command palette's Autocomplete is the one). Combobox is the contract's, drawn as Laper's
+// selector card (mention-kit): its search at the head, the key that takes the highlighted
+// option under it, and what was found; TreeSelect offers options lying within one another,
+// browsed a level at a time or searched all at once.
 
 /** How many options a tree's search lists at most: more is a sign to type on. */
 const FOUND_SHOWN = 50
 
-/** In a form, as wide as its column: the field shows the chosen option and is typed into. */
+/** In a form, as wide as its column: a field showing the chosen option, as Laper's select's trigger is. */
 interface FieldProps extends ContractProps {
   variant?: 'field'
-  /** While a choice is saved: the field holds it, takes no other, fades as a disabled field does and shows a spinner. */
+  /** While a choice is saved: the trigger holds it, takes no other, fades as a disabled one does and shows a spinner. */
   loading?: boolean
 }
 
-/** In a page's header: a pill naming the choice, the search at the head of the card it opens. */
+/** In a page's header: a pill naming the choice. */
 interface PillProps extends ContractProps {
   variant: 'pill'
   /** What the pill and its search are read out as. */
   'aria-label': string
   /** The pill's label while nothing is chosen. */
   placeholder: string
-  /** The search's placeholder: what to search by. */
-  hint: string
 }
 
-/** The contract's Combobox, drawn as a field or as a pill. */
+/** The contract's Combobox, its trigger a field or a pill. */
 export type ComboboxProps = FieldProps | PillProps
 
 /**
- * A choice from a search. Typed into, it searches through `onSearch`, its owner answering with
- * `options`, `searching` while they are on their way. The chosen option stays in the list
- * whatever was searched for, and what the search matched is marked in each. Drawn as a field
- * in a form, or with `variant="pill"` as a pill in a page's header.
+ * The trigger in a form: Laper's select's (WN), resting on a fainter edge than its inputs,
+ * its chevron 16px in the ink at half strength. Room is kept before the chevron for the
+ * button that empties a clearable choice.
  */
-export function Combobox(props: ComboboxProps) {
-  return props.variant === 'pill' ? <PillCombobox {...props} /> : <FieldCombobox {...props} />
-}
+const FIELD_TRIGGER = `group flex cursor-default items-center justify-between gap-2 text-left text-ink select-none ${FIELD_INPUT} border-line-soft`
 
 /**
- * The field shows the chosen option; the list opens under it as one types. Emptying the field
- * only starts a new search: the choice changes on a pick or on Clear, and the field shows it
- * again when it loses focus.
+ * An option, as the selector's rows are (ln): 12px on 8px corners, its label in medium weight
+ * over its line in the secondary ink, the brand's tint under the one the keys or the pointer
+ * are on, and the accent's grey under the pointer elsewhere. Laper marks no chosen row: the
+ * card opens with it highlighted.
  */
-function FieldCombobox(props: FieldProps) {
-  const { onSearch, onValueChange, searching = false, loading = false, disabled = false, clearable = false } = props
-  const { value, items } = useComboboxItems(props.value, props.options)
-  const [term, setTerm] = useState('')
+const SELECTOR_OPTION =
+  'flex w-full cursor-default flex-col items-start rounded-lg px-2.5 py-2 text-left outline-none select-none transition-colors duration-(--duration-fast) ease-standard not-data-highlighted:hover:bg-hover data-highlighted:bg-brand/10'
+
+/**
+ * A choice from a search. The trigger shows the chosen option; pressed, it opens Laper's
+ * selector card with the focus in its search, which searches through `onSearch`, its owner
+ * answering with `options`, `searching` while they are on their way.
+ */
+export function Combobox(props: ComboboxProps) {
+  const labels = useLabels()
+  const { value, options, onSearch, onValueChange, searching = false, clearable = false, disabled = false } = props
+  const loading = props.variant !== 'pill' && (props.loading ?? false)
+  const pill = props.variant === 'pill'
+  const canClear = clearable && value !== null && !disabled && !loading
+  const label = props['aria-label']
+  const clear = <SearchClear render={<BaseCombobox.Clear />} />
   return (
     <BaseCombobox.Root
-      items={items}
+      items={options}
       value={value}
-      onValueChange={(next, details) => {
-        // Emptying the field starts a new search; only a pick, or Clear (the button, or Escape
-        // on the closed field) where it is clearable, changes the choice.
-        if (details.reason === 'input-clear' || (details.reason === 'escape-key' && !clearable)) details.cancel()
-        else onValueChange(next)
-      }}
-      onInputValueChange={(typed, details) => {
-        if (details.reason === 'escape-key' && !clearable) details.cancel()
-        if (details.reason !== 'input-change' && details.reason !== 'input-clear') return
-        setTerm(typed)
-        onSearch(typed)
+      onValueChange={(next) => onValueChange(next)}
+      onInputValueChange={(typed, { reason }) => {
+        // Typing searches, and so does the search emptied, by Clear or as the card closes.
+        if (reason === 'input-change' || reason === 'input-clear' || reason === 'clear-press') onSearch(typed)
       }}
       itemToStringLabel={(option: ComboboxOption) => option.label}
       itemToStringValue={(option: ComboboxOption) => option.value}
       isItemEqualToValue={(option, chosen) => option.value === chosen.value}
       filter={null}
-      openOnInputClick={false}
+      autoHighlight
       disabled={disabled || loading}
       name={props.name}
     >
-      <BaseCombobox.InputGroup className={`relative ${props.className ?? ''}`}>
-        <BaseCombobox.Input
-          aria-label={props['aria-label']}
-          aria-busy={loading}
-          placeholder={props.placeholder}
-          className={`${FIELD_INPUT} truncate pr-9`}
-        />
-        <span className="absolute inset-y-0 right-1 flex items-center text-ink-3">
-          {loading ? (
-            <SearchSpinner />
+      <span className={`relative ${pill ? 'flex w-fit' : 'block'} ${props.className ?? ''}`}>
+        <BaseCombobox.Trigger
+          aria-label={label}
+          aria-busy={loading || undefined}
+          {...clearKeys(canClear, () => onValueChange(null))}
+          className={
+            pill
+              ? PILL_TRIGGER
+              : `${FIELD_TRIGGER} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'}`
+          }
+        >
+          {pill ? (
+            <PillFace label={value?.label ?? props.placeholder} />
           ) : (
-            clearable && value && !disabled && <SearchClear render={<BaseCombobox.Clear />} />
-          )}
-        </span>
-      </BaseCombobox.InputGroup>
-      <BaseCombobox.Portal>
-        <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} className={POPUP_LAYER}>
-          <BaseCombobox.Popup aria-busy={searching} className={`${POPUP_CARD} w-(--anchor-width) min-w-80`}>
-            <Found term={term} searching={searching} found={props.options.length} empty={props.empty} />
-          </BaseCombobox.Popup>
-        </BaseCombobox.Positioner>
-      </BaseCombobox.Portal>
-    </BaseCombobox.Root>
-  )
-}
-
-/**
- * The pill names the choice and opens a card with the search at its head. What was found last
- * stays until the next options come. The button at the search's end, where it is `clearable`,
- * empties the choice and the search alike.
- */
-function PillCombobox(props: PillProps) {
-  const labels = useLabels()
-  const { value, options, onSearch, onValueChange, searching = false, clearable = false } = props
-  const [term, setTerm] = useState('')
-  return (
-    <BaseCombobox.Root
-      items={withChosen(value, options)}
-      value={value}
-      onValueChange={(next, details) => {
-        if (details.reason === 'escape-key' && !clearable) details.cancel()
-        else onValueChange(next)
-      }}
-      onInputValueChange={(typed, { reason }) => {
-        if (reason !== 'input-change' && reason !== 'input-clear' && reason !== 'clear-press') return
-        setTerm(typed)
-        onSearch(typed)
-      }}
-      itemToStringLabel={(option: ComboboxOption) => option.label}
-      itemToStringValue={(option: ComboboxOption) => option.value}
-      isItemEqualToValue={(option, chosen) => option.value === chosen.value}
-      filter={null}
-      disabled={props.disabled}
-      name={props.name}
-    >
-      <PillTrigger
-        aria-label={props['aria-label']}
-        label={value?.label ?? props.placeholder}
-        className={props.className}
-      />
-      <BaseCombobox.Portal>
-        <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align="end" className={POPUP_LAYER}>
-          <BaseCombobox.Popup aria-label={props['aria-label']} aria-busy={searching} className={`${POPUP_CARD} w-80`}>
-            <SearchField
-              look="popup"
-              input={<BaseCombobox.Input />}
-              inputProps={{ 'aria-label': labels.searchFor(props['aria-label']), placeholder: props.hint }}
-              end={
-                searching ? <SearchSpinner /> : clearable && value && <SearchClear render={<BaseCombobox.Clear />} />
-              }
-            />
-            {/* Nothing typed, nothing was searched for: the card opens on its search alone. */}
-            <Found term={term} searching={searching} found={options.length} empty={term.trim() && props.empty} />
-          </BaseCombobox.Popup>
-        </BaseCombobox.Positioner>
-      </BaseCombobox.Portal>
-    </BaseCombobox.Root>
-  )
-}
-
-/**
- * What a search found, under what it says of itself to assistive technology: each option with
- * what `term` matched marked in it and the chosen one checked, faded while the next are on
- * their way; skeletons while the first are; and `empty` where it found none.
- */
-function Found(props: { term: string; searching: boolean; found: number; empty: React.ReactNode }) {
-  const { term, searching } = props
-  return (
-    <>
-      <BaseCombobox.Status className="sr-only">
-        <SearchStatus searching={searching} found={props.found} />
-      </BaseCombobox.Status>
-      <BaseCombobox.Empty>
-        {searching ? <SearchSkeleton /> : props.empty && <p className="p-2 text-ink-2">{props.empty}</p>}
-      </BaseCombobox.Empty>
-      <BaseCombobox.List
-        aria-busy={searching}
-        className={`${OPTION_LIST} transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60`}
-      >
-        {(option: ComboboxOption) => (
-          <BaseCombobox.Item key={option.value} value={option} className={OPTION}>
-            <span className="min-w-0">
-              <span className="block truncate">
-                <Highlight text={option.label} term={term} />
+            <>
+              <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-ink-2'} ${canClear ? 'mr-7' : ''}`}>
+                <BaseCombobox.Value placeholder={props.placeholder} />
               </span>
-              {option.detail && (
-                <span className="block truncate text-ink-2">
-                  <Highlight text={option.detail} term={term} />
+              {loading ? (
+                <span className="flex shrink-0 text-ink-3">
+                  <Spinner />
                 </span>
+              ) : (
+                <BaseCombobox.Icon className="flex shrink-0 opacity-50">
+                  <ChevronDownIcon className="size-4" />
+                </BaseCombobox.Icon>
               )}
-            </span>
-            <BaseCombobox.ItemIndicator className={OPTION_CHECK}>
-              <CheckIcon className="size-4" />
-            </BaseCombobox.ItemIndicator>
-          </BaseCombobox.Item>
-        )}
-      </BaseCombobox.List>
-    </>
+            </>
+          )}
+        </BaseCombobox.Trigger>
+        {/* Beside the trigger, as a button may not hold another: for a pointer; the keyboard clears from the trigger. */}
+        {canClear && !pill && <span className="absolute inset-y-0 right-9 flex items-center text-ink-3">{clear}</span>}
+      </span>
+      <BaseCombobox.Portal>
+        <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align={pill ? 'end' : 'start'} className={POPUP_LAYER}>
+          <BaseCombobox.Popup
+            aria-label={label}
+            aria-busy={searching || undefined}
+            className={`${POPUP_CARD} flex max-h-[min(var(--available-height),15rem)] w-56 min-w-(--anchor-width) flex-col`}
+          >
+            {/* At most 240px tall, as Laper's card is; the list under the search and the key shrinks to fit, the two staying in view. */}
+            <div className="mb-1 flex h-9 shrink-0 items-center border-b border-line/30">
+              <BaseCombobox.Input
+                aria-label={label && labels.searchFor(label)}
+                placeholder={props.searchPlaceholder ?? props.placeholder}
+                className="h-full min-w-0 flex-1 bg-transparent px-3 text-ink outline-none placeholder:text-ink-2"
+              />
+              {searching ? <SearchSpinner /> : canClear && pill && clear}
+            </div>
+            {/* The selector's key hint (kn): what Enter does to the highlighted option. */}
+            <div aria-hidden="true" className="flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-ink-2/60">
+              <Kbd keys={['Enter']} />
+              <span>{labels.choose}</span>
+            </div>
+            <BaseCombobox.Status className="sr-only">
+              <SearchStatus searching={searching} found={options.length} />
+            </BaseCombobox.Status>
+            <BaseCombobox.Empty>
+              {searching ? <SearchSkeleton /> : <p className="px-2.5 py-2 text-ink-2">{props.empty}</p>}
+            </BaseCombobox.Empty>
+            <BaseCombobox.List
+              aria-busy={searching}
+              className="flex max-h-50 min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
+            >
+              {(option: ComboboxOption) => (
+                <BaseCombobox.Item key={option.value} value={option} className={SELECTOR_OPTION}>
+                  <span className="max-w-full truncate font-medium text-ink">{option.label}</span>
+                  {option.detail && <span className="max-w-full truncate text-ink-2">{option.detail}</span>}
+                </BaseCombobox.Item>
+              )}
+            </BaseCombobox.List>
+          </BaseCombobox.Popup>
+        </BaseCombobox.Positioner>
+      </BaseCombobox.Portal>
+    </BaseCombobox.Root>
   )
 }
 
@@ -373,13 +334,10 @@ export function TreeSelect(props: {
  * A pill in a page's header naming the choice, opening a select's card. It is read out as what
  * it chooses, then the choice (Labels.named): a combobox takes no name from what it shows.
  */
-function PillTrigger(props: { 'aria-label': string; label: string; className?: string }) {
+function PillTrigger(props: { 'aria-label': string; label: string }) {
   const labels = useLabels()
   return (
-    <BaseCombobox.Trigger
-      aria-label={labels.named(props['aria-label'], props.label)}
-      className={`${PILL_TRIGGER} ${props.className ?? ''}`}
-    >
+    <BaseCombobox.Trigger aria-label={labels.named(props['aria-label'], props.label)} className={PILL_TRIGGER}>
       <PillFace label={props.label} />
     </BaseCombobox.Trigger>
   )

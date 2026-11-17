@@ -6,7 +6,7 @@ import { EACH_STYLE } from '../../../testing/styles'
 import { COPIED_MS } from './copy'
 
 // The clipboard is the test's: a user-event setup installs one of its own, so each test puts
-// its own in after it. The clock is the test's too, so the time a copy is shown for is a step.
+// its own in after it. The clock is the test's too, so the time a copy stays fresh is a step.
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -40,11 +40,18 @@ describe.each(EACH_STYLE)('a CopyField drawn by %s', (_, { CopyField, UiProvider
       </UiProvider>,
     )
 
-  test('shows its label and its value, with a button named for what it copies', () => {
+  test('shows its value and not its label, with a button named for what it copies', () => {
     renderCommand()
-    expect(screen.getByText('Install command')).toBeTruthy()
+    expect(screen.queryByText('Install command')).toBeNull()
     expect(screen.getByText(COMMAND)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy Install command' })).toBeTruthy()
+  })
+
+  test('reads its value out with the button that copies it', () => {
+    renderCommand()
+    const named = screen.queryByRole('button', { name: (name) => name.includes(COMMAND) })
+    const described = screen.queryByRole('button', { name: 'Copy Install command', description: COMMAND })
+    expect(named ?? described).toBeTruthy()
   })
 
   test('copies its value whole when pressed, and says so politely in the notifications', async () => {
@@ -64,7 +71,7 @@ describe.each(EACH_STYLE)('a CopyField drawn by %s', (_, { CopyField, UiProvider
     expect((await screen.findByRole('alert')).textContent).toContain('Copy failed')
   })
 
-  test('shows that it copied for its time, and no longer', async () => {
+  test('is marked as having just copied for its time, and no longer', async () => {
     const { user } = setup()
     renderCommand()
     const button = screen.getByRole('button', { name: 'Copy Install command' })

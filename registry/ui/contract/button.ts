@@ -26,9 +26,10 @@ export interface ButtonLook {
 }
 
 /**
- * Base UI's Button, so it takes what that takes, less what would redraw it; whether it holds
- * focus while it refuses a press is the style's to say. It does not submit the form it is in
- * unless told to (`type="submit"`).
+ * Base UI's Button, so it takes what that takes, less what would redraw it. It does not submit
+ * the form it is in unless told to (`type="submit"`). Disabled, it stays in the Tab order and
+ * under the pointer (so a tooltip on it still shows), is said to be unavailable
+ * (`aria-disabled`), and a press does nothing, as while it is loading.
  */
 export interface ButtonProps
   extends Omit<Button.Props, 'className' | 'style' | 'render' | 'nativeButton' | 'focusableWhenDisabled'>,

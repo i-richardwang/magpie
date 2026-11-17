@@ -7,7 +7,7 @@ import { COPIED_MS } from './copy'
 import { CHINESE } from './labels-zh'
 
 // The clipboard is the test's: a user-event setup installs one of its own, so each test puts
-// its own in after it. The clock is the test's too, so the time a copy is shown for is a step.
+// its own in after it. The clock is the test's too, so the time a copy stays fresh is a step.
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -66,7 +66,7 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
     expect(button.hasAttribute('data-copied')).toBe(false)
   })
 
-  test('shows that it copied for its time, and no longer', async () => {
+  test('is marked as having just copied for its time, and no longer', async () => {
     const { user } = setup()
     renderKey()
     const button = screen.getByRole('button', { name: 'Copy API key' })

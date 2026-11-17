@@ -27,15 +27,21 @@ describe.each(EACH_STYLE)('a Button drawn by %s', (_, { Button, UiProvider }) =>
     expect(onClick).toHaveBeenCalledTimes(2)
   })
 
-  test('does nothing while disabled', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+  test('stays in the Tab order while disabled, said to be unavailable, and does nothing when pressed', async () => {
+    const user = userEvent.setup()
     const onClick = vi.fn()
     render(
       <Button disabled onClick={onClick}>
         Save
       </Button>,
     )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.tab()
+    const button = screen.getByRole('button', { name: 'Save' })
+    expect(document.activeElement).toBe(button)
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    await user.keyboard('{Enter}')
+    await user.keyboard(' ')
+    await user.click(button)
     expect(onClick).not.toHaveBeenCalled()
   })
 

@@ -1,0 +1,6 @@
+/* The laper style as an app has it: Tailwind, then the style's sheets, over what the style and the workbench name. */
+@import 'tailwindcss' source(none);
+@import '../../registry/styles/laper/index.css';
+@source '../../registry/ui/contract';
+@source '../../registry/ui/laper';
+@source '.';

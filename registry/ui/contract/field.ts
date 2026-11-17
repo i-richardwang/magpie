@@ -5,11 +5,20 @@ import type { Field } from '@base-ui/react/field'
  * judges the one control inside it. It takes what Base UI's field takes (a form's `name`,
  * `disabled`, `validate`, when to validate), less what would redraw it and less `invalid`,
  * which `error` decides.
+ *
+ * It checks its control as it is left, and clears the error as soon as the value is put
+ * right; a field given `validationMode` checks when that says instead. Whatever finds the
+ * value wrong (the caller's `error`, the errors its form is given for its `name`, the
+ * browser's constraints, `validate`), its message is shown under the control and read out as
+ * the control's description, after the hint, which stays.
  */
 export interface FieldProps extends Omit<Field.Root.Props, 'className' | 'style' | 'render' | 'children' | 'invalid'> {
-  /** What the control is called: its accessible name, and a press on it focuses the control. */
+  /**
+   * What the control is called: its accessible name. A press on it focuses the control and
+   * does nothing else: a select does not open, a switch does not flip, a checkbox is not ticked.
+   */
   label: React.ReactNode
-  /** A line of help under the label, read out as the control's description. Phrasing content only. */
+  /** A line of help under the label, read out as the control's description, and kept while there is an error. Phrasing content only. */
   hint?: React.ReactNode
   /**
    * What is wrong with the value, given by the caller (a server's answer, a check of its own):

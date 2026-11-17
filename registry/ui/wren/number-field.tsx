@@ -9,7 +9,7 @@ import { inputShell } from './input'
 
 // A number typed or stepped, drawn in the input's shell (styles/wren/components/input.css) with
 // styles/wren/components/number-field.css: the number set in figures of one width, and at the
-// shell's end a step up over a step down, split from it by a hairline. The steps answer the
+// shell's end a slim column of a step up over a step down. The steps answer the
 // pointer only; the keyboard steps with the arrow keys, as Base UI has it.
 
 /** The contract's NumberField, in the input's three sizes. */

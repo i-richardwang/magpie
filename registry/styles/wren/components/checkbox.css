@@ -1,7 +1,6 @@
 /*
  * Checkbox (ui/wren/checkbox.tsx): the box, then the mark inside it, then the label it shares
- * with its words. The box's edge is the strongest fill, which keeps its shape on both schemes'
- * surfaces; under the pointer it deepens to a mid grey.
+ * with its words. The box is edged in the fainter line, which the pointer turns to a control's.
  */
 
 .wren-checkbox {
@@ -16,7 +15,7 @@
   height: 16px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-fill);
+  border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-xs);
   color: var(--color-brand-ink);
   background: var(--color-page);
@@ -36,7 +35,7 @@
 
   &:hover:not([data-disabled], [data-checked], [data-indeterminate]),
   .wren-checkbox-label:hover > &:not([data-disabled], [data-checked], [data-indeterminate]) {
-    border-color: var(--color-line-hover);
+    border-color: var(--color-line);
   }
 
   &[data-invalid]:not([data-checked], [data-indeterminate]) {

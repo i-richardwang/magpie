@@ -2,7 +2,8 @@
  * Segmented (ui/wren/segmented.tsx), which writes on the track where the chosen option is,
  * as `--wren-segmented-left`, `-right`, `-top`, `-width` and `-height`, and marks the track
  * `data-measured` once it has. The thumb slides between those places on a transition, which
- * ends at once for a reader who prefers less motion (base.css).
+ * ends at once for a reader who prefers less motion (base.css). Tabs are drawn by this sheet
+ * too, with what differs in tabs.css.
  */
 
 .wren-segmented {

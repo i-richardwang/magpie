@@ -19,15 +19,16 @@
   white-space: nowrap;
   transition:
     color var(--duration-base) var(--ease-soft),
-    background var(--duration-base) var(--ease-soft),
+    background-color var(--duration-base) var(--ease-soft),
+    background-image var(--duration-base) var(--ease-soft),
     border-color var(--duration-base) var(--ease-soft),
     box-shadow var(--duration-base) var(--ease-soft);
 
   @apply focus-ring;
 
-  /* What takes no press, disabled or at work, is faint and out of the pointer's reach. */
+  /* What takes no press, disabled or at work, is faint, and its look stays still under the pointer. */
   &[data-disabled] {
-    pointer-events: none;
+    cursor: not-allowed;
     opacity: 0.5;
   }
 }
@@ -53,10 +54,14 @@
   font-size: var(--text-body);
 }
 
-/* An action among others: the container's colour in an edge, which the pointer darkens with the label. */
+/*
+ * An action among others: the container's colour in an edge, which the pointer darkens. A
+ * faint fill is laid over the ground under the pointer and a deeper one while pressed, as an
+ * image, so the ground under it stays the container's.
+ */
 .wren-button-secondary,
 .wren-button-dashed {
-  background: var(--color-page);
+  background-color: var(--color-page);
 
   &,
   &:hover,
@@ -66,7 +71,11 @@
 
   &:hover:not([data-disabled]) {
     border-color: var(--color-line-hover);
-    color: var(--color-brand);
+    background-image: linear-gradient(var(--color-fill-tertiary), var(--color-fill-tertiary));
+  }
+
+  &:is(:active:not([data-disabled]), [data-pressed]) {
+    background-image: linear-gradient(var(--color-fill-secondary), var(--color-fill-secondary));
   }
 }
 
@@ -116,10 +125,10 @@
   }
 }
 
-/* One that cannot be undone, filled as the primary is, in the danger colour, under the same ink. */
+/* One that cannot be undone, filled as the primary is, on danger's solid ground, under the same ink. */
 .wren-button-danger {
-  border-color: var(--color-danger);
-  background: var(--color-danger);
+  border-color: var(--color-danger-solid);
+  background: var(--color-danger-solid);
 
   &,
   &:hover,

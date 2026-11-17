@@ -1,12 +1,16 @@
 /*
  * Switch (ui/wren/switch.tsx), which writes `--wren-switch-on` and `--wren-switch-stretch` on
  * the thumb, each from 0 to 1: how far it has travelled, and how far a press has stretched
- * it, by `--wren-switch-stretch-width` toward the track's middle.
+ * it, by `--wren-switch-stretch-width` toward the track's middle. It travels toward the end
+ * of the line, rightward or, in a right-to-left page, leftward (`--wren-switch-dir`).
  */
 
 .wren-switch {
+  --wren-switch-dir: 1;
   --wren-switch-padding: 2px;
   --wren-switch-stretch-width: 4px;
+  /* The thumb's shadow falls in a deep blue, which reads as a cooler, softer grey than black. */
+  --wren-switch-shadow: #001e50;
   --wren-switch-travel: calc(var(--wren-switch-width) - var(--wren-switch-padding) * 2 - var(--wren-switch-thumb));
 
   cursor: pointer;
@@ -31,6 +35,10 @@
     box-shadow var(--duration-slow) var(--ease-out);
 
   @apply focus-ring;
+
+  &:dir(rtl) {
+    --wren-switch-dir: -1;
+  }
 
   &:hover:not([data-disabled]) {
     background: var(--color-fill);
@@ -67,7 +75,8 @@
   transform: translateX(
     calc(
       var(--wren-switch-on) *
-      (var(--wren-switch-travel) - var(--wren-switch-stretch) * var(--wren-switch-stretch-width))
+      (var(--wren-switch-travel) - var(--wren-switch-stretch) * var(--wren-switch-stretch-width)) *
+      var(--wren-switch-dir)
     )
   );
   flex-shrink: 0;
@@ -78,7 +87,7 @@
   box-shadow:
     0 0 0 0.5px color-mix(in srgb, var(--color-shadow) 4%, transparent),
     0 1px 1px color-mix(in srgb, var(--color-shadow) 6%, transparent),
-    0 3px 8px color-mix(in srgb, var(--color-shadow) 16%, transparent);
+    0 3px 8px color-mix(in srgb, var(--wren-switch-shadow) 16%, transparent);
   transition: box-shadow var(--duration-slow) var(--ease-out);
 
   .wren-switch[data-disabled] > & {
@@ -89,6 +98,6 @@
     box-shadow:
       0 0 0 0.5px color-mix(in srgb, var(--color-shadow) 4%, transparent),
       0 1px 1px color-mix(in srgb, var(--color-shadow) 8%, transparent),
-      0 6px 14px color-mix(in srgb, var(--color-shadow) 24%, transparent);
+      0 6px 14px color-mix(in srgb, var(--wren-switch-shadow) 24%, transparent);
   }
 }

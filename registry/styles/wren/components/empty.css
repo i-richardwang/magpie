@@ -1,42 +1,38 @@
 /*
- * Empty (ui/wren/empty.tsx): a centred column, its parts 8px apart (16px at `lg`). The title
- * is bold ink and the line under it ink-2, which is read; the mark is drawn only, so it may
- * be fainter.
+ * Empty (ui/wren/empty.tsx): the icon given, bare, in the faintest ink, then the words and the
+ * way forward. At `md` they stand in a centred column, 4px apart; at `lg`, for a whole pane,
+ * the icon stands beside them, all set at the start. The title is ink and the line under it
+ * ink-hint, which is read; the icon is drawn only, so it may be fainter.
  */
 
 .wren-empty {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
 }
 
 .wren-empty-md {
-  gap: 8px;
-  padding: 16px;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 16px 8px;
+  text-align: center;
 }
 
 .wren-empty-lg {
-  gap: 16px;
-  padding-block: 64px;
+  flex-direction: row;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 8px;
+  text-align: start;
 }
 
-/* The icon given: in a 48px outlined box at `md`, its glyph secondary on a light page and fainter on a dark one. */
+/* The icon, 32px at `md` (with the 4px its line leaves under it) and 36px at `lg`. */
 .wren-empty-icon {
   display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  color: light-dark(var(--color-ink-2), var(--color-ink-3));
+  color: var(--color-ink-4);
 
   .wren-empty-md > & {
-    box-sizing: border-box;
-    width: 48px;
-    height: 48px;
     margin-block-end: 4px;
-    border: 1px solid var(--color-line-soft);
-    border-radius: var(--radius-md);
-    background: var(--color-page);
 
     > svg {
       width: 32px;
@@ -44,74 +40,64 @@
     }
   }
 
-  /* Bare and larger for a whole pane, in the faintest ink. */
-  .wren-empty-lg > & {
-    color: var(--color-ink-3);
-
-    > svg {
-      width: 48px;
-      height: 48px;
-    }
+  .wren-empty-lg > & > svg {
+    width: 36px;
+    height: 36px;
   }
 }
 
-.wren-empty-picture {
-  flex: none;
-}
-
-.wren-empty-picture-shadow {
-  fill: var(--color-fill-tertiary);
-}
-
-.wren-empty-picture-card {
-  fill: var(--color-page);
-  stroke: var(--color-line);
-}
-
-.wren-empty-picture-bar {
-  fill: var(--color-fill-secondary);
-}
-
-.wren-empty-text {
+.wren-empty-body {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  align-items: center;
+  gap: 4px;
+  min-width: 0;
+
+  .wren-empty-md > & {
+    align-items: center;
+    margin-block-start: 8px;
+  }
 
   .wren-empty-lg > & {
-    gap: 4px;
+    align-items: flex-start;
   }
 }
 
 .wren-empty-title {
   margin: 0;
-  font-size: var(--text-heading);
-  font-weight: bold;
-  line-height: var(--text-heading--line-height);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: var(--text-body--line-height);
   color: var(--color-ink);
   text-wrap: balance;
 
+  /* A step past the type scale's 16px, so a pane's empty title reads as the pane's heading. */
   .wren-empty-lg & {
+    font-size: 18px;
     font-weight: 600;
+    line-height: calc(22 / 14);
   }
 }
 
 .wren-empty-description {
   margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: calc(22 / 14);
+  color: var(--color-ink-hint);
   text-wrap: pretty;
-
-  .wren-empty-lg & {
-    font-size: var(--text-control);
-    line-height: var(--text-control--line-height);
-  }
 }
 
 .wren-empty-action {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
+
+  .wren-empty-md & {
+    justify-content: center;
+    margin-block-start: 8px;
+  }
+
+  .wren-empty-lg & {
+    margin-block-start: 10px;
+  }
 }

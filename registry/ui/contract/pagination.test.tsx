@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import type { Style } from '../../../testing/styles'
 import { EACH_STYLE } from '../../../testing/styles'
+import { CHINESE } from './labels-zh'
 
 afterEach(cleanup)
 
@@ -29,7 +30,16 @@ function Held({ Pagination, first }: { Pagination: Style['Pagination']; first: n
   return <Pagination page={page} onPageChange={setPage} total={90} pageSize={10} />
 }
 
-describe.each(EACH_STYLE)('a Pagination drawn by %s', (_, { Pagination }) => {
+/** The count of rows in view: shown, and said politely, whole, as it changes. */
+function count(words: string) {
+  const shown = screen.getByText(words)
+  const live = shown.closest('[aria-live]')
+  expect(live?.getAttribute('aria-live')).toBe('polite')
+  expect(live?.getAttribute('aria-atomic')).toBe('true')
+  return shown
+}
+
+describe.each(EACH_STYLE)('a Pagination drawn by %s', (_, { Pagination, UiProvider }) => {
   test('is a navigation landmark, named for what it is unless given a name', () => {
     render(<Pagination page={1} onPageChange={() => {}} total={90} pageSize={10} />)
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeTruthy()
@@ -89,6 +99,29 @@ describe.each(EACH_STYLE)('a Pagination drawn by %s', (_, { Pagination }) => {
     expect(document.activeElement).toBe(step('Next page'))
     await user.keyboard('{Enter}')
     expect(current(screen.getByRole('navigation'))).toBe('9')
+  })
+
+  test('says which rows are in view out of how many, politely, as the page changes', () => {
+    const { rerender } = render(<Pagination page={3} onPageChange={() => {}} total={95} pageSize={10} />)
+    expect(count('21-30 of 95')).toBeTruthy()
+    rerender(<Pagination page={10} onPageChange={() => {}} total={95} pageSize={10} />)
+    expect(count('91-95 of 95')).toBeTruthy()
+  })
+
+  test('says which rows are in view in the words the app set', () => {
+    render(
+      <UiProvider labels={CHINESE}>
+        <Pagination page={3} onPageChange={() => {}} total={95} pageSize={10} />
+      </UiProvider>,
+    )
+    expect(count('第 21-30 条，共 95 条')).toBeTruthy()
+  })
+
+  test('on a single page has nothing to step, and shows only the count', () => {
+    render(<Pagination page={1} onPageChange={() => {}} total={7} pageSize={10} />)
+    expect(count('1-7 of 7')).toBeTruthy()
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   test('offers no choice of how many rows a page shows unless the app takes it', () => {

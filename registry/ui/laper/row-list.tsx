@@ -4,7 +4,7 @@ import { Children } from 'react'
 
 import type { ControlWidth } from './field'
 import { CONTROL_WIDTH } from './field'
-import { staggered } from './motion'
+import { DATA_ROW, staggered } from './motion'
 import { SectionEmpty } from './section'
 
 /**
@@ -47,13 +47,6 @@ export function RowListSkeleton(
     </ul>
   )
 }
-
-/**
- * What a row of data does, in a list or a table, as Laper's data rows do: it rises into
- * place, and is lit under the pointer or while a control in it has the keyboard.
- */
-export const DATA_ROW =
-  'rise transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft has-focus-visible:bg-hover-soft'
 
 /** A Row's name and its control: side by side, centred, whenever the card has room for both (@sm, as a SettingRow), stacked on a phone's. */
 const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-6'

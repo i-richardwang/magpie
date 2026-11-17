@@ -1,109 +1,72 @@
-import { Children, createContext, isValidElement, use, useState } from 'react'
+import { Children, isValidElement } from 'react'
 
+import { PAGE_SIZES } from '../contract/pagination'
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
-import { staggered } from './motion'
-import type { PageSize } from './pagination'
-import { PAGE_SIZES, Pagination } from './pagination'
-import { DATA_ROW } from './row-list'
 import { ScrollArea } from './scroll-area'
-import { CARD, SectionEmpty } from './section'
 import { useSteadyHeight } from './steady-height'
 
-// A table in a tray (a Section marked `table`), for rows read across several figures. It is
-// Laper's invoice table (Billing, D19): the column names inside the card, in a row of their own
-// (py-3, 10px medium grey) over a line; the rows 12px and as tall as a RowList's (py-4), a line
-// between each two; and where the tray is narrower than the table, it scrolls sideways inside
-// the card, so the card and the tray keep their round corners at every width. A row is read
-// across its first line, so every cell sits at the top. A column of figures (`numeric`) aligns
-// right, any other left. Left to itself, the first column starts and the last ends as far in
-// as the section's header (6), and the others keep Laper's gap of 4 from the one before. A
-// column sets its own inset where that is not so: as which columns show changes with the
-// width, the last one shown ends at 6, and a rank column, a narrow figure read with the name
-// after it, keeps 3 on its own right.
+// A table of rows read across several columns, as Laper's data sheets are (the cast table a
+// project's Characters page lists its people in, which its locations, props and scouting
+// sheets share): set straight on the page's surface, no card round it. The column names stand
+// in a row of their own, 32px tall, 13px medium grey; the rows are 64px tall in 13px type, a
+// line at half the border's strength under each but the last, and a row lights in the tray's
+// grey at half under the pointer. Every cell is 12px in on either side and stands on its row's
+// middle. The column naming each row (the first) is set in medium ink, as the cast table sets
+// a person's name; the other columns in grey, as it sets what it says of them. A column of
+// figures (`numeric`) aligns right, any other left. Where the frame is narrower than the
+// table, it scrolls sideways inside it.
 //
-// Widths: the column naming each row sets none and takes what the others leave, and every
-// other column sets one a step wider than what it holds, so the figures stand apart instead
-// of pressed together at the far side. The table lays itself out from content, so a set width
-// is a floor that longer content widens, until the card is too narrow for them all: then they
-// give way to their content, and a table whose columns must all stay gives itself a least
-// width (`className`), as Laper's invoices do (min-w-[620px]), and scrolls.
+// Widths: the table lays itself out from content, so a column's set width (`className`) is a
+// floor that longer content widens, until the frame is too narrow for them all: then they give
+// way to their content, and a table whose columns must all stay gives itself a least width
+// (`className`) and scrolls.
 //
-// Pages: as Laper's invoices, a table of more rows than its smallest page holds (10) shows a
-// page of them over a Pagination row at the card's foot, under a line. The rows are all here
-// already, so a page is a part of them shown; a table whose rows change in number opens on its
-// first page again, as Laper's does. A page shorter than the one before it, the last or one of
-// fewer rows, leaves the table as tall as it was (useSteadyHeight), so paging at the foot of a
-// page does not pull the page up under the viewer. A table given the one page a list read a
-// page at a time has here shows every row it is given, over the `foot` it is given: the
-// list's PaginationLinks.
+// Pages: it shows every row it is given, over the `foot` it is given, which for a long list is
+// the Pagination its owner pages it by (usePagedRows), or a list's PaginationLinks, under a
+// line (D55). Rows of another page, shorter than the one before it, leave the table as tall as
+// it was (useSteadyHeight), so paging at the foot of a page does not pull the page up under
+// the viewer.
 
-/** Where a row sits among the ones shown, from 0: the beat it rises on. */
-const RowPlace = createContext(0)
+/** A row's line: the border at half, as Laper's sheets rule theirs; none under the last. */
+const ROW_LINE = 'border-b border-line/50 last:border-b-0'
 
-/**
- * The contract's Table, in its card. With no rows it is a card saying `empty`. Given a `foot`,
- * the paging of a list read a page at a time, it shows every row it is given over it, in
- * place of its own paging.
- */
+/** The contract's Table, showing every row it is given. With no rows it says `empty` in their place, its column names gone with them. */
 export function Table(props: TableProps) {
   const { head, empty, foot, className = '', children, ...name } = props
   const rows = Children.toArray(children)
-  const [pageSize, setPageSize] = useState<PageSize>(PAGE_SIZES[0])
-  const [paged, setPaged] = useState({ page: 1, of: rows.length })
-  // Another number of rows is another list: it opens on its first page.
-  const page = paged.of === rows.length ? paged.page : 1
-  const steady = useSteadyHeight<HTMLDivElement>(`${page} ${pageSize}`)
-  const pages = foot === undefined && rows.length > PAGE_SIZES[0]
-  const shown = pages ? rows.slice((page - 1) * pageSize, page * pageSize) : rows
+  // The rows of another page lead with another row.
+  const first = rows[0]
+  const steady = useSteadyHeight<HTMLDivElement>(isValidElement(first) ? first.key : null)
+  if (rows.length === 0) {
+    // Words are said as Laper's sheets say they hold nothing: one grey line in the middle of
+    // where the rows would be. Anything more (an Empty) is laid out by itself.
+    return typeof empty === 'string' ? (
+      <p className="flex items-center justify-center px-3 py-16 text-body text-ink-2">{empty}</p>
+    ) : (
+      <div>{empty}</div>
+    )
+  }
   return (
     <div ref={steady}>
-      {rows.length === 0 ? (
-        <div className={CARD}>
-          <SectionEmpty>{empty}</SectionEmpty>
-        </div>
-      ) : (
-        // The card clips what scrolls in it to its own corners.
-        <div className={`${CARD} overflow-hidden`}>
-          <ScrollArea axis="x">
-            <table {...name} className={`w-full whitespace-nowrap ${className}`}>
-              <thead>
-                <tr className="border-b border-line">{head}</tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {shown.map((row, place) => (
-                  <RowPlace key={isValidElement(row) ? row.key : place} value={place}>
-                    {row}
-                  </RowPlace>
-                ))}
-              </tbody>
-            </table>
-          </ScrollArea>
-          {foot}
-          {pages && (
-            <Pagination
-              page={page}
-              pageSize={pageSize}
-              total={rows.length}
-              onPageChange={(next) => setPaged({ page: next, of: rows.length })}
-              onPageSizeChange={(size) => {
-                // The row that led the page stays in view.
-                setPaged({ page: Math.floor(((page - 1) * pageSize) / size) + 1, of: rows.length })
-                setPageSize(size)
-              }}
-            />
-          )}
-        </div>
-      )}
+      <ScrollArea axis="x">
+        <table {...name} className={`w-full text-body whitespace-nowrap ${className}`}>
+          <thead>
+            <tr className="border-b border-line/50">{head}</tr>
+          </thead>
+          <tbody>{rows}</tbody>
+        </table>
+      </ScrollArea>
+      {foot}
     </div>
   )
 }
 
 /**
  * The contract's TableSkeleton: its column names in place over `rows` rows, at most a screen's
- * worth (a page of the smallest size, 10): all a Table that pages itself shows, and all that is
- * seen of a longer page a list read a page at a time brings. `empty` is Laper's own: where
- * `rows` is how many are known to come and may be none, it is then the card saying `empty`, as
- * a Table with none is.
+ * worth (a page of the smallest size, 10): all that is seen at first of a longer page. Its rows
+ * are ruled as the table's and do not light under the pointer, as Laper's loading sheet's do
+ * not. `empty` is Laper's own: where `rows` is how many are known to come and may be none, it
+ * is then what the table says with none.
  */
 export function TableSkeleton(props: TableSkeletonProps & { empty?: React.ReactNode }) {
   const { head, rows, empty, className, children } = props
@@ -112,40 +75,44 @@ export function TableSkeleton(props: TableSkeletonProps & { empty?: React.ReactN
       <Table head={head} empty={empty} className={className}>
         {Array.from({ length: Math.min(rows, PAGE_SIZES[0]) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-          <TableRow key={index}>{children}</TableRow>
+          <tr key={index} className={ROW_LINE}>
+            {children}
+          </tr>
         ))}
       </Table>
     </div>
   )
 }
 
-/** A row, as a Row is, rising a beat after the one shown before it. A control may stretch its hit area over the whole row. */
+/** A row, lit under the pointer or while a control in it has the keyboard. A control may stretch its hit area over the whole row. */
 export function TableRow({ children }: TableRowProps) {
   return (
-    <tr style={staggered(use(RowPlace))} className={`${DATA_ROW} relative`}>
+    <tr
+      className={`${ROW_LINE} relative transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft has-focus-visible:bg-hover-soft`}
+    >
       {children}
     </tr>
   )
 }
 
-/** A column's name, in the card's first row: Laper's 10px medium grey, py-3. */
+/** A column's name, in the table's first row: Laper's 13px medium grey, 32px tall. */
 export function TableHead({ numeric = false, className = '', children }: TableHeadProps) {
   return (
     <th
       scope="col"
-      className={`table-cell-inset py-3 align-middle text-micro font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
+      className={`h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
     >
       {children}
     </th>
   )
 }
 
-/** A cell of a row, its digits in columns. */
+/** A cell of a row, 64px tall, its digits in columns: the first in medium ink, the rest in grey. */
 export function TableCell({ numeric = false, className = '', colSpan, children }: TableCellProps) {
   return (
     <td
       colSpan={colSpan}
-      className={`table-cell-inset py-4 align-top text-caption tabular-nums ${numeric ? 'text-right' : 'text-left'} ${className}`}
+      className={`h-16 px-3 align-middle text-ink-2 tabular-nums first:font-medium first:text-ink ${numeric ? 'text-right' : 'text-left'} ${className}`}
     >
       {children}
     </td>

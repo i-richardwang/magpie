@@ -34,8 +34,10 @@ export type FieldProps = ContractProps & {
 
 /**
  * The error the caller gives is shown and read out while it stands; without one, the field
- * shows what its own checks find (the browser's constraints, `validate`), or what the form it
- * is in was told about it by its `name`.
+ * shows what its own checks find (the browser's constraints, `validate`) as the control is
+ * left, unless told to check at another time, or what the form it is in was told about it by
+ * its `name`. The label is not a native <label>: a press on it focuses the control without
+ * pressing it, so a select does not open and a switch does not flip.
  */
 export function Field(props: FieldProps) {
   const {
@@ -51,23 +53,31 @@ export function Field(props: FieldProps) {
     ...rest
   } = props
   const invalid = hasError(error)
-  const Label = fieldset ? BaseFieldset.Legend : BaseField.Label
+  const mark = required && (
+    <span aria-hidden="true" className="wren-field-required">
+      *
+    </span>
+  )
   return (
     <BaseField.Root
+      validationMode="onBlur"
       {...rest}
       invalid={invalid}
       render={fieldset ? <BaseFieldset.Root /> : undefined}
       className={clsx('wren-field', LAYOUTS[layout], className)}
     >
       <div className={clsx('wren-field-title', labelHidden && 'sr-only')}>
-        <Label className="wren-field-label">
-          {required && (
-            <span aria-hidden="true" className="wren-field-required">
-              *
-            </span>
-          )}
-          {label}
-        </Label>
+        {fieldset ? (
+          <BaseFieldset.Legend className="wren-field-label">
+            {mark}
+            {label}
+          </BaseFieldset.Legend>
+        ) : (
+          <BaseField.Label nativeLabel={false} render={<div />} className="wren-field-label">
+            {mark}
+            {label}
+          </BaseField.Label>
+        )}
         {hint && <BaseField.Description className="wren-field-hint">{hint}</BaseField.Description>}
       </div>
       <div className="wren-field-control">

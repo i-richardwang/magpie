@@ -2,8 +2,9 @@
 export type SpinnerSize = 'sm' | 'md' | 'lg'
 
 /**
- * A sign that work of no known length is under way, turning in the colour of the text around
- * it, and still turning for a reader who prefers less motion: still, it would read as stuck.
+ * A sign that work of no known length is under way, sized for where it sits and coloured as
+ * the style draws it there. It keeps turning for a reader who prefers less motion: still, it
+ * would read as stuck.
  *
  * Unnamed, it is hidden from assistive technology, as where it sits already says so: a button
  * that is loading says it in its name, a region being filled is `aria-busy`. Named, it is said

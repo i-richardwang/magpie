@@ -28,6 +28,7 @@ import type { RadioGroupProps, RadioProps } from '../registry/ui/contract/radio'
 import type { ScrollAreaProps } from '../registry/ui/contract/scroll-area'
 import type { SegmentedProps } from '../registry/ui/contract/segmented'
 import type { SelectProps } from '../registry/ui/contract/select'
+import type { SheetBodyProps, SheetFooterProps, SheetProps } from '../registry/ui/contract/sheet'
 import type { SkeletonProps } from '../registry/ui/contract/skeleton'
 import type { SpinnerProps } from '../registry/ui/contract/spinner'
 import type { StatusProps } from '../registry/ui/contract/status'
@@ -83,6 +84,11 @@ import { Radio as LaperRadio, RadioGroup as LaperRadioGroup } from '../registry/
 import { ScrollArea as LaperScrollArea } from '../registry/ui/laper/scroll-area'
 import { Segmented as LaperSegmented } from '../registry/ui/laper/segmented'
 import { Select as LaperSelect } from '../registry/ui/laper/select'
+import {
+  Sheet as LaperSheet,
+  SheetBody as LaperSheetBody,
+  SheetFooter as LaperSheetFooter,
+} from '../registry/ui/laper/sheet'
 import { Skeleton as LaperSkeleton } from '../registry/ui/laper/skeleton'
 import { Spinner as LaperSpinner } from '../registry/ui/laper/spinner'
 import { Status as LaperStatus } from '../registry/ui/laper/status'
@@ -144,6 +150,11 @@ import { Radio as WrenRadio, RadioGroup as WrenRadioGroup } from '../registry/ui
 import { ScrollArea as WrenScrollArea } from '../registry/ui/wren/scroll-area'
 import { Segmented as WrenSegmented } from '../registry/ui/wren/segmented'
 import { Select as WrenSelect } from '../registry/ui/wren/select'
+import {
+  Sheet as WrenSheet,
+  SheetBody as WrenSheetBody,
+  SheetFooter as WrenSheetFooter,
+} from '../registry/ui/wren/sheet'
 import { Skeleton as WrenSkeleton } from '../registry/ui/wren/skeleton'
 import { Spinner as WrenSpinner } from '../registry/ui/wren/spinner'
 import { Status as WrenStatus } from '../registry/ui/wren/status'
@@ -190,6 +201,9 @@ interface Contract {
   Drawer: DrawerProps
   DrawerBody: DrawerBodyProps
   DrawerFooter: DrawerFooterProps
+  Sheet: SheetProps
+  SheetBody: SheetBodyProps
+  SheetFooter: SheetFooterProps
   Empty: EmptyProps
   Field: FieldProps
   Input: InputProps
@@ -267,6 +281,9 @@ export const STYLES: Record<string, Style> = {
     Drawer: LaperDrawer,
     DrawerBody: LaperDrawerBody,
     DrawerFooter: LaperDrawerFooter,
+    Sheet: LaperSheet,
+    SheetBody: LaperSheetBody,
+    SheetFooter: LaperSheetFooter,
     Empty: LaperEmpty,
     Field: LaperField,
     Input: LaperInput,
@@ -324,6 +341,9 @@ export const STYLES: Record<string, Style> = {
     Drawer: WrenDrawer,
     DrawerBody: WrenDrawerBody,
     DrawerFooter: WrenDrawerFooter,
+    Sheet: WrenSheet,
+    SheetBody: WrenSheetBody,
+    SheetFooter: WrenSheetFooter,
     Empty: WrenEmpty,
     Field: WrenField,
     Input: WrenInput,

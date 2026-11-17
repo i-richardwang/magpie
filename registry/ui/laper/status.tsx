@@ -5,7 +5,7 @@ import { Tooltip } from './tooltip'
 
 /**
  * Each tone's dot: Laper's presence colours (tech-green, warning, destructive) for what is
- * healthy, to watch and wrong. Laper has no hue for news, so `info` is a grey dot, and
+ * healthy, to watch and wrong. News is Laper's info blue, and
  * `neutral`, nothing to report, a grey ring.
  */
 const DOT_TONES = {
@@ -26,20 +26,21 @@ const ICON_TONES = {
 } satisfies Record<Tone, string>
 
 /**
- * A state's dot, round in its tone's colour. Like Laper's presence dot, it is cut out of what
- * it sits on by a ring of the page's colour.
+ * A state's dot, Laper's presence dot: 8px, round in its tone's colour, cut out of what it
+ * sits on by a 2px ring of the page's colour.
  */
-const dot = (tone: Tone) => `${INLINE_MARK} mx-0.5 size-1.5 rounded-full ring-2 ring-page ${DOT_TONES[tone]}`
+const dot = (tone: Tone) => `${INLINE_MARK} size-2 rounded-full ring-2 ring-page ${DOT_TONES[tone]}`
 
 /** The dot beside words that say the state, drawn only. */
-export function ToneDot({ tone }: { tone: Tone }) {
+function ToneDot({ tone }: { tone: Tone }) {
   return <span aria-hidden="true" className={dot(tone)} />
 }
 
 /**
- * The contract's Status, as Laper shows a standing: the words in grey beside a dot in the
- * tone's colour, the colour kept for the mark (tokens.css, Status). Alone, the dot is an image
- * named by `aria-label`, and that name shows in a tooltip.
+ * The contract's Status, as Laper's status dot with its words: the words 12px in ink, 6px after
+ * a dot in the tone's colour, the colour kept for the mark (tokens.css, Status). Alone, the dot
+ * is an image named by `aria-label`, and that name shows in a tooltip, as the presence dot's
+ * name does.
  */
 export function Status(props: StatusProps) {
   const { tone, icon, className = '', children, ...rest } = props
@@ -51,7 +52,7 @@ export function Status(props: StatusProps) {
     )
   }
   return (
-    <span {...rest} className={`inline-flex items-center gap-1.5 text-caption text-ink-2 ${className}`}>
+    <span {...rest} className={`inline-flex items-center gap-1.5 text-caption text-ink ${className}`}>
       {icon ? (
         <span
           aria-hidden="true"

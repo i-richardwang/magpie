@@ -13,6 +13,7 @@ import type {
 } from '../contract/dialog'
 import { useLabels } from '../contract/labels'
 import { Button } from './button'
+import { useScrollEdges } from './scroll-edges'
 
 // Dialogs, drawn by styles/wren/components/dialog.css: a panel on the raised surface, centred
 // over a veil of the page's own colour, that grows into place as it opens and shrinks a little
@@ -112,9 +113,24 @@ export function Dialog(props: DialogProps) {
   )
 }
 
-/** What a dialog shows: it takes the height the panel has left, and scrolls inside it. */
+/**
+ * What a dialog shows: it takes the height the panel has left, and scrolls inside it, reached
+ * by the keyboard while it does. An end with more past it is marked, and the header or the
+ * foot beside it is ruled off by a hairline.
+ */
 export function DialogBody({ children }: DialogBodyProps) {
-  return <div className="wren-dialog-body">{children}</div>
+  const { box, inner, edges, tabIndex } = useScrollEdges()
+  return (
+    <div
+      ref={box}
+      tabIndex={tabIndex}
+      data-overflow-top={edges.top || undefined}
+      data-overflow-bottom={edges.bottom || undefined}
+      className="wren-dialog-body"
+    >
+      <div ref={inner}>{children}</div>
+    </div>
+  )
 }
 
 /** The dialog's foot: the caller's buttons, at its end, a little apart. */
@@ -123,11 +139,10 @@ export function DialogFooter({ children }: DialogFooterProps) {
 }
 
 /**
- * A confirm, 420px wide: the question with the close button beside it, what will happen, then
- * Cancel and the action at the end. Cancel has the focus as it opens. Escape and the close
- * button answer it as Cancel does, as an alert dialog's keyboard is expected to; a press
- * outside never does, and shakes the panel instead. While busy the action spins and nothing
- * answers it.
+ * A confirm, 420px wide: the question, what will happen, then Cancel and the action at the
+ * end, its only buttons. Cancel has the focus as it opens. Escape answers it as Cancel does,
+ * as an alert dialog's keyboard is expected to; a press outside never does, and shakes the
+ * panel instead. While busy the action spins and nothing answers it.
  */
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const labels = useLabels()
@@ -166,7 +181,6 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
               <div className="wren-dialog-heading">
                 <AlertDialog.Title className="wren-dialog-title">{title}</AlertDialog.Title>
               </div>
-              <CloseButton busy={busy} />
             </div>
             {description && (
               <AlertDialog.Description className="wren-dialog-confirm-description">

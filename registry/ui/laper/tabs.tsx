@@ -2,29 +2,37 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 
 import type { TabLinkProps, TabProps, TabsListProps, TabsPanelProps, TabsProps } from '../contract/tabs'
 
-// Views of one thing side by side, drawn as Laper's settings tabs are (Page's sub-pages): each
-// tab as wide as its label, the selected one in brand text on a brand tint, which slides to
-// the next one selected on Laper's spring, as a segmented control's thumb does.
+// Views of one thing side by side, drawn as Laper switches the views of a page (a project's
+// Characters: Overview, Relationships, Casting): its segmented control, the same drawing as
+// Segmented (the segmented recipe). The tabs stand on a track, the selected one lit on a thumb
+// that slides to the next selected on Laper's spring, Base UI's indicator placing it; an icon
+// given before a tab's words is drawn at 14px. Laper has no disabled tab: a disabled one fades
+// as its disabled segment does.
 
 export function Tabs(props: TabsProps) {
   const { className = '', ...rest } = props
   return <BaseTabs.Root {...rest} className={`flex flex-col ${className}`} />
 }
 
-/** The row of tabs, 4px apart, the tint laid under the selected one at the box Base UI gives it. */
+/**
+ * The track, as wide as its tabs. Where they outgrow their place it scrolls sideways, its
+ * scrollbar hidden as the track's own edge bounds it.
+ */
 export function TabsList(props: TabsListProps) {
   const { children, ...rest } = props
   return (
-    <BaseTabs.List {...rest} className="relative flex gap-1">
-      <BaseTabs.Indicator className="absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-lg bg-brand-tint transition-[left,top,width,height] duration-(--duration-spring) ease-spring" />
+    <BaseTabs.List
+      {...rest}
+      className="segmented inline-flex max-w-full self-start overflow-x-auto [scrollbar-width:none]"
+    >
+      <BaseTabs.Indicator className="segment-thumb top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width)" />
       {children}
     </BaseTabs.List>
   )
 }
 
-/** A tab as a sub-page is listed (px-3 py-2, 12/16.5, 150ms): lit under the pointer, brand and semibold while selected. */
-const TAB =
-  'relative flex shrink-0 cursor-default items-center rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-colors duration-(--duration-fast) ease-standard not-data-active:not-data-disabled:hover:bg-hover data-active:font-semibold data-active:text-brand data-disabled:cursor-not-allowed data-disabled:opacity-50'
+/** A tab, a segment of the track: arrows reach a disabled one, which cannot be selected. */
+const TAB = 'segment shrink-0'
 
 export function Tab(props: TabProps) {
   return <BaseTabs.Tab {...props} className={TAB} />

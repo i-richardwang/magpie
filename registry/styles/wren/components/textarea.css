@@ -1,8 +1,8 @@
 /*
  * Textarea (ui/wren/textarea.tsx): the input's shell (input.css), freed of its one line's
- * height, and the textarea inside it, as tall as its lines at a line and a half each, two at
- * the least. Grown to fit what is typed, it is held between `--wren-textarea-min-rows` lines
- * and `--wren-textarea-max-height`, which the component writes.
+ * height, and the textarea inside it, at a line and a half to each line, as tall as the
+ * `--wren-textarea-min-rows` lines the component writes from its `rows`, two where it writes
+ * none. Grown to fit what is typed, it is held between that and `--wren-textarea-max-height`.
  */
 
 .wren-textarea {

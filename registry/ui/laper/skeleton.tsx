@@ -5,10 +5,11 @@ import { hashUnits } from './motion'
 
 const SKELETON_SHAPES = {
   /**
-   * Words or a figure, set in the line they will fill: as tall as the type around it, so the
-   * line keeps the height it will have; Laper's text placeholders' 4px corners.
+   * Words or a figure, set in the line they will fill: as tall as the type around it unless
+   * its owner gives it a height (skeleton-text), so the line keeps the height it will have;
+   * Laper's text placeholders' 4px corners.
    */
-  text: 'inline-block h-[0.8em] align-middle rounded-sm',
+  text: 'skeleton-text inline-block align-middle rounded-sm',
   /** A field or a select, as large as its owner makes it (Laper's rounded-xl). */
   block: 'block rounded-xl',
   /** A chart's plot (Laper's rounded-md chart block). */

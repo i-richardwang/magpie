@@ -80,7 +80,7 @@ export function CommandPalette(props: {
       }}
     >
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="absolute inset-0 z-(--layer-modal) bg-command-scrim transition-opacity duration-(--duration-fast) ease-standard starting:opacity-0 data-ending-style:opacity-0" />
+        <BaseDialog.Backdrop className="fixed inset-0 z-(--layer-modal) bg-command-scrim transition-opacity duration-(--duration-fast) ease-standard starting:opacity-0 data-ending-style:opacity-0" />
         <BaseDialog.Popup
           aria-label={props['aria-label']}
           // The field, however it opened: opened by a touch, Base UI would focus the card and leave the keyboard down.
@@ -123,7 +123,10 @@ export function CommandPalette(props: {
                 </BaseDialog.Close>
               }
             />
-            <ScrollArea className="max-h-[60vh] border-t border-line max-md:max-h-none max-md:flex-1">
+            <ScrollArea
+              scrollRestoration="own"
+              className="max-h-[60vh] border-t border-line max-md:max-h-none max-md:flex-1"
+            >
               <div className="p-2">
                 <Autocomplete.Status className="sr-only">
                   <SearchStatus searching={searching} found={count} />

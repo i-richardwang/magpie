@@ -16,30 +16,38 @@ function FieldLabel(props: { className: string; children: React.ReactNode }) {
   )
 }
 
-/** A line of help under a label or a control, set snug as Laper's are (leading-snug). */
+/** A line of help under a label, set snug as Laper's are (leading-snug). */
 const HINT_LINE = 'text-caption leading-snug text-ink-2'
-/** What is wrong with a field, in its place. */
+/** What is wrong with a field, in its place under the control. */
 const ERROR_LINE = 'text-caption leading-snug text-ink-danger'
 
 /**
- * The contract's Field, in a form laid out in columns: the label over the control, an
- * optional line of help under it, or the error in its place. The control is checked as it is
- * left unless the field is told otherwise.
+ * The contract's Field, in a form laid out in columns, as the settings modal stacks a field
+ * (its row laid out vstack): the label, the line of help 4px under it, and the control 8px
+ * under them; what is wrong with the value 4px under the control, as the sign-in form sets its
+ * errors (mt-1), the help kept where it is. The error is the caller's while it gives one, and
+ * otherwise what the field's own checks find, as the control is left unless the field is told
+ * otherwise.
  */
 export function Field(props: FieldProps) {
   const { label, hint, error, className = '', children, ...rest } = props
   const invalid = hasError(error)
   return (
     <BaseField.Root validationMode="onBlur" {...rest} invalid={invalid} className={`flex flex-col gap-2 ${className}`}>
-      <FieldLabel className="text-caption font-medium text-ink">{label}</FieldLabel>
-      {children}
-      {invalid ? (
-        <BaseField.Error match className={ERROR_LINE}>
-          {error}
-        </BaseField.Error>
-      ) : (
-        hint && <BaseField.Description className={HINT_LINE}>{hint}</BaseField.Description>
-      )}
+      <div className="flex flex-col gap-1">
+        <FieldLabel className="text-caption font-medium text-ink">{label}</FieldLabel>
+        {hint && <BaseField.Description className={HINT_LINE}>{hint}</BaseField.Description>}
+      </div>
+      <div className="flex flex-col gap-1">
+        {children}
+        {invalid ? (
+          <BaseField.Error match className={ERROR_LINE}>
+            {error}
+          </BaseField.Error>
+        ) : (
+          <BaseField.Error className={ERROR_LINE} />
+        )}
+      </div>
     </BaseField.Root>
   )
 }
@@ -73,7 +81,7 @@ const ROW_LABEL = 'min-w-0 @sm:min-w-28 @sm:flex-1 @sm:max-w-60'
  * dialog's card included) and stacked only on a phone's. Beside a field the label stands on
  * the field's middle (D1), and a hint under it keeps the row as compact as Laper's: label and
  * hint together sit level with the field. Once a required control has been left empty,
- * `missing` says so under it. An inline row centres the two.
+ * `missing` says so 4px under it, as a Field's error. An inline row centres the two.
  */
 export function SettingRow(props: {
   label: string
@@ -105,7 +113,7 @@ export function SettingRow(props: {
         <FieldLabel className="text-caption font-medium">{label}</FieldLabel>
         {hint && <BaseField.Description className={`mt-1 ${HINT_LINE}`}>{hint}</BaseField.Description>}
       </div>
-      <div className={`flex min-w-0 flex-col gap-2 ${control}`}>
+      <div className={`flex min-w-0 flex-col gap-1 ${control}`}>
         {children}
         {missing && (
           <BaseField.Error match="valueMissing" className={ERROR_LINE}>

@@ -1,7 +1,7 @@
 /*
- * Progress (ui/wren/progress.tsx): a round track on the faint fill, 8px tall or 4px where it
- * sits under a figure or in a table's cell, filled in the brand colour to where the task has
- * got. Base UI writes the fill's width; it eases there.
+ * Progress (ui/wren/progress.tsx): a thin round track on the faintest fill but one, 4px tall
+ * or 2px where it sits under a figure or in a table's cell, filled in the brand colour to
+ * where the task has got. Base UI writes the fill's width; it eases there.
  */
 
 .wren-progress {
@@ -10,23 +10,23 @@
 }
 
 .wren-progress-md {
-  --wren-progress-height: 8px;
+  --wren-progress-height: 4px;
 }
 
 .wren-progress-sm {
-  --wren-progress-height: 4px;
+  --wren-progress-height: 2px;
 }
 
 .wren-progress-track {
   overflow: hidden;
   height: var(--wren-progress-height);
   border-radius: 9999px;
-  background: var(--color-fill-secondary);
+  background: var(--color-fill-tertiary);
 }
 
 .wren-progress-indicator {
   height: 100%;
   border-radius: inherit;
   background: var(--color-brand);
-  transition: width var(--duration-slower) var(--ease-out);
+  transition: width var(--duration-slower) ease;
 }

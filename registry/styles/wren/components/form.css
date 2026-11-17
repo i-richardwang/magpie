@@ -1,19 +1,30 @@
 /*
  * Form and FormGroup (ui/wren/form.tsx): the form, which stacks its fields, then a group: its
- * heading, ruled off from the fields under it, the heading's row and what is in it, the fold
- * of a collapsible group, and the group's description and body.
+ * heading, ruled off from the fields under it, what the heading holds, the fold of a
+ * collapsible group, and the group's body.
  */
 
+/*
+ * Fields stand 12px apart and each 10px clear above and below, 32px between one and the next.
+ * A form of groups stands them 48px apart, and the fields in a group keep their own 16px.
+ */
 .wren-form {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
 
-  /* Inside a form, the gap spaces fields; a field outside one keeps its own padding. */
+  &:has(> .wren-form-group) {
+    gap: 48px;
+  }
+
   .wren-field {
-    padding-block: 0;
+    padding-block: 10px;
+  }
+
+  .wren-form-group-body > .wren-field {
+    padding-block: 16px;
   }
 }
 
@@ -25,55 +36,65 @@
   border: 0;
 }
 
-.wren-form-group-title {
+.wren-form-group-header {
   box-sizing: border-box;
   inline-size: 100%;
-  margin-block-end: 16px;
   padding: 0;
-  padding-block-end: 8px;
+  padding-block-end: 16px;
   border-block-end: 1px solid var(--color-line-soft);
-  font-size: var(--text-body);
-  font-weight: 600;
-  line-height: var(--text-body--line-height);
-  color: var(--color-ink);
+}
 
-  &:has(+ .wren-form-group-description) {
-    margin-block-end: 8px;
-  }
-
-  /* A folding group's panel carries the space under the heading, so it folds too. */
-  .wren-form-group-collapsible > & {
-    margin-block-end: 0;
-  }
+/* The heading, then the command at the end of the row. */
+.wren-form-group-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 /*
- * The heading's row: the name, then the command, then, in a folding group, its chevron. A
- * folding group's trigger spans the whole row on the row's own columns, so the row opens it
- * wherever it is pressed but on the command.
+ * The heading: the icon, at the heading's size, then the name with the description under it,
+ * each line in the page's own proportion (base.css), whatever the line height around it.
  */
-.wren-form-group-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 8px;
+.wren-form-group-title {
+  display: flex;
+  gap: 8px;
   align-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: calc(22 / 14);
+  color: var(--color-ink);
+}
 
-  .wren-form-group-collapsible & {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+.wren-form-group-icon {
+  display: inline-flex;
+  flex: none;
+
+  > svg {
+    width: 1em;
+    height: 1em;
   }
 }
 
+/* The description is read, so it is set in ink-hint, which holds 4.5:1 on the page and the canvas. */
+.wren-form-group-description {
+  display: block;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-ink-hint);
+}
+
+/* A folding group's heading opens it from its name to the chevron after it, the command left out. */
 .wren-form-group-trigger {
   cursor: pointer;
-  display: grid;
-  grid-column: 1 / -1;
-  grid-row: 1;
-  grid-template-columns: subgrid;
+  display: flex;
+  flex: 1;
+  gap: 12px;
   align-items: center;
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-md);
   font: inherit;
   color: inherit;
   text-align: start;
@@ -82,20 +103,14 @@
   @apply focus-ring;
 }
 
-/* The chevron turns as the group opens, and darkens under the pointer. */
+/* The chevron turns over as the group opens. */
 .wren-form-group-indicator {
-  grid-column: 3;
+  flex: none;
   color: var(--color-ink-3);
-  transition:
-    color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+  transition: transform var(--duration-slow) var(--ease-out);
 
   [data-panel-open] > & {
-    transform: rotate(90deg);
-  }
-
-  .wren-form-group-trigger:hover > & {
-    color: var(--color-ink-2);
+    transform: rotate(180deg);
   }
 }
 
@@ -103,8 +118,7 @@
 .wren-form-group-extra {
   position: relative;
   display: flex;
-  grid-column: 2;
-  grid-row: 1;
+  flex: none;
   margin-block: -4px;
 }
 
@@ -132,24 +146,10 @@
 }
 
 .wren-form-group-panel-content {
-  padding: 16px var(--wren-form-group-reach) var(--wren-form-group-reach);
-
-  &:has(> .wren-form-group-description) {
-    padding-block-start: 8px;
-  }
-}
-
-/* The description is read, so it is set in ink-2, which holds 4.5:1 on the page and the canvas. */
-.wren-form-group-description {
-  margin: 0;
-  margin-block-end: 16px;
-  font-size: var(--text-control);
-  line-height: var(--text-control--line-height);
-  color: var(--color-ink-2);
+  padding: 0 var(--wren-form-group-reach) var(--wren-form-group-reach);
 }
 
 .wren-form-group-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }

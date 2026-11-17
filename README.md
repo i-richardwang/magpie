@@ -107,9 +107,11 @@ scripts/registry.ts        writes each style's lock and builds its registry from
 public/r/<style>/          what the CLI reads
 fixture/                   an app before it installs Magpie, written against the contract alone
 scripts/fixture.ts         installs each style into a copy of the fixture and checks it there
+workbench/                 every component of the contract on a page of its own, drawn by either style
 ```
 
 ```sh
+bun run dev         # the workbench: look at and try every component, in each style and scheme
 bun run build       # the locks and public/r, after any change to the sources
 bun run typecheck
 bun run test
@@ -126,6 +128,12 @@ them.
 A component both styles have is the contract's: `docs/contract.md` says how one is brought into
 it. A new style is a folder in `registry/ui/` and one in `registry/styles/`, and a row in
 `testing/styles.ts`; the build, the tests and the fixture find it from there.
+
+The workbench reads the sources as they are, so a change shows as it is saved. A component's
+page is a file in `workbench/src/demos/`, written against the contract alone and found by its
+name: a component brought into the contract comes with one. Each style is a page of its own
+(`laper.html`, `wren.html`), since two styles' sheets cannot share a document, and a new style
+adds its page, entry and sheet beside them.
 
 ## Releasing
 

@@ -65,7 +65,7 @@
   /*
    * wren's components are drawn on resets that differ from Tailwind's: a form control
    * inherits only its face, size and line height and keeps the browser's own for the rest, a
-   * button keeps its padding, an svg stays inline on the baseline, and a link is the info
+   * button keeps its padding, an svg stays inline on the baseline, and a link is info's words'
    * colour.
    */
   button,
@@ -91,7 +91,7 @@
 
   a {
     cursor: pointer;
-    color: var(--color-info);
+    color: var(--color-ink-info);
     text-decoration: none;
     transition: color var(--duration-slower);
 

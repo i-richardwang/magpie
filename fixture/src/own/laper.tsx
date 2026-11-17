@@ -1,7 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router'
 
 import { Page } from '../components/ui/laper/page'
-import { PaginationLinks } from '../components/ui/laper/pagination'
+import { PaginationLinks } from '../components/ui/laper/pagination-links'
 import { Section } from '../components/ui/laper/section'
 
 // What only laper has, and links: its pages' links are checked against the app's routes too.

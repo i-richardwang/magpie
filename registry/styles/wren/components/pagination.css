@@ -1,12 +1,36 @@
-/* Pagination (ui/wren/pagination.tsx): a row of small page buttons, then the choice of a page's size. */
+/*
+ * Pagination (ui/wren/pagination.tsx): the rows in view out of how many, a row of page buttons
+ * 4px apart, then the choice of a page's size. The page in view is filled; a run of pages left
+ * out is a button that jumps five pages, its dots turning into chevrons under the pointer.
+ */
 
 .wren-pagination {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   align-items: center;
   justify-content: flex-end;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
 }
 
+/* Which rows are in view: small print, a little apart from the buttons after it. */
+.wren-pagination-total {
+  flex: none;
+  margin-inline-end: 8px;
+  white-space: nowrap;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-hint);
+}
+
+.wren-pagination-steps {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* A step: the secondary ink at rest, the ink on a faint fill under the pointer. */
 .wren-pagination-item {
   cursor: pointer;
   display: inline-flex;
@@ -14,49 +38,84 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-inline-size: 24px;
-  block-size: 24px;
-  padding-inline: 4px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  min-inline-size: 28px;
+  block-size: 28px;
+  padding: 1px 6px;
+  border: none;
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: var(--text-control);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
+  line-height: calc(22 / 14);
+  color: var(--color-ink-2);
   background: transparent;
-  transition:
-    background var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  transition: background-color 150ms ease;
 
   @apply focus-ring;
 
-  &:hover:not([data-disabled], .wren-pagination-current) {
-    background: var(--color-fill-secondary);
+  &:hover:not([data-disabled], .wren-pagination-current, .wren-pagination-jump) {
+    color: var(--color-ink);
+    background: var(--color-fill-tertiary);
   }
 
   /* With nowhere to go it stays in focus, faint, and takes no press. */
   &[data-disabled] {
     cursor: not-allowed;
-    color: var(--color-ink-3);
+    color: var(--color-ink-4);
   }
 }
 
-/* The page in view, outlined in the brand's colour. */
+/* The page in view, filled and set in the ink, a little bolder. */
 .wren-pagination-current {
   cursor: default;
-  border-color: var(--color-brand);
   font-weight: 600;
-  color: var(--color-brand);
+  color: var(--color-ink);
+  background: var(--color-fill-secondary);
 }
 
-/* Where a run of pages is left out. */
-.wren-pagination-gap {
-  min-inline-size: 24px;
-  color: var(--color-ink-3);
-  text-align: center;
+.wren-pagination-dots {
+  font-size: 8px;
+  line-height: 1;
   letter-spacing: 2px;
 }
 
-.wren-pagination-size {
+/*
+ * Where a run of pages is left out: three small dots in the faintest ink, and in their place,
+ * under the pointer or the keyboard's focus, chevrons in the ink towards where it jumps.
+ */
+.wren-pagination-jump {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  font-size: var(--text-body);
+  line-height: 1;
+  color: var(--color-ink-4);
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > svg {
+    visibility: hidden;
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--color-ink);
+
+    > .wren-pagination-dots {
+      visibility: hidden;
+    }
+
+    > svg {
+      visibility: visible;
+    }
+  }
+}
+
+/* The choice of a page's size, as wide as what it says: a select is as wide as its row elsewhere. */
+.wren-pagination .wren-pagination-size {
+  flex: none;
+  width: auto;
   margin-inline-start: 8px;
 }

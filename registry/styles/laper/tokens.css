@@ -37,6 +37,7 @@
   /* Laper's primary, light and dark (its data green, --tech-green, is in recipes/data.css). */
   --ref-green-900: #1a4a35;
   --ref-green-500: #22c55e;
+  --ref-blue-500: #3b82f6;
   --ref-amber-600: #d97706;
   --ref-amber-500: #f59e0b;
   --ref-red-600: #dc2626;
@@ -87,12 +88,12 @@
   /*
    * Status, in fills only: a dot, a bar, each 3:1 or more against the page, since a dot may
    * stand alone (the amber a step deeper on a light page for that: deviation D36). Healthy is
-   * Laper's tech-green; Laper has no hue for news, so info is the secondary ink. A standing is
+   * Laper's tech-green, and news its info blue, which it keeps for a chat's notices and badges. A standing is
    * said in words, grey, as Laper says an invoice's status; red text is kept for what is
    * destructive or wrong (ink-danger, which Laper means by text-error but never defines:
    * deviation D5).
    */
-  --color-info: var(--color-ink-2);
+  --color-info: var(--ref-blue-500);
   --color-success: #0fa958;
   --color-warning: light-dark(var(--ref-amber-600), var(--ref-amber-500));
   --color-danger: light-dark(var(--ref-red-600), var(--ref-red-500));

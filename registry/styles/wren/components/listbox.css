@@ -23,7 +23,7 @@
  */
 .wren-listbox {
   --wren-listbox-enter: var(--duration-base);
-  --wren-listbox-exit: 120ms;
+  --wren-listbox-exit: 140ms;
   --wren-listbox-scale: 0.92;
 
   transform-origin: var(--transform-origin);
@@ -64,19 +64,32 @@
   }
 }
 
-/* Wider than its field where its labels need it. */
-.wren-listbox-content {
+/*
+ * A select's list: at least as wide as its trigger, and wider where its longest label needs
+ * it, up to the room the window leaves, past which its labels are cut short.
+ */
+.wren-listbox-grow {
   width: auto;
   min-width: var(--anchor-width);
 }
 
-/* What the card says in place of options: that it is searching, or that it found none. */
+/* Suggestions under a field typed into keep pace with the typing: they come a little sooner, and the field places them closer (4px). */
+.wren-listbox-suggestions {
+  --wren-listbox-enter: 140ms;
+}
+
+/*
+ * What the card says in place of options, that it is searching or that it found none, set as
+ * an option is, in italics, so it is not taken for one. It is read, so it is in ink-hint,
+ * which holds 4.5:1 on the raised surface.
+ */
 .wren-listbox-empty:not(:empty) {
   padding-block: 6px;
   padding-inline: 12px;
   font-size: var(--text-body);
+  font-style: italic;
   line-height: 20px;
-  color: var(--color-ink-2);
+  color: var(--color-ink-hint);
 }
 
 /* The options fade while the next are on their way. */

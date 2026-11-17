@@ -6,8 +6,8 @@ import { useLabels } from '../contract/labels'
 import type { SpinnerProps, SpinnerSize } from '../contract/spinner'
 
 // Work under way, drawn by styles/wren/components/spinner.css: Lucide's loader, an open
-// circle turning in the colour of the text around it. It turns by `animate-spin`, the one
-// animation base.css keeps running for a reader who prefers less motion.
+// circle turning in the secondary ink. It turns by `animate-spin`, the one animation base.css
+// keeps running for a reader who prefers less motion, at the pace its sheet sets.
 
 const SIZES: Record<SpinnerSize, string> = {
   sm: 'wren-spinner-sm',

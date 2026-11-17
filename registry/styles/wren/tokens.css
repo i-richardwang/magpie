@@ -6,7 +6,8 @@
  *
  * The roles every style has are named as the contract names them (docs/contract.md): an
  * app's page that keeps to those is drawn by any style. The others are wren's own, here for
- * its components. Each colour is one light-dark() of its two values, so the scheme follows
+ * its components. Each colour that differs between the schemes is one light-dark() of its two
+ * values, or mixed from ones that are, so the scheme follows
  * `color-scheme` on the root: the system by default, or the one the app lets its user choose
  * (data-theme on <html>).
  *
@@ -34,7 +35,7 @@
   /*
    * The type scale, under the contract's names. micro and caption: small print, an axis's
    * ticks, a tag (12px; wren has no smaller step). body: running text (14px). title: a page's
-   * title (24px). heading: a section's, and headline: a drawer's (16px). figure: the numbers
+   * title (24px). heading: a section's, and headline: a sheet's (16px). figure: the numbers
    * a reader comes for (24px). hero: the one number a page leads with (30px). And one of
    * wren's own, control: what a control, a dense table and a page's facts are set in (13px).
    */
@@ -86,18 +87,39 @@
    */
   --color-raised: light-dark(#ffffff, #1a1a1a);
   --color-raised-line: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.18));
-  /* An edge, a control's, the fainter one of everything else, and a control's under the pointer. */
+  /*
+   * An edge: a control's, the fainter one of everything else (a box to tick at rest, a card),
+   * and a button's edge under the pointer, the control's edge with a little of the ink in it.
+   */
   --color-line: light-dark(#e3e3e3, #202020);
   --color-line-soft: light-dark(#eeeeee, #1a1a1a);
-  --color-line-hover: light-dark(#aaaaaa, #666666);
+  --color-line-hover: color-mix(in srgb, var(--color-ink) 8%, var(--color-line));
   /*
-   * Text, by emphasis. ink-2 is everything secondary, readable at 4.5:1 or more on the canvas
-   * and the page. ink-3 is fainter and carries nothing that must be read: a mark inside a
-   * field, one between two names.
+   * A hairline laid over whatever ground it crosses, so it reads alike on the page and on what
+   * is raised: between a toolbar's groups, under a sheet's header, a scrollbar's track.
    */
-  --color-ink: light-dark(#080808, #ffffff);
-  --color-ink-2: light-dark(#666666, #aaaaaa);
-  --color-ink-3: light-dark(#999999, #6f6f6f);
+  --color-divider: light-dark(rgb(12 12 12 / 0.07), rgb(230 230 230 / 0.06));
+  /*
+   * Text, by emphasis. ink is what is read, 15:1 or more on every ground. ink-2 is everything
+   * secondary and a glyph under the pointer, readable at 4.5:1 or more on the canvas and the
+   * page (5.4:1 at the least). ink-3 is fainter and carries nothing that must be read: an icon
+   * at rest, a mark inside a field, one between two names.
+   */
+  --color-ink: light-dark(#1f1f1f, #e6e6e6);
+  --color-ink-2: light-dark(#666666, #b4b4b4);
+  --color-ink-3: light-dark(#8a8a8a, #8f8f8f);
+  /*
+   * The faintest, for what is drawn only and never read: a scrollbar's thumb, an empty state's
+   * picture, a neutral dot; and what is disabled, which is not read to be acted on.
+   */
+  --color-ink-4: light-dark(#b0b0b0, #6b6b6b);
+  /*
+   * What is read but asks the least of the eye: a field's hint and placeholder, a line under a
+   * title, a list's word that it found nothing. ink-3's step would do, but it is read, so on a
+   * light page it is deepened to 4.5:1 on the canvas (4.8:1 on the page); on a dark one ink-3
+   * already holds it, 4.7:1 on a field's ground under the pointer and 5.4:1 on what is raised.
+   */
+  --color-ink-hint: light-dark(#727272, #8f8f8f);
   /*
    * The brand: the one action to take, what is on. wren's is neutral, near black on a light
    * page and near white on a dark one, hue being kept for status; brand-ink, laid on it, is
@@ -108,37 +130,58 @@
   --color-brand-active: light-dark(#111111, #cccccc);
   --color-brand-ink: var(--color-canvas);
   /*
-   * Danger, and info, a link's colour. On a dark page both shift hue (rose, sky) to stand out
-   * on black. They are read as text and under it (a link, a button's label), so each of their
-   * steps holds 4.5:1 against the canvas, which is also the colour of that label.
+   * The four hues kept for how something stands, as a mark, a bar, an edge or the tint a
+   * band is washed in: news (a blue), what is healthy (a green), what to watch (an amber),
+   * what is destructive or wrong (a red-orange). Each is lighter on a dark page, to stand out
+   * on black. Only what is drawn takes these; words in a hue take its `ink-` step.
    */
-  --color-danger: light-dark(#c13113, #f4416c);
-  --color-ink-danger: var(--color-danger);
-  --color-danger-hover: light-dark(#d33515, #ffb0b7);
-  --color-danger-active: light-dark(#a72a11, #e43165);
-  /* A faint ground in danger's colour: round a field that is wrong, under a destructive row. */
-  --color-danger-soft: light-dark(#fff7f6, #380015);
-  --color-info: light-dark(#0062d3, #60b1ff);
-  --color-info-hover: light-dark(#006be7, #a7d3ff);
-  --color-info-active: light-dark(#0055b7, #2d8ae0);
+  --color-info: light-dark(#0076e3, #4cb3ff);
+  --color-success: light-dark(#00a03f, #80c933);
+  --color-warning: light-dark(#feb400, #ffbe45);
+  --color-danger: light-dark(#f35837, #e95350);
   /*
-   * Success and warning, the two hues kept for how something stands: a green and an amber on
-   * a light page, a yellow-green and a brighter amber on a dark one, to stand out on black.
-   * Each is a mark's or a bar's colour, 3:1 or more against the page (3.3:1, 3.2:1), and its
-   * `ink-` is the deeper step words are set in, 4.5:1 or more on the canvas and on a tint of
-   * itself. On a dark page the two steps are one, 9:1 or more.
+   * Warning as a mark that stands alone, with nothing beside it in its hue to be seen by: a
+   * dot with no words, the glyph a notice leads with, a bar. On a light page the amber is
+   * deepened as little as reaches 3:1 on the canvas (3.2:1 on the page); on a dark one the
+   * amber already holds it.
    */
-  --color-success: light-dark(#379d4a, #c4f042);
-  --color-ink-success: light-dark(#2b7a3a, #c4f042);
-  --color-warning: light-dark(#c27c00, #ffb224);
-  --color-ink-warning: light-dark(#9a5800, #ffb224);
+  --color-warning-mark: light-dark(#bd8600, #ffbe45);
+  /*
+   * Words in a hue, held to 4.5:1 on the canvas, the page and the faint tint of their hue a
+   * tag is filled with. Info's is a link's colour, 5:1 there at the least. On a light page
+   * the others are their hue's text step deepened as little as reaches 4.5:1 on the tint over
+   * the canvas, where they are faintest. On a dark page success and warning are their marks,
+   * 7.5:1 and 9:1 at the least, and danger's mark is lifted a shade to 4.5:1 on its tint.
+   */
+  --color-ink-info: light-dark(#0060cc, #4cb3ff);
+  --color-ink-success: light-dark(#007c48, #80c933);
+  --color-ink-warning: light-dark(#946100, #ffbe45);
+  --color-ink-danger: light-dark(#bf401b, #e95855);
+  /*
+   * A link under the pointer and pressed; at rest it is ink-info. Read as it changes, so on a
+   * light page the pointer's step is deepened to 4.5:1 on the canvas.
+   */
+  --color-info-hover: light-dark(#2173cc, #9cdaff);
+  --color-info-active: light-dark(#0060cc, #0091eb);
+  /*
+   * Danger as a solid ground a label is written in the brand's ink on: a destructive button,
+   * under the pointer (a little lighter) and pressed (a little deeper). On a light page the
+   * three are deepened together, as little as keeps the lightest at 4.5:1 under that label
+   * (5.7:1, 4.5:1 and 6.9:1); on a dark page the label is black and danger holds 4.5:1 or
+   * more as it is.
+   */
+  --color-danger-solid: light-dark(#ae3d25, #e95350);
+  --color-danger-hover: light-dark(#b8543f, #ec6865);
+  --color-danger-active: light-dark(#99351f, #cd4946);
+  /* A faint ground in danger's colour: round a field that is wrong, under a destructive row. */
+  --color-danger-soft: light-dark(#fef8f7, #340b0c);
   /* Laid over a ground, from the strongest: a scrollbar's thumb, a track and what is under the pointer, a field's ground on a dark page, a table's band. */
   --color-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.16));
   --color-fill-secondary: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
   --color-fill-tertiary: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
   --color-fill-quaternary: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.02));
-  /* What shadows are mixed from: black on a light page, a faint white on a dark one, where black would not show. */
-  --color-shadow: light-dark(#000000, rgb(255 255 255 / 0.2));
+  /* What shadows are mixed from, black in both schemes. */
+  --color-shadow: #000000;
   /*
    * How far what floats stands off the page, by its size: `sm` for a tooltip, `md` for a menu,
    * a list of options and a toast, `lg` for a dialog. A little deeper on a dark page.

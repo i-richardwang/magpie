@@ -1,26 +1,39 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
-import { CircleCheck, CircleX, X } from 'lucide-react'
+import { Bell, CircleCheckBig, CircleX, Info, X } from 'lucide-react'
 import { useMemo } from 'react'
 
 import { useLabels } from '../contract/labels'
-import type { Toast, ToastMessage } from '../contract/toast'
-import { TOAST, URGENCY } from '../contract/toast'
+import type { ToastMessage as ContractMessage, Toast } from '../contract/toast'
+import { TOAST, TOAST_LIMIT, TOAST_MS, URGENCY } from '../contract/toast'
+import type { Tone } from '../contract/tone'
 
 // Toasts, drawn by styles/wren/components/toast.css: cards stacked at the bottom end of the
 // window, the newest in front and the older ones peeking out behind it, spread out while the
 // pointer or the keyboard's focus is on the stack. Each has a mark by how it went, its title
 // beside its close button, and what it says under them.
 
-/** How long a toast stays, unless the pointer or the keyboard's focus holds the stack. */
-const TIMEOUT = 5000
+/** wren's own: a message in any of the contract's tones, which `toast()` takes. */
+export interface ToastMessage extends Omit<ContractMessage, 'tone'> {
+  /** How it went: the contract's two, or `info`, `warning` and `neutral` beside them. */
+  tone?: Tone
+}
 
-/** How many show at once; older ones wait, hidden, for one in front to go. */
-const LIMIT = 5
+/** The mark each tone leads with, in its hue (toast.css); a neutral one is the ink's. */
+const MARKS: Record<Tone, typeof Info> = {
+  success: CircleCheckBig,
+  danger: CircleX,
+  info: Info,
+  warning: Bell,
+  neutral: Info,
+}
 
-/** What Base UI's manager is given for a message: the tone as the toast's type, and the urgency it is told with. */
+/**
+ * What Base UI's manager is given for a message: the tone as the toast's type, and the urgency
+ * it is told with, the contract's for its two tones and polite for the others.
+ */
 const toToast = ({ tone = 'success', title, description }: ToastMessage) => ({
   type: tone,
-  priority: URGENCY[tone],
+  priority: tone === 'success' || tone === 'danger' ? URGENCY[tone] : 'low',
   title,
   description,
 })
@@ -37,13 +50,13 @@ const manager = BaseToast.createToastManager()
  * mounted, and is lost where none is; a component asks through `useToast()`, which is sure of
  * one.
  */
-export const toast: Toast = (message) => void manager.add(toToast(message))
+export const toast = (message: ToastMessage) => void manager.add(toToast(message))
 
 /** Where toasts are shown, around everything that raises one. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const labels = useLabels()
   return (
-    <BaseToast.Provider timeout={TIMEOUT} limit={LIMIT} toastManager={manager}>
+    <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT} toastManager={manager}>
       <Raise>{children}</Raise>
       <BaseToast.Portal>
         <BaseToast.Viewport aria-label={labels.notifications} className="wren-toast-viewport">
@@ -68,7 +81,7 @@ function ToastStack() {
 
 function ToastCard({ item }: { item: BaseToast.Root.ToastObject }) {
   const labels = useLabels()
-  const Mark = item.type === 'danger' ? CircleX : CircleCheck
+  const Mark = MARKS[(item.type ?? 'success') as Tone]
   return (
     <BaseToast.Root toast={item} className="wren-toast">
       <BaseToast.Content className="wren-toast-content">

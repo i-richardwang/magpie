@@ -9,18 +9,18 @@ import type { TreeOption } from './tree'
 
 afterEach(cleanup)
 
-/** Made-up things a search answers with: those whose name holds the term. */
+/** Made-up things a search answers with: those whose name holds the term, every one for none. */
 const TREES = ['Maple', 'Magnolia', 'Oak']
 
 /**
  * An owner as the app's are: the choice saves as it changes, and the choice and what was found
  * are built afresh on every render.
  */
-function Owner({ pill = false, clearable = false }: { pill?: boolean; clearable?: boolean }) {
+function Owner({ pill = false }: { pill?: boolean }) {
   const [chosen, setChosen] = useState<string | null>('Oak')
   const [saves, setSaves] = useState(0)
   const [term, setTerm] = useState('')
-  const found = term ? TREES.filter((tree) => tree.toLowerCase().includes(term.toLowerCase())) : []
+  const found = TREES.filter((tree) => tree.toLowerCase().includes(term.toLowerCase()))
   const search = {
     'aria-label': 'Tree',
     value: chosen === null ? null : { value: chosen, label: chosen },
@@ -31,22 +31,19 @@ function Owner({ pill = false, clearable = false }: { pill?: boolean; clearable?
       setSaves((count) => count + 1)
     },
     placeholder: 'Any tree',
+    searchPlaceholder: 'Name',
     empty: 'Nothing found',
+    clearable: true,
   }
   return (
     <>
-      {pill ? (
-        <Combobox {...search} variant="pill" hint="Name" clearable />
-      ) : (
-        <Combobox {...search} clearable={clearable} />
-      )}
+      {pill ? <Combobox {...search} variant="pill" /> : <Combobox {...search} />}
       <output data-testid="saved">{`${chosen ?? 'none'} (${saves})`}</output>
       <output data-testid="term">{term}</output>
     </>
   )
 }
 
-const field = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'Tree' })
 /** The choice, and how many times one was saved. */
 const saved = () => screen.getByTestId('saved').textContent
 const term = () => screen.getByTestId('term').textContent
@@ -55,69 +52,45 @@ const listed = async (first: string) => {
   await screen.findByRole('option', { name: new RegExp(first) })
   return screen.getAllByRole('option').map((option) => option.textContent)
 }
+/** The search the open card puts the focus in. */
+const searchBox = () => screen.findByRole<HTMLInputElement>('combobox', { name: 'Search Tree' })
 
-describe('a combobox drawn as a field', () => {
-  test('keeps each key typed into a field that holds a choice', async () => {
+describe('a combobox', () => {
+  test('opens on the keys under its search, what was found under them, no row marked as chosen', async () => {
     const user = userEvent.setup()
     render(<Owner />)
-    expect(field().value).toBe('Oak')
-
-    await user.click(field())
-    await user.keyboard('{End}{Backspace}{Backspace}x')
-    expect(field().value).toBe('Ox')
-    expect(term()).toBe('Ox')
-    expect(saved()).toBe('Oak (0)')
+    await user.click(screen.getByRole('combobox', { name: 'Tree' }))
+    expect((await searchBox()).placeholder).toBe('Name')
+    expect(screen.getByText('Select')).toBeTruthy()
+    expect(await listed('Maple')).toEqual(['Maple', 'Magnolia', 'Oak'])
+    expect(document.querySelector('mark')).toBeNull()
   })
 
-  test('starts a new search when the field is emptied, the choice kept and shown again on leaving', async () => {
+  test('empties the choice with the button by its trigger', async () => {
     const user = userEvent.setup()
     render(<Owner />)
-    await user.clear(field())
-    expect(field().value).toBe('')
-    expect(saved()).toBe('Oak (0)')
-
-    await user.keyboard('ma')
-    expect(await listed('Maple')).toEqual(['Oak', 'Maple', 'Magnolia'])
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(field().value).toBe('Oak'))
-    expect(saved()).toBe('Oak (0)')
-  })
-
-  test('chooses what is picked', async () => {
-    const user = userEvent.setup()
-    render(<Owner />)
-    await user.clear(field())
-    await user.keyboard('mag')
-    await user.click(await screen.findByRole('option', { name: 'Magnolia' }))
-    expect(saved()).toBe('Magnolia (1)')
-    expect(field().value).toBe('Magnolia')
-  })
-
-  test('empties the choice with Clear', async () => {
-    const user = userEvent.setup()
-    render(<Owner clearable />)
     await user.click(screen.getByRole('button', { name: 'Clear' }))
     expect(saved()).toBe('none (1)')
-    expect(field().value).toBe('')
+    expect(screen.getByRole('combobox', { name: 'Tree' }).textContent).toBe('Any tree')
   })
 })
 
 describe('a combobox drawn as a pill', () => {
-  test('searches through its owner, what matched marked, and keeps the choice listed', async () => {
+  test('names the choice, and searches through its owner', async () => {
     const user = userEvent.setup()
     render(<Owner pill />)
-    await user.click(screen.getByRole('combobox', { name: 'Tree: Oak' }))
-    await user.type(await screen.findByRole('combobox', { name: 'Search Tree' }), 'ma')
+    await user.click(screen.getByRole('combobox', { name: 'Tree' }))
+    await user.type(await searchBox(), 'ma')
     expect(term()).toBe('ma')
-    expect(await listed('Maple')).toEqual(['Oak', 'Maple', 'Magnolia'])
-    expect([...document.querySelectorAll('mark')].map((each) => each.textContent)).toEqual(['Ma', 'Ma'])
+    expect(await listed('Maple')).toEqual(['Maple', 'Magnolia'])
   })
 
-  test('empties the choice and the search alike with the button at its end', async () => {
+  test("empties the choice and the search alike with the button at the search's end", async () => {
     const user = userEvent.setup()
     render(<Owner pill />)
-    await user.click(screen.getByRole('combobox', { name: 'Tree: Oak' }))
-    const search = await screen.findByRole<HTMLInputElement>('combobox', { name: 'Search Tree' })
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+    await user.click(screen.getByRole('combobox', { name: 'Tree' }))
+    const search = await searchBox()
     await user.type(search, 'ma')
     await user.click(screen.getByRole('button', { name: 'Clear' }))
     expect(saved()).toBe('none (1)')

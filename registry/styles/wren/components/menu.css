@@ -15,8 +15,9 @@
 }
 
 .wren-menu {
+  /* It folds back as quickly as it unfolded, on the accelerating curve. */
   --wren-menu-enter: 140ms;
-  --wren-menu-exit: 100ms;
+  --wren-menu-exit: 140ms;
   /* How far folded it starts and ends, in its height. */
   --wren-menu-fold: 0.92;
   /* The room an icon takes, and its gap to the label, kept in every row where any has one. */
@@ -53,10 +54,11 @@
   }
 
   /*
-   * Opened from the keyboard, or sent away by Escape: it is there, or gone, with no movement.
-   * A submenu's card appears beside its row at once, and goes the same way.
+   * Opened from the keyboard it is there at once; sent away by Escape it still folds back, as
+   * from a press. A submenu's card appears beside its row at once, and goes the same way.
    */
-  &:is([data-instant], .wren-menu-submenu) {
+  &[data-instant]:not([data-ending-style]),
+  &.wren-menu-submenu {
     transition: none;
   }
 
@@ -109,19 +111,20 @@
   }
 
   &[data-disabled] {
-    --wren-menu-icon-color: var(--color-ink-3);
+    --wren-menu-icon-color: var(--color-ink-4);
 
     cursor: not-allowed;
-    color: var(--color-ink-3);
+    color: var(--color-ink-4);
     opacity: 0.5;
     background: transparent;
   }
 }
 
+/* Its icon is drawn in danger's hue; its words, which are read, in danger's ink. */
 .wren-menu-item-danger {
   --wren-menu-icon-color: var(--color-danger);
 
-  color: var(--color-danger);
+  color: var(--color-ink-danger);
 
   &[data-highlighted]:not([data-disabled]) {
     background: var(--color-danger-soft);

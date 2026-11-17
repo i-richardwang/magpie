@@ -23,13 +23,14 @@ const SELECT_TRIGGERS = {
 }
 
 /**
- * The chevron: Laper's select draws it 16px in the ink at half strength, still; the pill's and
- * the compact one's are its dropdown select's, 14px and grey, turning.
+ * The chevron: Laper's select draws it 16px in the ink at half strength, still; the pill's is
+ * its dropdown select's, 14px and grey, turning; the compact one's is its paging control's
+ * page-size select's, 14px in the ink, turning.
  */
 const SELECT_CHEVRONS = {
   field: 'flex opacity-50',
   pill: `flex text-ink-3 ${TURNING}`,
-  compact: `flex text-ink-2 ${TURNING}`,
+  compact: `flex text-ink ${TURNING}`,
 }
 
 /** The contract's Select, with what only Laper's takes. */
@@ -42,7 +43,8 @@ export type SelectProps<Value extends string | null = string> = ContractProps<Va
 
 /**
  * A choice from a short list: a trigger and, under it, a popup that is at least as wide as
- * the trigger. Space, Enter and the arrow keys open it, as Laper's do.
+ * the trigger. Space, Enter and the arrow keys open it, as Laper's do. As Laper's select, the
+ * option reached lies on the hover grey (its accent), and the popup is gone at once on closing.
  */
 export function Select<Value extends string | null = string>(props: SelectProps<Value>) {
   const {
@@ -85,14 +87,14 @@ export function Select<Value extends string | null = string>(props: SelectProps<
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner sideOffset={POPUP_OFFSET} alignItemWithTrigger={false} className={POPUP_LAYER}>
-          <BaseSelect.Popup className={`${POPUP_CARD} min-w-(--anchor-width)`}>
+          <BaseSelect.Popup className={`${POPUP_CARD} min-w-(--anchor-width) data-ending-style:duration-0`}>
             <BaseSelect.List className={OPTION_LIST}>
               {options.map((option) => (
                 <BaseSelect.Item
                   key={String(option.value)}
                   value={option.value}
                   disabled={option.disabled}
-                  className={OPTION}
+                  className={`${OPTION} data-highlighted:bg-hover`}
                 >
                   <BaseSelect.ItemText className="min-w-0 truncate">{option.label}</BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className={OPTION_CHECK}>

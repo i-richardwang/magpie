@@ -10,7 +10,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { PaginationLinks } from './pagination'
+import { PaginationLinks } from './pagination-links'
 
 // The router restores the scroll on each page it opens, which jsdom, drawing no layout, has none of.
 beforeEach(() => {

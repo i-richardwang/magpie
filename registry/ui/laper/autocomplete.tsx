@@ -3,15 +3,18 @@ import { useState } from 'react'
 
 import type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'
 import { FIELD_INPUT } from './input'
-import { OPTION_LIST, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
-import { Highlight, SearchSkeleton, SearchSpinner, SearchStatus } from './search'
+import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
+import { SearchSkeleton, SearchSpinner, SearchStatus } from './search'
 
-// A line of text with suggestions under it: Base UI's Autocomplete, drawn as Laper's field is
-// (the input's well) with the card its combobox opens, what was typed marked in each
-// suggestion as the combobox marks a search. Its value is the text; a suggestion fills it in.
+// A line of text with suggestions under it: Base UI's Autocomplete. The field is Laper's input
+// (hu); the list is the one its chat opens as an @ is typed (MentionMenu): the card its selects
+// open, rows 8px in all round lit in the accent's grey under the pointer's hand or the keys, at
+// most 208px of them, and its line for nothing found a step taller. Its value is the text; a
+// suggestion fills it in.
 
-/** A suggestion's row: a select's option, with no check to keep room for. */
-const SUGGESTION = 'popup-item flex items-center p-2'
+/** A suggestion's row, as the chat's (MentionMenu): 12px in the ink, 8px corners, the accent's grey under the hand or the keys. */
+const SUGGESTION =
+  'flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left text-ink outline-none select-none transition-colors duration-(--duration-fast) ease-standard data-highlighted:bg-hover'
 
 /**
  * Typed into, it reports the text through `onValueChange`, its owner answering with `options`,
@@ -20,9 +23,6 @@ const SUGGESTION = 'popup-item flex items-center p-2'
  */
 export function Autocomplete(props: AutocompleteProps) {
   const { options, value, defaultValue, onValueChange, searching = false, empty, disabled = false } = props
-  // What was typed, which each suggestion marks; Base UI holds it where the owner does not.
-  const [typed, setTyped] = useState(defaultValue ?? '')
-  const term = value ?? typed
   // Base UI opens the list on an empty one too; it is kept shut while it would show nothing.
   const [wanted, setWanted] = useState(false)
   const showing = options.length > 0 || searching || empty !== undefined
@@ -31,10 +31,7 @@ export function Autocomplete(props: AutocompleteProps) {
       items={options}
       value={value}
       defaultValue={defaultValue}
-      onValueChange={(text) => {
-        setTyped(text)
-        onValueChange?.(text)
-      }}
+      onValueChange={(text) => onValueChange?.(text)}
       itemToStringValue={(option: AutocompleteOption) => option.value}
       filter={null}
       open={wanted && showing}
@@ -62,17 +59,15 @@ export function Autocomplete(props: AutocompleteProps) {
               <SearchStatus searching={searching} found={options.length} />
             </BaseAutocomplete.Status>
             <BaseAutocomplete.Empty>
-              {searching ? <SearchSkeleton /> : empty && <p className="p-2 text-ink-2">{empty}</p>}
+              {searching ? <SearchSkeleton /> : empty && <p className="px-2 py-3 text-ink-2">{empty}</p>}
             </BaseAutocomplete.Empty>
             <BaseAutocomplete.List
               aria-busy={searching}
-              className={`${OPTION_LIST} transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60`}
+              className="max-h-[min(var(--available-height),13rem)] scroll-py-1.5 overflow-y-auto [scrollbar-width:none] transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
             >
               {(option: AutocompleteOption) => (
                 <BaseAutocomplete.Item key={option.value} value={option} className={SUGGESTION}>
-                  <span className="truncate">
-                    <Highlight text={option.label ?? option.value} term={term} />
-                  </span>
+                  <span className="min-w-0 flex-1 truncate">{option.label ?? option.value}</span>
                 </BaseAutocomplete.Item>
               )}
             </BaseAutocomplete.List>

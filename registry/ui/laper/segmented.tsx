@@ -5,10 +5,10 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { SegmentedProps } from '../contract/segmented'
 
 /**
- * A choice of a few, side by side on a track, as Laper's are: each as wide as its label (or,
- * `block`, an equal share of the track), an icon of 14px before it where it has one (Laper's
- * Arrangement / Beats), the chosen one lit and the others faded, a thumb sliding under it on
- * Laper's spring.
+ * A choice of a few, side by side on a track, as Laper's are (the segmented recipe): each as
+ * wide as its label (or, `block`, an equal share of the track), an icon of 14px before it where
+ * it has one (Laper's script formats), the chosen one lit and the others faded, a disabled one
+ * fainter still, a thumb sliding under it on Laper's spring.
  */
 export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
   const { 'aria-label': label, value, options, onValueChange, block = false, className = '' } = props
@@ -20,21 +20,15 @@ export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
       aria-label={label}
       value={value}
       onValueChange={onValueChange}
-      className={`relative h-8 items-center rounded-full border border-line bg-canvas px-0.5 ${block ? 'flex w-full' : 'inline-flex'} ${className}`}
+      className={`segmented ${block ? 'flex w-full' : 'inline-flex w-fit'} ${className}`}
     >
-      {thumb && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-px rounded-full bg-page shadow-thumb transition-[left,width] duration-(--duration-spring) ease-spring"
-          style={thumb}
-        />
-      )}
+      {thumb && <span aria-hidden="true" className="segment-thumb inset-y-px" style={thumb} />}
       {options.map((option) => (
         <Radio.Root<Value>
           key={option.value}
           value={option.value}
           disabled={option.disabled}
-          className={`relative flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 ${block ? 'min-w-0 flex-1' : ''} text-caption font-medium whitespace-nowrap text-ink-2 opacity-60 transition-opacity duration-(--duration-quick) ease-standard select-none not-data-disabled:hover:opacity-100 data-checked:text-ink data-checked:opacity-100 data-disabled:cursor-not-allowed data-disabled:opacity-30`}
+          className={`segment ${block ? 'min-w-0 flex-1' : ''}`}
         >
           {option.icon && <span className="flex size-3.5 shrink-0 [&>svg]:size-full">{option.icon}</span>}
           {option.label}

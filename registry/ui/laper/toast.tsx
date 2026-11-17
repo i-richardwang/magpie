@@ -3,21 +3,18 @@ import { useMemo } from 'react'
 
 import { useLabels } from '../contract/labels'
 import type { Toast } from '../contract/toast'
-import { TOAST, URGENCY } from '../contract/toast'
+import { TOAST, TOAST_LIMIT, TOAST_MS, URGENCY } from '../contract/toast'
 import { CloseButton } from './close-button'
 import { AlertIcon, CheckIcon } from './icons'
 
 // A word on how something went, at the foot of the screen for a few seconds, as Laper's
 // toasts are; drawn by the toast utilities in recipes/overlay.css.
 
-/** How long a toast stays, unless the pointer holds the stack open. */
-const TOAST_TIMEOUT_MS = 5000
-
 /** Where toasts are shown, around everything that raises one: a stack at the foot of the screen, centred, as Laper's is. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const labels = useLabels()
   return (
-    <BaseToast.Provider timeout={TOAST_TIMEOUT_MS} limit={3}>
+    <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT}>
       <Raise>{children}</Raise>
       <BaseToast.Portal>
         <BaseToast.Viewport
@@ -61,7 +58,7 @@ function ToastStack() {
       toast={toast}
       swipeDirection="down"
       className="toast w-max max-w-full min-w-75 px-4 py-3"
-      style={{ '--toast-timeout': `${toast.timeout ?? TOAST_TIMEOUT_MS}ms` } as React.CSSProperties}
+      style={{ '--toast-timeout': `${toast.timeout ?? TOAST_MS}ms` } as React.CSSProperties}
     >
       <BaseToast.Content className="flex items-center gap-3 transition-opacity duration-(--duration-quick) data-behind:not-data-expanded:pointer-events-none data-behind:not-data-expanded:opacity-0">
         <span aria-hidden="true" className="toast-badge flex size-10 shrink-0 items-center justify-center">

@@ -28,6 +28,8 @@ export interface Labels {
   named: (what: string, choice: string) => string
   /** The field a search is typed into, given what it searches. */
   searchFor: (what: string) => string
+  /** Beside the key that takes the option a search has highlighted, where a list shows its keys. */
+  choose: string
   /** What a search tells assistive technology: that it is searching, and how many it found, of which how many are listed. */
   searching: string
   found: (found: number, listed: number) => string
@@ -50,6 +52,9 @@ export interface Labels {
   pageNumber: string
   /** What the button to one page is called, given its number. */
   page: (page: number) => string
+  /** What a step over several pages at once is called, back or on, given how many it skips. */
+  previousPages: (pages: number) => string
+  nextPages: (pages: number) => string
   /** Beside the choice of how many rows a page holds, and what that choice is called. */
   perPage: string
   pageSize: string
@@ -57,6 +62,8 @@ export interface Labels {
   pageSizeOption: (size: number) => string
   /** Which rows are shown out of how many. */
   rowsShown: (from: number, to: number, total: number) => string
+  /** The word set before that count where a style leads with one ("Showing"); empty where the count says it alone, as Chinese's does. */
+  showing: string
   /** What a card says in place of what it could not read, and the button that reads it again. */
   readFailed: string
   retry: string
@@ -86,6 +93,7 @@ export const ENGLISH: Labels = {
   confirm: (action) => `${action}?`,
   named: (what, choice) => `${what}: ${choice}`,
   searchFor: (what) => `Search ${what}`,
+  choose: 'Select',
   searching: 'Searching',
   found: (found, listed) =>
     listed < found
@@ -104,10 +112,13 @@ export const ENGLISH: Labels = {
   lastPage: 'Last page',
   pageNumber: 'Page',
   page: (page) => `Page ${count(page)}`,
-  perPage: 'Per page',
+  previousPages: (pages) => `Previous ${count(pages)} pages`,
+  nextPages: (pages) => `Next ${count(pages)} pages`,
+  perPage: 'Per page:',
   pageSize: 'Rows per page',
   pageSizeOption: (size) => `${count(size)} / page`,
   rowsShown: (from, to, total) => `${count(from)}-${count(to)} of ${count(total)}`,
+  showing: 'Showing',
   readFailed: "Couldn't load",
   retry: 'Try again',
   inProgress: 'in progress',

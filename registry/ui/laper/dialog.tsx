@@ -13,14 +13,25 @@ const DIALOG_WIDTH = { sm: 'max-w-105', md: 'max-w-125', lg: 'max-w-175' }
 
 /**
  * The scrim behind a dialog, and the dialog's card: what Dialog and ConfirmDialog share.
- * Absolute against <body>, which on iOS Safari reaches under the browser's own bars where
- * fixed does not. Both come in from their first frame (starting:), since owners mount a
- * dialog already open, where Base UI marks no starting state. The card fits a phone (D7).
+ * The scrim is fixed to the window, so it covers what is in view however far the page is
+ * scrolled. A dialog's both come in through the modal layer's own fade as well as their
+ * own (veil-dialog), from their first frame, since owners mount a dialog already open, where
+ * Base UI marks no starting state; they leave by their own fade alone. The card fits a phone
+ * (D7).
  */
 const DIALOG_SCRIM =
-  'absolute inset-0 z-(--layer-modal) bg-scrim transition-opacity duration-(--duration-fast) ease-standard starting:opacity-0 data-ending-style:opacity-0'
-const dialogCard = (width: keyof typeof DIALOG_WIDTH) =>
-  `fixed top-1/2 left-1/2 z-(--layer-modal) flex max-h-[90dvh] w-[calc(100%-2rem)] ${DIALOG_WIDTH[width]} -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line-soft bg-page text-body text-ink shadow-sm outline-none transition-[opacity,scale] duration-(--duration-fast) ease-standard starting:scale-90 starting:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0`
+  'veil-dialog fixed inset-0 z-(--layer-modal) bg-scrim transition-opacity duration-(--duration-fast) ease-standard data-ending-style:opacity-0'
+const dialogCard = (width: keyof typeof DIALOG_WIDTH, enter = 'veil-dialog') =>
+  `${enter} fixed top-1/2 left-1/2 z-(--layer-modal) flex max-h-[90dvh] w-[calc(100%-2rem)] ${DIALOG_WIDTH[width]} -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line-soft bg-page text-body text-ink shadow-sm outline-none transition-[opacity,scale] duration-(--duration-fast) ease-standard starting:scale-90 data-ending-style:scale-90 data-ending-style:opacity-0`
+
+/**
+ * A confirmation's scrim, the alert's own: black at 40%, darker than a dialog's veil, so what
+ * is behind is set aside while the question is answered. The alert is no modal layer, so it
+ * and its card come in by their own fade alone (starting:).
+ */
+const CONFIRM_SCRIM =
+  'fixed inset-0 z-(--layer-modal) bg-alert-scrim transition-opacity duration-(--duration-fast) ease-standard starting:opacity-0 data-ending-style:opacity-0'
+const CONFIRM_ENTER = 'starting:opacity-0'
 
 /** Keeps focus in the dialog when the scrim is pressed, rather than letting it fall to the page. */
 const keepFocus = (event: React.MouseEvent) => event.preventDefault()
@@ -35,8 +46,8 @@ const DialogDrafts = createContext<((has: boolean) => void) | null>(null)
 /**
  * A modal over the page, built as Laper's are: the title fixed at the top with a round close
  * button in the corner, a body that scrolls under it (DialogBody), and, for a form, a foot
- * that stays in view with the one action that saves it (DialogFormFooter, in DialogFooter's
- * look); a form wraps the two in DialogForm.
+ * that stays in view with the one action that saves it (DialogFormFooter, under the same
+ * hairline); a form wraps the two in DialogForm.
  *
  * docs/laper.md, Dialogs: a dialog has a footer only when its fields are drafts. One
  * whose controls take effect as they change, or that only shows things, has none. A press
@@ -114,11 +125,17 @@ export function DialogBody({ children }: DialogBodyProps) {
 }
 
 /**
- * A dialog's foot, as a form's is in Laper's settings: under a hairline, kept in view under
- * the body, its buttons from the start a little apart.
+ * A dialog's foot, its card's own (as the edit-mode sheet's, the same card): under a hairline,
+ * kept in view under the body, 16px over its buttons and 24px under them and to each side,
+ * the buttons at its end a little apart. A form's foot, the one Save at its start, is
+ * DialogFormFooter.
  */
 export function DialogFooter({ children }: DialogFooterProps) {
-  return <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line px-6 py-4">{children}</div>
+  return (
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-line px-6 pt-4 pb-6">
+      {children}
+    </div>
+  )
 }
 
 /**
@@ -146,10 +163,9 @@ export function DialogForm(props: {
  * Asks once more before something goes ahead, as Laper's alert (Ba.delete) does before what
  * cannot be undone: 420px, the title and what it will do, then, with no rule above them,
  * Cancel and the action on the right, red (`variant="danger"`) for what cannot be undone.
- * Cancel is focused, so Enter does not destroy anything. It has no close button, and neither
- * a press on the scrim nor Escape answers it. While busy the action spins and Cancel takes no
- * press. Over another dialog it lays the same scrim again rather than a darker one, so a
- * scrim always means the same.
+ * Cancel is focused, so Enter does not destroy anything. It has no close button; a press on
+ * the scrim never answers it, and Escape answers it as Cancel. While busy the action spins and
+ * nothing answers it. Over another dialog it lays its own scrim over the dialog's.
  */
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const labels = useLabels()
@@ -168,18 +184,16 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   return (
     <AlertDialog.Root
       open={open}
-      onOpenChange={(next, details) => {
-        // Escape leaves a confirm open, as Laper's does: only Cancel or the action answers it.
-        if (details.reason === 'escape-key') details.cancel()
-        else if (!busy) onOpenChange(next)
+      onOpenChange={(next) => {
+        if (!busy) onOpenChange(next)
       }}
       onOpenChangeComplete={(next) => {
         if (!next) onClosed?.()
       }}
     >
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop forceRender className={DIALOG_SCRIM} onMouseDown={keepFocus} />
-        <AlertDialog.Popup initialFocus={cancel} className={dialogCard('sm')}>
+        <AlertDialog.Backdrop forceRender className={CONFIRM_SCRIM} onMouseDown={keepFocus} />
+        <AlertDialog.Popup initialFocus={cancel} className={dialogCard('sm', CONFIRM_ENTER)}>
           <div className="px-6 pt-6">
             <AlertDialog.Title className={DIALOG_TITLE}>{title}</AlertDialog.Title>
             {description && (

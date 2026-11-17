@@ -1,11 +1,12 @@
 import { Collapsible } from '@base-ui/react/collapsible'
 import { Form as BaseForm } from '@base-ui/react/form'
 import { clsx } from 'clsx'
-import { ChevronRight } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 
-// A form and its sections, drawn by styles/wren/components/form.css: fields stacked 16px
-// apart, and a group of them under a ruled heading, folded away when seldom needed.
+// A form and its sections, drawn by styles/wren/components/form.css: fields stacked 32px
+// apart, and groups of them under ruled headings, 48px apart, one folded away when seldom
+// needed.
 
 /** Base UI's form, less what would redraw it. */
 export interface FormProps extends Omit<BaseForm.Props, 'className' | 'style' | 'render'> {
@@ -26,9 +27,11 @@ export function Form(props: FormProps) {
 export interface FormGroupProps {
   /** What the fields in it are about, as its heading. */
   title: React.ReactNode
-  /** A line under the heading; a folded group folds it away with its fields. */
+  /** An icon before the heading, drawn at the heading's size. */
+  icon?: React.ReactNode
+  /** A line under the heading, which describes the fields as a group. */
   description?: React.ReactNode
-  /** A small command at the end of the heading, such as restoring a preset's values; a folded group shows it only while open. */
+  /** A small command at the end of the heading, such as restoring a preset's values. */
   extra?: React.ReactNode
   /** Folds the group closed under its heading, for settings seldom needed. */
   collapsible?: boolean
@@ -36,44 +39,50 @@ export interface FormGroupProps {
 }
 
 /**
- * A section of a form: related fields under a heading, which names and describes them as a
- * group, stacked as they are in the form. A collapsible group starts closed, and its whole
- * heading opens it but for the command.
+ * A section of a form: related fields under a ruled heading, which names and describes them
+ * as a group, stacked as they are in the form. A collapsible group starts closed, and its
+ * heading opens it, but for the command at its end.
  */
 export function FormGroup(props: FormGroupProps) {
-  const { title, description, extra, collapsible = false, children } = props
+  const { title, icon, description, extra, collapsible = false, children } = props
   const titleId = useId()
   const descriptionId = useId()
   const [open, setOpen] = useState(false)
-  const shown = !collapsible || open
 
   const naming = {
     'aria-labelledby': titleId,
-    'aria-describedby': description != null && shown ? descriptionId : undefined,
+    'aria-describedby': description != null ? descriptionId : undefined,
   }
-  const name = <span id={titleId}>{title}</span>
-  const command = extra != null && shown && <span className="wren-form-group-extra">{extra}</span>
-  const content = (
-    <>
-      {description != null && (
-        <p id={descriptionId} className="wren-form-group-description">
-          {description}
-        </p>
+  const heading = (
+    <span className="wren-form-group-title">
+      {icon && (
+        <span aria-hidden="true" className="wren-form-group-icon">
+          {icon}
+        </span>
       )}
-      <div className="wren-form-group-body">{children}</div>
-    </>
+      <span className="wren-form-group-text">
+        <span id={titleId}>{title}</span>
+        {description != null && (
+          <span id={descriptionId} className="wren-form-group-description">
+            {description}
+          </span>
+        )}
+      </span>
+    </span>
   )
+  const command = extra != null && <span className="wren-form-group-extra">{extra}</span>
+  const body = <div className="wren-form-group-body">{children}</div>
 
   if (!collapsible) {
     return (
       <fieldset {...naming} className="wren-form-group">
-        <legend className="wren-form-group-title">
-          <span className="wren-form-group-heading">
-            {name}
+        <legend className="wren-form-group-header">
+          <span className="wren-form-group-row">
+            {heading}
             {command}
           </span>
         </legend>
-        {content}
+        {body}
       </fieldset>
     )
   }
@@ -86,17 +95,17 @@ export function FormGroup(props: FormGroupProps) {
       render={<fieldset />}
       className="wren-form-group wren-form-group-collapsible"
     >
-      <legend className="wren-form-group-title">
-        <span className="wren-form-group-heading">
-          <Collapsible.Trigger className="wren-form-group-trigger">
-            {name}
-            <ChevronRight aria-hidden="true" size={16} className="wren-form-group-indicator" />
+      <legend className="wren-form-group-header">
+        <span className="wren-form-group-row">
+          <Collapsible.Trigger {...naming} className="wren-form-group-trigger">
+            {heading}
+            <ChevronDown aria-hidden="true" size={14} className="wren-form-group-indicator" />
           </Collapsible.Trigger>
           {command}
         </span>
       </legend>
       <Collapsible.Panel className="wren-form-group-panel">
-        <div className="wren-form-group-panel-content">{content}</div>
+        <div className="wren-form-group-panel-content">{body}</div>
       </Collapsible.Panel>
     </Collapsible.Root>
   )

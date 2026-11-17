@@ -10,31 +10,33 @@ export function RadioGroup<Value>(props: RadioGroupProps<Value>) {
 }
 
 /**
- * One choice of several, drawn in the language of Laper's switch, which Laper's app has no
- * radio beside: a round bright well with a hairline edge, filled brand green and edged a shade
- * darker when chosen, a dot on it in the ink laid on the brand. With words beside it, a label
- * holds the two, so a press on either chooses it, and the words name it outright, even inside
- * a field whose own label names the group.
+ * One choice of several, as Laper's option rows are (its export dialog's file formats): with
+ * words, a card holding them and, at its end, the round mark, the card glowing once chosen (the
+ * option-row recipe); without, the mark alone. The mark is Laper's (option-mark): a white 6px
+ * dot on the brand when chosen. A label holds the card, so a press anywhere on it chooses, and
+ * the words name the radio outright, even inside a field whose own label names the group.
  */
 export function Radio<Value>(props: RadioProps<Value>) {
   const { children, ...rest } = props
   const textId = useId()
   const labelled = children !== undefined && children !== null && children !== false
-  const circle = (
+  const mark = (
     <BaseRadio.Root<Value>
       aria-labelledby={labelled ? textId : undefined}
       {...rest}
-      className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full bg-input ring ring-line transition-colors duration-(--duration-fast) ease-out data-checked:bg-brand data-checked:ring-brand-edge data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:not-data-checked:ring-danger"
+      className={`option-mark rounded-full${labelled ? '' : ' data-disabled:opacity-60'}`}
     >
-      <BaseRadio.Indicator className="size-1.5 rounded-full bg-brand-ink" />
+      <BaseRadio.Indicator className="size-1.5 rounded-full bg-tick" />
     </BaseRadio.Root>
   )
-  if (!labelled) return circle
+  if (!labelled) return mark
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the circle inside is the control, named by the words through aria-labelledby
-    <label className="inline-flex cursor-pointer items-center gap-2 text-caption text-ink select-none has-data-disabled:cursor-not-allowed has-data-disabled:text-ink-3">
-      {circle}
-      <span id={textId}>{children}</span>
+    // biome-ignore lint/a11y/noLabelWithoutControl: the mark inside is the control, named by the words through aria-labelledby
+    <label className="option-row">
+      <span id={textId} className="min-w-0 flex-1 truncate">
+        {children}
+      </span>
+      {mark}
     </label>
   )
 }

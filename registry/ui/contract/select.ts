@@ -4,9 +4,10 @@
 // Enter, Space or an arrow key, it opens a listbox of options, each saying whether it is
 // chosen. The arrow keys move through the options (a disabled one is reached, and said to be
 // unavailable, but cannot be chosen), typing an option's first letters moves to it, Enter or
-// a press chooses it and closes the list, and Escape closes it with nothing changed. Inside a
-// Base UI field it takes part in it: named by its label, described by its hint, marked as
-// wrong once the field finds it so.
+// a press chooses it and closes the list, and Escape closes it with nothing changed. While
+// open the list is modal, as Base UI has it: a press outside only closes it, and lands on
+// nothing under it. Inside a Base UI field it takes part in it: named by its label, described
+// by its hint, marked as wrong once the field finds it so.
 
 /** One of the choices. */
 export interface SelectOption<Value extends string | null = string> {

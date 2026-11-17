@@ -1,0 +1,127 @@
+/*
+ * What a panel slid over the page wears inside, a Sheet's and a Drawer's alike
+ * (ui/wren/sheet.tsx, ui/wren/drawer.tsx): the header with its title and close button, the
+ * body that scrolls, and the foot. How far its words stand from the panel's sides is
+ * `--wren-panel-inset`, which the panel sets, and the body's `--wren-panel-body-inset` where
+ * the panel sets it apart.
+ */
+
+/* The title and the close button, over a hairline; the button is pulled 4px into the padding. */
+.wren-panel-header {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding-block: 12px;
+  padding-inline: var(--wren-panel-inset) calc(var(--wren-panel-inset) - 4px);
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.wren-panel-heading {
+  min-width: 0;
+}
+
+.wren-panel-title {
+  margin: 0;
+  /* A step past the type scale's 16px, so a panel's title stands over a dialog's and a section's. */
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink);
+  letter-spacing: -0.005em;
+}
+
+.wren-panel-description {
+  margin: 2px 0 0;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  color: var(--color-ink-2);
+}
+
+/* The glyph is ink-3 at rest, as every icon, and ink under the pointer. */
+.wren-panel-close {
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-3);
+  background: transparent;
+  transition-timing-function: var(--ease-soft);
+  transition-duration: var(--duration-base);
+  transition-property: color, background, scale;
+
+  @apply focus-ring;
+
+  /* Gives back the 40px a finger needs round the 32px box, without moving the header. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  &:hover:not([data-disabled]) {
+    scale: 1.04;
+    color: var(--color-ink);
+    background: var(--color-fill-secondary);
+  }
+
+  &:active:not([data-disabled]) {
+    scale: 0.96;
+  }
+
+  /* Busy, it takes no press, and says so by fading. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/* Base UI's Content, round what the caller gave: the body and the foot, in a column. */
+.wren-panel-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+/*
+ * It takes the height the panel has left, or what it holds where the panel grows with it, and
+ * scrolls beyond that; the header and the foot keep theirs. While it scrolls the keyboard reaches it, and its ring is drawn inside, where the
+ * panel's edge cannot cut it off.
+ */
+.wren-panel-body {
+  overflow: hidden auto;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding-block: 12px;
+  padding-inline: var(--wren-panel-body-inset, var(--wren-panel-inset));
+  overscroll-behavior: contain;
+  outline: none;
+
+  @apply focus-ring;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.wren-panel-footer {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding-block: 12px;
+  padding-inline: var(--wren-panel-inset);
+  border-block-start: 1px solid var(--color-divider);
+}

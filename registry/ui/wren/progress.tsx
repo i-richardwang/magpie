@@ -3,9 +3,9 @@ import { clsx } from 'clsx'
 
 import type { ProgressProps, ProgressSize } from '../contract/progress'
 
-// How far a task has got, drawn by styles/wren/components/progress.css: a round bar in the
-// brand colour on the faint fill, easing to each new width. It draws the ratio only; the count
-// is written beside it by the caller.
+// How far a task has got, drawn by styles/wren/components/progress.css: a thin round bar in
+// the brand colour on a faint track, easing to each new width. It draws the ratio only; the
+// count is written beside it by the caller.
 
 const SIZES: Record<ProgressSize, string> = {
   sm: 'wren-progress-sm',

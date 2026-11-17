@@ -4,8 +4,8 @@ import { Button } from './button'
 /** The card a tray holds its content in. */
 export const CARD = 'rounded-2xl bg-page shadow-card'
 
-/** How a Section's card holds what it is given: rows edge to edge, a figure inset p-6 (Laper's settings-row rhythm), or a Table, which draws its own card. */
-const SECTION_CONTENT = { rows: CARD, figure: `${CARD} p-6`, table: '' }
+/** How a Section's card holds what it is given: rows edge to edge, a figure inset p-6 (Laper's settings-row rhythm), or a Table, clipped to the card's corners as it scrolls sideways. */
+const SECTION_CONTENT = { rows: CARD, figure: `${CARD} p-6`, table: `${CARD} overflow-hidden` }
 
 /**
  * The one container content is grouped in, on a page or in a dialog: a tray pressed
@@ -50,7 +50,11 @@ export function Section(props: {
   )
 }
 
-/** What a card shows in place of what it does not have: one line where it would start, as Laper's settings say it. */
+/**
+ * What a card shows in place of what it does not have: one grey line where it would start, as
+ * Laper's settings cards say it (Billing's "No invoices"). A panel or a list standing on its
+ * own with nothing in it is an Empty, Laper's other pattern (EmptyState).
+ */
 export function SectionEmpty({ children }: { children: React.ReactNode }) {
   return <p className="px-6 py-8 text-caption text-ink-2">{children}</p>
 }

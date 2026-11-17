@@ -5,7 +5,18 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+/** Lays every element out 100px tall, holding content `tall` pixels high, as the test page has no layout of its own. */
+function layOut(tall: number) {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(tall)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(200)
+}
 
 // A press outside lands on what Base UI lays under the dialog, which a screen reader is not
 // meant to meet, so it is found as the document's presentation layer and not by a name.
@@ -126,6 +137,27 @@ describe.each(EACH_STYLE)('a Dialog drawn by %s', (_, { Dialog, DialogBody, Dial
     expect(screen.getByRole('dialog', { name: 'Rename project' })).toBeTruthy()
   })
 
+  test('lets the keyboard reach its body while there is more of it to scroll to', async () => {
+    layOut(400)
+    const user = userEvent.setup()
+    render(rename())
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(name)
+    await user.tab({ shift: true })
+    expect(document.activeElement?.contains(name)).toBe(true)
+    expect(document.activeElement).not.toBe(name)
+  })
+
+  test('passes its body by while all of it is in view', async () => {
+    layOut(100)
+    const user = userEvent.setup()
+    render(rename())
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(name)
+    await user.tab({ shift: true })
+    expect(document.activeElement?.contains(name)).toBe(false)
+  })
+
   test('says it has closed once it has gone from the document', async () => {
     const onClosed = vi.fn()
     const { rerender } = render(rename({ onClosed }))
@@ -189,6 +221,38 @@ describe.each(EACH_STYLE)('a ConfirmDialog drawn by %s', (_, { ConfirmDialog, Ui
   test('says Cancel in the words the app set', () => {
     render(<UiProvider labels={CHINESE}>{remove()}</UiProvider>)
     expect(screen.getByRole('button', { name: '取消' })).toBeTruthy()
+  })
+
+  test('holds only its two buttons, Cancel and the action', () => {
+    render(remove())
+    const confirm = screen.getByRole('alertdialog', { name: 'Delete the project?' })
+    expect(
+      within(confirm)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Cancel', 'Delete project'])
+  })
+
+  test('asks to close once on Escape, as Cancel does, and calls for nothing', async () => {
+    const user = userEvent.setup()
+    const onConfirm = vi.fn()
+    const onOpenChange = vi.fn()
+    render(remove({ onConfirm, onOpenChange }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' })))
+    await user.keyboard('{Escape}')
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+    expect(onConfirm).not.toHaveBeenCalled()
+    expect(screen.getByRole('alertdialog', { name: 'Delete the project?' })).toBeTruthy()
+  })
+
+  test('asks nothing on Escape while busy', async () => {
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    render(remove({ busy: true, onOpenChange }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' })))
+    await user.keyboard('{Escape}')
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(screen.getByRole('alertdialog', { name: 'Delete the project?' })).toBeTruthy()
   })
 
   test('is never answered by a press outside it', async () => {

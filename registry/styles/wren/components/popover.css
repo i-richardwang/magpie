@@ -1,7 +1,7 @@
 /*
- * Popover (ui/wren/popover.tsx): the positioner Base UI places, then the card in it. The card
- * comes in from the side it is on, a little smaller and nearer the trigger, and goes back the
- * same way, faster: a popover below drops in from above.
+ * Popover (ui/wren/popover.tsx): the positioner Base UI places, the card in it, then the arrow
+ * on the card's edge. The card comes in from the side it is on, a little smaller and nearer
+ * the trigger, and goes back the same way, faster: a popover below drops in from above.
  */
 
 .wren-popover-positioner {
@@ -40,19 +40,19 @@
   transition-property: opacity, transform;
 
   &[data-side='top'] {
-    --wren-popover-from: 0 var(--wren-popover-shift);
+    --wren-popover-from: 0, var(--wren-popover-shift);
   }
 
   &[data-side='bottom'] {
-    --wren-popover-from: 0 calc(var(--wren-popover-shift) * -1);
+    --wren-popover-from: 0, calc(var(--wren-popover-shift) * -1);
   }
 
   &[data-side='left'] {
-    --wren-popover-from: var(--wren-popover-shift) 0;
+    --wren-popover-from: var(--wren-popover-shift), 0;
   }
 
   &[data-side='right'] {
-    --wren-popover-from: calc(var(--wren-popover-shift) * -1) 0;
+    --wren-popover-from: calc(var(--wren-popover-shift) * -1), 0;
   }
 
   &[data-starting-style],
@@ -70,4 +70,43 @@
   &[data-instant] {
     transition: none;
   }
+}
+
+/*
+ * A 12px by 6px point on the edge facing the trigger, in the card's colour and edged in the
+ * line's, its base laid 1px over the card so the card's hairline does not cross it. Base UI
+ * slides it along that edge to the trigger's middle; it is turned to face the trigger.
+ */
+.wren-popover-arrow {
+  display: flex;
+  width: 12px;
+  height: 6px;
+
+  &[data-side='top'] {
+    bottom: -5px;
+    rotate: 180deg;
+  }
+
+  &[data-side='bottom'] {
+    top: -5px;
+  }
+
+  &[data-side='left'] {
+    right: -8px;
+    rotate: 90deg;
+  }
+
+  &[data-side='right'] {
+    left: -8px;
+    rotate: -90deg;
+  }
+}
+
+.wren-popover-arrow-fill {
+  fill: var(--color-raised);
+}
+
+.wren-popover-arrow-edge {
+  fill: none;
+  stroke: var(--color-line);
 }

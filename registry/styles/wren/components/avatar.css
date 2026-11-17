@@ -1,4 +1,8 @@
-/* Avatar (ui/wren/avatar.tsx): a name's initials on a small rounded square, its corners a sixth of its side. */
+/*
+ * Avatar (ui/wren/avatar.tsx): a name's initials on a small rounded square, its corners a
+ * sixth of its side, set in black on a light page and white on a dark one, the most that
+ * reads on the line's grey.
+ */
 
 .wren-avatar {
   user-select: none;
@@ -13,6 +17,6 @@
   font-size: var(--text-body);
   font-weight: bolder;
   line-height: 1;
-  color: var(--color-ink);
+  color: light-dark(#000000, #ffffff);
   background: var(--color-line);
 }

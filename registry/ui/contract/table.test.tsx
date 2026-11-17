@@ -1,7 +1,11 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { afterEach, describe, expect, test } from 'vitest'
 
+import type { Style } from '../../../testing/styles'
 import { EACH_STYLE } from '../../../testing/styles'
+import { usePagedRows } from './pagination'
 
 afterEach(cleanup)
 
@@ -82,6 +86,14 @@ describe.each(EACH_STYLE)(
       expect(screen.getByText('2 plants in all')).toBeTruthy()
     })
 
+    test('shows every row it is given, with nothing to page through', () => {
+      const many = Array.from({ length: 30 }, (_, index) => ({ name: `Plant ${index + 1}`, count: index }))
+      renderTable(many)
+      const [, ...rows] = within(screen.getByRole('table', { name: 'Plants' })).getAllByRole('row')
+      expect(rows).toHaveLength(30)
+      expect(screen.queryByRole('navigation')).toBeNull()
+    })
+
     test('lets a cell span the columns of its row', () => {
       render(
         <Table aria-label="Plants" head={head} empty="No plants yet">
@@ -126,3 +138,65 @@ describe.each(EACH_STYLE)(
     })
   },
 )
+
+/** The rows in view, by the name in each. */
+const shownNames = () =>
+  within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
+
+/** A long list paged by its owner, as an app pages one: the page's rows, and the Pagination as the foot. */
+function Paged({ ui, count, sized = false }: { ui: Style; count: number; sized?: boolean }) {
+  const [pageSize, setPageSize] = useState(10)
+  const plants = Array.from({ length: count }, (_, index) => `Plant ${index + 1}`)
+  const paged = usePagedRows(plants, pageSize)
+  return (
+    <ui.Table
+      aria-label="Plants"
+      head={<ui.TableHead>Plant</ui.TableHead>}
+      empty="No plants yet"
+      foot={<ui.Pagination {...paged.pagination} onPageSizeChange={sized ? setPageSize : undefined} />}
+    >
+      {paged.rows.map((plant) => (
+        <ui.TableRow key={plant}>
+          <ui.TableCell>{plant}</ui.TableCell>
+        </ui.TableRow>
+      ))}
+    </ui.Table>
+  )
+}
+
+describe.each(EACH_STYLE)('a long list paged by its owner, drawn by %s', (_, ui) => {
+  test('shows the rows of the page in view, and steps through the pages from its foot', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<Paged ui={ui} count={23} />)
+    expect(shownNames()).toEqual(Array.from({ length: 10 }, (_, index) => `Plant ${index + 1}`))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()[0]).toBe('Plant 11')
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()).toEqual(['Plant 21', 'Plant 22', 'Plant 23'])
+  })
+
+  test('keeps the row that led the page in view when a page holds more', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<Paged ui={ui} count={60} sized />)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()[0]).toBe('Plant 21')
+    await user.click(screen.getByRole('combobox', { name: 'Rows per page' }))
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option')
+    await user.click(options.find((option) => option.textContent?.match(/\d+/)?.[0] === '25') as HTMLElement)
+    expect(shownNames()).toHaveLength(25)
+    expect(shownNames()).toContain('Plant 21')
+  })
+
+  test('opens on the first page again once the list holds another number of rows', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const { rerender } = render(<Paged ui={ui} count={23} />)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()[0]).toBe('Plant 11')
+    rerender(<Paged ui={ui} count={31} />)
+    expect(shownNames()[0]).toBe('Plant 1')
+  })
+})

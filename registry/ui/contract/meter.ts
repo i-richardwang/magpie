@@ -27,10 +27,25 @@ export interface MeterProps
   /** `md` unless given. */
   size?: MeterSize
   /**
-   * The state the reading is in, drawn in the bar's colour. Unless given, the style decides,
-   * in its plain fill or by a reading of the value of its own.
+   * The state the reading is in, drawn in the bar's colour. It is in a tone only when given
+   * one: unless given, it is drawn in the style's plain fill, however full. A meter of what is
+   * used against a limit reads its tone with `usageTone`.
    */
   tone?: MeterTone
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string
+}
+
+/** How full, in hundredths, a meter of what is used stands at a limit (`danger`) or nearing one (`warning`). */
+const NEAR_LIMIT = { warning: 80, danger: 95 }
+
+/**
+ * The tone of a meter of what is used against a limit (a quota, a plan's seats), for its
+ * caller to give it: `warning` from 80% of the range, `danger` from 95%, `success` below.
+ * A meter is in no tone it is not given, so a usage meter that warns as it fills asks for it:
+ * `<Meter value={used} max={limit} tone={usageTone(used, limit)} />`.
+ */
+export function usageTone(value: number, max = 100, min = 0): MeterTone {
+  const used = max > min ? ((value - min) / (max - min)) * 100 : 0
+  return used >= NEAR_LIMIT.danger ? 'danger' : used >= NEAR_LIMIT.warning ? 'warning' : 'success'
 }

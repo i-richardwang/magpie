@@ -39,6 +39,9 @@ import {
   ScrollArea,
   Segmented,
   Select,
+  Sheet,
+  SheetBody,
+  SheetFooter,
   Skeleton,
   Spinner,
   Status,
@@ -106,6 +109,7 @@ function Reports() {
   const [found, setFound] = useState(OWNERS)
   const [subject, setSubject] = useState('')
   const [reading, setReading] = useState(false)
+  const [ordering, setOrdering] = useState(false)
   const toast = useToast()
   return (
     // Styled with the contract's role tokens alone, as an app's own pages are.
@@ -277,6 +281,8 @@ function Reports() {
         aria-label="Owner"
         className="max-w-64"
         clearable
+        placeholder="Choose an owner"
+        searchPlaceholder="Search people"
         value={owner}
         onValueChange={setOwner}
         options={found}
@@ -295,13 +301,24 @@ function Reports() {
       <CopyField label="Link to this report" value="https://example.com/reports/1" />
       <CopyButton label="Report number" value="R-0001" />
       <Button onClick={() => setReading(true)}>Read the report</Button>
-      <Drawer open={reading} onOpenChange={setReading} title="Weekly report" description="Sent on Monday.">
-        <DrawerBody>
+      <Sheet open={reading} onOpenChange={setReading} title="Weekly report" description="Sent on Monday.">
+        <SheetBody>
           <p>Everything that was sent this week.</p>
-        </DrawerBody>
-        <DrawerFooter>
+        </SheetBody>
+        <SheetFooter>
           <Button variant="primary" onClick={() => setReading(false)}>
             Done
+          </Button>
+        </SheetFooter>
+      </Sheet>
+      <Button onClick={() => setOrdering(true)}>Order copies</Button>
+      <Drawer open={ordering} onOpenChange={setOrdering} title="Order copies" description="Printed and sent by Friday.">
+        <DrawerBody>
+          <p>Two copies of this week's report.</p>
+        </DrawerBody>
+        <DrawerFooter>
+          <Button variant="primary" onClick={() => setOrdering(false)}>
+            Order
           </Button>
         </DrawerFooter>
       </Drawer>

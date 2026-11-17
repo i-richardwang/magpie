@@ -15,12 +15,14 @@
 @import './components/copy-field.css' layer(components);
 @import './components/dialog.css' layer(components);
 @import './components/drawer.css' layer(components);
+@import './components/sheet.css' layer(components);
 @import './components/empty.css' layer(components);
 @import './components/field.css' layer(components);
 @import './components/form.css' layer(components);
 @import './components/input.css' layer(components);
 @import './components/listbox.css' layer(components);
 @import './components/menu.css' layer(components);
+@import './components/panel.css' layer(components);
 @import './components/meter.css' layer(components);
 @import './components/number-field.css' layer(components);
 @import './components/pagination.css' layer(components);

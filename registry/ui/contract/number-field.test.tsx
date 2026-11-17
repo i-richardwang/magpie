@@ -56,6 +56,18 @@ describe.each(EACH_STYLE)('a NumberField drawn by %s', (_, { NumberField, UiProv
     expect(onValueChange.mock.lastCall?.[0]).toBe(100)
   })
 
+  test('is written as the page’s language writes a number, unless its format says otherwise', () => {
+    render(
+      <>
+        <NumberField aria-label="Seats" defaultValue={1234} />
+        <NumberField aria-label="Year" defaultValue={2026} format={{ useGrouping: false }} />
+      </>,
+    )
+    const expected = new Intl.NumberFormat().format(1234)
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Seats' }).value).toBe(expected)
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Year' }).value).toBe('2026')
+  })
+
   test('keeps the places after the point its format allows', async () => {
     const user = userEvent.setup()
     render(<NumberField aria-label="Rate" format={{ maximumFractionDigits: 1 }} />)

@@ -1,4 +1,4 @@
-/* How buttons look and answer. Owned by the button primitives; tokens only this recipe needs are declared here. */
+/* How buttons look and answer. Owned by the button primitives and the segmented ones (Segmented, Tabs); tokens only this recipe needs are declared here. */
 @theme {
   /* Laper's destructive-foreground, laid on the filled danger button. */
   --color-danger-ink: light-dark(#f9fbfa, #fafafa);
@@ -220,5 +220,60 @@
   }
   to {
     transform: translateX(100%);
+  }
+}
+
+/*
+ * Laper's squircle: a superellipse corner (corner-shape: squircle, which computes to
+ * superellipse(2)) at its control radius, 24px, as it draws its buttons, icon buttons,
+ * segmented tracks and their thumbs, and the bars that float over a drawing. Where the
+ * browser draws no squircle, the radius steps down to Laper's round fallback (base.css), which
+ * reads the same size.
+ */
+@utility squircle {
+  border-radius: var(--radius-2xl);
+  corner-shape: squircle;
+}
+
+/*
+ * A segmented control, as Laper's (its segment-btn on a track): a 32px track in the canvas's
+ * grey, edged by the line and inset 2px, on which a 28px thumb in the page's colour, lifted by
+ * its shadow, slides on Laper's panel spring under the chosen option. The options are 12px and
+ * medium, 12px in, their 14px icons 6px before the words: secondary ink at 60%, the full
+ * strength under the pointer (200ms), the chosen one in ink; a disabled one fainter still (35%).
+ * Segmented and Tabs are both drawn with it.
+ */
+@utility segmented {
+  @apply squircle relative h-8 items-center border border-line bg-canvas px-0.5;
+}
+
+@utility segment-thumb {
+  @apply squircle pointer-events-none absolute bg-page shadow-thumb transition-[left,width] duration-(--duration-spring) ease-spring;
+}
+
+@utility segment {
+  @apply squircle relative flex h-7 cursor-pointer items-center justify-center gap-1.5 px-3 text-caption font-medium whitespace-nowrap text-ink-2 opacity-60 transition-opacity duration-(--duration-quick) ease-standard select-none;
+
+  & > svg {
+    @apply size-3.5 shrink-0;
+  }
+
+  /* The ring drawn inside the option, so a track that scrolls does not clip it. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) {
+    &:not([data-disabled]):hover {
+      opacity: 1;
+    }
+  }
+
+  &:is([data-checked], [data-active]) {
+    @apply text-ink opacity-100;
+  }
+
+  &[data-disabled] {
+    @apply cursor-not-allowed opacity-35;
   }
 }

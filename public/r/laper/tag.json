@@ -5,13 +5,12 @@
     "@magpie/lock",
     "@magpie/styles",
     "@magpie/contract-tag",
-    "@magpie/indicator",
-    "@magpie/status"
+    "@magpie/contract-tone"
   ],
   "files": [
     {
       "path": "registry/ui/laper/tag.tsx",
-      "content": "import type { TagProps } from '../contract/tag'\nimport { KEYCAP } from './indicator'\nimport { ToneDot } from './status'\n\n/**\n * The contract's Tag, as Laper's keycap (t3): a quiet word set beside a title or a name. It\n * stands out of the line it sits on rather than heightening it, so a row with one is as tall\n * as the rows without. Its words stay grey in every tone, as Laper says a standing; a tone\n * other than `neutral` puts its dot before them.\n */\nexport function Tag(props: TagProps) {\n  const { tone = 'neutral', icon, className = '', children, ...rest } = props\n  return (\n    <span {...rest} className={`${KEYCAP} -my-1 gap-1 ${className}`}>\n      {tone !== 'neutral' && <ToneDot tone={tone} />}\n      {icon && (\n        <span aria-hidden=\"true\" className=\"flex size-3 shrink-0 items-center justify-center [&>svg]:size-full\">\n          {icon}\n        </span>\n      )}\n      {children}\n    </span>\n  )\n}\n",
+      "content": "import type { TagProps } from '../contract/tag'\nimport type { Tone } from '../contract/tone'\n\n/**\n * Each tone's edge, as Laper tints a keycap's edge in the colour of a rank (keycap-tone): the\n * status colours, the amber a step deeper on a light page (D36). Nothing to report keeps the\n * keycap's grey.\n */\nconst TAG_TONES = {\n  neutral: '',\n  info: 'keycap-tone [--tone:var(--color-info)]',\n  success: 'keycap-tone [--tone:var(--color-success)]',\n  warning: 'keycap-tone [--tone:var(--color-warning)]',\n  danger: 'keycap-tone [--tone:var(--color-danger)]',\n} satisfies Record<Tone, string>\n\n/**\n * The contract's Tag, as Laper's keycap renders it beside a name (the sidebar's New): 24px\n * tall and at least 48 wide, 8px in, its word 14px semibold grey on a line of its own height.\n * It stands out of the line it sits on rather than heightening it, so a row with one is as tall\n * as the rows without. Its words stay grey in every tone, as Laper says a standing; a tone\n * other than `neutral` edges the keycap in its colour.\n */\nexport function Tag(props: TagProps) {\n  const { tone = 'neutral', icon, className = '', children, ...rest } = props\n  return (\n    <span\n      {...rest}\n      className={`keycap -my-1 inline-flex h-6 min-w-12 items-center justify-center gap-1 rounded-lg px-2 text-title leading-none font-semibold whitespace-nowrap text-ink-2 select-none ${TAG_TONES[tone]} ${className}`}\n    >\n      {icon && (\n        <span aria-hidden=\"true\" className=\"flex size-3.5 shrink-0 items-center justify-center [&>svg]:size-full\">\n          {icon}\n        </span>\n      )}\n      {children}\n    </span>\n  )\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/laper/tag.tsx"
     }

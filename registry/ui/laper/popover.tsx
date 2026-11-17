@@ -3,13 +3,14 @@ import { Popover as BasePopover } from '@base-ui/react/popover'
 import { useLabels } from '../contract/labels'
 import type { PopoverProps } from '../contract/popover'
 import { PILL_TRIGGER, PillFace } from './pill'
-import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
+import { POPUP_LAYER } from './popup'
 
 /**
- * A few controls that open from their trigger, in the card Laper's selects open: `children`,
- * Fields each taking effect as it changes (a choice saves on change), set in a column 16px
- * apart. Escape and a press outside close it. A choice in a page's header opens from a
- * PopoverPill lined up with its end (`align="end"`).
+ * A few controls that open from their trigger, as the cast table's display settings do: the
+ * card of a menu, 288px wide and 8px off its trigger, each of `children` a band of its own,
+ * 16px in and 12px over and under, a line between each two. Its Fields each take effect as
+ * they change (a choice saves on change). Escape and a press outside close it. A choice in a
+ * page's header opens from a PopoverPill lined up with its end (`align="end"`).
  */
 export function Popover(props: PopoverProps) {
   const { trigger, children, 'aria-label': name, side = 'bottom', align = 'center', ...state } = props
@@ -17,8 +18,11 @@ export function Popover(props: PopoverProps) {
     <BasePopover.Root {...state}>
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
-        <BasePopover.Positioner side={side} align={align} sideOffset={POPUP_OFFSET} className={POPUP_LAYER}>
-          <BasePopover.Popup aria-label={name} className={`${POPUP_CARD} flex w-72 flex-col gap-4 p-4`}>
+        <BasePopover.Positioner side={side} align={align} sideOffset={8} className={POPUP_LAYER}>
+          <BasePopover.Popup
+            aria-label={name}
+            className="popup flex w-72 max-w-(--available-width) flex-col divide-y divide-line rounded-xl text-caption *:px-4 *:py-3"
+          >
             {children}
           </BasePopover.Popup>
         </BasePopover.Positioner>

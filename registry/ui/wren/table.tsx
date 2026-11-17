@@ -3,15 +3,15 @@ import { Children } from 'react'
 
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
 
-// The contract's table, drawn by styles/wren/components/table.css: an outlined card holding the
-// table, the column names on a faint band that runs to the card's edges, a hairline between
-// two rows, the first and last columns inset 16px, and the row under the pointer lit. Wider
-// than its card, it scrolls sideways inside it, so the card keeps its corners.
+// The contract's table, drawn by styles/wren/components/table.css: laid straight on what holds
+// it, with no frame, the column names on a faint band over a rule, a rule under every row,
+// roomy cells, and the row under the pointer lit. Wider than what holds it, it scrolls
+// sideways; the foot stands under the rows, at the end.
 
 /** How many placeholder rows fill a screen: a skeleton holds no more, however many are coming. */
 const SCREEN_OF_ROWS = 10
 
-/** The contract's Table. With no rows it is a dashed place saying `empty`, in the card's stead. */
+/** The contract's Table. With no rows it is `empty`, centred in the table's stead. */
 export function Table(props: TableProps) {
   const { head, empty, foot, className, children, ...name } = props
   if (Children.toArray(children).length === 0) {
@@ -32,7 +32,7 @@ export function Table(props: TableProps) {
   )
 }
 
-/** The contract's TableSkeleton: the table's card and column names over `rows` rows of `children`, at most a screen's worth. */
+/** The contract's TableSkeleton: the table's column names over `rows` rows of `children`, at most a screen's worth. */
 export function TableSkeleton({ head, rows, className, children }: TableSkeletonProps) {
   return (
     <div aria-hidden="true">

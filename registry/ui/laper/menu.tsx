@@ -6,8 +6,8 @@ import { Avatar } from './avatar'
 import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
 
 // A list of actions opened from a trigger, as Laper's menus are, in its two kinds: the action
-// menus (DropdownMenu, yu / vu: the card "…" menus, the editor's project menu), as wide as their
-// actions, each icon before its action, rows on the 12px type's own line; and the account menu
+// menus (DropdownMenu, yu / vu: the card "…" menus, the editor's project menu), 192px wide, an
+// action longer than that cut short, each icon before its action, rows on the 12px type's own line; and the account menu
 // (its user menu), 256px wide and 8px off its card, under a header naming who is signed in,
 // each icon at the row's end, rows on an 18px line (leading-normal), so 34px tall. Drawn by
 // the popup recipe (recipes/popup.css). Unlike Laper's, Escape and a chosen action return
@@ -17,10 +17,10 @@ type MenuKind = 'actions' | 'account'
 
 const KIND = createContext<MenuKind>('actions')
 
-/** Each kind's card and its gap to the trigger. */
-const KINDS: Record<MenuKind, { card: string; offset: number }> = {
-  actions: { card: 'min-w-32', offset: POPUP_OFFSET },
-  account: { card: 'w-64 leading-normal', offset: 8 },
+/** Each kind's card, its gap to the trigger, and its rows' pointer: the hand over the account menu's, as its row buttons show. */
+const KINDS: Record<MenuKind, { card: string; offset: number; row: string }> = {
+  actions: { card: 'w-48', offset: POPUP_OFFSET, row: '' },
+  account: { card: 'w-64 leading-normal', offset: 8, row: 'cursor-pointer' },
 }
 
 /** Opens `children` (MenuItem, MenuLink, MenuHeader, MenuSeparator) from `trigger`, lined up with its start unless told otherwise. */
@@ -45,8 +45,8 @@ export function Menu(
   )
 }
 
-/** A row of a Menu, an action's or a page's. */
-const ITEM_ROW = 'popup-item flex items-center gap-2 p-2'
+/** A row of a Menu, an action's or a page's, with its kind's pointer. */
+const useItemRow = () => `popup-item flex items-center gap-2 p-2 ${KINDS[use(KIND)].row}`
 
 /** What a row shows: 12px type and its 16px icon in the same ink, before it in an action menu, at the row's end in the account menu. */
 function ItemContent({ icon, children }: { icon?: React.ReactNode; children: React.ReactNode }) {
@@ -64,8 +64,9 @@ function ItemContent({ icon, children }: { icon?: React.ReactNode; children: Rea
 /** One action in a Menu. A destructive one (`variant="danger"`) is red, icon and all, as Laper's delete is. */
 export function MenuItem(props: MenuItemProps) {
   const { icon, variant = 'action', children, ...rest } = props
+  const row = useItemRow()
   return (
-    <BaseMenu.Item {...rest} className={`${ITEM_ROW} ${variant === 'danger' ? 'text-ink-danger' : 'text-ink'}`}>
+    <BaseMenu.Item {...rest} className={`${row} ${variant === 'danger' ? 'text-ink-danger' : 'text-ink'}`}>
       <ItemContent icon={icon}>{children}</ItemContent>
     </BaseMenu.Item>
   )
@@ -74,8 +75,9 @@ export function MenuItem(props: MenuItemProps) {
 /** A page in a Menu, drawn as an action is: an `<a>`, or the router's link through `render`, which closes the menu as it is followed. */
 export function MenuLink(props: MenuLinkProps) {
   const { icon, children, ...rest } = props
+  const row = useItemRow()
   return (
-    <BaseMenu.LinkItem closeOnClick {...rest} className={`${ITEM_ROW} text-ink`}>
+    <BaseMenu.LinkItem closeOnClick {...rest} className={`${row} text-ink`}>
       <ItemContent icon={icon}>{children}</ItemContent>
     </BaseMenu.LinkItem>
   )

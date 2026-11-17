@@ -14,7 +14,7 @@ export interface TextareaProps
   defaultValue?: string
   /** What is typed into it, as it is typed. */
   onValueChange?: (value: string, eventDetails: Field.Control.ChangeEventDetails) => void
-  /** How many lines tall it is drawn. */
+  /** How many lines tall it is drawn; given none, it is as tall as the style draws an empty one. */
   rows?: number
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string

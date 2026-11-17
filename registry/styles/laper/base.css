@@ -22,8 +22,6 @@
   }
 
   body {
-    /* What a dialog's backdrop is laid against, so it covers the page whatever its height. */
-    position: relative;
     /* Laper leaves smoothing to the system (no antialiased), so type keeps its full weight on macOS. */
     @apply bg-canvas font-sans text-body text-ink;
   }
@@ -90,13 +88,20 @@
     outline-offset: 0;
   }
 
-  /* Those who ask for less motion get none (Laper's motion ignores the setting: deviation D4). */
+  /*
+   * Those who ask for less motion get none (Laper's motion ignores the setting: deviation D4):
+   * transitions and animations end at once, at where they were going. The loading arc keeps
+   * turning: it says work is under way, and still, it would read as stuck.
+   */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not(.animate-spin-arc),
     ::before,
     ::after {
-      /* biome-ignore lint/complexity/noImportantStyles: it must beat every component's own duration */
+      /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0s !important;
+      /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */
     }
   }
 }

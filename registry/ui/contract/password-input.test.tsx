@@ -74,6 +74,32 @@ describe.each(EACH_STYLE)('a PasswordInput drawn by %s', (_, { PasswordInput, Ui
     expect(screen.getByLabelText<HTMLInputElement>('Password').type).toBe('password')
   })
 
+  test('is disabled with the field it is in, its button with it', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(
+      <Field.Root disabled>
+        <Field.Label>Password</Field.Label>
+        <PasswordInput />
+      </Field.Root>,
+    )
+    expect(screen.getByLabelText<HTMLInputElement>('Password').disabled).toBe(true)
+    const show = screen.getByRole('button', { name: 'Show password' })
+    expect(show.hasAttribute('disabled') || show.getAttribute('aria-disabled') === 'true').toBe(true)
+    await user.click(show)
+    expect(show.getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByLabelText<HTMLInputElement>('Password').type).toBe('password')
+  })
+
+  test('leaves the focus in the input when its button is pressed', async () => {
+    const user = userEvent.setup()
+    render(<PasswordInput aria-label="Password" />)
+    const input = screen.getByLabelText('Password')
+    await user.click(input)
+    await user.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(screen.getByRole('button', { name: 'Show password' }).getAttribute('aria-pressed')).toBe('true')
+    expect(document.activeElement).toBe(input)
+  })
+
   test('is named by the field it is in, and wrong once the field finds it so', () => {
     render(
       <Field.Root invalid>

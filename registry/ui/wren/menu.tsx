@@ -7,8 +7,7 @@ import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from
 // A menu, drawn by styles/wren/components/menu.css: a card on the raised surface, 6px off its
 // trigger, its rows lit in a faint fill as the pointer or the keys reach them. It unfolds from
 // its trigger as it opens and folds back faster as it goes. Where any row has an icon, every
-// row keeps the icon's room, so the labels line up (the sheet does this with :has()). It is
-// not modal: the page keeps scrolling and a press outside both closes it and lands.
+// row keeps the icon's room, so the labels line up (the sheet does this with :has()).
 
 /**
  * The trigger is Base UI's, drawn as the button given (`render`), so it keeps its own role,
@@ -18,7 +17,7 @@ import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from
 export function Menu(props: MenuProps) {
   const { trigger, children, side = 'bottom', align = 'start', open, onOpenChange } = props
   return (
-    <BaseMenu.Root modal={false} open={open} onOpenChange={onOpenChange}>
+    <BaseMenu.Root open={open} onOpenChange={onOpenChange}>
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner side={side} align={align} sideOffset={6} className="wren-menu-positioner">

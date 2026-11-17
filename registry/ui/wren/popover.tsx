@@ -3,8 +3,9 @@ import { Popover as BasePopover } from '@base-ui/react/popover'
 import type { PopoverProps as ContractProps } from '../contract/popover'
 
 // What a press opens beside its trigger, drawn by styles/wren/components/popover.css: a card
-// on the raised surface, 6px off the trigger, holding what it is given inset 12px. It comes in
-// from the side it is on as it opens, a little smaller, and goes back faster.
+// on the raised surface, 10px off the trigger with an arrow pointing at it, holding what it is
+// given inset 12px. It comes in from the side it is on as it opens, a little smaller, and goes
+// back faster.
 
 /** How long the pointer rests on the trigger before it opens, and lingers after leaving before it goes, where it opens on hover. */
 const HOVER_DELAY = 100
@@ -33,8 +34,14 @@ export function Popover(props: PopoverProps) {
     <BasePopover.Root {...state}>
       <BasePopover.Trigger openOnHover={openOnHover} delay={HOVER_DELAY} closeDelay={HOVER_DELAY} render={trigger} />
       <BasePopover.Portal>
-        <BasePopover.Positioner side={side} align={align} sideOffset={6} className="wren-popover-positioner">
+        <BasePopover.Positioner side={side} align={align} sideOffset={10} className="wren-popover-positioner">
           <BasePopover.Popup aria-label={name} className="wren-popover">
+            <BasePopover.Arrow className="wren-popover-arrow">
+              <svg aria-hidden="true" width="12" height="6" viewBox="0 0 12 6">
+                <path d="M0 6L6 0L12 6Z" className="wren-popover-arrow-fill" />
+                <path d="M0 6L6 0L12 6" className="wren-popover-arrow-edge" />
+              </svg>
+            </BasePopover.Arrow>
             {children}
           </BasePopover.Popup>
         </BasePopover.Positioner>

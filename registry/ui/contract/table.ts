@@ -2,8 +2,10 @@
 // the page's own table elements, dressed: to a screen reader it is a table, its first row the
 // column headers, and each row's cells are read with the header above them. It is composed,
 // the caller writing its column names (TableHead) and its rows (TableRow of TableCells), so a
-// cell holds anything: a figure, a link, a control. How it is framed, ruled and spaced, and how
-// it scrolls sideways when it is wider than its frame, are the style's.
+// cell holds anything: a figure, a link, a control. It shows every row it is given; a long list
+// is paged by its owner, through `foot` (`usePagedRows` holds the page). A cell's text stays on
+// one line, and a table wider than its frame scrolls sideways inside it, so its columns keep
+// their shape at any width. How it is framed, ruled and spaced is the style's.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
@@ -16,7 +18,7 @@ interface TableName {
 export interface TableProps extends TableName {
   /** Its column names: a TableHead for each column, in the order of the cells under them. */
   head: React.ReactNode
-  /** Its rows: a TableRow for each, with a key. */
+  /** Its rows: a TableRow for each, with a key. Every one is shown. */
   children: React.ReactNode
   /** What is said in its place while it has no rows; the column names go with the table, as there is nothing under them. */
   empty: React.ReactNode

@@ -1,23 +1,60 @@
 /*
- * Combobox (ui/wren/combobox.tsx): what is its own in the input's shell (input.css) and in the
- * list it opens (listbox.css): the button that empties the choice, then an option's label
- * over the line on it.
+ * Combobox (ui/wren/combobox.tsx): what is its own beside the select's trigger (select.css) and
+ * the list it opens (listbox.css): the chevron turning over as it opens, the search heading
+ * the list, then an option's label over the line on it.
  */
 
-/* For a pointer: the keyboard does not stop on it, and a press leaves the focus in the field. */
-.wren-combobox-clear {
-  cursor: pointer;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  padding: 0;
-  border: none;
-  color: var(--color-ink-3);
-  background: none;
-  transition: color var(--duration-base) var(--ease-out);
+.wren-combobox-trigger[data-popup-open] .wren-select-chevron {
+  transform: rotate(180deg);
+}
 
-  &:hover {
-    color: var(--color-ink-2);
+/*
+ * The search: across the card from edge to edge, its padding undone, 36px tall, ruled off
+ * from the options under it by the second fill.
+ */
+.wren-combobox-search {
+  cursor: text;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 36px;
+  margin-inline: -4px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-block-end: 1px solid var(--color-fill-secondary);
+}
+
+.wren-combobox-search-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 4px;
+  border: 0;
+  font-family: inherit;
+  font-size: var(--text-body);
+  line-height: 20px;
+  color: var(--color-ink);
+  background: transparent;
+  outline: none;
+
+  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the raised surface. */
+  &::placeholder {
+    color: var(--color-ink-hint);
+  }
+}
+
+/* What the search found, or the line in its place, stands 4px under it. */
+.wren-combobox-search ~ .wren-listbox-empty:not(:empty) {
+  margin-block-start: 4px;
+}
+
+.wren-combobox-list {
+  padding-block-start: 4px;
+
+  &:empty {
+    display: none;
   }
 }
 
@@ -35,9 +72,9 @@
   white-space: nowrap;
 }
 
-/* The line on an option, under its label, in the secondary ink, which is read at 4.5:1. */
+/* The line on an option, under its label, set close beneath it, in the secondary ink, which is read at 4.5:1. */
 .wren-combobox-item-detail {
   font-size: var(--text-caption);
-  line-height: 18px;
+  line-height: 16px;
   color: var(--color-ink-2);
 }

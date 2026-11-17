@@ -4,10 +4,17 @@ import type { Tone } from './tone'
 
 // A word on how something went, said briefly and in passing, in every style: any component
 // under the style's UiProvider raises one through `useToast()`. Each style shows them in a
-// stack of its own on Base UI's Toast: where on the screen, how long each stays, how many
-// show at once, how they look and move. Base UI makes the stack a landmark the keyboard
-// reaches with F6, and each toast a dialog named by its title and described by what it says
-// under it, with a button that closes it, named by `Labels.close`.
+// stack of its own on Base UI's Toast: where on the screen, how they look and move. At most
+// three show at once (`TOAST_LIMIT`), the newest in reach and the rest waiting their turn, and
+// each stays five seconds (`TOAST_MS`) unless the reader holds the stack. Base UI makes the
+// stack a landmark the keyboard reaches with F6, and each toast a dialog named by its title and
+// described by what it says under it, with a button that closes it, named by `Labels.close`.
+
+/** How many toasts show at once; a newer one waits, out of reach, for one in front to go. */
+export const TOAST_LIMIT = 3
+
+/** How long a toast stays, in milliseconds, unless the pointer or the keyboard's focus holds the stack. */
+export const TOAST_MS = 5000
 
 /**
  * How it went: `success` (unless given) for something done, `danger` for something that

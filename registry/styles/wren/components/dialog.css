@@ -121,6 +121,13 @@
   min-height: 48px;
   box-sizing: border-box;
   padding: 8px 12px 8px 16px;
+  border-block-end: 1px solid transparent;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+/* A confirm has no close button, so its header is inset alike at both ends. */
+.wren-dialog-confirm > .wren-dialog-header {
+  padding-inline-end: 16px;
 }
 
 .wren-dialog-heading {
@@ -142,10 +149,7 @@
   color: var(--color-ink-2);
 }
 
-/*
- * The glyph is ink-2, a step deeper than the faint ink-3 it might be, so the one way out a
- * pointer has stands at 3:1 or more against the panel in both schemes.
- */
+/* The glyph is ink-3 at rest, as every icon, and ink under the pointer. */
 .wren-dialog-close {
   cursor: pointer;
   display: flex;
@@ -157,7 +161,7 @@
   padding: 0;
   border: none;
   border-radius: var(--radius-lg);
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
   background: transparent;
   transition-timing-function: var(--ease-soft);
   transition-duration: var(--duration-base);
@@ -178,12 +182,23 @@
   }
 }
 
-/* It takes the height the panel has left and scrolls inside it; the header and the foot keep theirs. */
+/*
+ * It takes the height the panel has left and scrolls inside it; the header and the foot keep
+ * theirs. While it scrolls the keyboard reaches it, and its ring is drawn inside, where the
+ * panel's edge cannot cut it off.
+ */
 .wren-dialog-body {
   overflow: hidden auto;
   flex: 1 1 auto;
   min-block-size: 0;
   padding: 0 16px 16px;
+  outline: none;
+
+  @apply focus-ring;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .wren-dialog-footer {
@@ -193,6 +208,20 @@
   align-items: center;
   justify-content: flex-end;
   padding: 12px 16px;
+  border-block-start: 1px solid transparent;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+/*
+ * While the body has more past an end, a hairline rules it off from the header or the foot
+ * there: the divider, which a dark page's raised panel does not swallow as it does line-soft.
+ */
+.wren-dialog:has(> .wren-dialog-body[data-overflow-top]) > .wren-dialog-header {
+  border-block-end-color: var(--color-divider);
+}
+
+.wren-dialog-body[data-overflow-bottom] + .wren-dialog-footer {
+  border-block-start-color: var(--color-divider);
 }
 
 /* What a confirm says will happen, set as running text between the question and its answers. */

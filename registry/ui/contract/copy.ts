@@ -8,10 +8,10 @@ import { useToast } from './toast'
 // with what was copied under it; one that failed is told at once, as an alert, since the
 // reader would otherwise paste something else. The toast, not a change to the control alone,
 // is what a screen reader hears: an icon that turns into a tick is seen and not said. While
-// the copy is fresh the control shows it, for `COPIED_MS`, which a style draws from `copied`
-// and marks on the control as `data-copied`.
+// the copy is fresh, for `COPIED_MS`, `copied` is true and the control carries `data-copied`;
+// a style draws it where its look has a mark for it.
 
-/** How long a control shows that it has just copied. */
+/** How long a copy stays fresh. */
 export const COPIED_MS = 2000
 
 /**

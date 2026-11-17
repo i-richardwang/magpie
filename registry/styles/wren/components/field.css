@@ -1,7 +1,7 @@
 /*
  * Field (ui/wren/field.tsx): the field, then its two layouts, then its parts: the label and
  * hint, the control and its error. A field stands 16px clear of what is above and below it;
- * in a form, the form's gap spaces it instead (form.css).
+ * in a form, 10px, with the form's gap between (form.css).
  */
 
 .wren-field {
@@ -42,7 +42,9 @@ fieldset.wren-field {
   text-align: start;
 }
 
+/* Not a native label (ui/wren/field.tsx), so it keeps a label's arrow under the pointer. */
 .wren-field-label {
+  cursor: default;
   display: block;
   width: fit-content;
   font-weight: 500;
@@ -50,12 +52,12 @@ fieldset.wren-field {
   color: var(--color-ink);
 }
 
-/* The hint is read, so it is set in ink-2, which holds 4.5:1 on the page and the canvas. */
+/* The hint is read, so it is set in ink-hint, which holds 4.5:1 on the page and the canvas. */
 .wren-field-hint {
   margin: 0;
   font-size: var(--text-caption);
   line-height: 1.44;
-  color: var(--color-ink-2);
+  color: var(--color-ink-hint);
   overflow-wrap: break-word;
   white-space: pre-wrap;
 }
@@ -83,5 +85,5 @@ fieldset.wren-field {
 
 .wren-field-error {
   font-size: var(--text-caption);
-  color: var(--color-danger);
+  color: var(--color-ink-danger);
 }

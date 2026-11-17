@@ -11,17 +11,13 @@ export type NumberFieldProps = ContractProps & {
   unit?: string
 }
 
-/**
- * A number within a range, in the field's well, its figures of one width, with its unit set
- * inside the field on the right. It is written without thousands set apart unless its
- * `format` says otherwise, as Laper's are.
- */
+/** A number within a range, in the field's well, its figures of one width, with its unit set inside the field on the right. */
 export function NumberField(props: NumberFieldProps) {
   const { input, root } = splitNumberFieldProps(props)
-  const { unit, format, ...rest } = root
+  const { unit, ...rest } = root
   const labels = useLabels()
   return (
-    <BaseNumberField.Root {...rest} format={{ useGrouping: false, ...format }}>
+    <BaseNumberField.Root {...rest}>
       <BaseNumberField.Group className="relative">
         <BaseNumberField.Input
           {...input}

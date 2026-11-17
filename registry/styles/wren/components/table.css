@@ -1,28 +1,26 @@
 /*
- * Table (ui/wren/table.tsx): the table in an outlined card of its own. The header band runs to
- * the card's edges, the first and last columns are inset 16px, and a hairline parts the rows.
- * The card clips what scrolls sideways inside it to its corners.
+ * Table (ui/wren/table.tsx): the table laid straight on what holds it, with no frame. The column
+ * names sit on a faint band over a rule, and a rule runs under every row; cells are roomy, 12px
+ * by 16px. A cell's text stays on one line; a table wider than what holds it scrolls sideways.
+ * Under the rows, the foot sets a total or the controls that page the list at the end.
  *
- * A cell paints `--wren-table-cell-bg`, so a row's light and the header band are one property
- * of the cell. The faint band is also the ground of the place an empty table leaves.
+ * A cell paints `--wren-table-cell-bg`, so a row's light and the header's ground are one
+ * property of the cell.
  */
 
 .wren-table {
-  --wren-table-padding-block: 8px;
-  --wren-table-padding-inline: 8px;
-  --wren-table-padding-edge: 16px;
+  --wren-table-padding-block: 12px;
+  --wren-table-padding-inline: 16px;
+  /* The rules, the fill's strongest step on a light page and a step fainter on a dark one. */
+  --wren-table-rule: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.1));
 
   box-sizing: border-box;
   min-inline-size: 0;
-  overflow: clip;
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-lg);
   font-family: var(--font-sans);
-  font-size: var(--text-control);
-  line-height: var(--text-control--line-height);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   color: var(--color-ink);
-  background: var(--color-page);
-  scrollbar-color: var(--color-fill) var(--color-fill-secondary);
+  scrollbar-color: var(--color-ink-4) var(--color-divider);
 }
 
 .wren-table-scroll {
@@ -41,18 +39,10 @@
 
   position: relative;
   padding: var(--wren-table-padding-block) var(--wren-table-padding-inline);
-  overflow-wrap: break-word;
   text-align: start;
+  white-space: nowrap;
   vertical-align: middle;
   background: var(--wren-table-cell-bg);
-
-  &:first-child {
-    padding-inline-start: var(--wren-table-padding-edge);
-  }
-
-  &:last-child {
-    padding-inline-end: var(--wren-table-padding-edge);
-  }
 }
 
 .wren-table-cell-numeric {
@@ -60,52 +50,53 @@
   text-align: end;
 }
 
+/*
+ * The column names: smaller, in the secondary ink, on the page with the faintest fill laid
+ * over it and the rule drawn inside.
+ */
 .wren-table-grid > thead > tr > .wren-table-cell {
-  --wren-table-cell-bg: var(--color-fill-quaternary);
+  --wren-table-cell-bg: var(--color-page);
 
+  font-size: var(--text-control);
   font-weight: 500;
+  /* The body's own ratio of line to letter, at the smaller size. */
+  line-height: calc(22 / 14);
   color: var(--color-ink-2);
-  white-space: nowrap;
+  box-shadow:
+    inset 0 -1px 0 var(--wren-table-rule),
+    inset 0 999px 0 var(--color-fill-quaternary);
 }
 
 .wren-table-grid > tbody > tr > .wren-table-cell {
-  transition: background-color var(--duration-base) var(--ease-out);
-}
-
-.wren-table-grid > tbody > tr + tr > .wren-table-cell {
-  border-block-start: 1px solid var(--color-line-soft);
+  border-block-end: 1px solid var(--wren-table-rule);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--duration-slow) ease;
 }
 
 .wren-table-row:hover > .wren-table-cell {
-  --wren-table-cell-bg: var(--color-fill-quaternary);
+  --wren-table-cell-bg: var(--color-fill-tertiary);
 }
 
-/* A band under the last row, ruled off from it: a total, or the controls that page the list. */
+/* Under the last row's rule, 16px down: a total, or the controls that page the list, at the end. */
 .wren-table-foot {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: flex-end;
-  padding-block: 12px;
-  padding-inline: var(--wren-table-padding-edge);
-  border-block-start: 1px solid var(--color-line-soft);
+  padding-block-start: 16px;
 }
 
-/* With no rows: a dashed place on the faint band, in the card's stead. */
+/* With no rows: what the caller says in its stead, centred, with room above and below. */
 .wren-table-empty {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 240px;
-  padding-block: 48px;
-  padding-inline: 24px;
-  border: 1px dashed var(--color-line-soft);
-  border-radius: var(--radius-lg);
+  padding-block: 32px;
+  padding-inline: var(--wren-table-padding-inline);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
-  color: var(--color-ink-2);
+  color: var(--color-ink-hint);
   text-align: center;
-  background: var(--color-fill-quaternary);
 }

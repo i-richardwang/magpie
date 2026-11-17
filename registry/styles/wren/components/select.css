@@ -83,10 +83,10 @@
     border-color: var(--color-danger);
   }
 
-  /* A disabled choice stays readable in the secondary ink; the chevron fades. */
+  /* A disabled choice is in the faintest ink, as a disabled field's text is; the chevron fades. */
   &[data-disabled] {
     cursor: not-allowed;
-    color: var(--color-ink-2);
+    color: var(--color-ink-4);
     background: var(--wren-select-ground-disabled);
   }
 }
@@ -112,8 +112,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
+  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the trigger's ground. */
   &[data-placeholder] {
-    color: var(--color-ink-2);
+    color: var(--color-ink-hint);
   }
 
   /* Room after it for the clear button, which stands before the chevron. */

@@ -16,8 +16,17 @@
   --text-readout--line-height: 1.3333;
   /* A swatch's corner: Laper's tooltip swatch is rounded-[1px]. */
   --radius-swatch: 1px;
+  /*
+   * The amber a warning notice is edged and washed in: a chat's warning capsule's, the same in
+   * both schemes. Its mark keeps the status amber, deeper on a light page (D36).
+   */
+  --color-notice-warning: #f59e0b;
   /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
   --radius-rank: 0.4em;
+  /* A progress bar's track: Laper's (kg), the foreground at 12% in the background's colour. */
+  --color-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-page));
+  /* Where its fill ends: the foreground at 34% in the background's colour (kg's gradient). */
+  --color-progress-end: color-mix(in srgb, var(--color-ink) 34%, var(--color-page));
 }
 
 @theme static {
@@ -63,6 +72,16 @@
     &::after {
       display: none;
     }
+  }
+}
+
+/*
+ * A placeholder for words is as tall as the type around it, a default under every utility, so
+ * a height its owner gives it (h-4) holds.
+ */
+@layer base {
+  .skeleton-text {
+    height: 0.8em;
   }
 }
 
@@ -132,6 +151,25 @@
 }
 
 /*
+ * Initials on an avatar's wash: white in either scheme, lifted off the colours by a soft
+ * shadow, as Laper's are (0 1px 2px, black at 20%).
+ */
+@utility avatar-initials {
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+/*
+ * A keycap edged in the colour of how what it says stands (--tone), as a rank keycap is
+ * edged in its rank's: the edge at 70%, its deeper foot at 95%. Its face and words keep the
+ * keycap's grey.
+ */
+@utility keycap-tone {
+  border-color: color-mix(in srgb, var(--tone) 70%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--tone) 95%, transparent);
+}
+
+/*
  * A rank, as Laper's leaderboard keycaps are: its colour (--rank) tints the face, the edge and
  * the number; the bottom edge 3px. The brand marks the one that is active; the rest are keycap grey.
  */
@@ -161,28 +199,73 @@
   );
 }
 
-/*
- * A table's cell where its column sets no inset of its own: the first starts and the last ends
- * as far in as the section's header (6), and the others keep the gap of 4 from the one before.
- * A column's own `pl-*` or `pr-*` is a single declaration, which Tailwind writes after this.
- */
-@utility table-cell-inset {
-  padding-inline-start: calc(var(--spacing) * 4);
-
-  &:first-child {
-    padding-inline-start: calc(var(--spacing) * 6);
-  }
-
-  &:last-child {
-    padding-inline-end: calc(var(--spacing) * 6);
-  }
-}
-
 /* The fill of a usage meter: Laper's Settings → Usage bar, its width and colour easing over 500ms. */
 @utility meter-fill {
   transition-property: width, background-color;
   transition-duration: var(--duration-figure);
   transition-timing-function: var(--ease-standard);
+}
+
+/*
+ * The fill of a progress bar, Laper's (kg, tone neutral): a gradient from the page's colour to
+ * a mid grey, its leading edge softly shadowed, gliding to each new width on Laper's glide
+ * curve. How long each move takes is the Progress's, set inline by Laper's rule.
+ */
+@utility progress-fill {
+  background-image: linear-gradient(90deg, var(--color-page), var(--color-progress-end));
+  box-shadow: 2px 0 6px -2px rgb(0 0 0 / 0.18);
+  transition-property: width;
+  transition-timing-function: var(--ease-glide);
+}
+
+/*
+ * A notice set in the page, as the editor says its sync has failed: framed and washed in the
+ * colour of how it stands (--notice), the edge at 40% and the wash at 10%, a light drop under it.
+ */
+@utility notice {
+  border: 1px solid color-mix(in oklab, var(--notice) 40%, transparent);
+  background-color: color-mix(in oklab, var(--notice) 10%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+
+/*
+ * A quieter notice, in the colours of a chat's warning and info capsules: the edge at 30%, the
+ * wash at 8%, a drop of the tone itself at 8% (18% in the dark scheme) under a white highlight
+ * along the top edge (70%; 4% in the dark scheme).
+ */
+@utility notice-soft {
+  border: 1px solid color-mix(in oklab, var(--notice) 30%, transparent);
+  background-color: color-mix(in oklab, var(--notice) 8%, transparent);
+  box-shadow:
+    0 1px 2px
+    light-dark(color-mix(in srgb, var(--notice) 8%, transparent), color-mix(in srgb, var(--notice) 18%, transparent)),
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+}
+
+/*
+ * The quietest notice, in the colours of the capsule a chat shows a step in: the page's
+ * surface, the line, a neutral drop (black at 4%, 25% in the dark scheme) under the same
+ * white highlight along the top edge.
+ */
+@utility notice-plain {
+  border: 1px solid var(--color-line);
+  background-color: var(--color-page);
+  box-shadow:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.25)),
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+}
+
+/* How a capsule notice comes in, as a chat's hints do: up 20px from 96%, fading in, over 450ms on the settle curve. */
+@utility notice-rise {
+  animation: notice-rise 450ms var(--ease-settle) both;
+}
+
+@keyframes notice-rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+    scale: 0.96;
+  }
 }
 
 /* A press on a row of a legend: it lights under the pointer as Laper's rows do (muted/50), and stays lit while pressed (accent). */

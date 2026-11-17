@@ -65,7 +65,7 @@ interface Pane {
  */
 export function SplitPage(props: { main: Pane; side: Pane }) {
   return (
-    <ScrollArea className="flex-1">
+    <ScrollArea scrollRestoration="own" className="flex-1">
       <div className="flex flex-col gap-2 lg:grid lg:h-full lg:grid-cols-[minmax(0,2.5fr)_minmax(320px,0.9fr)]">
         <SplitPanel pane={props.main} level={1} />
         <SplitPanel pane={props.side} level={2} />
@@ -100,7 +100,11 @@ function Panel({ className = '', children }: { className?: string; children: Rea
 
 /** Where a panel's content scrolls: the container its gutter is measured against (page-body). */
 function PanelScroll({ children }: { children: React.ReactNode }) {
-  return <ScrollArea className="@container min-w-0 flex-1">{children}</ScrollArea>
+  return (
+    <ScrollArea scrollRestoration="own" className="@container min-w-0 flex-1">
+      {children}
+    </ScrollArea>
+  )
 }
 
 /** A panel's header: its title and actions in one row, at least 56px tall, then a line. */

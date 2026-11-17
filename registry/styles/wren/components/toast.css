@@ -33,8 +33,9 @@
  * keyboard's focus is on the stack), each is its own height, one gap above the next.
  */
 .wren-toast {
-  --wren-toast-enter: 400ms;
-  --wren-toast-exit: 200ms;
+  /* How long it takes to come and to go, and to change height as the stack spreads or gathers. */
+  --wren-toast-motion: 400ms;
+  --wren-toast-resize: 150ms;
   --wren-toast-gap: 12px;
   --wren-toast-peek: 12px;
   --wren-toast-scale: calc(1 - var(--toast-index) * 0.05);
@@ -75,14 +76,27 @@
   box-shadow:
     var(--shadow-md),
     0 0 0 1px var(--color-raised-line);
-  transition-timing-function: var(--ease-snap), var(--ease-out), var(--ease-out);
-  transition-duration: var(--wren-toast-enter), var(--wren-toast-enter), var(--duration-base);
+  transition-timing-function: var(--ease-snap), ease, var(--ease-out);
+  transition-duration: var(--wren-toast-motion), var(--wren-toast-motion), var(--wren-toast-resize);
   transition-property: transform, opacity, height;
 
   @apply focus-ring;
 
   &[data-type='danger'] {
     --wren-toast-mark: var(--color-danger);
+  }
+
+  &[data-type='info'] {
+    --wren-toast-mark: var(--color-info);
+  }
+
+  /* The mark stands alone, so warning takes its deepened step, which holds 3:1. */
+  &[data-type='warning'] {
+    --wren-toast-mark: var(--color-warning-mark);
+  }
+
+  &[data-type='neutral'] {
+    --wren-toast-mark: var(--color-ink);
   }
 
   /* Fills the gap under it, so the pointer crossing from one toast to the next keeps the stack spread out. */
@@ -99,17 +113,11 @@
     height: var(--toast-height);
   }
 
-  /* It comes up from below the window's edge, and goes back down there. */
+  /* It comes up from below the window's edge, and goes back down there on the same curve. */
   &[data-starting-style],
   &[data-ending-style] {
     transform: translateY(150%);
     opacity: 0;
-  }
-
-  /* It leaves faster than it came, gathering speed. */
-  &[data-ending-style] {
-    transition-timing-function: var(--ease-accelerate);
-    transition-duration: var(--wren-toast-exit), var(--wren-toast-exit), var(--duration-base);
   }
 
   /* Swiped away, it carries on the way it was swiped: down, or off the end. */

@@ -47,9 +47,12 @@ type InputProps = Pick<
  *   `smallStep`; Home and End go to `min` and `max`. A value typed past either end is brought
  *   back to it as the field is left, unless `allowOutOfRange` lets the field's own check
  *   find it wrong instead.
- * - `format` is how it is written (`Intl.NumberFormat`'s options): with `maximumFractionDigits`
- *   it says how many places after the point it keeps, a typed value rounded to them as the
- *   field is left. A unit, a currency or a percentage written into the value is said there too.
+ * - `format` is how it is written (`Intl.NumberFormat`'s options). Unless it says otherwise
+ *   the number is written as `Intl.NumberFormat` writes it in the page's language (`locale`
+ *   where given), so 1234 is 1,234 in English; `useGrouping: false` writes it 1234. With
+ *   `maximumFractionDigits` it says how many places after the point it keeps, a typed value
+ *   rounded to them as the field is left. A unit, a currency or a percentage written into the
+ *   value is said there too.
  */
 export interface NumberFieldProps extends RootProps, InputProps {
   /** Where it sits in a layout (a width, a margin), never how it looks. */
