@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-toast",
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/toast.ts",
+      "content": "import { createContext, use } from 'react'\n\n// A word on how something went, said briefly and in passing, in every style: any component\n// under the style's UiProvider raises one through `useToast()`. Each style shows them in a\n// stack of its own on Base UI's Toast: where on the screen, how long each stays, how many\n// show at once, how they look and move. Base UI makes the stack a landmark the keyboard\n// reaches with F6, and each toast a dialog named by its title and described by what it says\n// under it, with a button that closes it, named by `Labels.close`.\n\n/**\n * How it went: `success` (unless given) for something done, `danger` for something that\n * failed, the contract's word for what is wrong. It picks the toast's mark and colour, and how\n * urgently assistive technology is told of it (`URGENCY`).\n */\nexport type ToastTone = 'success' | 'danger'\n\n/** What a toast says. */\nexport interface ToastMessage {\n  /** What happened, in a few words: \"Copied\", \"Could not save\". */\n  title: string\n  /** What it was about, or why it failed: the name of what was copied, the server's words. */\n  description?: string\n  tone?: ToastTone\n}\n\n/** Raises a toast: `toast({ title: 'Saved' })`, or `toast({ tone: 'danger', title: 'Could not save' })`. */\nexport type Toast = (message: ToastMessage) => void\n\n/**\n * Base UI's `priority` for each tone. A success is told politely, after what the reader is\n * hearing; a failure is told at once, as an alert, since what the reader did has not happened.\n */\nexport const URGENCY = {\n  success: 'low',\n  danger: 'high',\n} as const satisfies Record<ToastTone, 'low' | 'high'>\n\n/** The function raising a toast in the style's stack, set by the style's UiProvider. */\nexport const TOAST = createContext<Toast | null>(null)\n\n/**\n * The function that raises a toast. It needs the style's UiProvider around the component that\n * asks, and says so: a toast raised with nowhere to show it would be lost without a word,\n * and with it, often, the only news that something failed.\n */\nexport function useToast(): Toast {\n  const toast = use(TOAST)\n  if (!toast) throw new Error('useToast() was called outside UiProvider: wrap the app in its style’s UiProvider.')\n  return toast\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/toast.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

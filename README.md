@@ -12,7 +12,7 @@ written against the contract, so its pages are drawn by whichever style it insta
 | Style | What it is |
 |---|---|
 | `laper` | A 1:1 copy of Laper's logged-in app (`docs/laper.md` is its standard) |
-| `wren` | A quiet, neutral style: a near-black primary, system typefaces, springs under a press. Its first components; the rest arrive one by one |
+| `wren` | A quiet, neutral style: a near-black brand, system typefaces, springs under a press (`docs/wren.md` is its standard). Its first components; the rest arrive one by one |
 
 ## Installing into an app
 
@@ -67,8 +67,9 @@ An app names its style in three places: the registry in `components.json`, the f
 `index.ts`, and the `@import` line in its stylesheet. To be drawn by another it changes the
 first two, removes the third along with the old style's folders, and installs again. The
 type-checker then names every place the app used what only the old style has; what keeps to
-the contract is drawn as it stands. `docs/contract.md` says what is the contract's today, and
-what is not yet (role tokens, and both styles in one build).
+the contract is drawn as it stands, its own pages too, where they are styled with the
+contract's role tokens. `docs/contract.md` says what is the contract's today, and what is not
+yet (both styles in one build).
 
 ## Updating an app
 

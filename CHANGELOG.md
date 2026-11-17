@@ -33,16 +33,53 @@ Every app changes where it installs from and where the files land:
   against the app's routes as before.
 - A loading `Button` says so in its name, for a screen reader: "Save in progress". `Labels`
   gains `inProgress`; an app with its own labels adds it.
+- `TextInput` is `Input`, Base UI's name for it, and takes what Base UI's Input takes.
 - `Button` takes what Base UI's Button takes. `className` is a string, for placing it; `style`
   is not taken.
+- `Segmented`: `fullWidth` is `block`; an option's `icon` is a node (`icon: <ListIcon />`), no
+  longer a component; an option can be `disabled`. `SegmentedOption` is the contract's,
+  `./contract/segmented`.
+- `Avatar` takes a `name`, whose initials it draws; `children`, where an app draws something
+  else in their place, are optional. `size="card"` is `size="md"`, the size it has unless given.
+- `Field` takes nodes for `label`, `hint` and `error`, and Base UI's field's own props (`name`,
+  `disabled`, `validate`, `validationMode`). An `error` of `false` or `''` is no error.
+- `Tooltip` opens on any of the four sides.
+- `useToast` is the contract's: `export { useToast } from './contract/toast'` in an app's
+  `index.ts`. `tone: 'ok'` is `tone: 'success'`, still what a toast is unless told. A `danger`
+  toast is told to a screen reader at once, as an alert. `Labels` gains `notifications`, the
+  name of the landmark toasts are shown in; an app with its own labels adds it.
+- `MenuItem`'s `danger` is `variant="danger"`. `MenuLink` names no router: it takes an `href`,
+  or the app's link through `render`, `<MenuLink render={<Link to="/account" />}>`. `Menu` takes
+  `align`, `open` and `onOpenChange`, and opens on any of the four sides.
+- `ConfirmDialog` no longer closes itself when its action is pressed: the app closes it in
+  `onConfirm`, or holds it `busy` while the work runs. Its action is `primary` unless it is
+  given `variant="danger"`. `ConfirmButton` does both, as before.
+- `DialogFooter` is the contract's, a dialog's foot holding the caller's own Buttons. The foot of
+  a draft's form, `<DialogFooter form={draft}>`, is `DialogFormFooter`. `Dialog` takes
+  `disablePointerDismissal`.
+- `Popover` opens from the button it is given as `trigger`, and its `aria-label` names the
+  popover: `<Popover aria-label="Span" label={shown}>` becomes `<Popover aria-label="Span"
+  align="end" trigger={<PopoverPill aria-label="Span" label={shown} />}>`.
+- `Select` also takes `placeholder`, a form's `name`, `className`, and `disabled` on an option.
+- An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
+  element it renders into.
 
 What is new:
 
-- The contract's first components, the same in every style: `Button`, `ButtonLink`, `Switch`
-  and `UiProvider`.
+- The contract's role tokens, the names an app's own pages are styled with (`ink`, `line`,
+  `page`, `text-caption`), which every style defines. They are `laper`'s names, so a page
+  written on it changes nothing.
+- The contract's first components, the same in every style: `Button`, `ButtonLink`, `Input`,
+  `Field`, `Select`, `Switch`, `Segmented`, `Tooltip`, `Popover`, `Menu`, `Dialog`,
+  `ConfirmDialog`, `useToast`, `Avatar`, `Skeleton` and `UiProvider`.
 - The `wren` style: its tokens and base rules, `Button` and `ButtonLink` (with a `dashed` look,
-  `block` and `iconPosition` of its own), `Switch` (with a small size) and `UiProvider`. It
-  brings `motion` and `clsx`.
+  `block` and `iconPosition` of its own), `Input` (in three sizes, with a `prefix` and a
+  `suffix`), `Field` (in a row or stacked, with `Form` and `FormGroup` around it), `Switch` and
+  `Segmented` (each with a small size), `Select` (clearable, in two sizes and two looks),
+  `Tooltip`, `Popover` (which may open on hover), `Menu` (with groups, checkbox and radio items
+  and submenus), `Dialog` and `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot
+  reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button) and
+  `UiProvider`. It brings `motion`, `clsx` and `lucide-react`.
 
 ## 0.3.0 — 2026-11-15
 

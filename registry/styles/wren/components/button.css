@@ -4,6 +4,8 @@
   /* The ring that says work is under way grows into its place, and fades in a little sooner. */
   --wren-button-spinner-grow: 380ms;
   --wren-button-spinner-fade: 260ms;
+  /* The edge of an unfilled look under the pointer: halfway from the line to the brand. */
+  --wren-button-edge-hover: light-dark(#aaaaaa, #666666);
 
   cursor: pointer;
   position: relative;
@@ -12,7 +14,7 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
@@ -36,37 +38,37 @@
   height: 24px;
   padding-inline: 8px;
   border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
+  font-size: var(--text-caption);
 }
 
 .wren-button-md {
   height: 32px;
   padding-inline: 14px;
   border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
+  font-size: var(--text-control);
 }
 
 .wren-button-lg {
   height: 40px;
   padding-inline: 16px;
   border-radius: var(--radius-md);
-  font-size: var(--text-base);
+  font-size: var(--text-body);
 }
 
 /* An action among others: the container's colour in an edge, which the pointer darkens with the label. */
 .wren-button-secondary,
 .wren-button-dashed {
-  background: var(--color-container);
+  background: var(--color-page);
 
   &,
   &:hover,
   &:active {
-    color: var(--color-fg);
+    color: var(--color-ink);
   }
 
   &:hover:not([data-disabled]) {
-    border-color: var(--color-primary-border);
-    color: var(--color-primary);
+    border-color: var(--wren-button-edge-hover);
+    color: var(--color-brand);
   }
 }
 
@@ -75,25 +77,28 @@
   border-style: dashed;
 }
 
-/* The one action a screen leads to, filled in the primary colour; it stays pressed while what it opened is open. */
+/*
+ * The one action a screen leads to, filled in the brand colour. It stays pressed while the menu
+ * or the popover it opened is open (Base UI marks their trigger `data-pressed`).
+ */
 .wren-button-primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: var(--color-brand);
+  background: var(--color-brand);
 
   &,
   &:hover,
   &:active {
-    color: var(--color-canvas);
+    color: var(--color-brand-ink);
   }
 
   &:hover:not([data-disabled]) {
-    border-color: var(--color-primary-hover);
-    background: var(--color-primary-hover);
+    border-color: var(--color-brand-hover);
+    background: var(--color-brand-hover);
   }
 
-  &:is(:active:not([data-disabled]), [data-popup-open]) {
-    border-color: var(--color-primary-active);
-    background: var(--color-primary-active);
+  &:is(:active:not([data-disabled]), [data-pressed]) {
+    border-color: var(--color-brand-active);
+    background: var(--color-brand-active);
   }
 }
 
@@ -105,7 +110,7 @@
   &,
   &:hover,
   &:active {
-    color: var(--color-fg);
+    color: var(--color-ink);
   }
 
   &:hover:not([data-disabled]) {
@@ -113,7 +118,7 @@
   }
 }
 
-/* One that cannot be undone, filled as the primary is, in the danger colour. */
+/* One that cannot be undone, filled as the primary is, in the danger colour, under the same ink. */
 .wren-button-danger {
   border-color: var(--color-danger);
   background: var(--color-danger);
@@ -121,7 +126,7 @@
   &,
   &:hover,
   &:active {
-    color: var(--color-canvas);
+    color: var(--color-brand-ink);
   }
 
   &:hover:not([data-disabled]) {
@@ -129,7 +134,7 @@
     background: var(--color-danger-hover);
   }
 
-  &:is(:active:not([data-disabled]), [data-popup-open]) {
+  &:is(:active:not([data-disabled]), [data-pressed]) {
     border-color: var(--color-danger-active);
     background: var(--color-danger-active);
   }

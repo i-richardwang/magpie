@@ -1,14 +1,14 @@
 /*
  * wren's design tokens: what its components and an app's own pages read, one meaning each.
- * Tailwind's stock colours, type sizes, radii, shadows, curves, breakpoints and animations are
- * switched off, so only the sets here exist: a stock palette would let `text-neutral-500`
- * pass the roles by, and a stock breakpoint `md:` pass the two layout widths by, unnoticed.
+ * Tailwind's stock colours, type sizes, radii, shadows, curves and animations are switched
+ * off, so only the sets here exist: a stock palette would let `text-neutral-500` pass the
+ * roles by, unnoticed.
  *
- * Colours are named by role: `fg` is text; `canvas`, `container` and `elevated` are the three
- * backgrounds; `fill` is laid over a background; `border` is a stroke; `primary` and the
- * status colours have the steps that are used. Each is one light-dark() of its two values, so
- * the scheme follows `color-scheme` on the root: the system by default, or the one the app
- * lets its user choose (data-theme on <html>).
+ * The roles every style has are named as the contract names them (docs/contract.md): an
+ * app's page that keeps to those is drawn by any style. The others are wren's own, here for
+ * its components. Each colour is one light-dark() of its two values, so the scheme follows
+ * `color-scheme` on the root: the system by default, or the one the app lets its user choose
+ * (data-theme on <html>).
  *
  * A token a single component needs lives in that component's sheet.
  */
@@ -18,7 +18,6 @@
   --radius-*: initial;
   --shadow-*: initial;
   --ease-*: initial;
-  --breakpoint-*: initial;
   --animate-*: initial;
 
   /* The system's own faces, Latin then Chinese, so nothing is fetched. */
@@ -33,23 +32,29 @@
     'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
   /*
-   * The type scale. `sm` (13px) is the step for controls, dense tables and a page's facts,
-   * `base` (14px) for running text, `lg` (16px) for a section's heading, `2xl` (24px) for a
-   * page's title, `3xl` (28px) for the heading of a form that has the screen to itself, `4xl`
-   * (30px) for a page's lead figure.
+   * The type scale, under the contract's names. micro and caption: small print, an axis's
+   * ticks, a tag (12px; wren has no smaller step). body: running text (14px). title: a page's
+   * title (24px). heading: a section's, and headline: a drawer's (16px). figure: the numbers
+   * a reader comes for (24px). hero: the one number a page leads with (30px). And one of
+   * wren's own, control: what a control, a dense table and a page's facts are set in (13px).
    */
-  --text-xs: 0.75rem;
-  --text-xs--line-height: 1.25rem;
-  --text-sm: 0.8125rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 0.875rem;
-  --text-base--line-height: 1.375rem;
-  --text-lg: 1rem;
-  --text-lg--line-height: 1.5rem;
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: 2rem;
-  --text-3xl: 1.75rem;
-  --text-4xl: 1.875rem;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.25rem;
+  --text-control: 0.8125rem;
+  --text-control--line-height: 1.25rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.5rem;
+  --text-headline: 1rem;
+  --text-headline--line-height: 1.5rem;
+  --text-figure: 1.5rem;
+  --text-figure--line-height: 2rem;
+  --text-hero: 1.875rem;
 
   /* Four radii; fully round is `rounded-full`. */
   --radius-xs: 0.25rem;
@@ -57,81 +62,98 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
 
-  /* The only two breakpoints: `mobile:` and `laptop:` from a width up, `max-mobile:` and `max-laptop:` below it. */
-  --breakpoint-mobile: 30rem;
-  --breakpoint-laptop: 62rem;
-
   /*
-   * Motion's curves: `out` for a state changing, `soft` for a panel entering, a mask fading
-   * and a button's colour, `accelerate` for what leaves, `snap` for small things appearing
-   * (the focus ring closing in), `fade` for what fades in beside a spring.
+   * Motion's curves: `out` for a state changing, `soft` for a button's colour, `snap` for
+   * small things appearing (the focus ring closing in), `accelerate` for what floats leaving.
    */
   --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
   --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-fade: cubic-bezier(0.33, 1, 0.68, 1);
-  /*
-   * And how long a change inside a component takes: `fast` for a fill under the pointer,
-   * `base` for a control's states, `slow` for moving parts and larger areas, `slower` for
-   * progress and a link's colour. What enters and leaves has durations of its own.
-   */
-  --duration-fast: 120ms;
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  /* And how long a change inside a component takes: `base` for a control's states, `slow` for moving parts, `slower` for a link's colour. */
   --duration-base: 160ms;
   --duration-slow: 200ms;
   --duration-slower: 300ms;
 
-  /* The three backgrounds, and one halfway between the first two. */
+  /* The ground everything is on, and what content is laid on over it: a card, a control. */
   --color-canvas: light-dark(#f8f8f8, #000000);
-  --color-container: light-dark(#ffffff, #0d0d0d);
-  --color-elevated: light-dark(#ffffff, #1a1a1a);
-  --color-container-secondary: color-mix(in srgb, var(--color-canvas) 50%, var(--color-container));
-  /* What shadows are mixed from: black on a light page, a faint white on a dark one, where black would not show. */
-  --color-shadow: light-dark(#000000, rgb(255 255 255 / 0.2));
-  --color-border: light-dark(#e3e3e3, #202020);
-  --color-border-secondary: light-dark(#eeeeee, #1a1a1a);
-  --color-divider: light-dark(rgb(12 12 12 / 0.07), rgb(230 230 230 / 0.06));
-  --color-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.16));
-  --color-fill-secondary: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
-  --color-fill-tertiary: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
-  --color-fill-quaternary: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.02));
-  --color-fg: light-dark(#080808, #ffffff);
-  --color-fg-secondary: light-dark(#666666, #aaaaaa);
-  --color-fg-tertiary: light-dark(#999999, #6f6f6f);
-  --color-fg-quaternary: light-dark(#bbbbbb, #555555);
-
-  /* The primary colour is neutral, near black on a light page and near white on a dark one: hue is kept for status. */
-  --color-primary: light-dark(#222222, #eeeeee);
-  --color-primary-hover: light-dark(#333333, #ffffff);
-  --color-primary-active: light-dark(#111111, #cccccc);
-  --color-primary-bg: light-dark(#f5f5f5, #111111);
-  --color-primary-bg-hover: light-dark(#eeeeee, #333333);
-  --color-primary-border: light-dark(#aaaaaa, #666666);
-
+  --color-page: light-dark(#ffffff, #0d0d0d);
   /*
-   * Status. On a dark page success, danger and info shift hue (yellow-green, rose, sky) to
-   * stand out on black. Warning and info have a fill, for a tag in their colour. Danger and
-   * info are read as text and under it (a button's label, a link), so each of their steps
-   * holds 4.5:1 against the canvas, which is also the colour of a filled button's label.
+   * What is lifted off both, a popup and the thumb of a track: the page's white on a light
+   * page, a step lighter than it on a dark one, where a shadow does not show. raised-line is
+   * the hairline what floats is edged with, drawn with its shadow.
    */
-  --color-success: light-dark(#379d4a, #c4f042);
-  --color-warning: light-dark(#ee9e0b, #ffb224);
-  --color-warning-fill: light-dark(rgb(255 155 55 / 0.08), rgb(247 159 0 / 0.17));
+  --color-raised: light-dark(#ffffff, #1a1a1a);
+  --color-raised-line: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.18));
+  /* An edge, a control's, and the fainter one of everything else. */
+  --color-line: light-dark(#e3e3e3, #202020);
+  --color-line-soft: light-dark(#eeeeee, #1a1a1a);
+  /*
+   * Text, by emphasis. ink-2 is everything secondary, readable at 4.5:1 or more on the canvas
+   * and the page. ink-3 is fainter and carries nothing that must be read: a mark inside a
+   * field, one between two names.
+   */
+  --color-ink: light-dark(#080808, #ffffff);
+  --color-ink-2: light-dark(#666666, #aaaaaa);
+  --color-ink-3: light-dark(#999999, #6f6f6f);
+  /*
+   * The brand: the one action to take, what is on. wren's is neutral, near black on a light
+   * page and near white on a dark one, hue being kept for status; brand-ink, laid on it, is
+   * the canvas's colour.
+   */
+  --color-brand: light-dark(#222222, #eeeeee);
+  --color-brand-hover: light-dark(#333333, #ffffff);
+  --color-brand-active: light-dark(#111111, #cccccc);
+  --color-brand-ink: var(--color-canvas);
+  /*
+   * Danger, and info, a link's colour. On a dark page both shift hue (rose, sky) to stand out
+   * on black. They are read as text and under it (a link, a button's label), so each of their
+   * steps holds 4.5:1 against the canvas, which is also the colour of that label.
+   */
   --color-danger: light-dark(#c13113, #f4416c);
   --color-danger-hover: light-dark(#d33515, #ffb0b7);
   --color-danger-active: light-dark(#a72a11, #e43165);
-  --color-danger-bg: light-dark(#fff7f6, #380015);
+  /* A faint ground in danger's colour: round a field that is wrong, under a destructive row. */
+  --color-danger-soft: light-dark(#fff7f6, #380015);
   --color-info: light-dark(#0062d3, #60b1ff);
   --color-info-hover: light-dark(#006be7, #a7d3ff);
   --color-info-active: light-dark(#0055b7, #2d8ae0);
-  --color-info-fill: light-dark(rgb(22 88 255 / 0.06), rgb(0 88 246 / 0.26));
-
-  /* Two lines outside the scale: the 1px outline drawn around what floats, with its shadow, and the keyboard's focus. */
-  --color-ring: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.18));
+  /* Laid over a ground, from the strongest: a scrollbar's thumb, a track and what is under the pointer, a field's ground on a dark page. */
+  --color-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.16));
+  --color-fill-secondary: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+  --color-fill-tertiary: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
+  /* What shadows are mixed from: black on a light page, a faint white on a dark one, where black would not show. */
+  --color-shadow: light-dark(#000000, rgb(255 255 255 / 0.2));
+  /*
+   * How far what floats stands off the page, by its size: `sm` for a tooltip, `md` for a menu,
+   * a list of options and a toast, `lg` for a dialog. A little deeper on a dark page.
+   */
+  --shadow-sm:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.06)),
+    0 2px 4px light-dark(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.03));
+  --shadow-md:
+    0 17.5px 23.4px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.06)),
+    0 9.4px 12.5px light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.05)),
+    0 5.25px 7px light-dark(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.03)),
+    0 2.8px 3.7px -2px light-dark(rgb(0 0 0 / 0.01), rgb(0 0 0 / 0.02)),
+    0 1.2px 1.5px light-dark(rgb(0 0 0 / 0.01), rgb(0 0 0 / 0.02));
+  --shadow-lg:
+    0 40px 80px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.09)),
+    0 20px 40px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.08)),
+    0 10px 20px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.06)),
+    0 5px 10px light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.05)),
+    0 2px 4px light-dark(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.03));
+  /* The keyboard's focus. */
   --color-focus: color-mix(in srgb, var(--color-info) 90%, transparent);
-
   /* Selected text, the same in both schemes. */
   --color-selection: #ffef5c;
+
+  /*
+   * The step what floats is stacked at. Popups are portalled to the end of <body> in the order
+   * they open, so one step serves them all: a later one covers an earlier one by coming after
+   * it. It only has to beat the app's own layers, which an app keeps inside its root.
+   */
+  --z-index-popup: 50;
 
   /* A ring turning while work is under way. */
   --animate-spin: spin 0.6s linear infinite;

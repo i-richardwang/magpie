@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-field",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/field.ts",
+      "content": "import type { Field } from '@base-ui/react/field'\n\n/**\n * A labelled control in a form, in every style: Base UI's field, which names, describes and\n * judges the one control inside it. It takes what Base UI's field takes (a form's `name`,\n * `disabled`, `validate`, when to validate), less what would redraw it and less `invalid`,\n * which `error` decides.\n */\nexport interface FieldProps extends Omit<Field.Root.Props, 'className' | 'style' | 'render' | 'children' | 'invalid'> {\n  /** What the control is called: its accessible name, and a press on it focuses the control. */\n  label: React.ReactNode\n  /** A line of help under the label, read out as the control's description. Phrasing content only. */\n  hint?: React.ReactNode\n  /**\n   * What is wrong with the value, given by the caller (a server's answer, a check of its own):\n   * while there is one, the control is marked invalid, and the message is shown and read out\n   * with it. Nothing, `false` or an empty string is no error.\n   */\n  error?: React.ReactNode\n  /** The one control: an Input, or any Base UI control that takes part in a field. */\n  children: React.ReactNode\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string\n}\n\n/** Whether a field's `error` is one to show. */\nexport const hasError = (error: React.ReactNode) =>\n  error !== undefined && error !== null && error !== false && error !== ''\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/field.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

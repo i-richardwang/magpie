@@ -35,7 +35,11 @@ export function ConfirmButton(
         title={labels.confirm(label)}
         description={description}
         confirmLabel={confirmLabel}
-        onConfirm={onConfirm}
+        variant="danger"
+        onConfirm={() => {
+          setOpen(false)
+          onConfirm()
+        }}
       />
     </>
   )

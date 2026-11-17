@@ -32,6 +32,20 @@ const lockOf = (style: string) => `ui/${style}/magpie-lock.ts`
 /** A style's stylesheets start from one, which imports its typefaces and the others in the order they apply. */
 const entryOf = (style: string) => `styles/${style}/index.css`
 
+/**
+ * The contract's role tokens (docs/contract.md): the names an app's own pages style with,
+ * which every style's sheets define, so that a page is drawn by any of them.
+ */
+const ROLE_TOKENS = [
+  ...['canvas', 'page', 'line', 'line-soft', 'ink', 'ink-2', 'ink-3', 'brand', 'brand-ink', 'danger'].map(
+    (role) => `--color-${role}`,
+  ),
+  ...['micro', 'caption', 'body', 'title', 'heading', 'headline', 'figure', 'hero'].map((step) => `--text-${step}`),
+  ...['xs', 'sm', 'md', 'lg'].map((step) => `--radius-${step}`),
+  '--font-sans',
+  '--font-mono',
+]
+
 /** The package every app that installs a primitive already has. */
 const ASSUMED = 'react'
 
@@ -145,10 +159,13 @@ async function primitive(file: string): Promise<RegistryItem> {
 /**
  * A style's stylesheets as one item: its entry is the line an app's stylesheet gains, and
  * names every other sheet, so none is left out of the order, and the packages its typefaces
- * come from.
+ * come from. Between them the sheets define every role token of the contract.
  */
 async function styles(style: string, sheets: string[]): Promise<RegistryItem> {
   const entry = entryOf(style)
+  const written = (await Promise.all(sheets.map((sheet) => Bun.file(`registry/${sheet}`).text()))).join('\n')
+  const missing = ROLE_TOKENS.filter((token) => !new RegExp(`^\\s*${token}:`, 'm').test(written))
+  if (missing.length > 0) throw new Error(`${style} does not define ${missing.join(', ')}`)
   const imports = [...(await Bun.file(`registry/${entry}`).text()).matchAll(/^@import\s+'([^']+)'/gm)].map(
     (match) => match[1]!,
   )

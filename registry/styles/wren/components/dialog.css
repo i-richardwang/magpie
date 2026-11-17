@@ -1,0 +1,205 @@
+/*
+ * Dialog and ConfirmDialog (ui/wren/dialog.tsx): the veil over the page, the viewport that
+ * centres the panel, the panel, then its parts. The veil fades; the panel grows into place
+ * from a little smaller as it opens, and shrinks a little and fades, faster, as it goes. The
+ * veil and the viewport share the `--z-index-popup` step, and the viewport, coming after,
+ * covers the veil.
+ */
+
+.wren-dialog-backdrop {
+  /* The page's own colour, laid over it at 60%: a dialog lightens what is behind it, never darkens it. */
+  --wren-dialog-scrim: color-mix(in srgb, var(--color-page) 60%, transparent);
+  --wren-dialog-scrim-fade: 180ms;
+
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  background: var(--wren-dialog-scrim);
+  transition: opacity var(--wren-dialog-scrim-fade) var(--ease-soft);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+/* A press on it, round the panel, is a press outside the dialog. */
+.wren-dialog-viewport {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wren-dialog {
+  --wren-dialog-enter: 220ms;
+  --wren-dialog-exit: 120ms;
+  /* A refused press shakes the panel, quick off the mark and settling. */
+  --wren-dialog-shake: 300ms;
+  --wren-dialog-shake-ease: cubic-bezier(0.36, 0.66, 0.04, 1);
+  --wren-dialog-width: 520px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: var(--wren-dialog-width);
+  max-height: calc(100dvh - 64px);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  background: var(--color-raised);
+  outline: none;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-soft);
+  transition-duration: var(--wren-dialog-enter);
+  transition-property: opacity, scale;
+
+  &[data-starting-style] {
+    scale: 0.97;
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    scale: 0.98;
+    opacity: 0;
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-dialog-exit);
+  }
+}
+
+/* For a table, figures, or a form laid out in two columns. */
+.wren-dialog-lg {
+  --wren-dialog-width: 640px;
+}
+
+/* A question asked once more, with little to say. */
+.wren-dialog-confirm {
+  --wren-dialog-width: 420px;
+}
+
+/* On `translate`, so it does not fight the growth on `scale` if both play at once. */
+@keyframes wren-dialog-refuse {
+  0%,
+  100% {
+    translate: 0;
+  }
+
+  20% {
+    translate: -5px;
+  }
+
+  40% {
+    translate: 5px;
+  }
+
+  60% {
+    translate: -3px;
+  }
+
+  80% {
+    translate: 2px;
+  }
+}
+
+.wren-dialog-refuse {
+  animation: wren-dialog-refuse var(--wren-dialog-shake) var(--wren-dialog-shake-ease);
+}
+
+/* The title and the close button, which is pulled 4px into the padding, 12px off the panel's edge. */
+.wren-dialog-header {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 8px 12px 8px 16px;
+}
+
+.wren-dialog-heading {
+  min-width: 0;
+}
+
+.wren-dialog-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+
+.wren-dialog-description {
+  margin: 2px 0 0;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  color: var(--color-ink-2);
+}
+
+/*
+ * The glyph is ink-2, a step deeper than the faint ink-3 it might be, so the one way out a
+ * pointer has stands at 3:1 or more against the panel in both schemes.
+ */
+.wren-dialog-close {
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink-2);
+  background: transparent;
+  transition-timing-function: var(--ease-soft);
+  transition-duration: var(--duration-base);
+  transition-property: color, background, scale;
+
+  @apply focus-ring;
+
+  &:hover:not([data-disabled]) {
+    scale: 1.04;
+    color: var(--color-ink);
+    background: var(--color-fill-secondary);
+  }
+
+  /* Busy, it takes no press, and says so by fading. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/* It takes the height the panel has left and scrolls inside it; the header and the foot keep theirs. */
+.wren-dialog-body {
+  overflow: hidden auto;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: 0 16px 16px;
+}
+
+.wren-dialog-footer {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px;
+}
+
+/* What a confirm says will happen, set as running text between the question and its answers. */
+.wren-dialog-confirm-description {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+}

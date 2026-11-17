@@ -1,0 +1,127 @@
+/*
+ * Tooltip (ui/wren/tooltip.tsx): the positioner Base UI places, the card in it, then what the
+ * card holds. The card opens from the side it is on, a little smaller and nearer the trigger,
+ * and goes back the same way: a tooltip above rises from below.
+ */
+
+.wren-tooltip-positioner {
+  z-index: var(--z-index-popup);
+
+  /* Never shown while what it describes is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+.wren-tooltip {
+  /*
+   * The opening curve is a spring sampled into linear(): stiffness 700, damping 38, about 4%
+   * past its mark before it settles, which takes `--wren-tooltip-enter`. It drives the
+   * movement only; the fade is on a curve that never overshoots, as one that did would seem
+   * to stall short of full and then jump to it.
+   */
+  --wren-tooltip-enter: 280ms;
+  --wren-tooltip-exit: 100ms;
+  --wren-tooltip-spring: linear(
+    0,
+    0.041,
+    0.14,
+    0.268,
+    0.407,
+    0.541,
+    0.662,
+    0.765,
+    0.849,
+    0.915,
+    0.964,
+    0.998,
+    1.02,
+    1.032,
+    1.038,
+    1.039,
+    1.036,
+    1.032,
+    1.027,
+    1.022,
+    1.016,
+    1.012,
+    1.008,
+    1.005,
+    1.003
+  );
+  /* How far nearer the trigger, and how much smaller, it starts and ends. */
+  --wren-tooltip-shift: 3px;
+  --wren-tooltip-scale: 0.97;
+  --wren-tooltip-max-width: 320px;
+
+  /*
+   * The card keeps a compositor layer of its own: dropped when the fade ends, the browser
+   * would draw it again on whole pixels, and a single line's fractional width would jump for
+   * a frame.
+   */
+  will-change: transform, opacity;
+  user-select: none;
+  position: relative;
+  transform-origin: var(--transform-origin);
+  box-sizing: border-box;
+  max-width: var(--available-width);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  color: var(--color-ink-2);
+  background: var(--color-raised);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-out), var(--wren-tooltip-spring);
+  transition-duration: var(--duration-base), var(--wren-tooltip-enter);
+  transition-property: opacity, transform;
+
+  &[data-side='top'] {
+    --wren-tooltip-from: 0 var(--wren-tooltip-shift);
+  }
+
+  &[data-side='bottom'] {
+    --wren-tooltip-from: 0 calc(var(--wren-tooltip-shift) * -1);
+  }
+
+  &[data-side='left'] {
+    --wren-tooltip-from: var(--wren-tooltip-shift) 0;
+  }
+
+  &[data-side='right'] {
+    --wren-tooltip-from: calc(var(--wren-tooltip-shift) * -1) 0;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translate(var(--wren-tooltip-from)) scale(var(--wren-tooltip-scale));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-tooltip-exit);
+  }
+
+  /*
+   * Opened by the keyboard's focus or at once after another closed, sent away by Escape or a
+   * press: it is there, or gone, with no movement.
+   */
+  &[data-instant] {
+    transition: none;
+  }
+}
+
+/*
+ * The width cap is here, not on the card: while Base UI measures the card it sets
+ * `--available-width` to max-content, inside which min() would be invalid and the card
+ * measured uncapped.
+ */
+.wren-tooltip-content {
+  max-width: var(--wren-tooltip-max-width);
+  padding: 4px 8px;
+  overflow-wrap: break-word;
+  white-space: normal;
+}

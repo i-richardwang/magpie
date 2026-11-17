@@ -2,6 +2,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { createContext, use, useLayoutEffect, useRef, useState } from 'react'
 
+import type { ConfirmDialogProps, DialogBodyProps, DialogFooterProps, DialogProps } from '../contract/dialog'
 import { useLabels } from '../contract/labels'
 import { Button } from './button'
 import { CloseButton } from './close-button'
@@ -34,37 +35,39 @@ const DialogDrafts = createContext<((has: boolean) => void) | null>(null)
 /**
  * A modal over the page, built as Laper's are: the title fixed at the top with a round close
  * button in the corner, a body that scrolls under it (DialogBody), and, for a form, a foot
- * that stays in view with the one action that saves it (DialogFooter); a form wraps the two
- * in DialogForm.
+ * that stays in view with the one action that saves it (DialogFormFooter, in DialogFooter's
+ * look); a form wraps the two in DialogForm.
  *
  * docs/laper.md, Dialogs: a dialog has a footer only when its fields are drafts. One
  * whose controls take effect as they change, or that only shows things, has none. A press
  * on the scrim closes a dialog without a form, as Laper's do; one holding a DialogForm stays
- * open, so its drafts are not lost (D11). Irreversible actions never go in the footer: they
- * are ConfirmButtons in a Section of their own.
+ * open, so its drafts are not lost (D11), as does one given `disablePointerDismissal`.
+ * Irreversible actions never go in the footer: they are ConfirmButtons in a Section of their
+ * own.
  *
  * Its owner holds `open`; Escape, the close button and a scrim press ask to close through
  * onOpenChange, which is not called while busy. onClosed follows once it has faded out, for
- * the owner to unmount it.
+ * the owner to unmount it. md is 500px, for a form or a few rows; lg 700px, for figures and a
+ * chart.
  */
-export function Dialog(props: {
-  title: React.ReactNode
-  /** A line under the title on what the dialog shows. */
-  description?: React.ReactNode
-  /** md (500px) for a form or a few rows; lg (700px) for figures and a chart. */
-  size?: 'md' | 'lg'
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onClosed?: () => void
-  busy?: boolean
-  children: React.ReactNode
-}) {
-  const { title, description, size = 'md', open, onOpenChange, onClosed, busy = false, children } = props
+export function Dialog(props: DialogProps) {
+  const {
+    title,
+    description,
+    size = 'md',
+    open,
+    onOpenChange,
+    onClosed,
+    busy = false,
+    disablePointerDismissal = false,
+    children,
+  } = props
   const [drafts, setDrafts] = useState(false)
+  const keepsOpen = drafts || disablePointerDismissal
   return (
     <BaseDialog.Root
       open={open}
-      disablePointerDismissal={drafts}
+      disablePointerDismissal={keepsOpen}
       onOpenChange={(next) => {
         if (!busy) onOpenChange(next)
       }}
@@ -74,7 +77,10 @@ export function Dialog(props: {
     >
       <BaseDialog.Portal>
         {/* Laper's wrapper shows the hand over the scrim where a press closes. */}
-        <BaseDialog.Backdrop className={`${DIALOG_SCRIM} ${drafts ? '' : 'cursor-pointer'}`} onMouseDown={keepFocus} />
+        <BaseDialog.Backdrop
+          className={`${DIALOG_SCRIM} ${keepsOpen ? '' : 'cursor-pointer'}`}
+          onMouseDown={keepFocus}
+        />
         <BaseDialog.Popup className={dialogCard(size)}>
           {/* Clear of the close button, which sits in the corner over it. */}
           <header className="shrink-0 px-6 pt-6 pr-16">
@@ -99,7 +105,7 @@ export function Dialog(props: {
  * window. It is a container, so what it holds outside a Section lays itself out by the
  * dialog's width (`@lg` …), as what is in a Section does by its card's.
  */
-export function DialogBody({ children }: { children: React.ReactNode }) {
+export function DialogBody({ children }: DialogBodyProps) {
   return (
     <ScrollArea className="flex-1">
       <div className="@container flex flex-col gap-4 p-6">{children}</div>
@@ -108,9 +114,17 @@ export function DialogBody({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * A dialog's form: its body and its foot (DialogFooter), the foot kept in view while the body
- * scrolls. Its fields are drafts until saved, so the dialog it is in stays open on a scrim
- * press (D11).
+ * A dialog's foot, as a form's is in Laper's settings: under a hairline, kept in view under
+ * the body, its buttons from the start a little apart.
+ */
+export function DialogFooter({ children }: DialogFooterProps) {
+  return <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line px-6 py-4">{children}</div>
+}
+
+/**
+ * A dialog's form: its body and its foot (DialogFormFooter), the foot kept in view while the
+ * body scrolls. Its fields are drafts until saved, so the dialog it is in stays open on a
+ * scrim press (D11).
  */
 export function DialogForm(props: {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
@@ -129,24 +143,27 @@ export function DialogForm(props: {
 }
 
 /**
- * Asks once more before something that cannot be undone, as Laper's alert (Ba.delete): 420px,
- * the title and what it will do, then, with no rule above them, Cancel and the danger action
- * on the right. Cancel is focused, so Enter does not destroy anything. It has no close
- * button, and neither a press on the scrim nor Escape answers it. Over another dialog it lays
- * the same scrim again rather than a darker one, so a scrim always means the same.
+ * Asks once more before something goes ahead, as Laper's alert (Ba.delete) does before what
+ * cannot be undone: 420px, the title and what it will do, then, with no rule above them,
+ * Cancel and the action on the right, red (`variant="danger"`) for what cannot be undone.
+ * Cancel is focused, so Enter does not destroy anything. It has no close button, and neither
+ * a press on the scrim nor Escape answers it. While busy the action spins and Cancel takes no
+ * press. Over another dialog it lays the same scrim again rather than a darker one, so a
+ * scrim always means the same.
  */
-export function ConfirmDialog(props: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  title: React.ReactNode
-  description?: React.ReactNode
-  /** The danger action's label: what it does, in a few words ("Delete project"). */
-  confirmLabel: string
-  /** Called when the action is pressed; the dialog closes at the same time. */
-  onConfirm: () => void
-}) {
+export function ConfirmDialog(props: ConfirmDialogProps) {
   const labels = useLabels()
-  const { open, onOpenChange, title, description, confirmLabel, onConfirm } = props
+  const {
+    open,
+    onOpenChange,
+    onClosed,
+    busy = false,
+    title,
+    description,
+    confirmLabel,
+    onConfirm,
+    variant = 'primary',
+  } = props
   const cancel = useRef<HTMLButtonElement>(null)
   return (
     <AlertDialog.Root
@@ -154,7 +171,10 @@ export function ConfirmDialog(props: {
       onOpenChange={(next, details) => {
         // Escape leaves a confirm open, as Laper's does: only Cancel or the action answers it.
         if (details.reason === 'escape-key') details.cancel()
-        else onOpenChange(next)
+        else if (!busy) onOpenChange(next)
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) onClosed?.()
       }}
     >
       <AlertDialog.Portal>
@@ -167,16 +187,10 @@ export function ConfirmDialog(props: {
             )}
           </div>
           <div className="flex items-center justify-end gap-3 p-6">
-            <AlertDialog.Close ref={cancel} render={<Button />}>
+            <AlertDialog.Close ref={cancel} disabled={busy} render={<Button />}>
               {labels.cancel}
             </AlertDialog.Close>
-            <Button
-              variant="danger"
-              onClick={() => {
-                onOpenChange(false)
-                onConfirm()
-              }}
-            >
+            <Button variant={variant} loading={busy} onClick={onConfirm}>
               {confirmLabel}
             </Button>
           </div>

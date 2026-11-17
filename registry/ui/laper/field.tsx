@@ -1,6 +1,9 @@
 import { Field as BaseField } from '@base-ui/react/field'
 import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
 
+import type { FieldProps } from '../contract/field'
+import { hasError } from '../contract/field'
+
 /**
  * The name of a field. It is not a native <label>: a click focuses the control
  * without pressing it, so a select does not open and a switch does not flip.
@@ -19,16 +22,18 @@ const HINT_LINE = 'text-caption leading-snug text-ink-2'
 const ERROR_LINE = 'text-caption leading-snug text-danger-fg'
 
 /**
- * A labelled control in a form laid out in columns, with an optional line of help
- * under it, or the error in its place. The control is checked as it is left.
+ * The contract's Field, in a form laid out in columns: the label over the control, an
+ * optional line of help under it, or the error in its place. The control is checked as it is
+ * left unless the field is told otherwise.
  */
-export function Field(props: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
-  const { label, hint, error, children } = props
+export function Field(props: FieldProps) {
+  const { label, hint, error, className = '', children, ...rest } = props
+  const invalid = hasError(error)
   return (
-    <BaseField.Root invalid={error !== undefined} validationMode="onBlur" className="flex flex-col gap-2">
+    <BaseField.Root validationMode="onBlur" {...rest} invalid={invalid} className={`flex flex-col gap-2 ${className}`}>
       <FieldLabel className="text-caption font-medium text-ink">{label}</FieldLabel>
       {children}
-      {error !== undefined ? (
+      {invalid ? (
         <BaseField.Error match className={ERROR_LINE}>
           {error}
         </BaseField.Error>

@@ -1,0 +1,95 @@
+/*
+ * Input (ui/wren/input.tsx): the shell a field is drawn in, then its sizes, then the control
+ * inside it and what stands beside the control. The shell is edged on a light page and filled
+ * on a dark one, where an edge alone would not show.
+ */
+
+.wren-input {
+  /* The halo round a shell whose control has focus. */
+  --wren-input-halo: light-dark(#f5f5f5, #111111);
+
+  cursor: text;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: 12px;
+  border: 1px solid light-dark(var(--color-line-soft), transparent);
+  color: var(--color-ink);
+  background: light-dark(var(--color-page), var(--color-fill-tertiary));
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+
+  &:hover:not(:focus-within, :has([data-disabled])) {
+    border-color: light-dark(var(--color-line), transparent);
+    background: light-dark(var(--color-page), var(--color-fill-secondary));
+  }
+
+  &:focus-within {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 2px var(--wren-input-halo);
+  }
+
+  &:has([data-invalid]) {
+    border-color: var(--color-danger);
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px var(--color-danger-soft);
+    }
+  }
+
+  &:has([data-disabled]) {
+    cursor: not-allowed;
+    opacity: 0.66;
+  }
+}
+
+.wren-input-sm {
+  height: 24px;
+  padding-inline: 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+}
+
+.wren-input-md {
+  height: 32px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+}
+
+/* A form that has the screen to itself: the one size set larger than running text. */
+.wren-input-lg {
+  height: 40px;
+  border-radius: var(--radius-lg);
+  font-size: 1rem;
+}
+
+.wren-input-control {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  background: transparent;
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-ink-2);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+  }
+}
+
+.wren-input-slot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-ink-3);
+}

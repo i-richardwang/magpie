@@ -1,13 +1,11 @@
 import { Select as BaseSelect } from '@base-ui/react/select'
-import { useState } from 'react'
 
+import type { SelectProps as ContractProps } from '../contract/select'
 import { PILL_BUTTON } from './button'
 import { CheckIcon, ChevronDownIcon } from './icons'
 import { FIELD_INPUT } from './input'
 import { OPTION, OPTION_CHECK, OPTION_LIST, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET, TURNING } from './popup'
 import { Spinner } from './spinner'
-
-type SelectOption<T> = { value: T; label: string }
 
 const SELECT_TRIGGERS = {
   /**
@@ -34,46 +32,47 @@ const SELECT_CHEVRONS = {
   compact: `flex text-ink-2 ${TURNING}`,
 }
 
-/**
- * A choice from a short list: a trigger and, under it, a popup that is at least as
- * wide as the trigger. null is a fine value, for an option that stands for none. Space, Enter
- * and the arrow keys open it, as Laper's do.
- */
-export function Select<T extends string | null>(props: {
-  'aria-label'?: string
+/** The contract's Select, with what only Laper's takes. */
+export type SelectProps<Value extends string | null = string> = ContractProps<Value> & {
+  /** `field` unless given. */
   variant?: keyof typeof SELECT_TRIGGERS
-  options: Array<SelectOption<T>>
-  value?: T
-  defaultValue?: T
-  onValueChange?: (value: T) => void
-  disabled?: boolean
   /** Keeps the chosen option visible with a spinner in place of the chevron. */
   loading?: boolean
-}) {
-  const { variant = 'field', options, value, defaultValue, onValueChange, disabled = false, loading = false } = props
-  // Open is held here only so Enter can open it too: Base UI's trigger answers Space and the arrows alone.
-  const [open, setOpen] = useState(false)
+}
+
+/**
+ * A choice from a short list: a trigger and, under it, a popup that is at least as wide as
+ * the trigger. Space, Enter and the arrow keys open it, as Laper's do.
+ */
+export function Select<Value extends string | null = string>(props: SelectProps<Value>) {
+  const {
+    variant = 'field',
+    options,
+    value,
+    defaultValue,
+    onValueChange,
+    disabled = false,
+    loading = false,
+    placeholder,
+    name,
+    className = '',
+  } = props
   return (
-    <BaseSelect.Root
+    <BaseSelect.Root<Value>
       items={options}
       value={value}
       defaultValue={defaultValue}
-      onValueChange={(next) => onValueChange?.(next as T)}
-      open={open}
-      onOpenChange={setOpen}
+      // Base UI reports null only for an option whose value is null, so what it reports is a Value.
+      onValueChange={(next) => onValueChange?.(next as Value)}
+      name={name}
       disabled={disabled || loading}
     >
       <BaseSelect.Trigger
         aria-label={props['aria-label']}
         aria-busy={loading}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' || open) return
-          event.preventDefault()
-          setOpen(true)
-        }}
-        className={`group flex cursor-default items-center justify-between text-left text-ink select-none ${SELECT_TRIGGERS[variant]} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'}`}
+        className={`group flex cursor-default items-center justify-between text-left text-ink select-none ${SELECT_TRIGGERS[variant]} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'} ${className}`}
       >
-        <BaseSelect.Value className="min-w-0 truncate" />
+        <BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-ink-2" />
         {loading ? (
           <span className="flex shrink-0 text-ink-3">
             <Spinner />
@@ -89,7 +88,12 @@ export function Select<T extends string | null>(props: {
           <BaseSelect.Popup className={`${POPUP_CARD} min-w-(--anchor-width)`}>
             <BaseSelect.List className={OPTION_LIST}>
               {options.map((option) => (
-                <BaseSelect.Item key={String(option.value)} value={option.value} className={OPTION}>
+                <BaseSelect.Item
+                  key={String(option.value)}
+                  value={option.value}
+                  disabled={option.disabled}
+                  className={OPTION}
+                >
                   <BaseSelect.ItemText className="min-w-0 truncate">{option.label}</BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className={OPTION_CHECK}>
                     <CheckIcon className="size-4" />

@@ -1,12 +1,15 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 
+import type { TooltipProps } from '../contract/tooltip'
+
 /**
  * A word on what something means, shown above it once the pointer has rested on it for
  * 600ms (UiProvider), as Laper's are: a small card with an arrow at the trigger, 10px off
- * it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just vanishes). Under
- * it instead with `side="bottom"`, and on the other side wherever the window ends too soon.
+ * it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just vanishes). On
+ * another side with `side`, its arrow turned to the trigger, and on the opposite one wherever
+ * the window ends too soon.
  */
-export function Tooltip(props: { content: React.ReactNode; side?: 'top' | 'bottom'; children: React.ReactElement }) {
+export function Tooltip(props: TooltipProps) {
   return (
     <BaseTooltip.Root>
       <BaseTooltip.Trigger render={props.children} />

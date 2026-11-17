@@ -2,9 +2,9 @@ import { Button as BaseButton } from '@base-ui/react/button'
 import { useEffect, useState } from 'react'
 
 import { useLabels } from '../contract/labels'
+import { useToast } from '../contract/toast'
 import { Field } from './field'
 import { CopyIcon } from './icons'
-import { useToast } from './toast'
 
 /** How long the copy mark keeps the brand after a copy (Laper's share pill: 2000ms). */
 const COPIED_MS = 2000

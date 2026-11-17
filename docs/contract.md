@@ -39,20 +39,44 @@ reports what the app took from the old style alone (below), and nothing else in 
 changes. What it cannot report is what a style does of its own within the contract: `laper`'s
 disabled button keeps focus and shakes when pressed, `wren`'s is out of reach.
 
+It also keeps its own layers inside its root, as Base UI asks of an app: `isolation: isolate`
+on the element it renders into. What floats is portalled to the end of `<body>`, and is then
+over the whole page under any style.
+
 The colour scheme is the contract's too: every style follows `color-scheme` on the root, the
 system's by default, and `data-theme="light"` or `"dark"` on `<html>` where the app lets its
 user choose. An app's theme switch works under any style.
-
-Role tokens are not the contract's yet. Each style names its own (`--color-page` and
-`--color-ink` in `laper`, `--color-container` and `--color-fg` in `wren`), so a utility in an
-app's own page that names one (`bg-page`) is drawn by that style only, and nothing reports it
-when the app switches: Tailwind writes no rule for a name it does not know. Until one
-vocabulary of roles is settled here, an app that switches rewrites those utilities by hand.
 
 Both styles in one build, switched while the app runs, is not offered yet. Two styles' tokens
 share names (`--color-canvas`), and each style's base rules claim the whole page; that needs
 each style's sheets scoped to an attribute on the root and its components loaded on demand.
 The contract is what makes that step a matter of loading, not of rewriting pages.
+
+## Role tokens
+
+An app's own pages are styled with utilities that name a role (`text-ink-2`, `border-line`),
+and Tailwind writes no rule for a name it does not know, silently. So the roles a page may
+name are the contract's too: every style defines each of these, with the meaning given here
+and its own value, and the build refuses a style that leaves one out.
+
+| Token | What it is |
+|---|---|
+| `canvas` | The ground everything is on |
+| `page` | What content is laid on over it: a card's ground, a control's |
+| `line`, `line-soft` | An edge, and a fainter one |
+| `ink`, `ink-2`, `ink-3` | Text, by emphasis: what is read, what is secondary (4.5:1 or more on the canvas and the page), and what carries nothing that must be read |
+| `brand`, `brand-ink` | The one action to take and what is on, and what is written on it. A skin sets these two to give any style an app's own brand |
+| `danger` | What is destructive or wrong, as a fill and as text |
+| `text-micro`, `caption`, `body`, `title`, `heading`, `headline`, `figure`, `hero` | The type scale, by what is set in it: an axis's ticks, small print, running text, a page's title, a section's, a dialog's, the numbers a reader comes for, the one number a page leads with |
+| `rounded-xs`, `sm`, `md`, `lg` | Radii, from a mark's to a card's |
+| `font-sans`, `font-mono` | The style's faces |
+
+Breakpoints and spacing are Tailwind's own, which no style redefines.
+
+A style has more tokens than these, for its own components (`laper`'s `tray`, `wren`'s
+`fill`). A page that names one of those is drawn by that style only, and nothing reports it
+when the app switches: an app that means to switch keeps its pages to the table above. A
+role enters the contract as a component does, once every style has it.
 
 ## Conventions
 
@@ -119,8 +143,20 @@ meaning.
 |---|---|---|---|
 | `Button` (`button.ts`, `busy.ts`) | Base UI's Button, with `variant` (`primary`, `secondary`, `ghost`, `danger`), `size`, `icon` and `loading`, which keeps focus on the button and is said in its name ("Save in progress") | `variant="pill"`; a disabled button keeps focus too, and shakes when pressed | `variant="dashed"`, `block`, `iconPosition` |
 | `ButtonLink` (`button.ts`) | A link in a button's `variant` and `size`: an `<a>`, or the router's link through `render` | `variant="pill"` | `variant="dashed"`, `block` |
+| `Input` (`input.ts`) | Base UI's Input: `value`, `defaultValue`, `onValueChange`, and an `<input>`'s own; it takes part in the Base UI field it is in | | `size`, `prefix`, `suffix` |
+| `Field` (`field.ts`) | Base UI's field around one control: `label`, `hint`, `error` (while there is one the control is invalid, and it is read out with it), and the field's own `name`, `disabled`, `validate` | It checks the control as it is left; `SettingRow`, `FieldGroup` | `layout`, `required`, `labelHidden`, `fieldset`; `Form`, `FormGroup` |
+| `Select` (`select.ts`) | Base UI's select over `options` (`value`, `label`, `disabled`): `value`, `defaultValue`, `onValueChange`, `placeholder`, `disabled`, a form's `name`; an option whose value is `null` stands for none | `variant` (`field`, `pill`, `compact`), `loading` | `size`, `variant` (`field`, `ghost`), `popupWidth`, `clearable` |
 | `Switch` (`switch.ts`) | Base UI's switch: `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, a form's `name` | | `size` (`sm`, `md`) |
-| `UiProvider` (`provider.ts`) | `labels`, `explain` | Its tooltips' delay and its toasts' stack, set with them | |
+| `Segmented` (`segmented.ts`) | One choice of a few, always one chosen, on Base UI's radio group: `aria-label`, `value`, `onValueChange`, `options` (`value`, `label`, `icon`, `disabled`), `block` | | `size` (`sm`, `md`) |
+| `Tooltip` (`tooltip.ts`) | Base UI's tooltip on the one element it describes, which keeps its own name: `content`, `side` | Its delay is `UiProvider`'s | |
+| `Popover` (`popover.ts`) | Base UI's popover: the `trigger` button, what it holds as `children`, its name (`aria-label`), `side`, `align`, `open`, `onOpenChange` | `PopoverPill`, a header's pill to open it from | `openOnHover` |
+| `Menu`, `MenuItem`, `MenuLink`, `MenuSeparator` (`menu.ts`) | Base UI's menu, composed: the `trigger` button, `side`, `align`, `open`, `onOpenChange`; an item's `icon`, `variant` (`action`, `danger`), `disabled`; a link that is an `<a>`, or the router's through `render` | `kind`, `MenuHeader` | `MenuGroup`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `Submenu` |
+| `Dialog`, `DialogBody`, `DialogFooter` (`dialog.ts`) | Base UI's dialog, controlled: `open`, `onOpenChange`, `onClosed`, `title`, `description`, `size` (`md`, `lg`), `busy`, `disablePointerDismissal`; the footer holds the caller's Buttons | `DialogForm`, and `DialogFormFooter` for its drafts | A refused press outside shakes the panel |
+| `ConfirmDialog` (`dialog.ts`) | Base UI's alert dialog as one set of props: `title`, `description`, `confirmLabel`, `onConfirm`, `variant` (`primary`, `danger`), `busy`; Cancel has the focus as it opens | Escape does not answer it; `ConfirmButton` | Escape answers it as Cancel |
+| `useToast` (`toast.ts`) | Raises a toast in the style's stack, which its `UiProvider` holds: `title`, `description`, `tone` (`success`, `danger`, told at once as an alert) | Three at once | Five at once; `toast()`, for where a hook cannot reach |
+| `Avatar` (`avatar.ts`) | Someone's initials, drawn from `name` beside where the name is written | `size`, and `children` drawn in the initials' place | |
+| `Skeleton` (`skeleton.ts`) | A placeholder sized by `className`, hidden from assistive technology; the region it fills says that it is loading | `shape` | `SkeletonText`, `SkeletonAvatar`, `SkeletonButton` |
+| `UiProvider` (`provider.ts`) | `labels`, `explain`, and around the app the stack its toasts are shown in | Its tooltips' delay | Its tooltips grouped, so one after another skips the wait |
 | `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves | | |
 | `Explain` (`explain.ts`) | How a failure is worded | | |
 
@@ -133,8 +169,7 @@ style draws it.
 - **`wren`** is the quiet, neutral style that VitroFlow (`web/src/ui/kit`) and talent-search
   (`src/components/ui`) each keep a copy of: a near-black primary, hue kept for status, system
   typefaces, springs under a press. It arrives here component by component, each brought to
-  the contract and the two copies reconciled as it comes. Its sheets are a file to each
-  component, classes prefixed `wren-`, in Tailwind's components layer.
+  the contract and the two copies reconciled as it comes. `docs/wren.md` is its standard.
 
 ## Scope
 

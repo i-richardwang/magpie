@@ -1,5 +1,9 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
+import { useMemo } from 'react'
 
+import { useLabels } from '../contract/labels'
+import type { Toast } from '../contract/toast'
+import { TOAST, URGENCY } from '../contract/toast'
 import { CloseButton } from './close-button'
 import { AlertIcon, CheckIcon } from './icons'
 
@@ -9,27 +13,17 @@ import { AlertIcon, CheckIcon } from './icons'
 /** How long a toast stays, unless the pointer holds the stack open. */
 const TOAST_TIMEOUT_MS = 5000
 
-/**
- * What a toast says. Laper's has two lines: a bold one on how it went, and under it, in a
- * lighter shade, what happened. Its bold line is only the kind ("Success"), which the badge
- * already says, so ours names the outcome instead, in a few words: the title is what
- * happened ("Copied", "Could not save"), the description what it was about or why it failed (the
- * label of what was copied, the server's message). The tone picks the badge and colour:
- * ok (default) for something done, danger for something that failed.
- */
-interface ToastMessage {
-  tone?: 'ok' | 'danger'
-  title: string
-  description?: string
-}
-
 /** Where toasts are shown, around everything that raises one: a stack at the foot of the screen, centred, as Laper's is. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const labels = useLabels()
   return (
     <BaseToast.Provider timeout={TOAST_TIMEOUT_MS} limit={3}>
-      {children}
+      <Raise>{children}</Raise>
       <BaseToast.Portal>
-        <BaseToast.Viewport className="fixed bottom-6 left-1/2 z-(--layer-toast) w-125 max-w-[calc(100vw-2rem)] -translate-x-1/2">
+        <BaseToast.Viewport
+          aria-label={labels.notifications}
+          className="fixed bottom-6 left-1/2 z-(--layer-toast) w-125 max-w-[calc(100vw-2rem)] -translate-x-1/2"
+        >
           <ToastStack />
         </BaseToast.Viewport>
       </BaseToast.Portal>
@@ -37,10 +31,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Raises a toast: `toast({ title: 'Copied', description: 'Invite link' })`, or with `tone: 'danger'` when it failed. */
-export function useToast() {
+/**
+ * Gives what it holds the contract's toast function. Laper's toast has two lines: a bold one
+ * on how it went, and under it, in a lighter shade, what happened. Its bold line is only the
+ * kind ("Success"), which the badge already says, so ours names the outcome instead: the
+ * title. The tone picks the badge and colour, and how urgently a screen reader is told.
+ */
+function Raise({ children }: { children: React.ReactNode }) {
   const { add } = BaseToast.useToastManager()
-  return ({ tone = 'ok', title, description }: ToastMessage) => void add({ type: tone, title, description })
+  const toast = useMemo<Toast>(
+    () =>
+      ({ tone = 'success', title, description }) =>
+        void add({ type: tone, priority: URGENCY[tone], title, description }),
+    [add],
+  )
+  return <TOAST value={toast}>{children}</TOAST>
 }
 
 /**

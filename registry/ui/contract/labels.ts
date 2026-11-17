@@ -9,6 +9,8 @@ import { createContext, use } from 'react'
 export interface Labels {
   /** A button that closes what floats over the page. */
   close: string
+  /** The landmark toasts are shown in, which F6 moves the keyboard's focus to. */
+  notifications: string
   /** A button that empties a field or a choice. */
   clear: string
   /** The way out of a confirm that changes nothing. */
@@ -63,6 +65,7 @@ const count = new Intl.NumberFormat('en-US').format
 
 export const ENGLISH: Labels = {
   close: 'Close',
+  notifications: 'Notifications',
   clear: 'Clear',
   cancel: 'Cancel',
   save: 'Save',

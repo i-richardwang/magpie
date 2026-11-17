@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import type { SkeletonProps } from '../contract/skeleton'
 import { hashUnits } from './motion'
 
 const SKELETON_SHAPES = {
@@ -20,8 +21,9 @@ const SKELETON_SHAPES = {
  * Something still loading, held in the place and the shape it will have. Its width is its
  * owner's. Each sweeps at its own pace, 1.3–1.7s as Laper's do, from its own point, so a page
  * of them never flashes in step; the pace comes from its id, so it holds across renders.
+ * `shape` is Laper's own: what it stands for, `text` unless given.
  */
-export function Skeleton({ shape = 'text', className }: { shape?: keyof typeof SKELETON_SHAPES; className: string }) {
+export function Skeleton({ shape = 'text', className }: SkeletonProps & { shape?: keyof typeof SKELETON_SHAPES }) {
   const [pace, phase] = hashUnits(useId())
   const duration = 1300 + pace * 400
   const style = {

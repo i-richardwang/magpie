@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/form.tsx",
+      "content": "import { Collapsible } from '@base-ui/react/collapsible'\nimport { Form as BaseForm } from '@base-ui/react/form'\nimport { clsx } from 'clsx'\nimport { ChevronRight } from 'lucide-react'\nimport { useId, useState } from 'react'\n\n// A form and its sections, drawn by styles/wren/components/form.css: fields stacked 16px\n// apart, and a group of them under a ruled heading, folded away when seldom needed.\n\n/** Base UI's form, less what would redraw it. */\nexport interface FormProps extends Omit<BaseForm.Props, 'className' | 'style' | 'render'> {\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string\n}\n\n/**\n * A native form on Base UI's: its fields are Fields with a `name`. An error reaches a field\n * from its own checks, or from the server through `errors`, keyed by the field's name and\n * cleared once its value changes; `onFormSubmit` is handed the values by name.\n */\nexport function Form(props: FormProps) {\n  const { className, ...rest } = props\n  return <BaseForm {...rest} className={clsx('wren-form', className)} />\n}\n\nexport interface FormGroupProps {\n  /** What the fields in it are about, as its heading. */\n  title: React.ReactNode\n  /** A line under the heading; a folded group folds it away with its fields. */\n  description?: React.ReactNode\n  /** A small command at the end of the heading, such as restoring a preset's values; a folded group shows it only while open. */\n  extra?: React.ReactNode\n  /** Folds the group closed under its heading, for settings seldom needed. */\n  collapsible?: boolean\n  children: React.ReactNode\n}\n\n/**\n * A section of a form: related fields under a heading, which names and describes them as a\n * group, stacked as they are in the form. A collapsible group starts closed, and its whole\n * heading opens it but for the command.\n */\nexport function FormGroup(props: FormGroupProps) {\n  const { title, description, extra, collapsible = false, children } = props\n  const titleId = useId()\n  const descriptionId = useId()\n  const [open, setOpen] = useState(false)\n  const shown = !collapsible || open\n\n  const naming = {\n    'aria-labelledby': titleId,\n    'aria-describedby': description != null && shown ? descriptionId : undefined,\n  }\n  const name = <span id={titleId}>{title}</span>\n  const command = extra != null && shown && <span className=\"wren-form-group-extra\">{extra}</span>\n  const content = (\n    <>\n      {description != null && (\n        <p id={descriptionId} className=\"wren-form-group-description\">\n          {description}\n        </p>\n      )}\n      <div className=\"wren-form-group-body\">{children}</div>\n    </>\n  )\n\n  if (!collapsible) {\n    return (\n      <fieldset {...naming} className=\"wren-form-group\">\n        <legend className=\"wren-form-group-title\">\n          <span className=\"wren-form-group-heading\">\n            {name}\n            {command}\n          </span>\n        </legend>\n        {content}\n      </fieldset>\n    )\n  }\n\n  return (\n    <Collapsible.Root\n      {...naming}\n      open={open}\n      onOpenChange={setOpen}\n      render={<fieldset />}\n      className=\"wren-form-group wren-form-group-collapsible\"\n    >\n      <legend className=\"wren-form-group-title\">\n        <span className=\"wren-form-group-heading\">\n          <Collapsible.Trigger className=\"wren-form-group-trigger\">\n            {name}\n            <ChevronRight aria-hidden=\"true\" size={16} className=\"wren-form-group-indicator\" />\n          </Collapsible.Trigger>\n          {command}\n        </span>\n      </legend>\n      <Collapsible.Panel className=\"wren-form-group-panel\">\n        <div className=\"wren-form-group-panel-content\">{content}</div>\n      </Collapsible.Panel>\n    </Collapsible.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/form.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

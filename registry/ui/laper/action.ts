@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { useExplain } from '../contract/explain'
-import { useToast } from './toast'
+import { useToast } from '../contract/toast'
 
 // A press outside any form, as a page's refresh or a list's inline choice: what is under way,
 // as whatever the caller shows it by (a name, or the choice being saved), and on failure a

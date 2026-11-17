@@ -6,6 +6,7 @@ const count = new Intl.NumberFormat('zh-CN').format
 /** The primitives' words in Chinese: `<UiProvider labels={CHINESE}>`. */
 export const CHINESE: Labels = {
   close: '关闭',
+  notifications: '通知',
   clear: '清除',
   cancel: '取消',
   save: '保存',

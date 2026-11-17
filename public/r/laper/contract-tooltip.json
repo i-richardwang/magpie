@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-tooltip",
+  "registryDependencies": [
+    "@magpie/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/tooltip.ts",
+      "content": "/** The side of what it describes a tooltip opens on; it turns to the other where the window ends too soon. */\nexport type TooltipSide = 'top' | 'right' | 'bottom' | 'left'\n\n/**\n * A short visual label for what is under the pointer or has the keyboard's focus, in every\n * style: Base UI's Tooltip, which a style dresses. It is for sighted readers only, shown on a\n * rest of the pointer or on focus and gone on Escape or when either leaves, and never reaches\n * a screen reader or a touch screen. So what it describes is named on its own (its text, or an\n * `aria-label` that says what the tooltip says), and nothing a reader must know is left to it.\n */\nexport interface TooltipProps {\n  /** What it shows: a few words, which may wrap. */\n  content: React.ReactNode\n  /**\n   * The one element it describes, which it opens from and which keeps its own role, name and\n   * behaviour: a Button, a link, a native element. A component given here passes on the props\n   * and the ref it is handed to the element it draws.\n   */\n  children: React.ReactElement\n  /** `top` unless given. */\n  side?: TooltipSide\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/tooltip.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

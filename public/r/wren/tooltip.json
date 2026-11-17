@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/tooltip.tsx",
+      "content": "import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'\n\nimport type { TooltipProps } from '../contract/tooltip'\n\n// A short label, drawn by styles/wren/components/tooltip.css: a small card on the raised\n// surface, 6px off what it describes, that rises from that side on a spring as it opens and\n// sinks back faster as it goes.\n\n/** How long the pointer rests before it opens, and lingers after leaving before it goes. */\nconst OPEN_DELAY = 400\nconst CLOSE_DELAY = 100\n\n/**\n * The element it describes is Base UI's trigger, drawn as that element (`render`), so it keeps\n * its own role, name and behaviour and gains only what opens the tooltip. A tooltip opened\n * within a moment of another closing skips the wait, where a Base UI Tooltip.Provider is\n * around them.\n */\nexport function Tooltip(props: TooltipProps) {\n  const { content, side = 'top', children } = props\n  return (\n    <BaseTooltip.Root>\n      <BaseTooltip.Trigger delay={OPEN_DELAY} closeDelay={CLOSE_DELAY} render={children} />\n      <BaseTooltip.Portal>\n        <BaseTooltip.Positioner side={side} sideOffset={6} className=\"wren-tooltip-positioner\">\n          <BaseTooltip.Popup className=\"wren-tooltip\">\n            <div className=\"wren-tooltip-content\">{content}</div>\n          </BaseTooltip.Popup>\n        </BaseTooltip.Positioner>\n      </BaseTooltip.Portal>\n    </BaseTooltip.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/tooltip.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

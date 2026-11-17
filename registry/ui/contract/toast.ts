@@ -1,0 +1,50 @@
+import { createContext, use } from 'react'
+
+// A word on how something went, said briefly and in passing, in every style: any component
+// under the style's UiProvider raises one through `useToast()`. Each style shows them in a
+// stack of its own on Base UI's Toast: where on the screen, how long each stays, how many
+// show at once, how they look and move. Base UI makes the stack a landmark the keyboard
+// reaches with F6, and each toast a dialog named by its title and described by what it says
+// under it, with a button that closes it, named by `Labels.close`.
+
+/**
+ * How it went: `success` (unless given) for something done, `danger` for something that
+ * failed, the contract's word for what is wrong. It picks the toast's mark and colour, and how
+ * urgently assistive technology is told of it (`URGENCY`).
+ */
+export type ToastTone = 'success' | 'danger'
+
+/** What a toast says. */
+export interface ToastMessage {
+  /** What happened, in a few words: "Copied", "Could not save". */
+  title: string
+  /** What it was about, or why it failed: the name of what was copied, the server's words. */
+  description?: string
+  tone?: ToastTone
+}
+
+/** Raises a toast: `toast({ title: 'Saved' })`, or `toast({ tone: 'danger', title: 'Could not save' })`. */
+export type Toast = (message: ToastMessage) => void
+
+/**
+ * Base UI's `priority` for each tone. A success is told politely, after what the reader is
+ * hearing; a failure is told at once, as an alert, since what the reader did has not happened.
+ */
+export const URGENCY = {
+  success: 'low',
+  danger: 'high',
+} as const satisfies Record<ToastTone, 'low' | 'high'>
+
+/** The function raising a toast in the style's stack, set by the style's UiProvider. */
+export const TOAST = createContext<Toast | null>(null)
+
+/**
+ * The function that raises a toast. It needs the style's UiProvider around the component that
+ * asks, and says so: a toast raised with nowhere to show it would be lost without a word,
+ * and with it, often, the only news that something failed.
+ */
+export function useToast(): Toast {
+  const toast = use(TOAST)
+  if (!toast) throw new Error('useToast() was called outside UiProvider: wrap the app in its style’s UiProvider.')
+  return toast
+}

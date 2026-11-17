@@ -1,0 +1,28 @@
+import type { Field } from '@base-ui/react/field'
+
+/**
+ * A labelled control in a form, in every style: Base UI's field, which names, describes and
+ * judges the one control inside it. It takes what Base UI's field takes (a form's `name`,
+ * `disabled`, `validate`, when to validate), less what would redraw it and less `invalid`,
+ * which `error` decides.
+ */
+export interface FieldProps extends Omit<Field.Root.Props, 'className' | 'style' | 'render' | 'children' | 'invalid'> {
+  /** What the control is called: its accessible name, and a press on it focuses the control. */
+  label: React.ReactNode
+  /** A line of help under the label, read out as the control's description. Phrasing content only. */
+  hint?: React.ReactNode
+  /**
+   * What is wrong with the value, given by the caller (a server's answer, a check of its own):
+   * while there is one, the control is marked invalid, and the message is shown and read out
+   * with it. Nothing, `false` or an empty string is no error.
+   */
+  error?: React.ReactNode
+  /** The one control: an Input, or any Base UI control that takes part in a field. */
+  children: React.ReactNode
+  /** Where it sits in a layout (a width, a margin), never how it looks. */
+  className?: string
+}
+
+/** Whether a field's `error` is one to show. */
+export const hasError = (error: React.ReactNode) =>
+  error !== undefined && error !== null && error !== false && error !== ''

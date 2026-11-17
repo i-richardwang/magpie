@@ -17,7 +17,7 @@
   }
 
   body {
-    font-size: var(--text-base);
+    font-size: var(--text-body);
     font-feature-settings: 'cv01', 'tnum', 'kern';
     font-variation-settings: 'opsz' auto;
     font-optical-sizing: auto;
@@ -29,7 +29,7 @@
     -moz-osx-font-smoothing: grayscale;
     /* Unitless, so controls at other sizes keep the proportion: 22px at the base size. */
     line-height: calc(22 / 14);
-    color: var(--color-fg);
+    color: var(--color-ink);
     text-wrap: pretty;
     text-rendering: optimizelegibility;
     overflow-wrap: anywhere;
@@ -53,11 +53,11 @@
     background: var(--color-selection);
   }
 
-  /* An edge with no colour named is the fainter border. */
+  /* An edge with no colour named is the fainter line. */
   *,
   ::before,
   ::after {
-    border-color: var(--color-border-secondary);
+    border-color: var(--color-line-soft);
     scrollbar-color: var(--color-fill) transparent;
     scrollbar-width: thin;
   }

@@ -151,7 +151,9 @@ export function AccountCard(
       {...rest}
       className="group/account flex w-full cursor-default items-center gap-2 rounded-2xl border border-line bg-card px-2.5 py-2 text-left shadow-rim collapsed:size-10 collapsed:justify-center collapsed:rounded-full collapsed:border-0 collapsed:bg-transparent collapsed:p-0 collapsed:shadow-none"
     >
-      <Avatar size="card">{avatar}</Avatar>
+      <Avatar size="md" name={name}>
+        {avatar}
+      </Avatar>
       <span className="min-w-0 flex-1 truncate text-caption leading-5 font-medium text-ink collapsed:hidden">
         {name}
       </span>

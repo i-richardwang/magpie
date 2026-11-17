@@ -2,11 +2,11 @@ import { useState } from 'react'
 
 import { useExplain } from '../contract/explain'
 import { useLabels } from '../contract/labels'
+import { useToast } from '../contract/toast'
 import { Button } from './button'
-import { useToast } from './toast'
 
 // How a form saves: docs/laper.md → Saving. Typed values are a draft (useDraft) until
-// the one Save, in the form's footer (a dialog's DialogFooter or a PageForm's own), which is
+// the one Save, in the form's footer (a dialog's DialogFormFooter or a PageForm's own), which is
 // pressable only once the draft has changed and every required field is filled; a toast
 // confirms the save.
 
@@ -128,7 +128,7 @@ function Footer({ form, label, className }: { form: DraftState; label: React.Rea
 }
 
 /** The foot of a form in a dialog (DialogForm), kept in view under its body, as Laper's settings Profile tab. `children` is Save's label, where it is not Save. */
-export function DialogFooter({ form, children }: { form: DraftState; children?: React.ReactNode }) {
+export function DialogFormFooter({ form, children }: { form: DraftState; children?: React.ReactNode }) {
   const labels = useLabels()
   return <Footer form={form} label={children ?? labels.save} className="shrink-0" />
 }

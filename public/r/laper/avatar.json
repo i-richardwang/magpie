@@ -1,14 +1,18 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "avatar",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
   "registryDependencies": [
     "@magpie/lock",
-    "@magpie/styles"
+    "@magpie/styles",
+    "@magpie/contract-avatar"
   ],
   "files": [
     {
       "path": "registry/ui/laper/avatar.tsx",
-      "content": "// Who is signed in, drawn as Laper draws its user: a round disc with their initials.\n\n/**\n * How big a disc is, as Laper's: 36px on the sidebar's account card (40px once the sidebar is\n * folded to its icons), 40px in the account menu's header and the drawer's account row.\n */\nconst AVATAR_SIZE = { card: 'size-9 collapsed:size-10', lg: 'size-10' }\n\n/** A round disc holding someone's initials, in the selected grey. */\nexport function Avatar(props: { size: keyof typeof AVATAR_SIZE; children: React.ReactNode }) {\n  return (\n    <span\n      aria-hidden=\"true\"\n      className={`flex shrink-0 items-center justify-center rounded-full bg-selected text-caption font-semibold text-ink select-none ${AVATAR_SIZE[props.size]}`}\n    >\n      {props.children}\n    </span>\n  )\n}\n",
+      "content": "import { Avatar as BaseAvatar } from '@base-ui/react/avatar'\n\nimport type { AvatarProps } from '../contract/avatar'\nimport { initialsOf } from '../contract/avatar'\n\n// Who is signed in, drawn as Laper draws its user: a round disc with their initials.\n\n/**\n * How big a disc is, as Laper's: 36px on the sidebar's account card (`md`, 40px once the\n * sidebar is folded to its icons), 40px in the account menu's header and the drawer's account\n * row (`lg`).\n */\nconst AVATAR_SIZE = { md: 'size-9 collapsed:size-10', lg: 'size-10' }\n\n/**\n * A round disc holding someone's initials, in the selected grey. Laper's own: its `size`, and\n * what the app draws in the initials' place (`children`).\n */\nexport function Avatar(props: AvatarProps & { size?: keyof typeof AVATAR_SIZE; children?: React.ReactNode }) {\n  const { name, size = 'md', children, className = '' } = props\n  return (\n    <BaseAvatar.Root\n      aria-hidden=\"true\"\n      className={`flex shrink-0 items-center justify-center rounded-full bg-selected text-caption font-semibold text-ink select-none ${AVATAR_SIZE[size]} ${className}`}\n    >\n      <BaseAvatar.Fallback>{children ?? initialsOf(name)}</BaseAvatar.Fallback>\n    </BaseAvatar.Root>\n  )\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/laper/avatar.tsx"
     }

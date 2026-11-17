@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie/lock",
+    "@magpie/styles",
+    "@magpie/contract-popover"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/popover.tsx",
+      "content": "import { Popover as BasePopover } from '@base-ui/react/popover'\n\nimport type { PopoverProps as ContractProps } from '../contract/popover'\n\n// What a press opens beside its trigger, drawn by styles/wren/components/popover.css: a card\n// on the raised surface, 6px off the trigger, holding what it is given inset 12px. It comes in\n// from the side it is on as it opens, a little smaller, and goes back faster.\n\n/** How long the pointer rests on the trigger before it opens, and lingers after leaving before it goes, where it opens on hover. */\nconst HOVER_DELAY = 100\n\nexport type PopoverProps = ContractProps & {\n  /** It opens as the pointer rests on the trigger too, and goes once the pointer has left both. A press still opens it. */\n  openOnHover?: boolean\n}\n\n/**\n * The trigger is Base UI's, drawn as the caller's button (`render`), so it keeps its own role\n * and name and gains `aria-expanded` and the `data-pressed` mark a Button reads to stay\n * pressed while the popover is open.\n */\nexport function Popover(props: PopoverProps) {\n  const {\n    trigger,\n    children,\n    'aria-label': name,\n    side = 'bottom',\n    align = 'center',\n    openOnHover = false,\n    ...state\n  } = props\n  return (\n    <BasePopover.Root {...state}>\n      <BasePopover.Trigger openOnHover={openOnHover} delay={HOVER_DELAY} closeDelay={HOVER_DELAY} render={trigger} />\n      <BasePopover.Portal>\n        <BasePopover.Positioner side={side} align={align} sideOffset={6} className=\"wren-popover-positioner\">\n          <BasePopover.Popup aria-label={name} className=\"wren-popover\">\n            {children}\n          </BasePopover.Popup>\n        </BasePopover.Positioner>\n      </BasePopover.Portal>\n    </BasePopover.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/popover.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

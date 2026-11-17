@@ -134,7 +134,9 @@ export function DrawerAccount(props: { name: string; avatar: React.ReactNode; on
   const labels = useLabels()
   return (
     <div className="mt-3 flex items-center gap-3 border-t border-line-ghost px-1 pt-3">
-      <Avatar size="lg">{props.avatar}</Avatar>
+      <Avatar size="lg" name={props.name}>
+        {props.avatar}
+      </Avatar>
       <span className="min-w-0 flex-1 truncate text-caption font-medium text-ink">{props.name}</span>
       {props.onSignOut && (
         <button
