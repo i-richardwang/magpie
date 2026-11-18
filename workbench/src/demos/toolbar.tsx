@@ -19,10 +19,11 @@ function Zoom({ ui }: { ui: Style }) {
   const [step, setStep] = useState(2)
   return (
     <ui.Toolbar aria-label="Chart">
-      <ui.ToolbarButton label="Fit to window" icon={<Fit />} onClick={() => setStep(2)} />
+      <ui.ToolbarButton label="Fit to window" icon={<Fit />} keys={['shift', '1']} onClick={() => setStep(2)} />
       <ui.ToolbarButton
         label="Zoom out"
         icon={<ZoomOut />}
+        keys={['mod', '-']}
         disabled={step === 0}
         onClick={() => setStep((current) => Math.max(0, current - 1))}
       />
@@ -30,6 +31,7 @@ function Zoom({ ui }: { ui: Style }) {
       <ui.ToolbarButton
         label="Zoom in"
         icon={<ZoomIn />}
+        keys={['mod', '=']}
         disabled={step === ZOOMS.length - 1}
         onClick={() => setStep((current) => Math.min(ZOOMS.length - 1, current + 1))}
       />

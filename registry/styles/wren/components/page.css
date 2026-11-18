@@ -1,0 +1,123 @@
+/*
+ * Page (ui/wren/page.tsx): the page, its header and what the header holds, the column what the
+ * page holds is set in, and its sub-pages, drawn on Tabs' track (segmented.css, tabs.css).
+ */
+
+.wren-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * 44px, 8px in from the card's edges, with no line under it: the title and its state at the
+ * start, the controls at the end. While the sidebar is folded, the button opening it stands at
+ * the start of the row (shell.css), 2px before the title.
+ */
+.wren-page-header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px;
+
+  :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page & {
+    padding-inline-start: calc(8px + 28px + 2px);
+  }
+
+  @media (width < 992px) {
+    :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page & {
+      padding-inline-start: 8px;
+    }
+  }
+}
+
+/* The title and its state, 4px apart, as a header's leading group sets what stands by the title. */
+.wren-page-heading {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The title in the body's size, a little heavier, 4px in from the header's own inset. */
+.wren-page-title {
+  overflow: hidden;
+  margin: 0;
+  padding-inline-start: 4px;
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-page-status {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.wren-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+/* Under the header, what scrolls. */
+.wren-page-body {
+  overflow: hidden auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/*
+ * The column what the page holds stands in: at most 1024px, centred, 24px in from the card's
+ * sides and its top and 128px clear of its foot, its sections 36px apart.
+ */
+.wren-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  box-sizing: border-box;
+  max-width: calc(1024px + 2 * 24px);
+  margin-inline: auto;
+  padding-block: 24px 128px;
+  padding-inline: 24px;
+}
+
+/* The sub-pages, at the head of the column, 16px over what the one in view holds, as page tabs stand over their panel. */
+.wren-page-subpages {
+  display: flex;
+  margin-block-end: calc(16px - 36px);
+}
+
+/* The thumb under the sub-page in view stands off the track as a selected tab's does. */
+.wren-page-thumb {
+  box-shadow: var(--shadow-sm);
+}
+
+/* The sub-page in view is in the brand's colour, as a selected tab is, until the pointer darkens it to the ink. */
+.wren-page-link {
+  &[aria-current='page'] {
+    color: var(--color-ink);
+
+    &:not(:hover) {
+      color: var(--color-brand);
+    }
+  }
+
+  /* Before the thumb is in place, the one in view draws the thumb's ground itself. */
+  .wren-segmented:not([data-measured]) > &[aria-current='page'] {
+    background: var(--color-raised);
+  }
+}

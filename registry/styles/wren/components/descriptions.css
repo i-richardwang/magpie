@@ -1,0 +1,104 @@
+/*
+ * Descriptions (ui/wren/descriptions.tsx): the block, its header, the list and a property's
+ * name and value, what justified and bordered change, then the placeholders of one loading.
+ */
+
+.wren-descriptions {
+  min-width: 0;
+}
+
+/* The title on its line, what acts on the whole list at its end. */
+.wren-descriptions-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 8px;
+}
+
+.wren-descriptions-title {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* A name and its value to each column, 12px apart, the rows 6px apart, in the control's 13px type. */
+.wren-descriptions-list {
+  display: grid;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: var(--text-control);
+  line-height: 1.5;
+}
+
+.wren-descriptions-pair {
+  display: contents;
+}
+
+/* A name is read, so it is set in ink-hint, which holds 4.5:1 on the page. */
+.wren-descriptions-label {
+  color: var(--color-ink-hint);
+  white-space: nowrap;
+}
+
+.wren-descriptions-content {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.wren-descriptions-justified .wren-descriptions-content {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/*
+ * Boxed: one edge round the list, a line above each row and after each name, the names on the
+ * faintest fill, each cell 8px by 12px in.
+ */
+.wren-descriptions-bordered {
+  .wren-descriptions-list {
+    gap: 0;
+    border: 1px solid var(--color-line-soft);
+    border-block-start: none;
+    border-radius: var(--radius-md);
+  }
+
+  .wren-descriptions-label,
+  .wren-descriptions-content {
+    padding: 8px 12px;
+    border-block-start: 1px solid var(--color-line-soft);
+  }
+
+  .wren-descriptions-label {
+    border-inline-end: 1px solid var(--color-line-soft);
+    background: var(--color-fill-quaternary);
+  }
+}
+
+/* A placeholder sits on the line's middle, as the words it stands for would. */
+.wren-descriptions-skeleton {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.wren-descriptions-skeleton-label {
+  width: 4em;
+}
+
+.wren-descriptions-skeleton-figure {
+  width: 2em;
+}
+
+.wren-descriptions-skeleton-short {
+  width: 5em;
+}
+
+.wren-descriptions-skeleton-long {
+  width: 8em;
+}
+
+.wren-descriptions-skeleton-longest {
+  width: 11em;
+}

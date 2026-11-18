@@ -20,3 +20,10 @@
   color: light-dark(#000000, #ffffff);
   background: var(--color-line);
 }
+
+/* What it is given in the initials' place fills the square. */
+.wren-avatar > :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

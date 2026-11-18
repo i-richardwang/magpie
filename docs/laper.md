@@ -170,8 +170,8 @@ Rules:
 - A **log read from its newest end** (each page what came before the last entry shown) grows
   downwards instead: a button under its last entry brings the next older ones, kept with those
   shown. A new entry would move every page's numbers along, so it has none to link to.
-- The **phone menu** ends with the account (avatar and name), with a sign-out button at its
-  end when there is a session to end.
+- The **phone menu** is the sidebar on a narrow window: the same search, places and foot rows,
+  and at its end the account (avatar and name), which opens the same account menu (D75, D77).
 
 ## Deviation register
 
@@ -245,7 +245,7 @@ app draws its charts: the style itself draws none.
 | D62 | Figure columns | Left, in proportional figures | Right, in tabular figures | The contract's `numeric` column lines figures up |
 | D63 | Copy field mark | Squeezed below 14px by a long value | Keeps 14px | The mark stays legible |
 | D64 | Autocomplete highlight | The first suggestion lit as the list opens, so Enter takes it | None lit until the arrow keys move | The contract's Autocomplete holds what is typed: Enter keeps it unless a suggestion was chosen |
-| D65 | Sidebar foot | Promotion cards (getting started, earning credits); settings and signing out in the account card's menu | The rows an app keeps apart from its pages (`actions`) drawn as the pages are | What leads to a page looks like what leads to a page |
+| D65 | Sidebar foot | Promotion cards (getting started, earning credits); settings and signing out in the account card's menu | The rows an app keeps apart from its pages (`foot`) drawn as the pages are | What leads to a page looks like what leads to a page |
 | D66 | Palette while searching | Its skeleton rows have no width, so nothing shows | The rows shown at 35–70% | Laper's layout bug: shown as its code intends, as D9 |
 | D67 | List search | None: Laper's only searches are the docs palette and the selector cards | `SearchInput`, the Input's well holding the palette's search row | A list an app filters needs a search of its own |
 | D68 | Save failure | Nothing in the footer when a save fails | Why, in red beside Save | The failure is said where the press was made |
@@ -255,6 +255,13 @@ app draws its charts: the style itself draws none.
 | D72 | Legend | None: Laper's charts have no legend | A row lit as Laper's rows are under the pointer, held while pressed, 8px corners | A chart of several series names them |
 | D73 | Swatch | 8px only | Also 10px beside a title, in a drawing's shades, and hatched | A map's legend shows how deep each shade is |
 | D74 | Colour on the lens under the keys | A brand ring, nearly unseen on the black colour | The colour grows as under the pointer, ringed (D3) | The keyboard's place must be seen |
+| D75 | Phone account row | A 44px sign-out button at its end | The whole row opens the account's menu, the account card's chevron in that slot | One list of places for every width: the account and its menu are the same on a phone |
+| D76 | Skip link | None | A small secondary button over the logo's corner, ringed (D3), shown only while it has the focus, moving the focus to the page | A keyboard reaches the page past the navigation |
+| D77 | Phone menu search | None | The app's search above the places | The same list on every width |
+| D78 | Icon button disabled | Disabled natively: out of the Tab order, no tooltip | Said to be unavailable: focusable, its tooltip shows, a press does nothing | The contract's Button |
+| D79 | Icon button loading | None | Laper's Spinner at the icon's size in its place, as Laper's Button shows work | The contract's IconButton shows work under way |
+| D80 | Save with a field wrong | Laper never checks a field on Save | Save focuses the first field found wrong and says what is wrong under it, saving nothing | The contract's PageForm, a Base UI form; Laper has no required fields |
+| D81 | A table row that opens a page | Not seen: such rows are on project pages, which are not opened | The Table's row lit as under the pointer, the link's hit area over the whole row | The contract's RowLink in a TableRow |
 
 ## Verifying parity
 

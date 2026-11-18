@@ -1,0 +1,60 @@
+/* Kbd (ui/wren/kbd.tsx): the keys, then a key's cap, then the borderless look, then what a cap holds. */
+
+.wren-kbd {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+}
+
+/* The caps, 2px apart. */
+.wren-kbd-caps {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+
+/* A cap: as tall as 1.8 of its 12px type, at least as wide, filled faintly, its words in ink-2. Keys sharing one cap stand 6px apart in it. */
+.wren-kbd-cap {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-width: 1.8em;
+  height: 1.8em;
+  padding-inline: 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  line-height: 1.1;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  background: var(--color-fill-tertiary);
+}
+
+/* The keys alone, set in the sentence they stand in. */
+.wren-kbd-borderless {
+  padding-inline: 4px;
+  background: none;
+}
+
+.wren-kbd-key {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* A key's symbol at the type's size; Cmd and Option a little smaller, Shift a little larger, as they are drawn on the keys. */
+.wren-kbd-cap svg {
+  width: 1em;
+  height: 1em;
+
+  &.wren-kbd-narrow {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
+  &.wren-kbd-wide {
+    width: 1.15em;
+    height: 1.15em;
+  }
+}

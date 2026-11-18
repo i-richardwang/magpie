@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Style } from '../../styles'
 
 /** The order the workbench lists its groups in. */
-export const GROUPS = ['Actions', 'Forms', 'Choices', 'Data', 'Status', 'Overlays'] as const
+export const GROUPS = ['Layout', 'Actions', 'Forms', 'Choices', 'Data', 'Status', 'Overlays'] as const
 
 /**
  * What a file in `demos/` gives: the component's name as the list shows it, the group it is

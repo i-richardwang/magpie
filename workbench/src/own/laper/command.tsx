@@ -1,9 +1,10 @@
 import { useState } from 'react'
 
 import type { CommandGroup } from '../../../../registry/ui/laper/command'
-import { CommandPalette, SearchButton, useCommandShortcut } from '../../../../registry/ui/laper/command'
+import { CommandPalette, useCommandShortcut } from '../../../../registry/ui/laper/command'
+import { SidebarSearch } from '../../../../registry/ui/laper/shell'
 import { Case, useSlowSearch } from '../../demo'
-import { Frame } from './parts/frame'
+import { Frame } from '../../frame'
 
 export const title = 'Command palette'
 
@@ -53,7 +54,7 @@ function Palette({ delay, label }: { delay: number; label: string }) {
   const { term, found, searching, search } = useSlowSearch(find, delay)
   return (
     <div className="w-60">
-      <SearchButton label={label} onClick={() => setOpen(true)} />
+      <SidebarSearch label={label} onClick={() => setOpen(true)} />
       <CommandPalette
         aria-label={label}
         open={open}

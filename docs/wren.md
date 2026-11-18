@@ -152,3 +152,17 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D14 | Copy field, long value | Cut off at the box's edge | Scrolls sideways, its scrollbar hidden | All of what is copied can be read |
 | D15 | Combobox while typing | No option lit | The first match lit | The contract's Combobox: Enter takes the match one has typed toward |
 | D16 | Pagination with one page | Disabled steps round a lone "1" | The count alone | The contract's: on a single page there is nothing to step |
+| D17 | Account in the sidebar | The name alone, its row 48px | The name over a line on the account (12/16, grey), its row 58px where it has one | The contract's SidebarAccount `detail` |
+| D18 | Account menu | A 300px card pinned over the trigger: who is signed in, figures on their use, then the menu | A Menu under the trigger holding the app's rows | The contract's SidebarAccount: what the menu holds is the app's |
+| D19 | Narrow window | One 44px header holding the menu button, the page's title and its actions | A 44px bar (the menu button and the logo) over the page's own header | The contract's one list of places: the bar is the sidebar's, the header the page's |
+| D20 | The sidebar's fold button | Shown while the pointer is over the sidebar | Shown while the pointer or the focus is in it | A keyboard sees what has the focus |
+| D21 | Page header | 44px, a taller control spilling out of it | At least 44px, growing to hold a taller control | A control is never cut off |
+| D22 | Skip link, retry, danger | None in the app's frame or its settings groups | A skip link drawn as the docs site's, shown only while it has the focus; a section that could not be read says so on its empty line with a small Button to read it again; a danger section titled in `ink-danger` (D1) | The contract's AppShell and Section, from the source's own pieces |
+| D23 | Icon button disabled | Disabled natively: out of the Tab order, no tooltip | Said to be unavailable: focusable, its tooltip shows | The contract's Button |
+| D24 | Descriptions of figures | None | `justified`: each value at its row's end in figures of one width | A list of numbers reads down its column |
+| D25 | Descriptions loading | None | DescriptionsSkeleton: Skeleton bars in the list's own grid, hidden from assistive technology | A list keeps its place while it loads |
+| D26 | Save at rest | Enabled in the form's own demo; disabled in the app's save bar | Disabled until the draft has changed and is ready | The contract's rule, as the app's save bar has it |
+| D27 | A save that failed | Not said in the footer: the app raises a toast | The reason at the footer's start, in the danger colour, said as an alert | The contract says a failure where it is saved |
+| D28 | A row lit in a list | The row is itself the tile: 12px in, 8px rounded, rows 2px apart and unruled | A tile 4px inside the ruled row, 8px rounded, filled over 150ms, the text 12px in as the source's | A list keeps the rules of a settings group |
+| D29 | A setting's `width` | One control column | `width` changes nothing | The source has one width |
+| D30 | A setting holding a Segmented | None | The Segmented at its own size at the row's end, stacked under its name on a phone as a switch's row is | A small control is laid out as the switch is |

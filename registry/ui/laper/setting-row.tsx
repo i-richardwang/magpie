@@ -1,0 +1,81 @@
+import { Field as BaseField } from '@base-ui/react/field'
+import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
+
+import { fieldRootProps } from '../contract/field'
+import type { FieldGroupProps, SettingRowProps, SettingWidth } from '../contract/setting-row'
+import { SettingError } from '../contract/setting-row'
+import { ERROR_LINE, FieldLabel, HINT_LINE } from './field'
+
+/**
+ * How wide a control is beside its name, as Laper's pages set them: a text field 256px, a
+ * select 240px, a few segments sharing 320px (its theme row). Beside its name (`beside`, once
+ * the card is wide enough for the two, @sm) the control starts at that width and gives way to
+ * its name on a narrow card; a SettingRow keeps its name at least 112px (ROW_LABEL).
+ * An inline row stands side by side at every width, so its control takes up to the width,
+ * and on a narrow card what its name leaves (`inline`). SettingRow and a Row with a control
+ * share it.
+ */
+export const CONTROL_WIDTH: Record<SettingWidth, { beside: string; inline: string }> = {
+  input: { beside: '@sm:basis-64', inline: 'flex-1 max-w-64' },
+  select: { beside: '@sm:basis-60', inline: 'flex-1 max-w-60' },
+  segmented: { beside: '@sm:basis-80', inline: 'flex-1 max-w-80' },
+}
+
+/**
+ * The name side of a row with a control beside it: it takes what the control leaves, up to
+ * Laper's 240px, and never less than 112px, so the control gives way before the name does.
+ */
+const ROW_LABEL = 'min-w-0 @sm:min-w-28 @sm:flex-1 @sm:max-w-60'
+
+/** How tall a control of each width stands (a field 36px, a few segments 32px), for the name beside it to stand on its middle. */
+const CONTROL_HEIGHT: Record<SettingWidth, string> = { input: 'min-h-9', select: 'min-h-9', segmented: 'min-h-8' }
+
+/**
+ * One setting in a card, as Laper's settings rows are: what it is on the left, the control on
+ * the right, joined as one field, side by side whenever the card has room for both (@sm, a
+ * dialog's card included) and stacked only on a phone's. Beside a field the label stands on
+ * the field's middle (D1), and a hint under it keeps the row as compact as Laper's: label and
+ * hint together sit level with the field. What is wrong with the value is said 4px under the
+ * control, as a Field's error. An inline row sets the control level with the top of its name,
+ * as Laper's switch rows do, so a long hint runs on below the two; the name still stands on
+ * the middle of a control of a width (D1).
+ */
+export function SettingRow(props: SettingRowProps) {
+  const { label, hint, missing, width, inline = false, children, ...rest } = props
+  const layout = inline
+    ? 'flex-row items-start justify-between gap-6'
+    : 'flex-col gap-3 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-6 @lg:gap-20'
+  // A control of its own size (a switch) never gives way; one with a width gives way to the name beside it.
+  const control = inline ? (width ? CONTROL_WIDTH[width].inline : 'shrink-0') : CONTROL_WIDTH[width ?? 'input'].beside
+  return (
+    <BaseField.Root {...fieldRootProps(rest)} className={`flex px-6 py-6 ${layout}`}>
+      {/* Beside a field, at least as tall as it, label and hint centred on it together. */}
+      <div
+        className={
+          inline
+            ? `min-w-0 max-w-60 ${width ? `flex flex-col justify-center ${CONTROL_HEIGHT[width]}` : ''}`
+            : `${ROW_LABEL} @sm:flex @sm:min-h-9 @sm:flex-col @sm:justify-center`
+        }
+      >
+        <FieldLabel className="text-caption font-medium">{label}</FieldLabel>
+        {hint && <BaseField.Description className={`mt-1 ${HINT_LINE}`}>{hint}</BaseField.Description>}
+      </div>
+      <div className={`flex min-w-0 flex-col gap-1 ${control}`}>
+        {children}
+        <SettingError error={props.error} missing={missing} className={ERROR_LINE} />
+      </div>
+    </BaseField.Root>
+  )
+}
+
+/**
+ * SettingRows that are saved together, a line between each two. Disabling it disables every
+ * control inside, Base UI ones included.
+ */
+export function FieldGroup(props: FieldGroupProps) {
+  return (
+    <BaseFieldset.Root disabled={props.disabled} className="divide-y divide-line">
+      {props.children}
+    </BaseFieldset.Root>
+  )
+}

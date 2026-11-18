@@ -1,0 +1,34 @@
+/*
+ * IconButton (ui/wren/icon-button.tsx): wren's bare icon square (`wren-button-glyph`, button.css)
+ * in three sizes, a square of 24, 36 or 44px round an icon of 14, 20 or 24px on a corner that
+ * grows with it, then what pressed adds. The menu or popover it opens leaves it unlit.
+ */
+
+.wren-icon-button-sm {
+  height: 24px;
+}
+
+.wren-icon-button-md {
+  height: 36px;
+  border-radius: var(--radius-sm);
+
+  .wren-button-icon > svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.wren-icon-button-lg {
+  height: 44px;
+  border-radius: var(--radius-md);
+
+  .wren-button-icon > svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Pressed: on the secondary fill, its icon in ink-3 still and in ink-2 under the pointer. */
+.wren-icon-button[aria-pressed='true'] {
+  background: var(--color-fill-secondary);
+}

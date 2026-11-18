@@ -31,4 +31,6 @@ export interface ToolbarButtonProps
   label: string
   /** What it shows, which the button sizes. */
   icon: React.ReactNode
+  /** The shortcut that does what it does, as a Tooltip takes it. */
+  keys?: readonly string[] | undefined
 }

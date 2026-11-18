@@ -4,6 +4,8 @@ import { clsx } from 'clsx'
 import { useRef, useState } from 'react'
 
 import type { ConfirmDialogProps, DialogProps, DialogSize } from '../contract/dialog'
+import type { DialogFormProps } from '../contract/form'
+import { DialogFormRoot, DraftsScope } from '../contract/form'
 import { useLabels } from '../contract/labels'
 import { dismissibleParts, overlayParts } from '../contract/overlay'
 import { Button } from './button'
@@ -47,11 +49,13 @@ function useRefusal(refused: boolean) {
 
 /**
  * A modal over the page. Escape, the close button and a press outside ask to close, unless it
- * is busy; a press outside, while busy or under `disablePointerDismissal`, shakes the panel.
+ * is busy; a press outside, while busy, under `disablePointerDismissal` or while it holds a
+ * DialogForm, shakes the panel.
  */
 export function Dialog(props: DialogProps) {
-  const { title, description, size = 'md', busy = false, children } = props
-  const { root, outside } = dismissibleParts(props)
+  const { title, description, size = 'md', busy = false, disablePointerDismissal = false, children } = props
+  const [drafts, setDrafts] = useState(false)
+  const { root, outside } = dismissibleParts({ ...props, disablePointerDismissal: disablePointerDismissal || drafts })
   const refusal = useRefusal(root.disablePointerDismissal)
   return (
     <BaseDialog.Root {...root}>
@@ -63,7 +67,7 @@ export function Dialog(props: DialogProps) {
             onAnimationEnd={refusal.onAnimationEnd}
           >
             <PanelHeader parts={BaseDialog} title={title} description={description} busy={busy} />
-            {children}
+            <DraftsScope onHeld={setDrafts}>{children}</DraftsScope>
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
@@ -76,6 +80,14 @@ export const DialogBody = PanelBody
 
 /** The dialog's foot, a panel's: the caller's buttons, at its end. */
 export const DialogFooter = PanelFooter
+
+/**
+ * A dialog's form, its body and its foot (DialogFormFooter, form.tsx), laid in the panel as
+ * they are without one, so the body still scrolls between the header and the foot.
+ */
+export function DialogForm(props: DialogFormProps) {
+  return <DialogFormRoot {...props} className="wren-dialog-form" />
+}
 
 /**
  * A confirm, 420px wide: the question, what will happen, then Cancel and the action at the

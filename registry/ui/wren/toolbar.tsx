@@ -24,10 +24,10 @@ export function Toolbar(props: ToolbarProps) {
  * toolbar's button, as Base UI asks of a tooltip in a toolbar.
  */
 export function ToolbarButton(props: ToolbarButtonProps) {
-  const { label, icon, type = 'button', ...rest } = props
+  const { label, icon, keys, type = 'button', ...rest } = props
   const pressRef = usePressScale<HTMLButtonElement>(!rest.disabled)
   return (
-    <Tooltip content={label}>
+    <Tooltip content={label} keys={keys}>
       <BaseToolbar.Button
         {...rest}
         aria-label={label}

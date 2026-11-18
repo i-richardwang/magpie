@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/button",
+    "@magpie-wren/contract-icon-button",
+    "@magpie-wren/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/icon-button.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { IconButtonLinkProps, IconButtonProps, IconButtonSize } from '../contract/icon-button'\nimport { Button, ButtonLink } from './button'\nimport { Tooltip } from './tooltip'\n\n// A button shown as an icon alone, drawn by styles/wren/components/icon-button.css: wren's bare\n// icon square (button.css), its icon in ink-3 until the pointer is over it, in three sizes,\n// its name in a tooltip, giving under a press on a Button's spring.\n\nconst SIZES: Record<IconButtonSize, string> = {\n  sm: 'wren-icon-button-sm',\n  md: 'wren-icon-button-md',\n  lg: 'wren-icon-button-lg',\n}\n\n/** The bare icon square's classes, in a size: a ghost Button with an icon alone, which the sizes redraw. */\nconst look = (size: IconButtonSize, className: string | undefined) =>\n  clsx('wren-button-icon-only wren-button-glyph wren-icon-button', SIZES[size], className)\n\n/**\n * A Button of the ghost look holding its icon alone, so a press gives as a Button's does and,\n * loading, the turning ring takes the icon's place. Pressed, it stands on the secondary fill.\n */\nexport function IconButton(props: IconButtonProps) {\n  const { label, icon, size = 'md', side, keys, pressed, className, ...rest } = props\n  return (\n    <Tooltip content={label} side={side} keys={keys}>\n      <Button\n        {...rest}\n        variant=\"ghost\"\n        size=\"sm\"\n        icon={icon}\n        aria-label={label}\n        aria-pressed={pressed}\n        className={look(size, className)}\n      />\n    </Tooltip>\n  )\n}\n\n/** A link in an IconButton's look: an `<a>`, or the router's link drawn in its place (`render`), named in the same tooltip. */\nexport function IconButtonLink(props: IconButtonLinkProps) {\n  const { label, icon, size = 'md', side, keys, className, ...rest } = props\n  return (\n    <Tooltip content={label} side={side} keys={keys}>\n      <ButtonLink {...rest} variant=\"ghost\" size=\"sm\" aria-label={label} className={look(size, className)}>\n        <span className=\"wren-button-icon\">{icon}</span>\n      </ButtonLink>\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/icon-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

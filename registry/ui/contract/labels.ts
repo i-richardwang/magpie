@@ -44,10 +44,22 @@ export interface Labels {
   numberField: string
   /** The button in a password field that shows what is typed while it is on. */
   showPassword: string
-
-  // Said by laper alone.
+  /** The app's navigation, as a landmark, and as the panel a narrow window opens it in. */
+  navigation: string
+  /** The narrow window's button that opens the navigation's panel. */
+  menu: string
+  /** The link that skips past the navigation to the page. */
+  skipToContent: string
+  /** The sidebar's button, folding it and opening it again. */
+  expandSidebar: string
+  collapseSidebar: string
+  /** What a card says in place of what it could not read, and the button that reads it again. */
+  readFailed: string
+  retry: string
   /** A form's one Save. */
   save: string
+
+  // Said by laper alone.
   /** A confirm's title, given the action it asks about. */
   confirm: (action: string) => string
   /** How a control showing its choice is read out: what it sets, then the choice. */
@@ -58,10 +70,6 @@ export interface Labels {
   path: string
   /** How the command palette's keys are used. */
   paletteKeys: string
-  /** The sidebar's buttons that open and fold it, and the one that signs out. */
-  expandSidebar: string
-  collapseSidebar: string
-  signOut: string
   /** The row summing the others in a drawing's readout. */
   total: string
   /** The steps to the first page and the last. */
@@ -73,9 +81,6 @@ export interface Labels {
   perPage: string
   /** The word set before the rows shown out of how many ("Showing"); empty where the count says it alone, as Chinese's does. */
   showing: string
-  /** What a card says in place of what it could not read, and the button that reads it again. */
-  readFailed: string
-  retry: string
   /** How a ruler is read out while none of its steps is chosen. */
   noneChosen: string
 
@@ -90,6 +95,11 @@ export interface Labels {
   /** The steps beside a number field, up by one step and down by one. */
   increase: string
   decrease: string
+  /** The trail of places that leads to the page one is on, as a landmark. */
+  breadcrumb: string
+  /** Beside a form's Save while what is typed differs from what was saved, and the way back to what was saved. */
+  unsavedChanges: string
+  reset: string
 }
 
 /** A count as English writes it, its thousands set apart (12,345). */
@@ -117,23 +127,25 @@ export const ENGLISH: Labels = {
   inProgress: 'in progress',
   numberField: 'Number field',
   showPassword: 'Show password',
+  navigation: 'Navigation',
+  menu: 'Menu',
+  skipToContent: 'Skip to content',
+  expandSidebar: 'Expand sidebar',
+  collapseSidebar: 'Collapse sidebar',
+  readFailed: "Couldn't load",
+  retry: 'Try again',
   save: 'Save',
   confirm: (action) => `${action}?`,
   named: (what, choice) => `${what}: ${choice}`,
   choose: 'Select',
   path: 'Path',
   paletteKeys: 'Arrow keys to choose, Enter to open, Cmd or Ctrl with Enter to open in a new tab',
-  expandSidebar: 'Expand sidebar',
-  collapseSidebar: 'Collapse sidebar',
-  signOut: 'Sign out',
   total: 'Total',
   firstPage: 'First page',
   lastPage: 'Last page',
   pageNumber: 'Page',
   perPage: 'Per page:',
   showing: 'Showing',
-  readFailed: "Couldn't load",
-  retry: 'Try again',
   noneChosen: 'None chosen',
   page: (page) => `Page ${count(page)}`,
   previousPages: (pages) => `Previous ${count(pages)} pages`,
@@ -141,6 +153,9 @@ export const ENGLISH: Labels = {
   pageSizeOption: (size) => `${count(size)} / page`,
   increase: 'Increase',
   decrease: 'Decrease',
+  breadcrumb: 'Breadcrumb',
+  unsavedChanges: 'Unsaved changes',
+  reset: 'Reset',
 }
 
 /** The words in use, set by UiProvider. */

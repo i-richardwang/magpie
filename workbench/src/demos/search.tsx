@@ -1,0 +1,63 @@
+import { useState } from 'react'
+
+import type { Style } from '../../../styles'
+import { Case, useSlowSearch } from '../demo'
+
+export const title = 'Search input'
+export const group = 'Forms'
+
+const NAMES = ['Weekly sales', 'Monthly report card', 'Support queue', 'Field notes', 'Opening remarks']
+
+function Plain({ ui, initial }: { ui: Style; initial: string }) {
+  const [value, setValue] = useState(initial)
+  return (
+    <ui.SearchInput
+      className="w-64"
+      aria-label="Search reports"
+      placeholder="Search reports"
+      value={value}
+      onValueChange={setValue}
+    />
+  )
+}
+
+/** A list narrowed as one types, answered after a wait as a server would. */
+function Slow({ ui }: { ui: Style }) {
+  const { term, found, searching, search } = useSlowSearch(
+    (typed) => NAMES.filter((name) => name.toLowerCase().includes(typed.toLowerCase())),
+    900,
+  )
+  return (
+    <div className="grid w-64 gap-3">
+      <ui.SearchInput
+        aria-label="Search reports slowly"
+        placeholder="Search reports"
+        value={term}
+        onValueChange={search}
+        searching={searching}
+      />
+      <ul className="grid gap-1 text-caption text-ink-2">
+        {found.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export default function SearchDemo({ ui }: { ui: Style }) {
+  return (
+    <>
+      <Case
+        title="Empty, and with something typed"
+        note="Once something is typed, the button that empties it; Escape empties it too."
+      >
+        <Plain ui={ui} initial="" />
+        <Plain ui={ui} initial="weekly" />
+      </Case>
+      <Case title="While the list follows what was typed" note="The sign of work until the list has caught up.">
+        <Slow ui={ui} />
+      </Case>
+    </>
+  )
+}

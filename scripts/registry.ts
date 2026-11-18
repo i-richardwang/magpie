@@ -316,6 +316,30 @@ if (listed.join() !== styleNames.join())
   throw new Error(`styles.ts lists ${listed.join(', ')}, and registry/ui has the styles ${styleNames.join(', ')}`)
 
 /**
+ * Where each style keeps each of the contract's components: the file of its own that exports
+ * what styles.ts gives for it. An app switches by its index naming another style's folder and
+ * nothing else (`./laper/shell` becomes `./wren/shell`), so every style keeps a component in a
+ * file of the same name.
+ */
+const homes = new Map<string, string>()
+for (const style of styleNames) {
+  const given = Object.entries(STYLES[style as keyof typeof STYLES])
+  const modules = await Promise.all(
+    (await list(`ui/${style}/*.tsx`))
+      .filter(isSource)
+      .map(async (file) => ({ file, exports: (await import(`../registry/${file}`)) as Record<string, unknown> })),
+  )
+  for (const [name, component] of given) {
+    const home = modules.find(({ exports }) => exports[name] === component)
+    if (!home) throw new Error(`${style} gives ${name}, which no file of its own exports by that name`)
+    const file = home.file.split('/').at(-1)!
+    const other = homes.get(name)
+    if (other && other !== file) throw new Error(`${name} is in ${other} of one style and ${file} of ${style}`)
+    homes.set(name, file)
+  }
+}
+
+/**
  * What a sheet names for the whole document, whichever root it draws: a utility, a variant, a
  * keyframe, a registered property. Two styles' sheets in one build would each define it their
  * own way, so no two styles name the same one.

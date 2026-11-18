@@ -18,4 +18,10 @@ export interface TooltipProps {
   children: React.ReactElement
   /** `top` unless given. */
   side?: Side | undefined
+  /**
+   * The shortcut that does what the element does, its keys named as a Kbd's are. The element
+   * says it to assistive technology (`aria-keyshortcuts`); whether the tooltip also shows it is
+   * the style's. Listening for the keys is the app's.
+   */
+  keys?: readonly string[] | undefined
 }

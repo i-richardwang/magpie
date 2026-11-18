@@ -1,0 +1,523 @@
+/*
+ * AppShell and Sidebar (ui/wren/shell.tsx): the frame, its link past the sidebar, the page's card
+ * and the button opening a folded sidebar; the frame's icon button; the sidebar, its edge, what
+ * it holds and its rows; who is signed in; and on a narrow window the bar and the panel it opens.
+ *
+ * Whether the sidebar is folded, and how wide it was made, are on the document's root
+ * (`data-sidebar="collapsed"`, `--sidebar-width`), restored before the page paints.
+ */
+
+/* The whole of the window unless it is given a size, the sidebar beside the card on the canvas. */
+.wren-shell {
+  --wren-shell-narrow-bar: 44px;
+  /* How far the card stands in from the window's edges, and from the sidebar once it is folded. */
+  --wren-shell-inset: 8px;
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  box-sizing: border-box;
+  height: 100dvh;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+/* The first Tab stop, out of sight until it has the focus, then a small card in the top left corner. */
+.wren-shell-skip {
+  position: absolute;
+  z-index: var(--z-index-popup);
+  inset-block-start: -100px;
+  inset-inline-start: 12px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  white-space: nowrap;
+  background: var(--color-raised);
+
+  @apply focus-ring;
+
+  &:hover,
+  &:active {
+    color: var(--color-ink);
+  }
+
+  &:focus {
+    inset-block-start: 12px;
+  }
+}
+
+/*
+ * The page's card: on the page's ground, edged by the control's line on a light page and the
+ * fainter one on a dark page, where the control's would stand out on black. It meets the open
+ * sidebar with no gap, and stands off a folded one as it does off the window.
+ */
+.wren-shell-page {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: var(--wren-shell-inset);
+  margin-inline-start: 0;
+  border: 1px solid light-dark(#e3e3e3, #1a1a1a);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+
+  :root[data-style='wren'][data-sidebar='collapsed'] & {
+    margin-inline-start: var(--wren-shell-inset);
+  }
+}
+
+/* The page, filling the card; the skip link focuses it, and it shows no ring for that. */
+.wren-shell-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+
+/* Where the page's header starts its row, so the header leaves room for it (page.css). */
+.wren-shell-open {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+}
+
+/*
+ * The frame's square icon button: 28px, a 16px glyph in ink-3 that the pointer brings to ink-2
+ * and a press to the ink, and a faint fill under the pointer.
+ */
+.wren-shell-icon {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-3);
+  background: transparent;
+  transition:
+    color var(--duration-base) var(--ease-soft),
+    background-color var(--duration-base) var(--ease-soft);
+
+  @apply focus-ring;
+
+  &:hover:not(:active) {
+    color: var(--color-ink-2);
+  }
+
+  &:hover {
+    background-color: var(--color-fill-secondary);
+  }
+
+  &:active {
+    color: var(--color-ink);
+  }
+
+  & > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * The sidebar beside the card, as wide as it was made within its bounds, or out of sight while
+ * it is folded. Folding and opening move its width on a soft curve, which a drag of its edge
+ * does not wait for. It stands over the card, so its edge can be caught a little inside it.
+ */
+.wren-sidebar {
+  --wren-sidebar-width: clamp(240px, var(--sidebar-width, 280px), 400px);
+  --wren-sidebar-folding: 250ms;
+
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: var(--wren-sidebar-width);
+  transition: width var(--wren-sidebar-folding) var(--ease-soft);
+
+  :root[data-style='wren'][data-sidebar='collapsed'] & {
+    width: 0;
+  }
+
+  &[data-resizing] {
+    transition: none;
+  }
+}
+
+/* What is cut off as the sidebar folds: what it holds keeps its width and slides out of sight. */
+.wren-sidebar-clip {
+  overflow: hidden;
+  height: 100%;
+}
+
+/*
+ * What the sidebar holds, in the secondary ink unless a part says otherwise. It shrinks a little
+ * from its leading edge as it folds and grows back as it opens.
+ */
+.wren-sidebar-column {
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-sizing: border-box;
+  width: var(--wren-sidebar-width);
+  height: 100%;
+  color: var(--color-ink-2);
+  transform-origin: left center;
+  transition: scale var(--wren-sidebar-folding) var(--ease-soft);
+
+  [data-resizing] & {
+    transition: none;
+  }
+
+  :root[data-style='wren'][data-sidebar='collapsed'] & {
+    scale: 0.97;
+  }
+}
+
+/* Its edge: 16px wide across the seam, drawn as nothing, showing the pointer that drags it. */
+.wren-sidebar-handle {
+  --focus-ring-offset: -2px;
+
+  touch-action: none;
+  cursor: col-resize;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -8px;
+  width: 16px;
+  height: auto;
+  margin: 0;
+  border: 0;
+  outline: none;
+
+  @apply focus-ring;
+}
+
+/* The first row: who is signed in, or the logo, and the button at its end. */
+.wren-sidebar-header {
+  overflow: hidden;
+  display: flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 8px;
+  padding-inline: 6px;
+}
+
+.wren-sidebar-identity {
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The app's logo, at a row's height, set where a row's icon starts. */
+.wren-sidebar-logo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  padding-inline: 6px;
+  color: var(--color-ink);
+}
+
+/* The search, before the places, 4px in from the sidebar's sides. */
+.wren-sidebar-top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  padding-inline: 4px;
+}
+
+/* The places, scrolling; the foot's rows are pushed to its bottom, 8px clear of it. */
+.wren-sidebar-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  padding-block-end: 8px;
+  padding-inline: 4px;
+  scrollbar-width: none;
+}
+
+.wren-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-block-start: auto;
+  padding-block-start: 8px;
+}
+
+/*
+ * A row: 36px, its icon in a 28px box 8px from its words. At rest the words are secondary and
+ * the icon faint; the pointer lays a faint fill under it. Where one is, it is filled, the
+ * pointer filling it a step more, and its words and icon are in the ink.
+ */
+.wren-sidebar-row {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 32px;
+  height: 36px;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 4px;
+  border: none;
+  border-radius: var(--radius-md);
+  font: inherit;
+  /* A row drawn as a link keeps a row's colours: this layer comes after the base rule for links. */
+  color: var(--color-ink-2);
+  text-align: start;
+  text-decoration: none;
+  background: transparent;
+  transition: none;
+
+  @apply focus-ring;
+
+  &:hover {
+    color: var(--color-ink-2);
+    background: var(--color-fill-tertiary);
+  }
+
+  &[aria-current='page'] {
+    color: var(--color-ink);
+    background: var(--color-fill-tertiary);
+
+    &:hover {
+      background: var(--color-fill-secondary);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.wren-sidebar-row-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-ink-3);
+
+  [aria-current='page'] > & {
+    color: var(--color-ink);
+  }
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.wren-sidebar-row-label {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Who is signed in: a borderless row that the pointer lights, their avatar 8px from their name
+ * in the ink, and the account's line under it where there is one. It stays lit while its menu
+ * is open.
+ */
+.wren-sidebar-account {
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 32px;
+  max-width: 100%;
+  margin: 0;
+  padding-block: 2px;
+  padding-inline: 2px 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  font: inherit;
+  color: var(--color-ink);
+  text-align: start;
+  background: transparent;
+
+  @apply focus-ring;
+
+  &:is(:hover, [data-pressed]) {
+    background: var(--color-fill-tertiary);
+  }
+}
+
+.wren-sidebar-account-words {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wren-sidebar-account-line {
+  overflow: hidden;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.wren-sidebar-account-name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The account's line is read, so it is set in ink-hint, which holds 4.5:1 on the canvas. */
+.wren-sidebar-account-detail {
+  overflow: hidden;
+  font-size: var(--text-caption);
+  line-height: 16px;
+  color: var(--color-ink-hint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-sidebar-account-chevron {
+  overflow: hidden;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--color-ink-3);
+}
+
+/*
+ * In the column, the fold button and the account's chevron take no room until the pointer or
+ * the focus is in the sidebar; then they open out, the button a little wider than it is tall.
+ * In the panel both are always shown.
+ */
+.wren-sidebar-column :is(.wren-sidebar-fold, .wren-sidebar-account-chevron) {
+  width: 0;
+  opacity: 0;
+}
+
+.wren-sidebar-column .wren-sidebar-fold {
+  transition:
+    width var(--duration-slow) var(--ease-out),
+    color var(--duration-base) var(--ease-soft),
+    background-color var(--duration-base) var(--ease-soft);
+}
+
+.wren-sidebar-column .wren-sidebar-account-chevron {
+  transition: width var(--duration-slow) var(--ease-out);
+}
+
+.wren-sidebar-column:is(:hover, :focus-within) .wren-sidebar-fold {
+  width: 32px;
+  opacity: 1;
+}
+
+.wren-sidebar-column:is(:hover, :focus-within) .wren-sidebar-account-chevron {
+  width: 14px;
+  opacity: 1;
+}
+
+/* On a narrow window: the bar over the page, on the canvas, its button opening the panel. */
+.wren-sidebar-bar {
+  display: none;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 2px;
+  height: var(--wren-shell-narrow-bar);
+  padding-inline: 6px;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+/* The app's logo, 2px after the button, where a page header's title stands after it. */
+.wren-sidebar-bar-logo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The bar's button, at the size a finger needs: 36px with a 22px glyph. */
+.wren-sidebar-menu {
+  width: 36px;
+  height: 36px;
+
+  & > svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/*
+ * The panel: an edge panel (panel.css) along the screen's left edge, 300px wide on the canvas,
+ * lined by the divider where it meets the page, its corners there rounded.
+ */
+.wren-sidebar-panel {
+  --wren-panel-edge-x: -1;
+  --wren-panel-edge-y: 0;
+  --wren-panel-away: 100%;
+
+  user-select: none;
+  inset-block: 0;
+  left: 0;
+  gap: 1px;
+  width: 300px;
+  max-width: 100%;
+  border-inline-end: 1px solid var(--color-divider);
+  border-start-end-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+  color: var(--color-ink-2);
+  background: var(--color-canvas);
+}
+
+/* Too narrow for the sidebar beside the page: the bar over a card that fills the window. */
+@media (width < 992px) {
+  .wren-shell {
+    flex-direction: column;
+  }
+
+  .wren-sidebar,
+  .wren-shell-open {
+    display: none;
+  }
+
+  .wren-sidebar-bar {
+    display: flex;
+  }
+
+  .wren-shell-page,
+  :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+}

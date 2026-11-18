@@ -1,8 +1,6 @@
-import { useSyncExternalStore } from 'react'
-
 // Marks that stand for something beside the words they go with: a swatch for a colour the
-// data is drawn in, a keycap for a rank, and the keys to press. A state's dot is a Status's
-// (status.tsx), and a keycap with a word in it is a Tag (tag.tsx).
+// data is drawn in, and a keycap for a rank. A state's dot is a Status's (status.tsx), a keycap
+// with a word in it is a Tag (tag.tsx), and the keys to press are a Kbd (kbd.tsx).
 
 /** Centred on its line, in a flex row or in running text. */
 export const INLINE_MARK = 'inline-block shrink-0 self-center align-middle'
@@ -66,31 +64,6 @@ export function RankKey({
       }
     >
       {children}
-    </span>
-  )
-}
-
-const never = () => () => {}
-const modifierKey = () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? 'Cmd' : 'Ctrl')
-/** The key a shortcut is held with: Cmd on a Mac, as Laper writes it, and Ctrl elsewhere (D31); Cmd until the browser says which. */
-const useModifierKey = () => useSyncExternalStore(never, modifierKey, () => 'Cmd')
-
-/**
- * Keys to press, as Laper's (Ml): a keycap each, `mod` standing for the platform's modifier,
- * joined by a + in the secondary ink at half when they are pressed together. Its letters are
- * not spaced out: Laper's ask for wider tracking, which computes to none there. A hint for the
- * pointer's user; what it does is said in words by what it is on.
- */
-export function Kbd({ keys }: { keys: readonly string[] }) {
-  const mod = useModifierKey()
-  return (
-    <span aria-hidden="true" className="inline-flex items-center gap-1">
-      {keys.map((key, index) => (
-        <span key={key} className="contents">
-          {index > 0 && <span className="px-0.5 text-micro text-ink-2/50">+</span>}
-          <kbd className={`${KEYCAP} font-sans text-micro`}>{key === 'mod' ? mod : key}</kbd>
-        </span>
-      ))}
     </span>
   )
 }

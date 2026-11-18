@@ -1,9 +1,9 @@
 /*
  * Dialog and ConfirmDialog (ui/wren/dialog.tsx): the veil over the page, the viewport that
- * centres the panel, the panel, then what its parts (panel.css) do in it. The veil fades; the
- * panel grows into place from a little smaller as it opens, and shrinks a little and fades,
- * faster, as it goes. The veil and the viewport share the `--z-index-popup` step, and the
- * viewport, coming after, covers the veil.
+ * centres the panel, the panel, then what its parts (panel.css) and a DialogForm do in it. The
+ * veil fades; the panel grows into place from a little smaller as it opens, and shrinks a
+ * little and fades, faster, as it goes. The veil and the viewport share the `--z-index-popup`
+ * step, and the viewport, coming after, covers the veil.
  */
 
 .wren-dialog-backdrop {
@@ -134,4 +134,12 @@
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
+}
+
+/* A dialog's form stands in the panel as its body and foot do without one: the body scrolling between the header and the foot. */
+.wren-dialog-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
 }

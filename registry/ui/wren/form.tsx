@@ -1,12 +1,19 @@
 import { Collapsible } from '@base-ui/react/collapsible'
+import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Form as BaseForm } from '@base-ui/react/form'
 import { clsx } from 'clsx'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Info } from 'lucide-react'
 import { useId, useState } from 'react'
+
+import type { DialogFormFooterProps, DraftState, PageFormProps, PageFormSkeletonProps } from '../contract/form'
+import { useLabels } from '../contract/labels'
+import { Button } from './button'
+import { PanelFooter } from './panel'
 
 // A form and its sections, drawn by styles/wren/components/form.css: fields stacked 32px
 // apart, and groups of them under ruled headings, 48px apart, one folded away when seldom
-// needed.
+// needed. Then the contract's forms that save a draft: a page's, its Sections stacked as the
+// page stacks them over its footer, and a dialog's foot.
 
 /** Base UI's form, less what would redraw it. */
 export interface FormProps extends Omit<BaseForm.Props, 'className' | 'style' | 'render'> {
@@ -102,5 +109,79 @@ export function FormGroup(props: FormGroupProps) {
         <div className="wren-form-group-panel-content">{body}</div>
       </Collapsible.Panel>
     </Collapsible.Root>
+  )
+}
+
+/** Why the last save failed, at the start of the footer, read out as it appears. */
+function SaveFailure({ children }: { children: React.ReactNode }) {
+  return (
+    <span role="alert" className="wren-form-failure">
+      {children}
+    </span>
+  )
+}
+
+/**
+ * A page form's footer, at its end: while the draft differs from what was saved, a note that
+ * it is unsaved and the way back to what was saved; then Save, pressable once the draft is
+ * ready, at work while it saves. Why the last save failed stands at the footer's start.
+ */
+function PageFormFooter({ form }: { form: DraftState }) {
+  const labels = useLabels()
+  return (
+    <div className="wren-form-footer">
+      {form.error && <SaveFailure>{form.error}</SaveFailure>}
+      {form.changed && (
+        <>
+          <Info aria-hidden="true" size={12} className="wren-form-unsaved-icon" />
+          <span className="wren-form-unsaved">{labels.unsavedChanges}</span>
+          <Button variant="ghost" className="wren-form-reset" disabled={form.saving} onClick={form.reset}>
+            {labels.reset}
+          </Button>
+        </>
+      )}
+      <Button type="submit" variant="primary" loading={form.saving} disabled={!form.saving && !form.ready}>
+        {labels.save}
+      </Button>
+    </div>
+  )
+}
+
+/** The contract's PageForm: its Sections stacked as the page stacks them, then its footer. */
+export function PageForm(props: PageFormProps) {
+  return (
+    <BaseForm onSubmit={props.onSubmit} className="wren-page-form">
+      {props.children}
+      <PageFormFooter form={props.form} />
+    </BaseForm>
+  )
+}
+
+/** A PageForm while its values are first read: its Sections held, and no footer. */
+export function PageFormSkeleton({ children }: PageFormSkeletonProps) {
+  return (
+    <div aria-hidden="true" className="wren-page-form">
+      {children}
+    </div>
+  )
+}
+
+/**
+ * A DialogForm's foot, a panel's: Cancel, which closes the dialog and changes nothing, then
+ * Save, pressable once the draft is ready, at work while it saves, and both still while it
+ * does. Why the last save failed stands at the foot's start.
+ */
+export function DialogFormFooter({ form, children }: DialogFormFooterProps) {
+  const labels = useLabels()
+  return (
+    <PanelFooter>
+      {form.error && <SaveFailure>{form.error}</SaveFailure>}
+      <BaseDialog.Close disabled={form.saving} render={<Button />}>
+        {labels.cancel}
+      </BaseDialog.Close>
+      <Button type="submit" variant="primary" loading={form.saving} disabled={!form.saving && !form.ready}>
+        {children ?? labels.save}
+      </Button>
+    </PanelFooter>
   )
 }

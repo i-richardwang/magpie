@@ -1,49 +1,76 @@
-import type { LinkProps } from '@tanstack/react-router'
-import { Link } from '@tanstack/react-router'
-import { Children } from 'react'
+import { Button as BaseButton } from '@base-ui/react/button'
+import { mergeProps } from '@base-ui/react/merge-props'
+import { useRender } from '@base-ui/react/use-render'
 
-import type { ControlWidth } from './field'
-import { CONTROL_WIDTH } from './field'
+import type { RowButtonProps, RowLinkProps, RowListProps, RowListSkeletonProps, RowProps } from '../contract/row-list'
+import { hasNoRows } from '../contract/row-list'
 import { SectionEmpty } from './section'
+import { CONTROL_WIDTH } from './setting-row'
 
 /**
  * The rows of a list in a card, a line between each two and none after the last, as
  * Laper's lists draw them. With no rows it says `empty` where they would start, or, given
  * nothing to say, is not drawn.
  */
-export function RowList(props: {
-  ordered?: boolean | undefined
-  empty?: React.ReactNode | undefined
-  children: React.ReactNode
-}) {
-  if (Children.toArray(props.children).length === 0)
-    return props.empty ? <SectionEmpty>{props.empty}</SectionEmpty> : null
+export function RowList(props: RowListProps) {
+  if (hasNoRows(props.children)) return props.empty ? <SectionEmpty>{props.empty}</SectionEmpty> : null
   const List = props.ordered ? 'ol' : 'ul'
   return <List className="divide-y divide-line">{props.children}</List>
 }
 
-/** How a Row lays itself out: by `className`, or, given a control, as a name with the control beside it. */
+/** How laper lays a Row out beyond the contract: by `className`, which sets what the row holds side by side or stacked. */
 interface RowLayout {
   className?: string | undefined
-  /** A control acting on the row, such as a select: beside the row's name at a SettingRow's width, under it on a phone's card. */
-  control?: React.ReactNode | undefined
-  /** The control's width; a text field's unless said. */
-  width?: ControlWidth | undefined
+}
+
+/** A Row's name and its control: side by side, centred, whenever the card has room for both (@sm, as a SettingRow), stacked on a phone's. */
+const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-6'
+
+/**
+ * A fact, as Laper's Account › Joined row: its name leading in the row's medium weight, what it
+ * is at the end, both level with the top, 24px above and below as a settings row.
+ */
+const FACT_ROW = 'flex items-start justify-between gap-20 py-6'
+
+/**
+ * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, lit as
+ * a row of data is. It is there at once, as Laper's list rows are; only cards arrive in turn.
+ * A fact sets its name and value apart on one line; with a `control`, what the row holds is
+ * its name, the control beside it at a SettingRow's width; a fact's control follows what it
+ * is, at its own width.
+ */
+export function Row(props: RowProps & RowLayout) {
+  const { className = '', label, control, width = 'input', children } = props
+  const layout = label !== undefined ? FACT_ROW : `py-4 ${control ? CONTROL_ROW : ''}`
+  return (
+    <li className={`row-light relative px-6 text-caption ${layout} ${className}`}>
+      {label !== undefined ? (
+        <>
+          <span className="max-w-60 font-medium">{label}</span>
+          <span className="min-w-0 flex-1 text-right">{children}</span>
+        </>
+      ) : (
+        children
+      )}
+      {control && (
+        <div className={label !== undefined ? 'shrink-0' : `min-w-0 ${CONTROL_WIDTH[width].beside}`}>{control}</div>
+      )}
+    </li>
+  )
 }
 
 /**
  * A list while its rows load: `rows` of them, each laid out as a Row is (`rowClassName`, a
- * control) and holding the skeletons in `children`, hidden from assistive technology.
+ * fact's name, a control) and holding the skeletons in `children`, hidden from assistive
+ * technology.
  */
-export function RowListSkeleton(
-  props: Omit<RowLayout, 'className'> & { rows: number; rowClassName?: string | undefined; children: React.ReactNode },
-) {
-  const { rows, rowClassName, control, width, children } = props
+export function RowListSkeleton(props: RowListSkeletonProps & { rowClassName?: string | undefined }) {
+  const { rows, rowClassName, label, control, width, children } = props
   return (
     <ul aria-hidden="true" className="divide-y divide-line">
       {Array.from({ length: rows }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-        <Row key={index} className={rowClassName} control={control} width={width}>
+        <Row key={index} className={rowClassName} label={label} control={control} width={width}>
           {children}
         </Row>
       ))}
@@ -51,45 +78,17 @@ export function RowListSkeleton(
   )
 }
 
-/** A Row's name and its control: side by side, centred, whenever the card has room for both (@sm, as a SettingRow), stacked on a phone's. */
-const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-6'
-
-/**
- * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, lit as
- * a row of data is. It is there at once, as Laper's list rows are; only cards arrive in turn.
- * With a `control`, `children` are its name.
- */
-export function Row(props: RowLayout & { children: React.ReactNode }) {
-  const { className = '', control, width = 'input', children } = props
-  return (
-    <li className={`row-light relative px-6 py-4 text-caption ${control ? CONTROL_ROW : ''} ${className}`}>
-      {children}
-      {control && <div className={`min-w-0 ${CONTROL_WIDTH[width].beside}`}>{control}</div>}
-    </li>
-  )
-}
+/** What a row's way in is drawn as: its words as they are, its hit area stretched over the row, which lights while it has the keyboard. */
+const ROW_TARGET = 'cursor-default text-left outline-none after:absolute after:inset-0'
 
 /** The way into what a row opens: a button whose hit area is stretched over the whole Row, which lights while it has the keyboard. */
-export function RowButton(props: { onClick: () => void; className?: string | undefined; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={props.onClick}
-      className={`cursor-default text-left outline-none after:absolute after:inset-0 ${props.className ?? ''}`}
-    >
-      {props.children}
-    </button>
-  )
+export function RowButton(props: RowButtonProps & RowLayout) {
+  const { className = '', ...rest } = props
+  return <BaseButton {...rest} className={`${ROW_TARGET} ${className}`} />
 }
 
 /** The way to the page a row stands for: a link whose hit area is stretched over the whole Row or TableRow, which lights while it has the keyboard. */
-export function RowLink(
-  props: Pick<LinkProps, 'params' | 'search'> & { to: LinkProps['to'] & string; children: React.ReactNode },
-) {
-  const { children, ...link } = props
-  return (
-    <Link {...link} className="cursor-default text-left outline-none after:absolute after:inset-0">
-      {children}
-    </Link>
-  )
+export function RowLink(props: RowLinkProps) {
+  const { render, ...rest } = props
+  return useRender({ defaultTagName: 'a', render, props: mergeProps<'a'>({ className: ROW_TARGET }, rest) })
 }

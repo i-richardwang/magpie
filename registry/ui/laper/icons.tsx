@@ -42,15 +42,6 @@ export function SearchIcon(props: IconProps) {
   )
 }
 
-/** Laper: log-out-left. */
-export function SignOutIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M5.812 9a15 15 0 0 0-2.655 2.556A.7.7 0 0 0 3 12m2.812 3a15 15 0 0 1-2.655-2.556A.7.7 0 0 1 3 12m0 0h13m-5-7.472A6 6 0 0 1 21 9v6a6 6 0 0 1-10 4.472" />
-    </Icon>
-  )
-}
-
 /** Laper: chevron-down. */
 export function ChevronDownIcon(props: IconProps) {
   return (

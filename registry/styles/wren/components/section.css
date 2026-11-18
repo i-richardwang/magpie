@@ -1,0 +1,105 @@
+/*
+ * Section (ui/wren/section.tsx): the tray, its head (the title, its line, its controls), the
+ * card in it and how the card holds what it is given, then the empty line and the failure.
+ */
+
+/*
+ * A faint fill laid over the page, on its larger radius; on a dark page, where a fill would not
+ * show, the canvas's black.
+ */
+.wren-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  background: light-dark(var(--color-fill-quaternary), var(--color-canvas));
+}
+
+/* 16px in from the tray's edges: the title over its line, the controls at the end, 12px apart. */
+.wren-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+}
+
+.wren-section-heading {
+  min-width: 0;
+}
+
+.wren-section-title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: calc(22 / 14);
+  color: var(--color-ink);
+}
+
+.wren-section-title-danger {
+  color: var(--color-ink-danger);
+}
+
+/* The line under the title is read, so it is set in ink-hint, which holds 4.5:1 on the tray. */
+.wren-section-description {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: calc(22 / 14);
+  color: var(--color-ink-hint);
+}
+
+.wren-section-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}
+
+/*
+ * The card: on the page's ground, edged by the fainter line, 3px in from the tray's sides and
+ * foot. On a light page it stands on a raised edge, a hairline softening into a short shadow
+ * in the colours of the lines.
+ */
+.wren-section-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin-inline: 3px;
+  margin-block-end: 3px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  box-shadow:
+    0 1px 0 -1px light-dark(var(--color-line), transparent),
+    0 1px 2px -0.5px light-dark(var(--color-line), transparent),
+    0 2px 2px -1px light-dark(var(--color-line-soft), transparent),
+    0 3px 6px -4px light-dark(var(--color-line-soft), transparent);
+}
+
+/* A figure, 16px in from the card's edges. */
+.wren-section-figure {
+  padding: 16px;
+}
+
+/* A Table, clipped to the card's corners as it scrolls sideways. */
+.wren-section-table {
+  overflow: hidden;
+}
+
+/* One quiet line where what the card holds would start, 16px in. */
+.wren-section-empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--color-ink-hint);
+}
+
+/* That it could not be read, and the button that reads it again at the line's end. */
+.wren-section-failure {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-end: 16px;
+}

@@ -1,4 +1,4 @@
-import { Kbd, RankKey, Swatch } from '../../../../registry/ui/laper/indicator'
+import { RankKey, Swatch } from '../../../../registry/ui/laper/indicator'
 import { Case } from '../../demo'
 
 export const title = 'Marks'
@@ -42,10 +42,6 @@ export default function IndicatorDemo() {
             #{rank}
           </RankKey>
         ))}
-      </Case>
-      <Case title="Keys" note="The keys to press, joined when held together.">
-        <Kbd keys={['mod', 'K']} />
-        <Kbd keys={['Enter']} />
       </Case>
     </>
   )

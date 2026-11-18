@@ -1,43 +1,30 @@
-import type { LinkProps } from '@tanstack/react-router'
-import { Link } from '@tanstack/react-router'
+import { mergeProps } from '@base-ui/react/merge-props'
+import { useRender } from '@base-ui/react/use-render'
 
+import type { PageLinkProps, PageProps } from '../contract/page'
 import { ScrollArea } from './scroll-area'
 
-/** One of a page's sub-pages, listed under the page by what it is called. */
-export interface Subpage {
-  to: LinkProps['to'] & string
-  label: string
-}
-
 /**
- * A page in the panel, as Laper's MainPageLayout: its title and actions in one row, at least
- * 56px tall (py-3 round its 32px pills), a line, and the content scrolling beneath, header
- * and content one column (page-body). Actions sit at the row's end; where they do not all fit
- * beside the title (a phone), they wrap onto lines of their own under it, still at the end,
- * so every one stays in view. A page with sub-pages sets their list in a 200px column on the
- * tray, as Laper's settings do; until the window is wide enough to spare the column, it runs
- * across the top (D7).
+ * A page in the panel, as Laper's MainPageLayout: its title, the state it is in beside it,
+ * and its actions (pills, segments) in one row, at least 56px tall (py-3 round its 32px
+ * pills), a line, and the content scrolling beneath, header and content one column
+ * (page-body). Actions sit at the row's end; where they do not all fit beside the title (a
+ * phone), they wrap onto lines of their own under it, still at the end, so every one stays in
+ * view. A page with sub-pages sets their list in a 200px column on the tray, as Laper's
+ * settings do; until the window is wide enough to spare the column, it runs across the top
+ * (D7).
  */
-export function Page(props: {
-  title: string
-  /** A mode the whole page is in, set beside the title. */
-  tag?: React.ReactNode | undefined
-  /** Header pills (md buttons, segments), wrapping under the title where they do not fit. */
-  actions?: React.ReactNode | undefined
-  subpages?: readonly Subpage[] | undefined
-  children: React.ReactNode
-}) {
+export function Page(props: PageProps) {
   return (
     <Panel>
-      <PanelHeader title={props.title} tag={props.tag} actions={props.actions} />
+      <PanelHeader title={props.title} status={props.status} actions={props.actions} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {props.subpages && (
-          <nav className="flex shrink-0 gap-1 border-line bg-tray px-1 py-2 max-lg:scroll-hidden max-lg:overflow-x-auto max-lg:border-b md:px-3 lg:w-50 lg:flex-col lg:border-r lg:p-2">
-            {props.subpages.map(({ to, label }) => (
-              <Link key={to} to={to} activeOptions={{ exact: true }} className={SUBPAGE_LINK}>
-                {label}
-              </Link>
-            ))}
+          <nav
+            aria-label={props.title}
+            className="flex shrink-0 gap-1 border-line bg-tray px-1 py-2 max-lg:scroll-hidden max-lg:overflow-x-auto max-lg:border-b md:px-3 lg:w-50 lg:flex-col lg:border-r lg:p-2"
+          >
+            {props.subpages}
           </nav>
         )}
         <PanelScroll>
@@ -115,7 +102,7 @@ function PanelScroll({ children }: { children: React.ReactNode }) {
  */
 function PanelHeader(props: {
   title: string
-  tag?: React.ReactNode | undefined
+  status?: React.ReactNode | undefined
   actions?: React.ReactNode | undefined
   level?: 1 | 2 | undefined
   split?: boolean | undefined
@@ -135,7 +122,7 @@ function PanelHeader(props: {
       <header className="page-body flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <div className="flex h-8 shrink-0 items-center gap-2.5">
           <Title className="text-title leading-none">{props.title}</Title>
-          {props.tag}
+          {props.status}
         </div>
         {props.actions && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{props.actions}</div>}
       </header>
@@ -145,12 +132,21 @@ function PanelHeader(props: {
 }
 
 /**
- * A sub-page in the list, as Laper's settings tabs (px-3 py-2, 12/16.5, 150ms), the current
- * one in its project-settings style: a brand tint under brand text (D18). Lit under the
+ * A sub-page in the list, as Laper's settings tabs (px-3 py-2, 12/16.5, 150ms), the one in
+ * view in its project-settings style: a brand tint under brand text (D18). Lit under the
  * pointer, the arrow kept over it.
  */
+export function PageLink(props: PageLinkProps) {
+  const { current = false, render, ...rest } = props
+  return useRender({
+    defaultTagName: 'a',
+    render,
+    props: mergeProps<'a'>({ className: SUBPAGE_LINK }, current ? { 'aria-current': 'page' } : {}, rest),
+  })
+}
+
 const SUBPAGE_LINK =
-  'flex shrink-0 cursor-default items-center rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-all duration-(--duration-fast) ease-standard not-data-[status=active]:hover:bg-hover data-[status=active]:bg-brand-tint data-[status=active]:font-semibold data-[status=active]:text-brand'
+  'flex shrink-0 cursor-default items-center rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-all duration-(--duration-fast) ease-standard not-aria-[current=page]:hover:bg-hover aria-[current=page]:bg-brand-tint aria-[current=page]:font-semibold aria-[current=page]:text-brand'
 
 /** What a SplitPage's panel says in place of what it does not have: one line where it would start, in the panel's gutter. */
 export function PanelEmpty({ children }: { children: React.ReactNode }) {
