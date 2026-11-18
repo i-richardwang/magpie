@@ -43,18 +43,12 @@ export function PanelHeader(props: {
 }
 
 /**
- * The 8px a body is scrolled from an end before that end counts as having more past it, so a
- * hairline that marks it does not flicker in at the first pixel.
- */
-const EDGE_SLACK = 8
-
-/**
  * What a panel shows: wren's ScrollArea, which takes the height the panel has left and scrolls
- * inside it, reached by the keyboard while it does, and marks an end with more past it.
+ * inside it, reached by the keyboard while it does.
  */
 export function PanelBody({ children }: OverlayBodyProps) {
   return (
-    <ScrollArea className="wren-panel-body" overflowEdgeThreshold={EDGE_SLACK}>
+    <ScrollArea className="wren-panel-body">
       <div className="wren-panel-body-content">{children}</div>
     </ScrollArea>
   )

@@ -17,6 +17,16 @@ export interface Demo {
 }
 
 /**
+ * What a file in `own/<style>/` gives: a component the contract does not name, which that
+ * style alone draws (docs/contract.md, What a style may add). Its page takes the style's own
+ * component from its folder, so it is shown only while that style draws the workbench.
+ */
+export interface OwnDemo {
+  title: string
+  default: React.ComponentType
+}
+
+/**
  * One thing to look at on a component's page: a state, a size, a way it is used. What it
  * shows is laid in a row on the page's surface; with `stack`, one under another in a column
  * a form would have; with `wide`, one under another across the page, as a table needs.

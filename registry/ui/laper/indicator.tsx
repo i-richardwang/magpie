@@ -42,7 +42,7 @@ export const KEYCAP =
 /**
  * A place in an order, as Laper's leaderboard ranks are: a small keycap with the number,
  * read out by its label ("1st in order"). The one that is active is in the brand; the rest are
- * grey (D17).
+ * in the grey Laper gives every rank past the third, their number darker on a light page (D17).
  */
 export function RankKey({
   active,
@@ -57,8 +57,13 @@ export function RankKey({
     <span
       role="img"
       aria-label={label}
-      className="rank-key inline-flex items-center justify-center rounded-rank text-caption font-semibold tabular-nums select-none"
-      style={{ '--rank': active ? 'var(--color-brand)' : 'var(--color-ink-3)' } as React.CSSProperties}
+      className="rank-key inline-flex items-center justify-center rounded-rank text-caption leading-none font-semibold select-none"
+      style={
+        {
+          '--rank': active ? 'var(--color-brand)' : 'var(--color-rank)',
+          '--rank-ink': active ? undefined : 'var(--color-rank-ink)',
+        } as React.CSSProperties
+      }
     >
       {children}
     </span>
@@ -72,8 +77,9 @@ const useModifierKey = () => useSyncExternalStore(never, modifierKey, () => 'Cmd
 
 /**
  * Keys to press, as Laper's (Ml): a keycap each, `mod` standing for the platform's modifier,
- * joined by a faint + when they are pressed together. A hint for the pointer's user; what it
- * does is said in words by what it is on.
+ * joined by a + in the secondary ink at half when they are pressed together. Its letters are
+ * not spaced out: Laper's ask for wider tracking, which computes to none there. A hint for the
+ * pointer's user; what it does is said in words by what it is on.
  */
 export function Kbd({ keys }: { keys: readonly string[] }) {
   const mod = useModifierKey()
@@ -81,8 +87,8 @@ export function Kbd({ keys }: { keys: readonly string[] }) {
     <span aria-hidden="true" className="inline-flex items-center gap-1">
       {keys.map((key, index) => (
         <span key={key} className="contents">
-          {index > 0 && <span className="px-0.5 text-micro text-ink-3">+</span>}
-          <kbd className={`${KEYCAP} font-sans text-micro tracking-wider`}>{key === 'mod' ? mod : key}</kbd>
+          {index > 0 && <span className="px-0.5 text-micro text-ink-2/50">+</span>}
+          <kbd className={`${KEYCAP} font-sans text-micro`}>{key === 'mod' ? mod : key}</kbd>
         </span>
       ))}
     </span>

@@ -3,7 +3,7 @@ import { Toast as BaseToast } from '@base-ui/react/toast'
 import { useLabels } from '../contract/labels'
 import { TOAST_LIMIT, TOAST_MS, ToastRaise } from '../contract/toast'
 import { CloseButton } from './close-button'
-import { AlertIcon, CheckIcon } from './icons'
+import { CheckIcon, CrossCircleIcon } from './icons'
 
 // A word on how something went, at the foot of the screen for a few seconds, as Laper's
 // toasts are; drawn by the toast utilities in recipes/overlay.css.
@@ -45,7 +45,7 @@ function ToastStack() {
     >
       <BaseToast.Content className="flex items-center gap-3 transition-opacity duration-(--duration-quick) data-behind:not-data-expanded:pointer-events-none data-behind:not-data-expanded:opacity-0">
         <span aria-hidden="true" className="toast-badge flex size-10 shrink-0 items-center justify-center">
-          {toast.type === 'danger' ? <AlertIcon className="size-5.5" /> : <CheckIcon className="size-5.5" />}
+          {toast.type === 'danger' ? <CrossCircleIcon className="size-5.5" /> : <CheckIcon className="size-5.5" />}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <BaseToast.Title className="text-caption/[1.4] font-semibold" />

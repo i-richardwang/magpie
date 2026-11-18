@@ -58,7 +58,8 @@ interface Pane {
 
 /**
  * A page in two panels side by side, as Laper's Community: the main one, then a side one at
- * least 320px wide (2.5fr : 0.9fr, 8px apart), each with its own header and its own scroll.
+ * least 320px wide (2.5fr : 0.9fr, 8px apart), each with its own header, a lower one than a
+ * Page's (43px, its line under it, as Laper's), and its own scroll.
  * What a panel holds runs to its edges and keeps the gutter itself (PaperGrid, PaneList,
  * PanelEmpty). Until the window is wide enough for both they are stacked, the side one under
  * the main one, each as tall as what it holds, and scroll as one page.
@@ -78,7 +79,7 @@ export function SplitPage(props: { main: Pane; side: Pane }) {
 function SplitPanel({ pane, level }: { pane: Pane; level: 1 | 2 }) {
   return (
     <Panel className="max-lg:flex-none">
-      <PanelHeader title={pane.title} actions={pane.actions} level={level} />
+      <PanelHeader title={pane.title} actions={pane.actions} level={level} split />
       <PanelScroll>{pane.children}</PanelScroll>
     </Panel>
   )
@@ -107,14 +108,27 @@ function PanelScroll({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** A panel's header: its title and actions in one row, at least 56px tall, then a line. */
+/**
+ * A panel's header: its title and actions in one row, at least 56px tall, then a line. A
+ * SplitPage's panel has Laper's lower one: one row 43px tall, the line its own foot, the
+ * actions at its end.
+ */
 function PanelHeader(props: {
   title: string
   tag?: React.ReactNode | undefined
   actions?: React.ReactNode | undefined
   level?: 1 | 2 | undefined
+  split?: boolean | undefined
 }) {
   const Title = props.level === 2 ? 'h2' : 'h1'
+  if (props.split) {
+    return (
+      <header className="page-body flex h-10.75 shrink-0 items-center justify-between gap-4 border-b border-line">
+        <Title className="truncate text-title leading-none">{props.title}</Title>
+        {props.actions && <div className="flex shrink-0 items-center gap-2">{props.actions}</div>}
+      </header>
+    )
+  }
   return (
     <>
       {/* Inset by the gutter its content keeps (page-body). */}

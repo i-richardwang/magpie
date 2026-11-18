@@ -12,7 +12,7 @@ import { PanelBody, PanelFooter, PanelHeader } from './panel'
 // Dialogs, drawn by styles/wren/components/dialog.css: a panel on the raised surface, centred
 // over a veil of the page's own colour, that grows into place as it opens and shrinks a little
 // faster as it goes. It holds a panel's header, body and foot (panel.tsx): the body scrolls
-// between the header and the foot, each ruled off by a hairline while the body scrolls under it.
+// between the header and the foot.
 
 const SIZES: Record<DialogSize, string | undefined> = {
   md: undefined,

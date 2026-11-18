@@ -18,7 +18,7 @@ export function Section(props: {
   description?: React.ReactNode | undefined
   /** Controls that act on the whole section, set against the title: sm (28px) buttons and segments, as Laper's are. */
   action?: React.ReactNode | undefined
-  /** danger for what cannot be undone, titled in red as Laper's Danger Zone is. */
+  /** danger for what cannot be undone, titled in red as Laper's Danger Zone is meant to be (its text-error renders black, D5). */
   tone?: 'danger' | undefined
   /** What the card holds: rows (RowList) unless said, a figure or a chart, or a Table. */
   content?: keyof typeof SECTION_CONTENT | undefined
@@ -68,15 +68,15 @@ export interface Retry {
 /**
  * What a card shows when what it holds could not be read, where it would start and as tall as
  * a SectionEmpty: that it could not be read, in grey, and at the line's end the one way to put
- * it right. Why it failed (a database's or a network's words) is nothing the viewer can act on,
- * so it is not shown.
+ * it right, a small ghost button as Laper's Refresh is. Why it failed (a database's or a
+ * network's words) is nothing the viewer can act on, so it is not shown.
  */
 function SectionFailure({ onRetry, retrying }: Retry) {
   const labels = useLabels()
   return (
-    <div className="flex items-center justify-between gap-4 px-6 py-7">
+    <div className="flex items-center justify-between gap-4 px-6 py-6.5">
       <p className="text-caption text-ink-2">{labels.readFailed}</p>
-      <Button variant="ghost" loading={retrying} onClick={onRetry}>
+      <Button variant="ghost" size="sm" loading={retrying} onClick={onRetry}>
         {labels.retry}
       </Button>
     </div>

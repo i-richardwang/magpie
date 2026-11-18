@@ -4,7 +4,6 @@ import { Children } from 'react'
 
 import type { ControlWidth } from './field'
 import { CONTROL_WIDTH } from './field'
-import { staggered } from './motion'
 import { SectionEmpty } from './section'
 
 /**
@@ -44,7 +43,7 @@ export function RowListSkeleton(
     <ul aria-hidden="true" className="divide-y divide-line">
       {Array.from({ length: rows }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-        <Row key={index} index={index} className={rowClassName} control={control} width={width}>
+        <Row key={index} className={rowClassName} control={control} width={width}>
           {children}
         </Row>
       ))}
@@ -57,16 +56,13 @@ const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justi
 
 /**
  * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, lit as
- * a row of data is, and rising `index` beats after the first. With a `control`, `children` are
- * its name.
+ * a row of data is. It is there at once, as Laper's list rows are; only cards arrive in turn.
+ * With a `control`, `children` are its name.
  */
-export function Row(props: RowLayout & { index: number; children: React.ReactNode }) {
-  const { index, className = '', control, width = 'input', children } = props
+export function Row(props: RowLayout & { children: React.ReactNode }) {
+  const { className = '', control, width = 'input', children } = props
   return (
-    <li
-      style={staggered(index)}
-      className={`rise row-light relative px-6 py-4 text-caption ${control ? CONTROL_ROW : ''} ${className}`}
-    >
+    <li className={`row-light relative px-6 py-4 text-caption ${control ? CONTROL_ROW : ''} ${className}`}>
       {children}
       {control && <div className={`min-w-0 ${CONTROL_WIDTH[width].beside}`}>{control}</div>}
     </li>

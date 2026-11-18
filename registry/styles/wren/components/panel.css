@@ -8,8 +8,8 @@
  *   where its body's differ;
  * - `--wren-panel-header-block`, the room over and under its title, `--wren-panel-body-start`
  *   and `--wren-panel-body-end`, over and under what its body holds;
- * - `--wren-panel-rule`, the hairline under its header and over its foot while nothing scrolls
- *   under them;
+ * - `--wren-panel-rule`, the border under its header and over its foot (a hairline of the
+ *   divider unless it is set);
  * - `--wren-panel-title-size` and `--wren-panel-title-tracking`;
  * - `--wren-panel-close-radius` and `--wren-panel-close-press`, the scale its close button
  *   gives to under a press;
@@ -30,8 +30,7 @@
   box-sizing: border-box;
   padding-block: var(--wren-panel-header-block, 12px);
   padding-inline: var(--wren-panel-inset) calc(var(--wren-panel-inset) - 4px);
-  border-block-end: 1px solid var(--wren-panel-rule, var(--color-divider));
-  transition: border-color var(--duration-fast) var(--ease-out);
+  border-block-end: var(--wren-panel-rule, 1px solid var(--color-divider));
 }
 
 .wren-panel-heading {
@@ -134,8 +133,7 @@
   justify-content: flex-end;
   padding-block: 12px;
   padding-inline: var(--wren-panel-inset);
-  border-block-start: 1px solid var(--wren-panel-rule, var(--color-divider));
-  transition: border-color var(--duration-fast) var(--ease-out);
+  border-block-start: var(--wren-panel-rule, 1px solid var(--color-divider));
 }
 
 /*

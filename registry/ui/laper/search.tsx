@@ -26,10 +26,11 @@ import { Spinner } from './spinner'
 export type SearchLook = 'field' | 'palette' | 'popup'
 
 const LOOKS: Record<SearchLook, { row: string; icon: string }> = {
-  field: { row: 'field h-9 w-full gap-2 rounded-xl px-3 text-body', icon: 'size-3.5' },
-  palette: { row: 'w-full gap-3 px-4 py-3 text-body', icon: 'size-4' },
+  field: { row: 'field h-9 w-full gap-2 rounded-xl px-3 text-body', icon: 'size-3.5 text-ink-2' },
+  // The glass in ink, as Laper's palette draws it (its colour is the row's own).
+  palette: { row: 'w-full gap-3 px-4 py-3 text-body', icon: 'size-4 text-ink' },
   // Its width the card's own, as wide as its margins reach past the padding: a full width would stop short of the edge.
-  popup: { row: `${POPUP_HEAD} h-10 gap-2 px-3.5 text-caption`, icon: 'size-3.5' },
+  popup: { row: `${POPUP_HEAD} h-10 gap-2 px-3.5 text-caption`, icon: 'size-3.5 text-ink-2' },
 }
 
 /**
@@ -72,7 +73,7 @@ export function SearchField(props: {
       },
       children: (
         <>
-          <SearchIcon className={`text-ink-2 ${LOOKS[look].icon}`} />
+          <SearchIcon className={LOOKS[look].icon} />
           {input}
           {props.end && <span className="-mr-1 flex shrink-0 items-center gap-1 text-ink-2">{props.end}</span>}
         </>
@@ -112,8 +113,8 @@ export function SearchSpinner() {
   )
 }
 
-/** Laper's palette's rows while the first results are on their way (EP): four, each a bar of its own length. */
-const SKELETON_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-1/3']
+/** Laper's palette's rows while the first results are on their way: four, each a bar of its own length, within Laper's 35% to 70%. */
+const SKELETON_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-7/20']
 
 export function SearchSkeleton() {
   return (

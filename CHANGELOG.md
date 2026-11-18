@@ -136,13 +136,19 @@ Every app changes where it installs from and where the files land:
   unset.
 - An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
   element it renders into.
+- `laper`'s `Row` takes no `index`: a list's rows are there at once, as Laper's are, and only
+  cards (`Paper`, `PaneItem`) arrive in turn. `RollingFigure` takes `from`, what it rolls up
+  from as it first shows (`'0'` unless given, `'$0.00'` for a sum of money). `AccountCard` and
+  `MobileNavAccount` take a `detail`, a quiet line under the name. `PageFormSkeleton` draws no
+  footer until the form is there to save.
 - `laper`'s `figure` and `stale` utilities are gone, as no primitive draws with them: a figure
   in running type is `tabular-nums`, at `text-figure` where it is the figure a reader comes
   for, and what is on its way out is faded by the primitive that shows it.
 - `laper` is drawn closer to Laper, which a page may notice:
   - Buttons and segmented controls have Laper's squircle corners. The `squircle` utility is
     those 24px corners; the switch's own are `switch-corners`. A loading button keeps its
-    words, at half strength, after the spinner, a band of light sweeping it.
+    words, at half strength, after the spinner, a band of light sweeping it; with no icon it
+    widens by the spinner and its gap, as Laper's does.
   - `Tabs` are a segmented track with a sliding thumb.
   - A `Radio` or a `Checkbox` with words is a card as wide as its column; a row of them in a
     `flex` shares the width.
@@ -158,6 +164,21 @@ Every app changes where it installs from and where the files land:
   - An action `Menu` is 192px wide. The scrims of a dialog, a sheet and a drawer cover the
     window however far the page is scrolled. `Autocomplete` no longer marks the letters
     matched, and `CopyField` no longer draws its label and shows a link without its scheme.
+  - `CopyButton` draws Laper's clipboard, a tick on it once copied. An action menu's rows show
+    the hand, and are lit in the dark scheme's own grey. A danger toast's badge is a cross in a
+    ring. A `TableSkeleton` rules its last row too.
+  - An inline `SettingRow` sets its control level with the top of its name, a long hint
+    running on below the two.
+  - A `NavButton`'s icon gives way to the chevron under the pointer, as a `NavLink`'s does. A
+    `SplitPage`'s panels have Laper's lower header, 43px over its own line. On a phone the
+    menu's bar is 56px, its page rows 52px in 14px type, its foot rows 4px apart. A
+    `SearchButton` is 46px tall, and the command palette's rows 36px.
+  - `Paper`'s quiet line stands 8px under its title, and `PaperSkeleton`'s bars are as tall as
+    the lines they hold. A `PaneItem` lights faintly under the pointer. A `Section` that could
+    not be read offers to read it again with a small button.
+  - A `RankKey` is 20.5px tall in plain figures, the ranks not active in Laper's pale grey, their
+    number darker on a light page. A `Kbd`'s letters are not spaced out. A `Readout` is on
+    the card's colour, its lines at the page's line height.
 
 What is new:
 
@@ -187,7 +208,7 @@ What is new:
   `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
   and `RadioGroup`, `Tabs`, `Table`, `Pagination`, `Toolbar` (with a separator), `Tag` (in two
   sizes and two looks), `Status`, `Alert`, `Empty` (in two sizes), `Meter`, `Progress`,
-  `Spinner`, `ScrollArea` (taking Base UI's `overflowEdgeThreshold`), `Sheet`, `Drawer`,
+  `Spinner`, `ScrollArea`, `Sheet`, `Drawer`,
   `NumberField` (in the input's sizes), `Textarea` (which may grow with what is typed), `PasswordInput` (in the input's sizes, with a `prefix`),
   `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` (with a `prefix`) and `UiProvider`. `FormGroup` takes an `icon`; `toast()` takes all five tones. It
   brings `motion`, `clsx` and `lucide-react`.

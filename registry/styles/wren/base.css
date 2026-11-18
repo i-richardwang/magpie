@@ -36,7 +36,6 @@
       /* Unitless, so controls at other sizes keep the proportion: 22px at the base size. */
       line-height: calc(22 / 14);
       color: var(--color-ink);
-      text-wrap: pretty;
       text-rendering: optimizelegibility;
       overflow-wrap: anywhere;
       background-color: var(--color-canvas);

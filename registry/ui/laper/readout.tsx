@@ -205,10 +205,10 @@ export function Readout(props: {
   return (
     <div
       ref={card}
-      className="pointer-events-none absolute z-(--layer-raised) rounded-md border border-line bg-page px-2 py-1 whitespace-nowrap shadow-sm"
+      className="pointer-events-none absolute z-(--layer-raised) rounded-md border border-line bg-card px-2 py-1 whitespace-nowrap shadow-sm"
       style={{ opacity: 0 }}
     >
-      <p className="mb-0.5 font-mono text-micro text-ink-2">{title}</p>
+      <p className="mb-0.5 font-mono text-micro leading-normal text-ink-2">{title}</p>
       <div className="flex flex-col gap-0.5">
         {rows.map((row) => (
           <p

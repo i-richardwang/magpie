@@ -117,7 +117,7 @@ interface DraftState {
 /**
  * A form's footer, as Laper's settings footer is: under a hairline, its one Save on the left,
  * primary and medium, submitting the form, and why it failed beside it. Save is disabled
- * until the draft is ready, and shows a spinner, keeping its width, while it saves.
+ * until the draft is ready, and while it saves shows a spinner before its word, as a loading Button does.
  */
 function Footer({ form, label, className }: { form: DraftState; label: React.ReactNode; className: string }) {
   return (
@@ -155,19 +155,14 @@ export function PageForm(props: {
   )
 }
 
-/** A footer at rest: nothing to save, nothing under way. */
-const AT_REST: DraftState = { ready: false, saving: false, error: null }
-
 /**
- * A PageForm while its values are first read, hidden from assistive technology: its footer in
- * place with Save disabled, so the page does not shift as the values come.
+ * A PageForm while its values are first read, hidden from assistive technology: its sections
+ * held, and no footer, as Laper's settings panel shows none until the form is there to save.
  */
 export function PageFormSkeleton({ children }: { children: React.ReactNode }) {
-  const labels = useLabels()
   return (
     <div aria-hidden="true" className={PAGE_FORM}>
       {children}
-      <Footer form={AT_REST} label={labels.save} className={PAGE_FOOTER} />
     </div>
   )
 }

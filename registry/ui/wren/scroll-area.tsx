@@ -1,7 +1,7 @@
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'
 import { clsx } from 'clsx'
 
-import type { ScrollAreaProps as ContractProps } from '../contract/scroll-area'
+import type { ScrollAreaProps } from '../contract/scroll-area'
 
 // Where content scrolls inside the page, drawn by styles/wren/components/scroll-area.css: the
 // browser's own scrolling under a thin scrollbar of wren's, unseen until the pointer is over
@@ -14,17 +14,11 @@ const CONTENT_WIDTH = { y: { minWidth: 0 }, x: undefined }
 
 const ORIENTATION = { y: 'vertical', x: 'horizontal' } as const
 
-/**
- * The contract's ScrollArea, and Base UI's `overflowEdgeThreshold`: how far its content is
- * scrolled from an end before that end is marked as having more past it
- * (`data-overflow-y-start`, `data-overflow-y-end`), for what a style draws by those marks.
- */
-export type ScrollAreaProps = ContractProps & Pick<BaseScrollArea.Root.Props, 'overflowEdgeThreshold'>
-
+/** The contract's ScrollArea. */
 export function ScrollArea(props: ScrollAreaProps) {
-  const { axis = 'y', fade = false, className, overflowEdgeThreshold, children } = props
+  const { axis = 'y', fade = false, className, children } = props
   return (
-    <BaseScrollArea.Root className={clsx('wren-scroll-area', className)} overflowEdgeThreshold={overflowEdgeThreshold}>
+    <BaseScrollArea.Root className={clsx('wren-scroll-area', className)}>
       <BaseScrollArea.Viewport className={clsx('wren-scroll-area-viewport', fade && 'wren-scroll-area-fade')}>
         <BaseScrollArea.Content style={CONTENT_WIDTH[axis]}>{children}</BaseScrollArea.Content>
       </BaseScrollArea.Viewport>

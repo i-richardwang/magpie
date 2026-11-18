@@ -14,7 +14,7 @@ import { createRoot } from 'react-dom/client'
 import { CHINESE } from '../../registry/ui/contract/labels-zh'
 import type { Style } from '../../styles'
 import { STYLES } from '../../styles'
-import type { Demo } from './demo'
+import type { Demo, OwnDemo } from './demo'
 import { GROUPS } from './demo'
 import './styles.css'
 
@@ -24,12 +24,26 @@ import './styles.css'
 // as an app that installed them all does (styles.css), and takes each style's components from
 // STYLES. Choosing another style switches as such an app would, while it runs: the root's
 // `data-style` and the components it draws with. Its own chrome is styled with the contract's
-// role tokens alone, as an app's pages are, so it is drawn by any style too.
+// role tokens alone, as an app's pages are, so it is drawn by any style too. What a style
+// alone draws has a page of its own too (`own/<style>/`), listed while that style draws.
 
 /** Every file in `demos/`, by its name, which is its address. */
 const DEMOS = Object.entries(import.meta.glob<Demo>('./demos/*.tsx', { eager: true }))
   .map(([path, demo]) => ({ id: path.slice('./demos/'.length, -'.tsx'.length), ...demo }))
   .sort((a, b) => a.title.localeCompare(b.title))
+
+/** Every file in `own/<style>/`: what that style alone draws, by its style and its address. */
+const OWN = Object.entries(import.meta.glob<OwnDemo>('./own/*/*.tsx', { eager: true }))
+  .map(([path, demo]) => {
+    const [style = '', file = ''] = path.slice('./own/'.length).split('/')
+    return { style, id: file.slice(0, -'.tsx'.length), ...demo }
+  })
+  .sort((a, b) => a.title.localeCompare(b.title))
+
+for (const own of OWN) {
+  if (DEMOS.some((demo) => demo.id === own.id))
+    throw new Error(`own/${own.style}/${own.id} takes a contract page's address.`)
+}
 
 const THEMES = ['system', 'light', 'dark'] as const
 const LANGUAGES = ['en', 'zh'] as const
@@ -91,6 +105,16 @@ function Shell() {
               ))}
             </div>
           ))}
+          {OWN.some((own) => own.style === name) && (
+            <div className="pb-3">
+              <p className="px-2 py-1 text-caption text-ink-2">Of {name} alone</p>
+              {OWN.filter((own) => own.style === name).map((own) => (
+                <Link key={own.id} to="/$demo" params={{ demo: own.id }} className={`block ${CHOICE}`}>
+                  {own.title}
+                </Link>
+              ))}
+            </div>
+          )}
         </nav>
         <div className="min-w-0">
           <header className="flex flex-wrap items-center gap-4 border-b border-line px-8 py-3">
@@ -147,15 +171,32 @@ function Shell() {
 }
 
 function Page() {
-  const { ui } = useStyle()
+  const { name, ui } = useStyle()
   const { demo: id } = page.useParams()
   const demo = DEMOS.find((each) => each.id === id)
-  if (!demo) return <p className="p-8 text-ink-2">No component is shown at this address.</p>
+  if (demo) {
+    return (
+      <main className="grid grid-cols-[minmax(0,1fr)] gap-8 p-8">
+        <h1 className="text-title">{demo.title}</h1>
+        <demo.default ui={ui} />
+      </main>
+    )
+  }
+  const owns = OWN.filter((each) => each.id === id)
+  const own = owns.find((each) => each.style === name)
+  if (own) {
+    return (
+      <main className="grid grid-cols-[minmax(0,1fr)] gap-8 p-8">
+        <h1 className="text-title">{own.title}</h1>
+        <own.default />
+      </main>
+    )
+  }
+  const others = owns.map((each) => each.style).join(', ')
   return (
-    <main className="grid grid-cols-[minmax(0,1fr)] gap-8 p-8">
-      <h1 className="text-title">{demo.title}</h1>
-      <demo.default ui={ui} />
-    </main>
+    <p className="p-8 text-ink-2">
+      {others ? `${owns[0]?.title} is drawn by ${others} alone.` : 'No component is shown at this address.'}
+    </p>
   )
 }
 

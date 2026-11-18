@@ -40,12 +40,12 @@
   --wren-dialog-shake: 300ms;
   --wren-dialog-shake-ease: cubic-bezier(0.36, 0.66, 0.04, 1);
   --wren-dialog-width: 520px;
-  /* Its parts (panel.css) as a dialog draws them: closer together, ruled only while the body scrolls under the header or the foot. */
+  /* Its parts (panel.css) as a dialog draws them: closer together, and never ruled off, the body scrolling under the header and the foot. */
   --wren-panel-inset: 16px;
   --wren-panel-header-block: 8px;
   --wren-panel-body-start: 0;
   --wren-panel-body-end: 16px;
-  --wren-panel-rule: transparent;
+  --wren-panel-rule: none;
   --wren-panel-title-size: var(--text-body);
   --wren-panel-title-tracking: normal;
   /* Its close button is rounder, and does not give under a press, staying as it is under the pointer. */
@@ -125,18 +125,6 @@
 /* A confirm has no close button, so its header is inset alike at both ends. */
 .wren-dialog-confirm > .wren-panel-header {
   padding-inline-end: var(--wren-panel-inset);
-}
-
-/*
- * While the body has more past an end, a hairline rules it off from the header or the foot
- * there: the divider, which a dark page's raised panel does not swallow as it does line-soft.
- */
-.wren-dialog:has(> .wren-panel-body[data-overflow-y-start]) > .wren-panel-header {
-  border-block-end-color: var(--color-divider);
-}
-
-.wren-dialog > .wren-panel-body[data-overflow-y-end] + .wren-panel-footer {
-  border-block-start-color: var(--color-divider);
 }
 
 /* What a confirm says will happen, set as running text between the question and its answers. */

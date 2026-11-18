@@ -10,14 +10,15 @@ import { SignOutIcon } from './icons'
 // opens, and what the panel holds, which is what the sidebar holds on a wide screen.
 
 /**
- * The bar a narrow screen's page sits under, as Laper's is: the logo and the menu's button,
- * on the page's own surface, which on a phone has no panel drawn on it. The panel draws it
+ * The bar a narrow screen's page sits under, as Laper's is: 56px tall (in pixels, as Laper
+ * sets it, so a phone's smaller root leaves it be), the logo and the menu's button, on the
+ * page's own surface, which on a phone has no panel drawn on it. The panel draws it
  * again on top, its button turned to a close (D7).
  */
 export function MobileBar(props: { className?: string | undefined; children: React.ReactNode }) {
   return (
     <div
-      className={`flex h-14 shrink-0 items-center gap-3 border-b border-line-soft bg-page px-4 ${props.className ?? ''}`}
+      className={`flex h-[56px] shrink-0 items-center gap-3 border-b border-line-soft bg-page px-4 ${props.className ?? ''}`}
     >
       {props.children}
     </div>
@@ -74,9 +75,9 @@ export function MobileNavLinks(props: { search?: React.ReactNode | undefined; ch
 }
 
 const ROW =
-  'group flex w-full cursor-default items-center gap-3 rounded-lg px-4 text-left text-ink transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft'
+  'group flex w-full cursor-default items-center gap-3 rounded-lg px-4 text-left text-ink transition-colors duration-(--duration-fast) ease-standard hover:bg-tray-soft'
 
-/** A page in the menu, as Laper's are: a row a thumb can take, large, its icon grey until it is the page one is on. */
+/** A page in the menu, as Laper's are: a row a thumb can take, large (14px, its icon 22px), the icon grey until it is the page one is on. */
 export function MobileNavLink(
   props: Pick<LinkProps, 'search'> & {
     to: LinkProps['to'] & string
@@ -91,15 +92,15 @@ export function MobileNavLink(
     <Link
       {...link}
       activeOptions={{ exact, includeSearch: false }}
-      className={`${ROW} py-3.75 text-body data-[status=active]:bg-tray data-[status=active]:font-medium`}
+      className={`${ROW} py-4 text-title data-[status=active]:bg-tray data-[status=active]:font-medium`}
     >
-      <span className="flex shrink-0 text-ink-2 group-data-[status=active]:text-ink *:size-5.5">{icon}</span>
+      <span className="flex shrink-0 text-ink-2 group-data-[status=active]:text-ink *:size-[22px]">{icon}</span>
       {children}
     </Link>
   )
 }
 
-/** A page the account's menu leads to, in a quieter row at the menu's foot, a step smaller than the pages. */
+/** A page the account's menu leads to, in a quieter row at the menu's foot, a step smaller than the pages (13px, its icon 20px). */
 export function MobileNavFootLink(props: {
   to: LinkProps['to'] & string
   icon: React.ReactNode
@@ -107,8 +108,8 @@ export function MobileNavFootLink(props: {
   children: React.ReactNode
 }) {
   return (
-    <Link to={props.to} onClick={props.onClick} className={`${ROW} py-2.75 text-caption`}>
-      <span className="flex shrink-0 text-ink-2 *:size-5">{props.icon}</span>
+    <Link to={props.to} onClick={props.onClick} className={`${ROW} py-3 text-body`}>
+      <span className="flex shrink-0 text-ink-2 *:size-[20px]">{props.icon}</span>
       {props.children}
     </Link>
   )
@@ -118,8 +119,8 @@ export function MobileNavFootLink(props: {
 export function MobileNavAction(props: Omit<React.ComponentProps<'button'>, 'className'> & { icon: React.ReactNode }) {
   const { icon, children, ...rest } = props
   return (
-    <button type="button" {...rest} className={`${ROW} py-2.75 text-caption`}>
-      <span className="flex shrink-0 text-ink-2 *:size-5">{icon}</span>
+    <button type="button" {...rest} className={`${ROW} py-3 text-body`}>
+      <span className="flex shrink-0 text-ink-2 *:size-[20px]">{icon}</span>
       {children}
     </button>
   )
@@ -127,12 +128,15 @@ export function MobileNavAction(props: Omit<React.ComponentProps<'button'>, 'cla
 
 /**
  * Who is signed in, closing the menu, as Laper's account row: under a faint line, their 40px
- * avatar and name, and at the end, given `onSignOut`, a bare 44px button that signs them out,
- * its 20px glyph grey, lit under the pointer as the rows are.
+ * avatar and name (12px medium) over a quiet line on the account where there is one
+ * (`detail`, grey, at 12px where Laper's is 10px: D10), and at the end, given `onSignOut`, a
+ * bare 44px button that signs them out, its 20px glyph grey, lit under the pointer as the
+ * rows are.
  */
 export function MobileNavAccount(props: {
   name: string
   avatar: React.ReactNode
+  detail?: string | undefined
   onSignOut?: (() => void) | undefined
 }) {
   const labels = useLabels()
@@ -141,26 +145,29 @@ export function MobileNavAccount(props: {
       <Avatar size="lg" name={props.name}>
         {props.avatar}
       </Avatar>
-      <span className="min-w-0 flex-1 truncate text-caption font-medium text-ink">{props.name}</span>
+      <span className="min-w-0 flex-1 text-caption">
+        <span className="block truncate font-medium text-ink">{props.name}</span>
+        {props.detail && <span className="block truncate text-ink-2">{props.detail}</span>}
+      </span>
       {props.onSignOut && (
         <button
           type="button"
           aria-label={labels.signOut}
           title={labels.signOut}
           onClick={props.onSignOut}
-          className="flex size-11 shrink-0 cursor-default items-center justify-center rounded-lg text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft"
+          className="flex size-11 shrink-0 cursor-default items-center justify-center rounded-lg text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-tray-soft"
         >
-          <SignOutIcon className="size-5" />
+          <SignOutIcon className="size-[20px]" />
         </button>
       )}
     </div>
   )
 }
 
-/** The menu's foot, over the phone's home indicator. */
+/** The menu's foot, under a faint line (Laper's border/40), over the phone's home indicator. */
 export function MobileNavFoot({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-auto flex flex-col border-t border-line-soft px-3 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="mt-auto flex flex-col gap-1 border-t border-line-ghost px-3 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       {children}
     </div>
   )

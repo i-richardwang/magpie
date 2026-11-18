@@ -68,13 +68,18 @@ export type ControlWidth = keyof typeof CONTROL_WIDTH
  */
 const ROW_LABEL = 'min-w-0 @sm:min-w-28 @sm:flex-1 @sm:max-w-60'
 
+/** How tall a control of each width stands (a field 36px, a few segments 32px), for the name beside it to stand on its middle. */
+const CONTROL_HEIGHT = { input: 'min-h-9', select: 'min-h-9', segmented: 'min-h-8' }
+
 /**
  * One setting in a card, as Laper's settings rows are: what it is on the left, the control on
  * the right, joined as one field, side by side whenever the card has room for both (@sm, a
  * dialog's card included) and stacked only on a phone's. Beside a field the label stands on
  * the field's middle (D1), and a hint under it keeps the row as compact as Laper's: label and
  * hint together sit level with the field. Once a required control has been left empty,
- * `missing` says so 4px under it, as a Field's error. An inline row centres the two.
+ * `missing` says so 4px under it, as a Field's error. An inline row sets the control level with
+ * the top of its name, as Laper's switch rows do, so a long hint runs on below the two; the name
+ * still stands on the middle of a control of a width (D1).
  */
 export function SettingRow(props: {
   label: string
@@ -89,7 +94,7 @@ export function SettingRow(props: {
 }) {
   const { label, hint, missing, inline = false, children } = props
   const layout = inline
-    ? 'flex-row items-center justify-between gap-6'
+    ? 'flex-row items-start justify-between gap-6'
     : 'flex-col gap-3 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-6 @lg:gap-20'
   // A control of its own size (a switch) never gives way; one with a width gives way to the name beside it.
   const control = inline
@@ -101,7 +106,11 @@ export function SettingRow(props: {
     <BaseField.Root validationMode="onBlur" className={`flex px-6 py-6 ${layout}`}>
       {/* Beside a field, at least as tall as it, label and hint centred on it together. */}
       <div
-        className={inline ? 'min-w-0 max-w-60' : `${ROW_LABEL} @sm:flex @sm:min-h-9 @sm:flex-col @sm:justify-center`}
+        className={
+          inline
+            ? `min-w-0 max-w-60 ${props.width ? `flex flex-col justify-center ${CONTROL_HEIGHT[props.width]}` : ''}`
+            : `${ROW_LABEL} @sm:flex @sm:min-h-9 @sm:flex-col @sm:justify-center`
+        }
       >
         <FieldLabel className="text-caption font-medium">{label}</FieldLabel>
         {hint && <BaseField.Description className={`mt-1 ${HINT_LINE}`}>{hint}</BaseField.Description>}

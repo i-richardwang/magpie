@@ -167,14 +167,14 @@ export function CommandPalette(props: {
                               </span>
                               {item.description && (
                                 <>
-                                  <span className="shrink-0 text-ink-2">—</span>
+                                  <span className="shrink-0 text-heading leading-6 text-ink-2">—</span>
                                   <span className="truncate text-caption text-ink-2">
                                     <Highlight text={item.description} term={term} />
                                   </span>
                                 </>
                               )}
                             </span>
-                            <ArrowRightIcon className="size-4 text-ink-2 opacity-0 transition-opacity duration-(--duration-fast) ease-standard group-data-highlighted/item:opacity-100" />
+                            <ArrowRightIcon className="size-4 opacity-0 transition-opacity duration-(--duration-fast) ease-standard group-data-highlighted/item:opacity-100" />
                           </Autocomplete.Item>
                         )}
                       </Autocomplete.Collection>
@@ -219,9 +219,10 @@ export function useCommandShortcut(toggle: () => void) {
 }
 
 /**
- * What opens the palette, drawn as the field it opens to, as Laper's (Pne): a rounded well with
- * the magnifying glass, what it searches for in grey, and its keys at the end, left out on a
- * narrow screen. Folded into the sidebar's 40px column, the glass alone.
+ * What opens the palette, drawn as the field it opens to, as Laper's search button: a rounded
+ * well (py-2.5 round its keys, so 46px tall) with the magnifying glass, what it searches for
+ * in grey, and its keys at the end, left out on a narrow screen. Folded into the sidebar's
+ * 40px column, the glass alone.
  */
 export function SearchButton(props: { label: string; onClick: () => void }) {
   return (
@@ -230,7 +231,7 @@ export function SearchButton(props: { label: string; onClick: () => void }) {
       aria-label={props.label}
       aria-keyshortcuts="Meta+K Control+K"
       onClick={props.onClick}
-      className="flex h-10 w-full shrink-0 cursor-pointer items-center gap-3 rounded-xl border border-line bg-page px-4 text-left text-body text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-hover collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:p-0"
+      className="flex w-full shrink-0 cursor-default items-center gap-3 rounded-xl border border-line bg-page px-4 py-2.5 text-left text-body text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-hover collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:p-0"
     >
       <SearchIcon className="size-4" />
       <span className="min-w-0 flex-1 truncate collapsed:hidden">{props.label}</span>

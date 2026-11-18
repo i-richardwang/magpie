@@ -149,3 +149,6 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D11 | Group folding | Only a boxed group folds | A group under its rule folds too | The contract's `collapsible` |
 | D12 | An empty table | Keeps its column names over the empty line | The empty line alone | The contract's Table with no rows |
 | D13 | Tabs that do not fit | The tabs past the edge are gathered in a menu at the track's end | The track scrolls sideways | One way for every style's Tabs to outgrow its row |
+| D14 | Copy field, long value | Cut off at the box's edge | Scrolls sideways, its scrollbar hidden | All of what is copied can be read |
+| D15 | Combobox while typing | No option lit | The first match lit | The contract's Combobox: Enter takes the match one has typed toward |
+| D16 | Pagination with one page | Disabled steps round a lone "1" | The count alone | The contract's: on a single page there is nothing to step |
