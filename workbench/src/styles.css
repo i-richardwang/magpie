@@ -1,0 +1,10 @@
+/*
+ * Every style as an app that installed them all has them: Tailwind, then each style's sheets,
+ * over what the styles and the workbench name. Each draws only under the root that names it.
+ */
+@import 'tailwindcss' source(none);
+@import '../../registry/styles/contract/roles.css';
+@import '../../registry/styles/laper/index.css';
+@import '../../registry/styles/wren/index.css';
+@source '../../registry/ui';
+@source '.';

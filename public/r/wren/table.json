@@ -5,10 +5,10 @@
     "clsx@^2"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-table",
-    "@magpie/scroll-area"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-table",
+    "@magpie-wren/scroll-area"
   ],
   "files": [
     {

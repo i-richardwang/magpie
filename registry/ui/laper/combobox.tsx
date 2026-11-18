@@ -28,9 +28,9 @@ const FOUND_SHOWN = 50
 
 /** In a form, as wide as its column: a field showing the chosen option, as Laper's select's trigger is. */
 interface FieldProps extends ContractProps {
-  variant?: 'field'
+  variant?: 'field' | undefined
   /** While a choice is saved: the trigger holds it, takes no other, fades as a disabled one does and shows a spinner. */
-  loading?: boolean
+  loading?: boolean | undefined
 }
 
 /** In a page's header: a pill naming the choice. */
@@ -185,7 +185,7 @@ export function TreeSelect(props: {
   /** What the list says in place of options it does not have: that the search found nothing, or that they could not be read. */
   empty: string
   /** While the options are on their way: skeletons in their place. */
-  pending?: boolean
+  pending?: boolean | undefined
 }) {
   const labels = useLabels()
   const { options, value, onValueChange } = props

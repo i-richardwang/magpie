@@ -36,13 +36,13 @@ export interface PaginationProps<Size extends number = number> {
    * How many rows a page shows was chosen: the size. Given, the reader is offered the choice,
    * of `pageSizes`; without it, the size is the app's alone.
    */
-  onPageSizeChange?: (pageSize: Size) => void
+  onPageSizeChange?: ((pageSize: Size) => void) | undefined
   /** The sizes offered while `onPageSizeChange` is given, smallest first; `PAGE_SIZES` unless given. */
-  pageSizes?: readonly Size[]
+  pageSizes?: readonly Size[] | undefined
   /** The landmark's name, where a screen shows more than one; `Labels.pagination` unless given. */
-  'aria-label'?: string
+  'aria-label'?: string | undefined
   /** Where it sits in a layout (a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -52,7 +52,7 @@ export interface PaginationProps<Size extends number = number> {
  * `onPageSizeChange`.
  */
 export function pageSizeChoice<Size extends number>(
-  props: { pageSize: Size; pageSizes?: readonly Size[]; onPageSizeChange: (pageSize: Size) => void },
+  props: { pageSize: Size; pageSizes?: readonly Size[] | undefined; onPageSizeChange: (pageSize: Size) => void },
   label: (size: Size) => string,
 ) {
   const sizes = (props.pageSizes ?? PAGE_SIZES) as readonly Size[]

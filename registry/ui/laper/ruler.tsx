@@ -1,6 +1,8 @@
 import { Slider } from '@base-ui/react/slider'
 import { useEffect, useRef, useState } from 'react'
 
+import { useLabels } from '../contract/labels'
+
 // A timeline's ruler, from which one step of many is chosen, as a week of a year is: Base UI's
 // Slider, its thumb not drawn, over the ruler's own drawing.
 
@@ -32,7 +34,8 @@ function chooseFirstStep(event: React.KeyboardEvent, choose: (step: number) => v
  * third is named, each still ticked. Laper's ruler only measures; this one is also chosen from
  * (D34): pressed or dragged along, or stepped with the arrow keys (four at a time with Page Up
  * and Page Down), the step chosen and the `reach` steps either side of it shaded in the data's
- * green from its names down, its foot barred. `value` null shades nothing.
+ * green from its names down, its foot barred. `value` null shades nothing, and is read out as
+ * none chosen (`noneChosen`).
  */
 export function Ruler(props: {
   'aria-label': string
@@ -42,12 +45,13 @@ export function Ruler(props: {
   marks: { step: number; label: string }[]
   value: number | null
   /** How many steps either side of the chosen one its shading takes in. */
-  reach?: number
+  reach?: number | undefined
   onValueChange: (value: number) => void
   valueText: (value: number) => string
-  className?: string
+  className?: string | undefined
 }) {
   const { steps, marks, value, reach = 0, onValueChange, valueText, className = '' } = props
+  const labels = useLabels()
   const at = (step: number) => `${(Math.min(Math.max(step, 0), steps) / steps) * 100}%`
   const marked = new Set(marks.map((mark) => mark.step))
   const box = useRef<HTMLDivElement>(null)
@@ -152,7 +156,8 @@ export function Ruler(props: {
       >
         <Slider.Thumb
           aria-label={props['aria-label']}
-          getAriaValueText={value === null ? null : (_, step) => valueText(step)}
+          // Base UI rests the thumb on the first step; nothing chosen is said as such, not as that step.
+          getAriaValueText={(_, step) => (value === null ? labels.noneChosen : valueText(step))}
           onKeyDown={value === null ? (event) => chooseFirstStep(event, onValueChange) : undefined}
         />
       </Slider.Control>

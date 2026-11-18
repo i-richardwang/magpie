@@ -13,7 +13,7 @@ export interface ToolbarProps extends Omit<BaseToolbar.Root.Props, 'className' |
   /** Its controls (ToolbarButton, and what the style adds), and any short text between them (a zoom's percentage). */
   children: React.ReactNode
   /** Where it sits in a layout (where it floats, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**

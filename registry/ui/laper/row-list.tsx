@@ -12,7 +12,11 @@ import { SectionEmpty } from './section'
  * Laper's lists draw them. With no rows it says `empty` where they would start, or, given
  * nothing to say, is not drawn.
  */
-export function RowList(props: { ordered?: boolean; empty?: React.ReactNode; children: React.ReactNode }) {
+export function RowList(props: {
+  ordered?: boolean | undefined
+  empty?: React.ReactNode | undefined
+  children: React.ReactNode
+}) {
   if (Children.toArray(props.children).length === 0)
     return props.empty ? <SectionEmpty>{props.empty}</SectionEmpty> : null
   const List = props.ordered ? 'ol' : 'ul'
@@ -21,11 +25,11 @@ export function RowList(props: { ordered?: boolean; empty?: React.ReactNode; chi
 
 /** How a Row lays itself out: by `className`, or, given a control, as a name with the control beside it. */
 interface RowLayout {
-  className?: string
+  className?: string | undefined
   /** A control acting on the row, such as a select: beside the row's name at a SettingRow's width, under it on a phone's card. */
-  control?: React.ReactNode
+  control?: React.ReactNode | undefined
   /** The control's width; a text field's unless said. */
-  width?: ControlWidth
+  width?: ControlWidth | undefined
 }
 
 /**
@@ -33,7 +37,7 @@ interface RowLayout {
  * control) and holding the skeletons in `children`, hidden from assistive technology.
  */
 export function RowListSkeleton(
-  props: Omit<RowLayout, 'className'> & { rows: number; rowClassName?: string; children: React.ReactNode },
+  props: Omit<RowLayout, 'className'> & { rows: number; rowClassName?: string | undefined; children: React.ReactNode },
 ) {
   const { rows, rowClassName, control, width, children } = props
   return (
@@ -70,7 +74,7 @@ export function Row(props: RowLayout & { index: number; children: React.ReactNod
 }
 
 /** The way into what a row opens: a button whose hit area is stretched over the whole Row, which lights while it has the keyboard. */
-export function RowButton(props: { onClick: () => void; className?: string; children: React.ReactNode }) {
+export function RowButton(props: { onClick: () => void; className?: string | undefined; children: React.ReactNode }) {
   return (
     <button
       type="button"
@@ -83,12 +87,9 @@ export function RowButton(props: { onClick: () => void; className?: string; chil
 }
 
 /** The way to the page a row stands for: a link whose hit area is stretched over the whole Row or TableRow, which lights while it has the keyboard. */
-export function RowLink(props: {
-  to: LinkProps['to'] & string
-  params?: LinkProps['params']
-  search?: LinkProps['search']
-  children: React.ReactNode
-}) {
+export function RowLink(
+  props: Pick<LinkProps, 'params' | 'search'> & { to: LinkProps['to'] & string; children: React.ReactNode },
+) {
   const { children, ...link } = props
   return (
     <Link {...link} className="cursor-default text-left outline-none after:absolute after:inset-0">

@@ -16,7 +16,7 @@ export interface EmptyProps extends ContractProps {
    * wren's own: `md` (unless given) in the place of a table's, a list's or a panel's content;
    * `lg` for a whole pane, its icon larger and beside a larger title, all set at the start.
    */
-  size?: keyof typeof SIZES
+  size?: keyof typeof SIZES | undefined
 }
 
 /** The contract's Empty. */

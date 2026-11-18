@@ -20,9 +20,9 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 /** How a button looks, whether it acts (Button) or takes the viewer elsewhere (ButtonLink). */
 export interface ButtonLook {
   /** `secondary` unless given. */
-  variant?: ButtonVariant
+  variant?: ButtonVariant | undefined
   /** `md` unless given. */
-  size?: ButtonSize
+  size?: ButtonSize | undefined
 }
 
 /**
@@ -35,14 +35,14 @@ export interface ButtonProps
   extends Omit<Button.Props, 'className' | 'style' | 'render' | 'nativeButton' | 'focusableWhenDisabled'>,
     ButtonLook {
   /** The leading icon, which the button sizes; while loading, the sign of work under way takes its place. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
   /**
    * Work the press started is under way: the button shows it, says it in its name
    * (`Labels.inProgress`), keeps the focus it had, and takes no further press.
    */
-  loading?: boolean
+  loading?: boolean | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**

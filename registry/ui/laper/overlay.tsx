@@ -22,9 +22,9 @@ export const PANEL_SCRIM =
 
 /** The title, the description and the close button of the Base UI component the card is in (Dialog's, or Drawer's). */
 interface HeaderParts {
-  Title: React.ComponentType<{ className?: string; children?: React.ReactNode }>
-  Description: React.ComponentType<{ className?: string; children?: React.ReactNode }>
-  Close: React.ComponentType<{ disabled?: boolean; render?: React.ReactElement }>
+  Title: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
+  Description: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
+  Close: React.ComponentType<{ disabled?: boolean | undefined; render?: React.ReactElement | undefined }>
 }
 
 /**
@@ -34,7 +34,7 @@ interface HeaderParts {
 export function OverlayHeader(props: {
   parts: HeaderParts
   title: React.ReactNode
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   busy: boolean
 }) {
   const { parts, title, description, busy } = props

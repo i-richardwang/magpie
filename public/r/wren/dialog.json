@@ -6,13 +6,13 @@
     "clsx@^2"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/button",
-    "@magpie/contract-dialog",
-    "@magpie/contract-labels",
-    "@magpie/contract-overlay",
-    "@magpie/panel"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/button",
+    "@magpie-wren/contract-dialog",
+    "@magpie-wren/contract-labels",
+    "@magpie-wren/contract-overlay",
+    "@magpie-wren/panel"
   ],
   "files": [
     {

@@ -2,13 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-tag",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/contract-tone"
+    "@magpie-laper/lock",
+    "@magpie-laper/contract-tone"
   ],
   "files": [
     {
       "path": "registry/ui/contract/tag.ts",
-      "content": "import type { Tone } from './tone'\n\n/**\n * A short word set beside a title or a name, in every style: what sets it apart (a draft,\n * already set, beta) or a mode the whole page is in (a dry run). It is a `<span>` that only\n * shows: it takes no press, so what acts on it is a control beside it. Its words are what is\n * read, so its tone only colours what they already say; what else a `<span>` takes (a\n * `title`, an `id`, a ref) reaches it, so it can open a Tooltip.\n */\nexport interface TagProps extends Omit<React.ComponentProps<'span'>, 'className' | 'style' | 'color' | 'children'> {\n  /** What it says, in a word or two. */\n  children: React.ReactNode\n  /** How what it says stands, which colours it: `neutral` unless given. */\n  tone?: Tone\n  /** A mark before the words, which the tag sizes. It is drawn only: the words are what is read. */\n  icon?: React.ReactNode\n  /** Where it sits in a layout (a margin), never how it looks. */\n  className?: string\n}\n",
+      "content": "import type { Tone } from './tone'\n\n/**\n * A short word set beside a title or a name, in every style: what sets it apart (a draft,\n * already set, beta) or a mode the whole page is in (a dry run). It is a `<span>` that only\n * shows: it takes no press, so what acts on it is a control beside it. Its words are what is\n * read, so its tone only colours what they already say; what else a `<span>` takes (a\n * `title`, an `id`, a ref) reaches it, so it can open a Tooltip.\n */\nexport interface TagProps extends Omit<React.ComponentProps<'span'>, 'className' | 'style' | 'color' | 'children'> {\n  /** What it says, in a word or two. */\n  children: React.ReactNode\n  /** How what it says stands, which colours it: `neutral` unless given. */\n  tone?: Tone | undefined\n  /** A mark before the words, which the tag sizes. It is drawn only: the words are what is read. */\n  icon?: React.ReactNode | undefined\n  /** Where it sits in a layout (a margin), never how it looks. */\n  className?: string | undefined\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/tag.ts"
     }

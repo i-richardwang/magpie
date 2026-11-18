@@ -27,7 +27,7 @@ const KINDS: Record<MenuKind, { card: string; offset: number; row: string }> = {
 export function Menu(
   props: MenuProps & {
     /** Which of Laper's menus it is drawn as: an action menu (the default) or the account menu. */
-    kind?: MenuKind
+    kind?: MenuKind | undefined
   },
 ) {
   const { trigger, children, side = 'bottom', align = 'start', open, onOpenChange, kind = 'actions' } = props
@@ -49,7 +49,7 @@ export function Menu(
 const useItemRow = () => `popup-item flex items-center gap-2 p-2 ${KINDS[use(KIND)].row}`
 
 /** What a row shows: 12px type and its 16px icon in the same ink, before it in an action menu, at the row's end in the account menu. */
-function ItemContent({ icon, children }: { icon?: React.ReactNode; children: React.ReactNode }) {
+function ItemContent({ icon, children }: { icon?: React.ReactNode | undefined; children: React.ReactNode }) {
   const glyph = icon && <span className="flex shrink-0 *:size-4">{icon}</span>
   const end = use(KIND) === 'account'
   return (

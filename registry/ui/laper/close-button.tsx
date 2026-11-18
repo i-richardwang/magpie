@@ -11,7 +11,9 @@ import { Tooltip } from './tooltip'
  * colours changing at once, and it grows on a spring; disabled, it fades to half. Render it
  * through the closing part: `<Dialog.Close render={<CloseButton />} />`.
  */
-export function CloseButton(props: Omit<React.ComponentProps<'button'>, 'children'> & { size?: 'md' | 'lg' }) {
+export function CloseButton(
+  props: Omit<React.ComponentProps<'button'>, 'children'> & { size?: 'md' | 'lg' | undefined },
+) {
   const labels = useLabels()
   const { 'aria-label': label = labels.close, size = 'md', className = '', ...rest } = props
   return (

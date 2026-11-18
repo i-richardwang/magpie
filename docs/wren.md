@@ -31,12 +31,22 @@ not designed here.
 ## Stylesheets
 
 ```
-registry/styles/wren/index.css          the one sheet an app imports: the sheets below, in this order
-registry/styles/wren/tokens.css         tokens (@theme): the contract's roles and wren's own, grouped by what they are
+registry/styles/wren/index.css          the style's sheet an app imports, after the contract's role names: the sheets below, in this order
+registry/styles/wren/tokens.css         tokens: wren's own names, and the values of the contract's roles and wren's own, grouped by what they are
 registry/styles/wren/base.css           the page components are drawn against, the focus ring, reduced motion
 registry/styles/wren/components/*.css   a sheet to each component, imported in Tailwind's components layer
 ```
 
+- **Everything wren sets holds under its root**, `:root[data-style='wren']`, which the app puts
+  on `<html>`, so nothing of wren's reaches a page another style draws. A token's name is
+  declared to Tailwind by `@theme inline reference`, as `--color-fill: var(--color-fill)`, so
+  Tailwind writes the utility that reads it and no value: the contract's roles once for every
+  style, in `styles/contract/roles.css`, and wren's own in `tokens.css`, with how each step of
+  the type scale is set beyond its size (`--text-body--line-height`). Every value is set in
+  `@layer theme` on wren's root. A base rule on the root itself is written on it
+  (`:root[data-style='wren'][data-theme='dark']`); one on what is inside stands in
+  `:where(:root[data-style='wren'])`, so it weighs what it would on its own. A keyframe stands
+  at the top level of its sheet, where Tailwind keeps it.
 - **A component's look is its sheet's**, in plain CSS under classes of its own. Its `.tsx`
   names those classes and carries no utilities, so nothing has to be merged: a utility an app
   passes overrides the sheet because utilities come after the components layer. The one

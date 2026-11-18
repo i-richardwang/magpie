@@ -9,12 +9,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** Lays every element out at 200 × 100, holding content `tall` pixels high, as the test page has no layout of its own. */
-function layOut(tall: number) {
+/**
+ * Lays every element out at 200 × 100, holding content `tall` pixels high and `wide` pixels
+ * wide, as the test page has no layout of its own.
+ */
+function layOut(tall: number, wide = 200) {
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
   vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(tall)
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
-  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(200)
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(wide)
 }
 
 describe.each(EACH_STYLE)('a ScrollArea drawn by %s', (_, { ScrollArea }) => {
@@ -37,6 +40,18 @@ describe.each(EACH_STYLE)('a ScrollArea drawn by %s', (_, { ScrollArea }) => {
     )
     await user.tab()
     expect(document.activeElement?.contains(screen.getByText('Every entry of the log'))).toBe(true)
+  })
+
+  test('scrolling across, is reached with the keyboard while there is more to either side', async () => {
+    layOut(100, 800)
+    const user = userEvent.setup()
+    render(
+      <ScrollArea axis="x">
+        <p>Every column of the table</p>
+      </ScrollArea>,
+    )
+    await user.tab()
+    expect(document.activeElement?.contains(screen.getByText('Every column of the table'))).toBe(true)
   })
 
   test('is passed over by the keyboard while everything is in view', async () => {

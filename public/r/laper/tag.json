@@ -2,11 +2,11 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tag",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-tag",
-    "@magpie/contract-tone",
-    "@magpie/indicator"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-tag",
+    "@magpie-laper/contract-tone",
+    "@magpie-laper/indicator"
   ],
   "files": [
     {

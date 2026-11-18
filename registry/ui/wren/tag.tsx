@@ -17,9 +17,9 @@ const VARIANTS = {
 
 export interface TagProps extends ContractProps {
   /** wren's own: `sm` (20px) in a dense row, `md` (22px) unless given. */
-  size?: keyof typeof SIZES
+  size?: keyof typeof SIZES | undefined
   /** wren's own: on a fill (unless given), or edged on the page, for a tag among filled controls. A tone always fills it. */
-  variant?: keyof typeof VARIANTS
+  variant?: keyof typeof VARIANTS | undefined
 }
 
 /** The contract's Tag: a `<span>` that passes on what a `<span>` takes. */

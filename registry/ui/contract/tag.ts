@@ -11,9 +11,9 @@ export interface TagProps extends Omit<React.ComponentProps<'span'>, 'className'
   /** What it says, in a word or two. */
   children: React.ReactNode
   /** How what it says stands, which colours it: `neutral` unless given. */
-  tone?: Tone
+  tone?: Tone | undefined
   /** A mark before the words, which the tag sizes. It is drawn only: the words are what is read. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
   /** Where it sits in a layout (a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

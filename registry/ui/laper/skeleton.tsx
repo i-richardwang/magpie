@@ -24,7 +24,10 @@ const SKELETON_SHAPES = {
  * of them never flashes in step; the pace comes from its id, so it holds across renders.
  * `shape` is Laper's own: what it stands for, `text` unless given.
  */
-export function Skeleton({ shape = 'text', className }: SkeletonProps & { shape?: keyof typeof SKELETON_SHAPES }) {
+export function Skeleton({
+  shape = 'text',
+  className,
+}: SkeletonProps & { shape?: keyof typeof SKELETON_SHAPES | undefined }) {
   const [pace, phase] = hashUnits(useId())
   const duration = 1300 + pace * 400
   const style = {

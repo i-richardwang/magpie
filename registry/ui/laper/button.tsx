@@ -106,7 +106,7 @@ const PILL: Geometry = {
 export const PILL_BUTTON = `${PILL.box} ${PILL.pad} rounded-full font-medium button-motion ${VARIANTS.pill}`
 
 /** The contract's looks in their sizes, or Laper's header pill, which has one size of its own. */
-type Look = { variant?: ButtonVariant; size?: ButtonSize } | { variant: 'pill'; size?: never }
+type Look = { variant?: ButtonVariant | undefined; size?: ButtonSize | undefined } | { variant: 'pill'; size?: never }
 
 /** What a button holds, which sets its padding: words alone, an icon before them, or an icon alone. */
 type Content = 'words' | 'icon' | 'alone'

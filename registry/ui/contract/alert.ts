@@ -16,15 +16,15 @@ import type { Tone } from './tone'
  */
 export interface AlertProps {
   /** How it stands: `info` unless given. */
-  tone?: Tone
+  tone?: Tone | undefined
   /** The conclusion, in a few words. */
   title: React.ReactNode
   /** Why, or what to do, in a line under the title. */
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   /** The way forward, at its end: a Button or two. */
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
   /** How it is announced as it appears: none unless given, as part of the page. */
-  role?: 'alert' | 'status'
+  role?: 'alert' | 'status' | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

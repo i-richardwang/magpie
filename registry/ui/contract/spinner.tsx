@@ -16,9 +16,9 @@ export type SpinnerSize = 'sm' | 'md' | 'lg'
  */
 export interface SpinnerProps {
   /** `md` unless given. */
-  size?: SpinnerSize
+  size?: SpinnerSize | undefined
   /** What is under way, where nothing else says it: "Loading results". */
-  'aria-label'?: string
+  'aria-label'?: string | undefined
 }
 
 /**
@@ -27,7 +27,11 @@ export interface SpinnerProps {
  * by that name as a progress bar whose end is not known, its value as `Labels.inProgress`, the
  * drawing inside it.
  */
-export function SpinnerRoot(props: { 'aria-label'?: string; className: string; children: React.ReactNode }) {
+export function SpinnerRoot(props: {
+  'aria-label'?: string | undefined
+  className: string
+  children: React.ReactNode
+}) {
   const labels = useLabels()
   const { 'aria-label': label, className, children } = props
   if (label === undefined) return children

@@ -5,10 +5,10 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-toolbar",
-    "@magpie/tooltip"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-toolbar",
+    "@magpie-laper/tooltip"
   ],
   "files": [
     {

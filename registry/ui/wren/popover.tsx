@@ -12,7 +12,7 @@ const HOVER_DELAY = 100
 
 export type PopoverProps = ContractProps & {
   /** It opens as the pointer rests on the trigger too, and goes once the pointer has left both. A press still opens it. */
-  openOnHover?: boolean
+  openOnHover?: boolean | undefined
 }
 
 /**

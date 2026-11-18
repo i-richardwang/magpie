@@ -25,15 +25,15 @@ export interface MeterProps
   /** What it measures, as a screen reader says it: "Storage used". */
   'aria-label': string
   /** `md` unless given. */
-  size?: MeterSize
+  size?: MeterSize | undefined
   /**
    * The state the reading is in, drawn in the bar's colour. It is in a tone only when given
    * one: unless given, it is drawn in the style's plain fill, however full. A meter of what is
    * used against a limit reads its tone with `usageTone`.
    */
-  tone?: MeterTone
+  tone?: MeterTone | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /** How full, in hundredths, a meter of what is used stands at a limit (`danger`) or nearing one (`warning`). */

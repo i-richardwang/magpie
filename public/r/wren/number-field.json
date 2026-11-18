@@ -6,16 +6,16 @@
     "lucide-react@^1"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-labels",
-    "@magpie/contract-number-field",
-    "@magpie/input"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-labels",
+    "@magpie-wren/contract-number-field",
+    "@magpie-wren/input"
   ],
   "files": [
     {
       "path": "registry/ui/wren/number-field.tsx",
-      "content": "import { NumberField as BaseNumberField } from '@base-ui/react/number-field'\nimport { ChevronDown, ChevronUp } from 'lucide-react'\n\nimport { useLabels } from '../contract/labels'\nimport type { NumberFieldProps as ContractProps } from '../contract/number-field'\nimport { useNumberFieldProps } from '../contract/number-field'\nimport type { InputSize } from './input'\nimport { inputShell } from './input'\n\n// A number typed or stepped, drawn in the input's shell (styles/wren/components/input.css) with\n// styles/wren/components/number-field.css: the number set in figures of one width, and at the\n// shell's end a slim column of a step up over a step down. The steps answer the\n// pointer only; the keyboard steps with the arrow keys, as Base UI has it.\n\n/** The contract's NumberField, in the input's three sizes. */\nexport type NumberFieldProps = ContractProps & {\n  /** `md` unless given. */\n  size?: InputSize\n}\n\nexport function NumberField(props: NumberFieldProps) {\n  const { input, root } = useNumberFieldProps(props)\n  const { size = 'md', ...rest } = root\n  const labels = useLabels()\n  return (\n    <BaseNumberField.Root {...rest}>\n      <BaseNumberField.Group className={inputShell(size)}>\n        <BaseNumberField.Input {...input} className=\"wren-input-control\" />\n        <span className=\"wren-number-field-steps\">\n          <BaseNumberField.Increment aria-label={labels.increase} className=\"wren-number-field-step\">\n            <ChevronUp aria-hidden=\"true\" size={12} />\n          </BaseNumberField.Increment>\n          <BaseNumberField.Decrement aria-label={labels.decrease} className=\"wren-number-field-step\">\n            <ChevronDown aria-hidden=\"true\" size={12} />\n          </BaseNumberField.Decrement>\n        </span>\n      </BaseNumberField.Group>\n    </BaseNumberField.Root>\n  )\n}\n",
+      "content": "import { NumberField as BaseNumberField } from '@base-ui/react/number-field'\nimport { ChevronDown, ChevronUp } from 'lucide-react'\n\nimport { useLabels } from '../contract/labels'\nimport type { NumberFieldProps as ContractProps } from '../contract/number-field'\nimport { useNumberFieldProps } from '../contract/number-field'\nimport type { InputSize } from './input'\nimport { inputShell } from './input'\n\n// A number typed or stepped, drawn in the input's shell (styles/wren/components/input.css) with\n// styles/wren/components/number-field.css: the number set in figures of one width, and at the\n// shell's end a slim column of a step up over a step down. The steps answer the\n// pointer only; the keyboard steps with the arrow keys, as Base UI has it.\n\n/** The contract's NumberField, in the input's three sizes. */\nexport type NumberFieldProps = ContractProps & {\n  /** `md` unless given. */\n  size?: InputSize | undefined\n}\n\nexport function NumberField(props: NumberFieldProps) {\n  const { input, root } = useNumberFieldProps(props)\n  const { size = 'md', ...rest } = root\n  const labels = useLabels()\n  return (\n    <BaseNumberField.Root {...rest}>\n      <BaseNumberField.Group className={inputShell(size)}>\n        <BaseNumberField.Input {...input} className=\"wren-input-control\" />\n        <span className=\"wren-number-field-steps\">\n          <BaseNumberField.Increment aria-label={labels.increase} className=\"wren-number-field-step\">\n            <ChevronUp aria-hidden=\"true\" size={12} />\n          </BaseNumberField.Increment>\n          <BaseNumberField.Decrement aria-label={labels.decrease} className=\"wren-number-field-step\">\n            <ChevronDown aria-hidden=\"true\" size={12} />\n          </BaseNumberField.Decrement>\n        </span>\n      </BaseNumberField.Group>\n    </BaseNumberField.Root>\n  )\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/number-field.tsx"
     }

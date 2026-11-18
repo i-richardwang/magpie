@@ -43,15 +43,13 @@ const PAGE_SCROLL_ID = 'page'
 /** The page's own scroller, as the router finds it. */
 export const PAGE_SCROLLER = `[data-scroll-restoration-id="${PAGE_SCROLL_ID}"]`
 
-/** The contract's ScrollArea, which Laper's also scrolls across, and names for the router where asked. */
+/** The contract's ScrollArea, which names itself for the router where asked. */
 export type ScrollAreaProps = ContractProps & {
-  /** Which way it scrolls: down, as a page or a list does, or across, as a wide table does. */
-  axis?: 'y' | 'x'
   /**
    * The name the app's router keeps its place by: the page's own scroller (`page`,
    * PAGE_SCROLLER), or one of its own (`own`). Unless given, it has none.
    */
-  scrollRestoration?: 'page' | 'own'
+  scrollRestoration?: 'page' | 'own' | undefined
 }
 
 export function ScrollArea(props: ScrollAreaProps) {

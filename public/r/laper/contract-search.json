@@ -2,13 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-search",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/contract-labels"
+    "@magpie-laper/lock",
+    "@magpie-laper/contract-labels"
   ],
   "files": [
     {
       "path": "registry/ui/contract/search.ts",
-      "content": "import { useLabels } from './labels'\n\n/**\n * What a search's status line says to assistive technology, inside the status part Base UI\n * gives a Combobox or an Autocomplete: that it is searching, or how many it found, and how\n * many of them are listed where that is fewer; nothing before anything is found, as a list\n * that found nothing says so itself.\n */\nexport function SearchStatus(props: { searching?: boolean; found: number; listed?: number }) {\n  const labels = useLabels()\n  const { searching = false, found, listed = found } = props\n  if (searching) return labels.searching\n  return found === 0 ? null : labels.found(found, listed)\n}\n",
+      "content": "import { useLabels } from './labels'\n\n/**\n * What a search's status line says to assistive technology, inside the status part Base UI\n * gives a Combobox or an Autocomplete: that it is searching, or how many it found, and how\n * many of them are listed where that is fewer; nothing before anything is found, as a list\n * that found nothing says so itself.\n */\nexport function SearchStatus(props: { searching?: boolean | undefined; found: number; listed?: number | undefined }) {\n  const labels = useLabels()\n  const { searching = false, found, listed = found } = props\n  if (searching) return labels.searching\n  return found === 0 ? null : labels.found(found, listed)\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/search.ts"
     }

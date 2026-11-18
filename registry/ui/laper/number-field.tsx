@@ -7,7 +7,7 @@ import { FIELD_INPUT } from './input'
 /** The contract's NumberField, with its unit set inside the field. */
 export type NumberFieldProps = ContractProps & {
   /** What the number counts, set inside the field on the right: `GB`, `days`. */
-  unit?: string
+  unit?: string | undefined
 }
 
 /** A number within a range, in the field's well, its figures of one width, with its unit set inside the field on the right. */

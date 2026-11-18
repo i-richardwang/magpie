@@ -15,16 +15,16 @@ export function Section(props: {
   /** What the group is; a skeleton while that is still to be read, as Laper's settings groups load. */
   title: React.ReactNode
   /** A line under the title on what the card holds now, as Laper's settings groups have. */
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   /** Controls that act on the whole section, set against the title: sm (28px) buttons and segments, as Laper's are. */
-  action?: React.ReactNode
+  action?: React.ReactNode | undefined
   /** danger for what cannot be undone, titled in red as Laper's Danger Zone is. */
-  tone?: 'danger'
+  tone?: 'danger' | undefined
   /** What the card holds: rows (RowList) unless said, a figure or a chart, or a Table. */
-  content?: keyof typeof SECTION_CONTENT
+  content?: keyof typeof SECTION_CONTENT | undefined
   /** What the card holds could not be read: the card says so in place of it, with the way to read it again. */
-  failure?: Retry
-  children?: React.ReactNode
+  failure?: Retry | undefined
+  children?: React.ReactNode | undefined
 }) {
   return (
     <section className="flex flex-col rounded-2xl bg-tray p-1 shadow-inset">

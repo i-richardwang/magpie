@@ -13,9 +13,9 @@ export function PaneList({ children }: { children: React.ReactNode }) {
  */
 export function PaneItem(props: {
   title: React.ReactNode
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   index: number
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
 }) {
   return (
     <li style={staggered(props.index)} className={`rise row-light page-body border-b border-line-soft py-4`}>

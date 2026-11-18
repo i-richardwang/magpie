@@ -38,10 +38,10 @@ const SIZES: Record<ButtonSize, string> = {
 
 /** The contract's looks with wren's dashed one, and what only wren's takes. */
 interface Look {
-  variant?: Variant
-  size?: ButtonSize
+  variant?: Variant | undefined
+  size?: ButtonSize | undefined
   /** As wide as what holds it. */
-  block?: boolean
+  block?: boolean | undefined
 }
 
 const drawLook = ({ variant = 'secondary', size = 'md', block = false }: Look) =>
@@ -75,7 +75,7 @@ export function usePressScale<E extends HTMLElement>(enabled: boolean) {
 export type ButtonProps = Omit<ContractProps, 'variant'> &
   Look & {
     /** The side of the label the icon is on: `start` unless given. */
-    iconPosition?: 'start' | 'end'
+    iconPosition?: 'start' | 'end' | undefined
   }
 
 /**

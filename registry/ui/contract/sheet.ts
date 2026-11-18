@@ -14,7 +14,7 @@ export type SheetSide = 'left' | 'right'
 /** A sheet: a title over a SheetBody, and a SheetFooter where it has actions. */
 export interface SheetProps extends OverlayProps {
   /** `right` unless given. */
-  side?: SheetSide
+  side?: SheetSide | undefined
 }
 
 /** What a sheet shows, under its title, which scrolls when it outgrows the screen's height. */

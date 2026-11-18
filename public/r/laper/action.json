@@ -2,9 +2,9 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "action",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/contract-explain",
-    "@magpie/contract-toast"
+    "@magpie-laper/lock",
+    "@magpie-laper/contract-explain",
+    "@magpie-laper/contract-toast"
   ],
   "files": [
     {

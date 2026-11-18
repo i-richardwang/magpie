@@ -19,25 +19,25 @@ export interface SelectOption<Value extends string | null = string> {
   /** What it is called: shown in the list, in the trigger once chosen, and what typing matches. */
   label: string
   /** It is listed, and cannot be chosen. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 export interface SelectProps<Value extends string | null = string> {
   options: ReadonlyArray<SelectOption<Value>>
   /** The chosen option's value, held by the app; `null` while nothing is chosen. */
-  value?: Value | null
+  value?: Value | null | undefined
   /** The option chosen at first, where the select holds its own choice; nothing unless given. */
-  defaultValue?: Value | null
+  defaultValue?: Value | null | undefined
   /** An option was chosen from the list: its value. The chosen one, chosen again, reports nothing. */
-  onValueChange?: (value: Value) => void
+  onValueChange?: ((value: Value) => void) | undefined
   /** It cannot be opened, and is passed over by Tab. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** What the trigger shows while nothing is chosen: what to choose ("Choose a team"). */
-  placeholder?: string
+  placeholder?: string | undefined
   /** What the choice is of, for a select with no field's label to name it. */
-  'aria-label'?: string
+  'aria-label'?: string | undefined
   /** The name the chosen value is sent under with a form. */
-  name?: string
+  name?: string | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

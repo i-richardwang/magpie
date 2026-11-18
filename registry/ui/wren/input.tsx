@@ -22,10 +22,10 @@ export const inputShell = (size: InputSize) => clsx('wren-input', SIZES[size])
 /** The contract's Input, in wren's three sizes, with what may stand inside the shell at either end. */
 export type InputProps = ContractProps & {
   /** `md` unless given. */
-  size?: InputSize
+  size?: InputSize | undefined
   /** What stands before what is typed, and after it: an icon, a unit. */
-  prefix?: React.ReactNode
-  suffix?: React.ReactNode
+  prefix?: React.ReactNode | undefined
+  suffix?: React.ReactNode | undefined
 }
 
 export function Input(props: InputProps) {

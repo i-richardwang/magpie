@@ -29,8 +29,8 @@ export interface ToastMessage {
   /** What happened, in a few words: "Copied", "Could not save". */
   title: string
   /** What it was about, or why it failed: the name of what was copied, the server's words. */
-  description?: string
-  tone?: ToastTone
+  description?: string | undefined
+  tone?: ToastTone | undefined
 }
 
 /** Raises a toast: `toast({ title: 'Saved' })`, or `toast({ tone: 'danger', title: 'Could not save' })`. */

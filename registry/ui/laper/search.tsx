@@ -38,9 +38,9 @@ const LOOKS: Record<SearchLook, { row: string; icon: string }> = {
  * on the row but on a button there puts the caret in the field.
  */
 export function SearchField(props: {
-  look?: SearchLook
-  input?: useRender.RenderProp
-  end?: React.ReactNode
+  look?: SearchLook | undefined
+  input?: useRender.RenderProp | undefined
+  end?: React.ReactNode | undefined
   inputProps: React.ComponentProps<'input'>
 }) {
   const { look = 'field' } = props
@@ -84,7 +84,7 @@ export function SearchField(props: {
 
 /** The round button at a search's end that empties it: 28px, grey, ink under the pointer. Render it through the part that clears (Combobox.Clear) where one does. */
 export function SearchClear(
-  props: Omit<React.ComponentProps<'button'>, 'children'> & { render?: useRender.RenderProp },
+  props: Omit<React.ComponentProps<'button'>, 'children'> & { render?: useRender.RenderProp | undefined },
 ) {
   const labels = useLabels()
   const { render, ...rest } = props
@@ -136,7 +136,7 @@ export function SearchInput(props: {
   placeholder: string
   value: string
   onValueChange: (value: string) => void
-  searching?: boolean
+  searching?: boolean | undefined
 }) {
   const { value, onValueChange, searching = false } = props
   return (

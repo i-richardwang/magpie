@@ -20,7 +20,7 @@ const SIZES = {
 /** The contract's Segmented, and wren's smaller one, for a toolbar or a card's head. */
 export type SegmentedProps<Value extends string = string> = ContractProps<Value> & {
   /** `md` unless given. */
-  size?: keyof typeof SIZES
+  size?: keyof typeof SIZES | undefined
 }
 
 /** Writes where the chosen option is onto the track, or marks it unmeasured where none is. */

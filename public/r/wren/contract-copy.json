@@ -2,9 +2,9 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-copy",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/contract-labels",
-    "@magpie/contract-toast"
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-labels",
+    "@magpie-wren/contract-toast"
   ],
   "files": [
     {

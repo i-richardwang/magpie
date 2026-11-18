@@ -31,6 +31,12 @@ export function Meter(props: MeterProps) {
 }
 
 /** A Meter while what it measures is read. */
-export function MeterSkeleton({ size = 'md', className = '' }: { size?: MeterSize; className?: string }) {
+export function MeterSkeleton({
+  size = 'md',
+  className = '',
+}: {
+  size?: MeterSize | undefined
+  className?: string | undefined
+}) {
   return <Skeleton shape="control" className={`block w-full ${METER_SIZES[size]} ${className}`} />
 }

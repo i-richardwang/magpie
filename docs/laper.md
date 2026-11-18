@@ -25,18 +25,23 @@ other style, and what belongs in Magpie at all, is in `docs/contract.md`.
 ## Architecture
 
 ```
-registry/styles/laper/index.css       the one sheet an app imports: the typefaces, then the sheets below, in this order
-registry/styles/laper/tokens.css      reference values (--ref-*, Laper's) → role tokens (@theme), durations, layers
-registry/styles/laper/base.css        global rules: squircle corners, selection, scrollbar, focus ring, root size
+registry/styles/contract/roles.css    the contract's role names, declared to Tailwind once for every style, which the app imports after Tailwind
+registry/styles/laper/index.css       the style's sheet an app imports: the typefaces, then the sheets below, in this order
+registry/styles/laper/tokens.css      laper's token names; their values: reference values (--ref-*, Laper's) → role tokens, durations, layers
+registry/styles/laper/base.css        base rules, on laper's root and under it: squircle corners, selection, scrollbar, focus ring, root size
 registry/styles/laper/recipes/*.css   one file per owner: button, field, popup, overlay, data, layout
 registry/ui/laper/*                   the primitives, built from recipes and role tokens only
 registry/ui/laper/magpie-lock.ts      the SHA-256 of every file the style installs, written by the build
 ```
 
-An app installs them with the shadcn CLI as `src/styles/laper/**` and `src/components/ui/laper/*`,
-byte for byte, with the lock beside the primitives, and its stylesheet imports Tailwind, then
-`styles/laper/index.css`. Above them the app keeps its own: components built from primitives
-only, and pages built from those.
+An app installs them with the shadcn CLI as `src/styles/laper/**` and
+`src/components/ui/laper/*`, byte for byte, with the lock beside the primitives, and its
+stylesheet imports Tailwind, then `styles/contract/roles.css`, then `styles/laper/index.css`.
+What those sheets set holds under `<html data-style="laper">` only: every value is set on
+`:root[data-style='laper']`, and every base rule applies on that root and inside it, so an app
+can import another style's sheets beside laper's and switch between them by the attribute.
+Above them the app keeps its own: components built from primitives only, and pages built from
+those.
 
 The style is its own, not neutral: Laper's green, its typefaces and its motion are what `laper`
 is. An app that wants another brand sets the role token in its own stylesheet, after the
@@ -45,9 +50,14 @@ import, and leaves the installed files as they are.
 Rules:
 
 - **Tokens.** One meaning per token. Components read role tokens only, never `--ref-*`. A
-  token only one recipe needs is declared in that recipe's file, in its own `@theme`, unless it
-  is drawn from `--ref-*`, which only tokens.css reads. A new value notes its Laper source
-  (variable name, JS key, or the element it was measured on).
+  token's name is declared to Tailwind in an `@theme inline reference` block (`--color-tray:
+  var(--color-tray);`), with each sub-token of a type step (`--text-figure--letter-spacing`);
+  the contract's role names are declared in contract/roles.css and never again. Its value is
+  set in `@layer theme { :root[data-style='laper'] { … } }` in the same file, and a keyframe an
+  animation token names stands at the top level beside it. A token only one recipe needs is
+  declared and set in that recipe's file, unless it is drawn from `--ref-*`, which only
+  tokens.css reads. A new value notes its Laper source (variable name, JS key, or the element
+  it was measured on).
 - **No loose styling outside the primitives.** An app's components and pages carry no hover or
   transition classes, no arbitrary values (`w-[...]`), no opacity modifiers (`/60`), no `z-`
   numbers, and no raw `<button>`, `<input>`, `<select>` or `<textarea>`.

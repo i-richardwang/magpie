@@ -2,9 +2,9 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "rolling-figure",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/motion"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/motion"
   ],
   "files": [
     {

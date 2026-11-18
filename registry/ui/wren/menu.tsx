@@ -29,7 +29,7 @@ export function Menu(props: MenuProps) {
 }
 
 /** A row's icon, at 14px in its own colour, and its label, cut short with an ellipsis where the row is too narrow. */
-function RowContent({ icon, children }: { icon?: React.ReactNode; children: React.ReactNode }) {
+function RowContent({ icon, children }: { icon?: React.ReactNode | undefined; children: React.ReactNode }) {
   return (
     <>
       {icon && <span className="wren-menu-icon">{icon}</span>}
@@ -107,7 +107,7 @@ export function MenuCheckboxItem(
  * and its MenuRadioItems, under a heading where `label` is given.
  */
 export function MenuRadioGroup(
-  props: Omit<BaseMenu.RadioGroup.Props, 'className' | 'style' | 'render'> & { label?: React.ReactNode },
+  props: Omit<BaseMenu.RadioGroup.Props, 'className' | 'style' | 'render'> & { label?: React.ReactNode | undefined },
 ) {
   const { label, children, ...rest } = props
   return (
@@ -146,8 +146,8 @@ export function MenuRadioItem(
 export function Submenu(props: {
   /** What the row is called. */
   label: React.ReactNode
-  icon?: React.ReactNode
-  disabled?: boolean
+  icon?: React.ReactNode | undefined
+  disabled?: boolean | undefined
   /** The rows of the menu it opens. */
   children: React.ReactNode
 }) {

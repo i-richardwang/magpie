@@ -24,7 +24,7 @@ const THUMB_SPRING = { damping: 24, stiffness: 360 }
 /** The contract's Switch, and wren's smaller one, for a row of settings. */
 export type SwitchProps = ContractProps & {
   /** `md` unless given. */
-  size?: keyof typeof SIZES
+  size?: keyof typeof SIZES | undefined
 }
 
 export function Switch(props: SwitchProps) {

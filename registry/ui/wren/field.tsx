@@ -17,19 +17,19 @@ const LAYOUTS = {
 /** The contract's Field, with what only wren's takes. */
 export type FieldProps = ContractProps & {
   /** `vertical`, the label over the control, unless given; `horizontal` sets them in a row. */
-  layout?: keyof typeof LAYOUTS
+  layout?: keyof typeof LAYOUTS | undefined
   /**
    * Marks the label as asking for a value. The mark is drawn, not read: what makes the
    * control required, to the browser and to assistive technology, is its own `required`.
    */
-  required?: boolean
+  required?: boolean | undefined
   /** Keeps the label and hint for assistive technology only, for a control its placeholder and icon already name. */
-  labelHidden?: boolean
+  labelHidden?: boolean | undefined
   /**
    * For a group of controls, a checkbox group or a radio group: the field is a fieldset and
    * the label its legend, which names the group rather than one control.
    */
-  fieldset?: boolean
+  fieldset?: boolean | undefined
 }
 
 /**

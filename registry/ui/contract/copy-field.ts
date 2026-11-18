@@ -15,5 +15,5 @@ export interface CopyFieldProps {
   /** What is shown and copied. */
   value: string
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

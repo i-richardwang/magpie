@@ -21,17 +21,17 @@ export interface FieldProps extends Omit<Field.Root.Props, 'className' | 'style'
    */
   label: React.ReactNode
   /** A line of help under the label, read out as the control's description, and kept while there is an error. Phrasing content only. */
-  hint?: React.ReactNode
+  hint?: React.ReactNode | undefined
   /**
    * What is wrong with the value, given by the caller (a server's answer, a check of its own):
    * while there is one, the control is marked invalid, and the message is shown and read out
    * with it. Nothing, `false` or an empty string is no error.
    */
-  error?: React.ReactNode
+  error?: React.ReactNode | undefined
   /** The one control: an Input, or any Base UI control that takes part in a field. */
   children: React.ReactNode
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**

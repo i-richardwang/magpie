@@ -14,7 +14,10 @@ import { useLabels } from './labels'
  * Gives what the button takes (`button`), what its label takes (`label`), and, while it is
  * busy, what the element with the words takes (`status`), which a style draws out of sight.
  */
-export function useBusyName(busy: boolean, given: { id?: string; 'aria-label'?: string; 'aria-labelledby'?: string }) {
+export function useBusyName(
+  busy: boolean,
+  given: { id?: string | undefined; 'aria-label'?: string | undefined; 'aria-labelledby'?: string | undefined },
+) {
   const labels = useLabels()
   const ownId = useId()
   const labelId = useId()

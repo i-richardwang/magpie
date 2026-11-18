@@ -8,7 +8,7 @@ import { SpinnerRoot } from '../contract/spinner'
 const SPINNER_SIZES: Record<SpinnerSize, number> = { sm: 14, md: 16, lg: 32 }
 
 /** The contract's Spinner, which a control may also size in pixels, to its own geometry: its own arc, then, in its own colour. */
-export type SpinnerProps = Omit<ContractProps, 'size'> & { size?: SpinnerSize | number }
+export type SpinnerProps = Omit<ContractProps, 'size'> & { size?: SpinnerSize | number | undefined }
 
 /**
  * Laper's loading arc (its ap): a quarter of a circle with round ends, a stroke a twelfth of

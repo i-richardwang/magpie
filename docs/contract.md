@@ -10,7 +10,7 @@ drawn by whichever style it installs.
 
 | Layer | What it is | Where |
 |---|---|---|
-| The contract | What every style promises: each shared component's props as a type, what has no look at all (the words primitives say, how a failure is explained), and what every style builds the same way on Base UI, as helpers its components are made of | `registry/ui/contract/` |
+| The contract | What every style promises: each shared component's props as a type, the role tokens' names, what has no look at all (the words primitives say, how a failure is explained), and what every style builds the same way on Base UI, as helpers its components are made of | `registry/ui/contract/`, `registry/styles/contract/` |
 | A style | How it is drawn and how it moves: stylesheets from one entry, and a component to each of the contract's, taking all the contract says | `registry/styles/<style>/`, `registry/ui/<style>/` |
 | The app | Which style draws it, the colours of its own brand over the style's role tokens, and everything that knows its data | its own `src/` |
 
@@ -30,7 +30,7 @@ them; what it draws is its own.
 
 Under them is machinery no style owns: the build that turns the sources into registries, the
 lock that holds an app's installed files to what was built, and the fixture that installs each
-style into an app and checks it there.
+style into an app, and every style into one, and checks it there.
 
 `registry/` is laid out as it lands under an app's `src/`: `ui/` as `components/ui/`, `styles/`
 as `styles/`. So a style's file imports the contract by the same path here and in the app
@@ -38,17 +38,21 @@ as `styles/`. So a style's file imports the contract by the same path here and i
 
 ## What an app does
 
-An app names its style in three places, and nowhere else:
+An app names its style in four places, and nowhere else:
 
 1. **The registry it installs from**, in `components.json`: each style is a registry of its
-   own, `public/r/<style>/`, and its items carry no style in their names (`button`, `styles`,
-   `all`).
+   own, `public/r/<style>/`, named for it (`@magpie-laper`), and its items carry no style in
+   their names (`button`, `styles`, `all`).
 2. **Its own index**, `src/components/ui/index.ts`: the list of what it uses, each from the
    style's folder (`export { Button } from './laper/button'`). Its pages import from the index,
    never from a style's folder.
-3. **Its stylesheet**, which gains one line at install: `@import './styles/<style>/index.css'`.
+3. **Its stylesheet**, which gains the style's line at install,
+   `@import './styles/<style>/index.css'`, after the contract's,
+   `@import './styles/contract/roles.css'`, which comes once before every style's.
+4. **Its root**, `<html data-style="laper">`: a style's sheets draw nothing outside the root
+   that names it.
 
-To be drawn by another style it changes those three and installs again. The type-checker then
+To be drawn by another style it changes those four and installs again. The type-checker then
 reports what the app took from the old style alone (below), and nothing else in its pages
 changes. What it cannot report is what a style does of its own within the contract: `laper`'s
 disabled button shakes when pressed, `wren`'s stays still.
@@ -61,38 +65,42 @@ The colour scheme is the contract's too: every style follows `color-scheme` on t
 system's by default, and `data-theme="light"` or `"dark"` on `<html>` where the app lets its
 user choose. An app's theme switch works under any style.
 
-### Switching while the app runs
+### Two styles in one app
 
-Both styles in one build, switched while the app runs, is not offered yet. Four things stand in
-the way, each a step of its own:
+Every style can be installed into one app beside the others, and their sheets built together:
 
-1. **Each style's sheets claim the whole page.** Both set the role tokens and their own on
-   `:root` (through `@theme`), and both clear Tailwind's own colours, type, radii and the rest
-   (`--color-*: initial`), so two styles' sheets in one document overwrite each other. Each
-   would be scoped to an attribute on the root (`[data-style="wren"]`), its base rules too.
-2. **What a style keeps to itself is not named for it.** `laper`'s own utilities (`field`,
-   `squircle`, `emphasis`) and both styles' own tokens (`laper`'s `tray`, `wren`'s `fill`) carry
-   no prefix, so two styles may define one name two ways. Each would carry its style's name, as
-   `wren`'s classes do (`wren-tag`).
-3. **Every style installs as `@magpie`, with the same item names.** An app's `components.json`
-   names one registry per name, and `button` is an item in each, so an app installs one style.
-   Each would be a registry under a name of its own (`@magpie-laper`), or its items prefixed.
-4. **The app chooses its components when it is built**, in its index: `export { Button } from
-   './laper/button'`. A switch would choose them as it runs, each style's loaded on demand.
+- **Each is a registry of its own**, `@magpie-laper` and `@magpie-wren`, so `components.json`
+  names both, and its files land in folders of its own (`components/ui/<style>/`,
+  `styles/<style>/`). The contract's files are installed once, the same from every style.
+- **Each style's sheets set nothing outside its root.** The role tokens are declared once, as
+  names alone (`styles/contract/roles.css`, which the app imports before every style's sheet,
+  never again after one): Tailwind writes a utility for each that reads its variable, and each
+  style gives every variable its value on `:root[data-style='<style>']`, its own tokens too.
+  Its base rules apply under that root alone. The build refuses a token set anywhere else, and
+  a rule on the root written on any other.
+- **What a sheet names for the whole document is one style's.** A utility, a variant, a
+  keyframe or a registered property is defined by one style only, and the build refuses two
+  styles that define one name; a style's classes carry its name (`wren-tag`). A token may be
+  named by more than one style, as its value is set on each style's root, but never for a value
+  Tailwind keeps for itself (`full`, `none`): `--radius-full` would take `rounded-full` from
+  every style, and the build refuses it.
 
-What the layout already gives that step: each style's files are in folders of their own
-(`components/ui/<style>/`, `styles/<style>/`), so two can be installed side by side; the
-contract's files are installed once, the same from every style, and its types make one
-style's component stand in for another's; an app's pages import from its index alone and are
-styled with role tokens every style defines. Once the four are done, switching is a matter of
-loading, not of rewriting pages.
+So the attribute on the root chooses which style's sheets draw the page, and nothing of one
+style's sheets shows under the other. The components drawn are the ones the app's index names
+(`export { Button } from './laper/button'`), chosen when it is built, so the attribute and the
+index name the same style. What an app does not do yet is choose the components as it runs:
+a switch while it runs would load each style's from an index of its own, on demand, and set
+the attribute with them; the contract's types make one style's component stand in for
+another's, and an app's pages, importing from its index alone and styled with role tokens
+every style defines, would not change.
 
 ## Role tokens
 
 An app's own pages are styled with utilities that name a role (`text-ink-2`, `border-line`),
 and Tailwind writes no rule for a name it does not know, silently. So the roles a page may
 name are the contract's too: every style defines each of these, with the meaning given here
-and its own value, and the build refuses a style that leaves one out.
+and its own value, and the build refuses a style that leaves one out. Their names are declared
+once, in `registry/styles/contract/roles.css`.
 
 | Token | What it is |
 |---|---|
@@ -143,6 +151,10 @@ What the contract says of every component it names:
   registry item lists none among its dependencies. What a style adds that uses one (pages
   that are links, a scroller whose place the router keeps) is asked for by a prop or a
   component of that style's own.
+- **An optional prop takes `undefined`** as it takes the prop left out (`size?: Size |
+  undefined`, as React's and Base UI's are written), so a component that wraps one may pass on
+  a prop it was itself given unset. A prop handed straight to another library (a router link's
+  `search`) is typed as that library types it.
 - **An icon is a node** the caller passes; the slot it lands in sizes it.
 - **What is read is at least 4.5:1** against what it is read on, in both schemes: a label on
   a filled button, a link on the page. A style whose source falls short is deepened here.
@@ -219,7 +231,7 @@ column is what a style does of its own within the contract, which no type report
 | `Meter` (`meter.ts`) | Base UI's meter, a measurement in a known range as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`), `tone` (`success`, `warning`, `danger`), in which it is drawn only when given one. `usageTone` is the tone of a meter of what is used against a limit, for its caller to give it | `MeterSkeleton` | | |
 | `Progress` (`progress.ts`) | Base UI's progress, how far a task has got as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`) | | | |
 | `Spinner` (`spinner.tsx`) | Work of no known length under way: `size` (`sm`, `md`, `lg`); given an `aria-label` it is said as a progress bar with no end | A `size` in pixels | | |
-| `ScrollArea` (`scroll-area.ts`) | Base UI's scroll area, scrolling down inside the page, reached by the keyboard while there is more: `children`, `fade`, `className` for its size | `axis`; `scrollRestoration`, a name the app's router keeps its place by | `axis`; `overflowEdgeThreshold`, Base UI's | |
+| `ScrollArea` (`scroll-area.ts`) | Base UI's scroll area, scrolling down or across inside the page, reached by the keyboard while there is more: `children`, `axis`, `fade` (down's), `className` for its size | `scrollRestoration`, a name the app's router keeps its place by | `overflowEdgeThreshold`, Base UI's | |
 | `Sheet`, `SheetBody`, `SheetFooter` (`sheet.ts`, `overlay.ts`) | Base UI's drawer as a side panel: a panel from the side of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `side` (`right`, `left`), `busy`, `disablePointerDismissal`. Escape, its close button, a press outside and a swipe towards its edge close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The body is reached by the keyboard, with its ring, while it scrolls | | | |
 | `Drawer`, `DrawerBody`, `DrawerFooter` (`drawer.ts`, `overlay.ts`) | Base UI's drawer as a bottom panel, for a phone first: a panel risen from the bottom edge of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `busy`, `disablePointerDismissal`. It is as tall as what it holds, up to a height that leaves the top of the screen in view. Escape, its close button, a press outside and a swipe down close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The body is reached by the keyboard, with its ring, while it scrolls, and a swipe down in it scrolls it to its top before it moves the drawer | | | |
 | `NumberField` (`number-field.ts`) | Base UI's number field, a number or nothing: `value`, `onValueChange`, `onValueCommitted`, `min`, `max`, `step` (and `smallStep`, `largeStep`), `format`, `locale`, and what a form makes of it (`name`, `required`, `disabled`, `readOnly`): what of Base UI's a caller decides. Unless `format` says otherwise it is written as `Intl.NumberFormat` writes it in the page's language (1234 as 1,234) | A `unit` set in the field | `size` | |

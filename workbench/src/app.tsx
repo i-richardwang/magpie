@@ -16,13 +16,15 @@ import type { Style } from '../../styles'
 import { STYLES } from '../../styles'
 import type { Demo } from './demo'
 import { GROUPS } from './demo'
+import './styles.css'
 
 // The workbench: every component of the contract on a page of its own, drawn by the style the
 // address names, `/<style>.html#/<component>`. Every address is this one document (the dev
-// server answers a page it does not have with index.html), which loads that style's sheet
-// from styles/ and its components from STYLES. Another style is another document, since two
-// styles' sheets cannot share one. Its own chrome is styled with the contract's role tokens
-// alone, as an app's pages are, so it is drawn by any style too.
+// server answers a page it does not have with index.html), which holds every style's sheets,
+// as an app that installed them all does (styles.css), and takes each style's components from
+// STYLES. Choosing another style switches as such an app would, while it runs: the root's
+// `data-style` and the components it draws with. Its own chrome is styled with the contract's
+// role tokens alone, as an app's pages are, so it is drawn by any style too.
 
 /** Every file in `demos/`, by its name, which is its address. */
 const DEMOS = Object.entries(import.meta.glob<Demo>('./demos/*.tsx', { eager: true }))
@@ -50,11 +52,15 @@ function applyTheme(theme: Theme) {
 type StyleName = keyof typeof STYLES
 const STYLE_NAMES = Object.keys(STYLES) as [StyleName, ...StyleName[]]
 
-/** Each style's sheet, by its name: Tailwind and the style's own, as an app imports them. */
-const SHEETS = import.meta.glob('./styles/*.css')
+/** The style the root names (docs/contract.md), kept for the next visit and named in the tab. */
+function applyStyle(style: StyleName) {
+  document.documentElement.dataset.style = style
+  localStorage.setItem(STYLE_KEY, style)
+  document.title = `Magpie workbench: ${style}`
+}
 
-/** The style this document loaded: its name and its components. */
-const DRAWN_BY = createContext<{ name: StyleName; ui: Style } | null>(null)
+/** The style drawing the workbench: its name, its components, and how another is chosen. */
+const DRAWN_BY = createContext<{ name: StyleName; ui: Style; choose: (style: StyleName) => void } | null>(null)
 
 function useStyle() {
   const style = use(DRAWN_BY)
@@ -66,7 +72,7 @@ const CHOICE =
   'rounded-md border border-transparent px-2 py-1 text-ink-2 hover:text-ink aria-[current=page]:border-line aria-[current=page]:bg-page aria-[current=page]:text-ink'
 
 function Shell() {
-  const { name, ui } = useStyle()
+  const { name, ui, choose } = useStyle()
   const [theme, setTheme] = useState(() => kept(THEME_KEY, THEMES))
   const [language, setLanguage] = useState(() => kept(LANGUAGE_KEY, LANGUAGES))
   const shown = page.useParams({ shouldThrow: false })?.demo
@@ -94,6 +100,12 @@ function Shell() {
                   key={style}
                   href={`/${style}.html#/${shown ?? ''}`}
                   aria-current={style === name ? 'page' : undefined}
+                  onClick={(event) => {
+                    // A plain press switches in place; one asking for a new tab or window gets it.
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
+                    event.preventDefault()
+                    choose(style)
+                  }}
                   className={CHOICE}
                 >
                   {style}
@@ -161,18 +173,26 @@ const router = createRouter({ routeTree: root.addChildren([first, page]), histor
 /** The style the address names, `/<style>.html`. */
 const named = STYLE_NAMES.find((style) => location.pathname === `/${style}.html`)
 
+function Workbench({ initial }: { initial: StyleName }) {
+  const [name, setName] = useState(initial)
+  const choose = (style: StyleName) => {
+    applyStyle(style)
+    history.replaceState(history.state, '', `/${style}.html${location.hash}`)
+    setName(style)
+  }
+  return (
+    <DRAWN_BY value={{ name, ui: STYLES[name], choose }}>
+      <RouterProvider router={router} />
+    </DRAWN_BY>
+  )
+}
+
 if (named) {
-  const sheet = SHEETS[`./styles/${named}.css`]
-  if (!sheet) throw new Error(`${named} has no sheet in workbench/src/styles/.`)
-  await sheet()
-  localStorage.setItem(STYLE_KEY, named)
-  document.title = `Magpie workbench: ${named}`
+  applyStyle(named)
   applyTheme(kept(THEME_KEY, THEMES))
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <DRAWN_BY value={{ name: named, ui: STYLES[named] }}>
-        <RouterProvider router={router} />
-      </DRAWN_BY>
+      <Workbench initial={named} />
     </StrictMode>,
   )
 } else {

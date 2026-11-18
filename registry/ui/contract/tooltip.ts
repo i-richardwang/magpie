@@ -17,5 +17,5 @@ export interface TooltipProps {
    */
   children: React.ReactElement
   /** `top` unless given. */
-  side?: Side
+  side?: Side | undefined
 }

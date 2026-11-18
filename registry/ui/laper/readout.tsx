@@ -16,7 +16,7 @@ export interface ReadoutAnchor {
    * How far down the mark reaches below y, for a readout that may pass under it where there
    * is no room above. Without it, the readout stays above, kept inside the drawing.
    */
-  below?: number
+  below?: number | undefined
 }
 
 /**
@@ -62,10 +62,10 @@ interface ReadoutRow {
   id: string
   label: string
   /** A CSS colour for the swatch before the label; none for a row without one. */
-  color?: string
+  color?: string | undefined
   value: string
   /** Pushed back, as Laper dims a series that is not the one picked out. */
-  dimmed?: boolean
+  dimmed?: boolean | undefined
 }
 
 /** Laper's tooltip spring (framer: stiffness 520, damping 38, mass 0.6). */
@@ -106,7 +106,7 @@ export function Readout(props: {
   anchor: ReadoutAnchor
   title: string
   rows: ReadoutRow[]
-  total?: string
+  total?: string | undefined
 }) {
   const labels = useLabels()
   const { open, anchor, title, rows, total } = props

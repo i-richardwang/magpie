@@ -15,17 +15,11 @@ const CONTENT_WIDTH = { y: { minWidth: 0 }, x: undefined }
 const ORIENTATION = { y: 'vertical', x: 'horizontal' } as const
 
 /**
- * The contract's ScrollArea; wren's `axis`, which way it scrolls: down, as a page or a list
- * does, or across, as a wide table does (`fade` is down's); and Base UI's
- * `overflowEdgeThreshold`: how far its content is scrolled from an end before that end is
- * marked as having more past it (`data-overflow-y-start`, `data-overflow-y-end`), for what a
- * style draws by those marks.
+ * The contract's ScrollArea, and Base UI's `overflowEdgeThreshold`: how far its content is
+ * scrolled from an end before that end is marked as having more past it
+ * (`data-overflow-y-start`, `data-overflow-y-end`), for what a style draws by those marks.
  */
-export type ScrollAreaProps = ContractProps &
-  Pick<BaseScrollArea.Root.Props, 'overflowEdgeThreshold'> & {
-    /** `y` unless given. */
-    axis?: 'y' | 'x'
-  }
+export type ScrollAreaProps = ContractProps & Pick<BaseScrollArea.Root.Props, 'overflowEdgeThreshold'>
 
 export function ScrollArea(props: ScrollAreaProps) {
   const { axis = 'y', fade = false, className, overflowEdgeThreshold, children } = props

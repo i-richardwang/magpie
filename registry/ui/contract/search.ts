@@ -6,7 +6,7 @@ import { useLabels } from './labels'
  * many of them are listed where that is fewer; nothing before anything is found, as a list
  * that found nothing says so itself.
  */
-export function SearchStatus(props: { searching?: boolean; found: number; listed?: number }) {
+export function SearchStatus(props: { searching?: boolean | undefined; found: number; listed?: number | undefined }) {
   const labels = useLabels()
   const { searching = false, found, listed = found } = props
   if (searching) return labels.searching

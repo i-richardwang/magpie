@@ -36,9 +36,9 @@ const SELECT_CHEVRONS = {
 /** The contract's Select, with what only Laper's takes. */
 export type SelectProps<Value extends string | null = string> = ContractProps<Value> & {
   /** `field` unless given. */
-  variant?: keyof typeof SELECT_TRIGGERS
+  variant?: keyof typeof SELECT_TRIGGERS | undefined
   /** Keeps the chosen option visible with a spinner in place of the chevron. */
-  loading?: boolean
+  loading?: boolean | undefined
 }
 
 /**

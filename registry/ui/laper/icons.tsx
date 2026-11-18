@@ -8,7 +8,13 @@
  * the current text colour. The size is the call site's: Laper draws 18 in the sidebar, 16 in
  * buttons, 14 beside a label.
  */
-export function Icon({ className = 'size-4', children }: { className?: string; children: React.ReactNode }) {
+export function Icon({
+  className = 'size-4',
+  children,
+}: {
+  className?: string | undefined
+  children: React.ReactNode
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -25,7 +31,7 @@ export function Icon({ className = 'size-4', children }: { className?: string; c
   )
 }
 
-type IconProps = { className?: string }
+type IconProps = { className?: string | undefined }
 
 /** A magnifying glass: a search. Laper: magnifying-glass. */
 export function SearchIcon(props: IconProps) {

@@ -2,12 +2,12 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "status",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-status",
-    "@magpie/contract-tone",
-    "@magpie/indicator",
-    "@magpie/tooltip"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-status",
+    "@magpie-laper/contract-tone",
+    "@magpie-laper/indicator",
+    "@magpie-laper/tooltip"
   ],
   "files": [
     {

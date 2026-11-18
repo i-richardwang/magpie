@@ -5,7 +5,7 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock"
+    "@magpie-laper/lock"
   ],
   "files": [
     {

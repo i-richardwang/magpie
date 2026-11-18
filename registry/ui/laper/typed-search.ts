@@ -30,7 +30,7 @@ export function useTypedSearch<T, K extends QueryKey>(
 
   const options = query(asked)
   // Nothing asked is nothing looked for, whatever the query would make of an empty term.
-  const answer = useQuery({ ...options, enabled: asked === '' ? false : options.enabled })
+  const answer = useQuery({ ...options, ...(asked === '' && { enabled: false }) })
   // What this search found last, until it finds more.
   const [found, setFound] = useState<T>()
   if (asked === '' && found !== undefined) setFound(undefined)

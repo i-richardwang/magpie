@@ -37,9 +37,9 @@ function setSidebarCollapsed(collapsed: boolean) {
  */
 export function Sidebar(props: {
   logo: React.ReactNode
-  search?: React.ReactNode
-  actions?: React.ReactNode
-  foot?: React.ReactNode
+  search?: React.ReactNode | undefined
+  actions?: React.ReactNode | undefined
+  foot?: React.ReactNode | undefined
   children: React.ReactNode
 }) {
   const labels = useLabels()
@@ -84,23 +84,24 @@ const NAV_LABEL = 'min-w-0 flex-1 truncate leading-5 select-none collapsed:hidde
  * `search` is what the page opens with (the filters last used there); it is the page one is on
  * whatever its search.
  */
-export function NavLink(props: {
-  to: LinkProps['to'] & string
-  search?: LinkProps['search']
-  exact?: boolean
-  icon: React.ReactNode
-  children: React.ReactNode
-}) {
+export function NavLink(
+  props: Pick<LinkProps, 'search'> & {
+    to: LinkProps['to'] & string
+    exact?: boolean | undefined
+    icon: React.ReactNode
+    children: React.ReactNode
+  },
+) {
+  const { exact = false, icon, children, ...link } = props
   return (
     <Link
-      to={props.to}
-      search={props.search}
-      activeOptions={{ exact: props.exact ?? false, includeSearch: false }}
-      aria-label={typeof props.children === 'string' ? props.children : undefined}
+      {...link}
+      activeOptions={{ exact, includeSearch: false }}
+      aria-label={typeof children === 'string' ? children : undefined}
       className={NAV_ITEM}
     >
       <span className="relative size-6 shrink-0 text-ink-2 group-data-[status=active]/nav:text-ink">
-        <span className="nav-icon absolute inset-0 flex items-center justify-center *:size-4.5">{props.icon}</span>
+        <span className="nav-icon absolute inset-0 flex items-center justify-center *:size-4.5">{icon}</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -117,7 +118,7 @@ export function NavLink(props: {
           />
         </svg>
       </span>
-      <span className={NAV_LABEL}>{props.children}</span>
+      <span className={NAV_LABEL}>{children}</span>
     </Link>
   )
 }

@@ -5,12 +5,12 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-explain",
-    "@magpie/contract-labels",
-    "@magpie/contract-provider",
-    "@magpie/toast"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-explain",
+    "@magpie-laper/contract-labels",
+    "@magpie-laper/contract-provider",
+    "@magpie-laper/toast"
   ],
   "files": [
     {

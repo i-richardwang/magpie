@@ -10,13 +10,13 @@ import { ScrollArea } from './scroll-area'
 
 /** The title, the description and the close button of the Base UI component the panel is in (Dialog's, or Drawer's). */
 interface HeaderParts {
-  Title: React.ComponentType<{ className?: string; children?: React.ReactNode }>
-  Description: React.ComponentType<{ className?: string; children?: React.ReactNode }>
+  Title: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
+  Description: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
   Close: React.ComponentType<{
-    disabled?: boolean
-    'aria-label'?: string
-    className?: string
-    children?: React.ReactNode
+    disabled?: boolean | undefined
+    'aria-label'?: string | undefined
+    className?: string | undefined
+    children?: React.ReactNode | undefined
   }>
 }
 
@@ -24,7 +24,7 @@ interface HeaderParts {
 export function PanelHeader(props: {
   parts: HeaderParts
   title: React.ReactNode
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   busy: boolean
 }) {
   const { parts, title, description, busy } = props

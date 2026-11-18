@@ -2,11 +2,11 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "table",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-table",
-    "@magpie/scroll-area",
-    "@magpie/steady-height"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-table",
+    "@magpie-laper/scroll-area",
+    "@magpie-laper/steady-height"
   ],
   "files": [
     {

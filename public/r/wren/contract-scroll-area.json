@@ -2,12 +2,12 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-scroll-area",
   "registryDependencies": [
-    "@magpie/lock"
+    "@magpie-wren/lock"
   ],
   "files": [
     {
       "path": "registry/ui/contract/scroll-area.ts",
-      "content": "/**\n * Where content scrolls inside the page, down, under a scrollbar the style draws over the\n * content rather than beside it: a dialog's body, a list in a card, a panel under a header.\n * Base UI's ScrollArea, whose viewport can be reached with the keyboard while there is more to\n * scroll to, so a reader with no pointer can scroll it with the arrow keys, and is out of the\n * order of focus while there is not.\n */\nexport interface ScrollAreaProps {\n  children: React.ReactNode\n  /**\n   * Content cut off at an edge fades out into it, as far as there is more past that edge, so\n   * what is beyond is seen to be there: a list in a card of fixed height.\n   */\n  fade?: boolean\n  /**\n   * Where it sits and how much room it takes (a height, a maximum height, `flex-1`), within\n   * which its content scrolls; never how it looks.\n   */\n  className?: string\n}\n",
+      "content": "/**\n * Where content scrolls inside the page, down or across, under a scrollbar the style draws over\n * the content rather than beside it: a dialog's body, a list in a card, a panel under a header,\n * a table wider than its card.\n * Base UI's ScrollArea, whose viewport can be reached with the keyboard while there is more to\n * scroll to, so a reader with no pointer can scroll it with the arrow keys, and is out of the\n * order of focus while there is not.\n */\nexport interface ScrollAreaProps {\n  children: React.ReactNode\n  /**\n   * Which way it scrolls: down (`y`, unless given), as a page or a list does, or across (`x`),\n   * as a wide table or a long row of tags does.\n   */\n  axis?: 'y' | 'x' | undefined\n  /**\n   * Scrolling down, content cut off at the top or the foot fades out into it, as far as there\n   * is more past that edge, so what is beyond is seen to be there: a list in a card of fixed\n   * height. Scrolling across, nothing fades.\n   */\n  fade?: boolean | undefined\n  /**\n   * Where it sits and how much room it takes (a height, a maximum height, `flex-1`), within\n   * which its content scrolls; never how it looks.\n   */\n  className?: string | undefined\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/scroll-area.ts"
     }

@@ -2,8 +2,8 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "alternates",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles"
   ],
   "files": [
     {

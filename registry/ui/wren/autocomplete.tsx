@@ -16,7 +16,7 @@ import { Spinner } from './spinner'
 /** The contract's Autocomplete, with what may stand at the field's end. */
 export type AutocompleteProps = ContractProps & {
   /** What stands after what is typed: an icon, a unit. A spinner takes its place while searching. */
-  suffix?: React.ReactNode
+  suffix?: React.ReactNode | undefined
 }
 
 export function Autocomplete(props: AutocompleteProps) {

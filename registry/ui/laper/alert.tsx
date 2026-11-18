@@ -3,7 +3,7 @@ import type { Tone } from '../contract/tone'
 import { AlertIcon, CheckIcon, Icon } from './icons'
 
 /** A circle with an i in it: news. Laper: information-circle (its chat's info notice). */
-function InfoIcon({ className }: { className?: string }) {
+function InfoIcon({ className }: { className?: string | undefined }) {
   return (
     <Icon className={className}>
       <path d="M12 12v4m0-7.375zM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -33,7 +33,7 @@ const MARKS: Record<Tone, { Icon: typeof AlertIcon; ink: string } | null> = {
  * page's surface, the line, a neutral drop). Those drawn in a capsule's colours come in as the
  * capsules do (notice-rise); the banner simply appears.
  */
-const FRAMES: Record<Tone, { frame: string; notice?: string }> = {
+const FRAMES: Record<Tone, { frame: string; notice?: string | undefined }> = {
   danger: { frame: 'notice', notice: 'var(--color-danger)' },
   warning: { frame: 'notice-soft notice-rise', notice: 'var(--color-notice-warning)' },
   info: { frame: 'notice-soft notice-rise', notice: 'var(--color-info)' },

@@ -14,7 +14,7 @@ export interface RadioGroupProps<Value = string>
   /** The Radios, laid out by the caller. */
   children: React.ReactNode
   /** How the radios inside are laid out (a column, a wrapping row, a gap) and where it sits; it draws nothing of its own. */
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -27,5 +27,5 @@ export interface RadioGroupProps<Value = string>
 export interface RadioProps<Value = string>
   extends Omit<Radio.Root.Props<Value>, 'className' | 'style' | 'render' | 'children' | 'nativeButton'> {
   /** What it is called: drawn beside the circle, its accessible name, and a press on it chooses it. */
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
 }

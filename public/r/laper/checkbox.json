@@ -5,11 +5,11 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-checkbox",
-    "@magpie/contract-content",
-    "@magpie/icons"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-checkbox",
+    "@magpie-laper/contract-content",
+    "@magpie-laper/icons"
   ],
   "files": [
     {

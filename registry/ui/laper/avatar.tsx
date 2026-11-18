@@ -111,7 +111,9 @@ function avatarColors(name: string): [string, string, string] {
  * initials are white and semibold, lifted off the wash by a soft shadow, as Laper's are.
  * Laper's own: its `size`, and what the app draws in the initials' place (`children`).
  */
-export function Avatar(props: AvatarProps & { size?: keyof typeof AVATAR_SIZE; children?: React.ReactNode }) {
+export function Avatar(
+  props: AvatarProps & { size?: keyof typeof AVATAR_SIZE | undefined; children?: React.ReactNode | undefined },
+) {
   const { name, size = 'md', children, className = '' } = props
   const [first, second, third] = avatarColors(name)
   const wash = [

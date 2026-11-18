@@ -15,7 +15,7 @@ import { inputShell } from './input'
 /** The contract's NumberField, in the input's three sizes. */
 export type NumberFieldProps = ContractProps & {
   /** `md` unless given. */
-  size?: InputSize
+  size?: InputSize | undefined
 }
 
 export function NumberField(props: NumberFieldProps) {

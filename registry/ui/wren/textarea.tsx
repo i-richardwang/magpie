@@ -12,7 +12,7 @@ import { inputShell } from './input'
 /** The contract's Textarea, and how it grows with what is typed. */
 export type TextareaProps = ContractProps & {
   /** Grows with what is typed, from `minRows` lines (two unless given) up to `maxRows`, then scrolls. */
-  autoSize?: { minRows?: number; maxRows?: number }
+  autoSize?: { minRows?: number | undefined; maxRows?: number | undefined } | undefined
 }
 
 export function Textarea(props: TextareaProps) {

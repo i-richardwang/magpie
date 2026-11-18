@@ -14,7 +14,7 @@ import type { CheckboxGroup } from '@base-ui/react/checkbox-group'
 export interface CheckboxProps
   extends Omit<Checkbox.Root.Props, 'className' | 'style' | 'render' | 'children' | 'nativeButton'> {
   /** What it is called: drawn beside the box, its accessible name, and a press on it ticks the box. */
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
 }
 
 /**
@@ -29,5 +29,5 @@ export interface CheckboxGroupProps extends Omit<CheckboxGroup.Props, 'className
   /** The Checkboxes, laid out by the caller among whatever else the group holds. */
   children: React.ReactNode
   /** How the boxes inside are laid out (a column, a wrapping row, a gap) and where it sits; it draws nothing of its own. */
-  className?: string
+  className?: string | undefined
 }

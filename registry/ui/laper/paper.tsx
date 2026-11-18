@@ -24,7 +24,7 @@ export function PaperGrid({ children }: { children: React.ReactNode }) {
  */
 export function Paper(props: {
   title: React.ReactNode
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   index: number
   children: React.ReactNode
 }) {

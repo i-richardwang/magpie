@@ -6,9 +6,9 @@
     "clsx@^2"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-meter"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-meter"
   ],
   "files": [
     {

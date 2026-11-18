@@ -21,7 +21,7 @@ export interface ComboboxOption {
   /** What it is called: shown in the list, and in the trigger once chosen. */
   label: string
   /** A line on it, under its label in the list: where it is, what kind it is. */
-  detail?: string
+  detail?: string | undefined
 }
 
 export interface ComboboxProps {
@@ -39,26 +39,26 @@ export interface ComboboxProps {
    */
   onSearch: (term: string) => void
   /** While the options for the search are on their way. */
-  searching?: boolean
+  searching?: boolean | undefined
   /** What the list says where the search found nothing ("No one by that name"). */
   empty: string
   /** What the trigger shows while nothing is chosen ("Choose an owner"), and the search's placeholder unless `searchPlaceholder` is given. */
-  placeholder?: string
+  placeholder?: string | undefined
   /** What the empty search shows: what to type ("Search people"). */
-  searchPlaceholder?: string
+  searchPlaceholder?: string | undefined
   /** What the choice is of, for a combobox with no field's label to name it. */
-  'aria-label'?: string
+  'aria-label'?: string | undefined
   /** It cannot be opened, and is passed over by Tab. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /**
    * The choice may be emptied: by a button by the trigger, shown while there is one, for a
    * pointer, and by Backspace or Delete on the trigger, for the keyboard. Neither unless given.
    */
-  clearable?: boolean
+  clearable?: boolean | undefined
   /** The name the chosen option's value is sent under with a form. */
-  name?: string
+  name?: string | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**

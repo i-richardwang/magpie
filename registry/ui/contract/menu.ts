@@ -22,13 +22,13 @@ export interface MenuProps {
   /** Its rows: MenuItem, MenuLink, MenuSeparator, and what the style adds. */
   children: React.ReactNode
   /** `bottom` unless given. */
-  side?: Side
+  side?: Side | undefined
   /** `start` unless given. */
-  align?: Align
+  align?: Align | undefined
   /** Whether it is open, where the app holds that; it opens and closes by itself unless given. */
-  open?: boolean
+  open?: boolean | undefined
   /** It was opened or closed, by its trigger, a choice, Escape or a press outside: whether it is open now. */
-  onOpenChange?: Menu.Root.Props['onOpenChange']
+  onOpenChange?: Menu.Root.Props['onOpenChange'] | undefined
 }
 
 /** What a row does: an action among others (`action`), or one that cannot be undone (`danger`). */
@@ -43,9 +43,9 @@ export interface MenuItemProps extends Omit<Menu.Item.Props, 'className' | 'styl
   /** What it is called, shown on it. Where that is not plain text, `label` says what typing finds it by. */
   children: React.ReactNode
   /** Drawn beside the label, which the row sizes. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
   /** `action` unless given. */
-  variant?: MenuItemVariant
+  variant?: MenuItemVariant | undefined
 }
 
 /**
@@ -57,7 +57,7 @@ export interface MenuLinkProps extends Omit<Menu.LinkItem.Props, 'className' | '
   /** What it is called, shown on it. */
   children: React.ReactNode
   /** Drawn beside the label, which the row sizes. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
 }
 
 /** A line between groups of rows, Base UI's Separator, said by a screen reader as one. */

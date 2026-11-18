@@ -7,13 +7,13 @@
     "lucide-react@^1"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-clearable",
-    "@magpie/contract-combobox",
-    "@magpie/contract-labels",
-    "@magpie/contract-search",
-    "@magpie/spinner"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-clearable",
+    "@magpie-wren/contract-combobox",
+    "@magpie-wren/contract-labels",
+    "@magpie-wren/contract-search",
+    "@magpie-wren/spinner"
   ],
   "files": [
     {

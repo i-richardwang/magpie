@@ -17,32 +17,32 @@ export interface AutocompleteOption {
   /** The text it puts in the field. */
   value: string
   /** What the list shows for it, where that is not the text itself. */
-  label?: string
+  label?: string | undefined
 }
 
 export interface AutocompleteProps {
   /** The suggestions the owner has for what is typed. */
   options: ReadonlyArray<AutocompleteOption>
   /** The text, held by the owner. */
-  value?: string
+  value?: string | undefined
   /** The text at first, where the field holds its own; empty unless given. */
-  defaultValue?: string
+  defaultValue?: string | undefined
   /** The text changed, typed or filled in by a suggestion: the whole of it. */
-  onValueChange?: (value: string) => void
+  onValueChange?: ((value: string) => void) | undefined
   /** While the suggestions for what was typed are on their way. */
-  searching?: boolean
+  searching?: boolean | undefined
   /** What the list says where there are no suggestions; unless given, the list stays shut. */
-  empty?: string
+  empty?: string | undefined
   /** What the field shows while it is empty: what to type. */
-  placeholder?: string
+  placeholder?: string | undefined
   /** What the text is, for an autocomplete with no field's label to name it. */
-  'aria-label'?: string
+  'aria-label'?: string | undefined
   /** It cannot be typed into, and is passed over by Tab. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** The name the text is sent under with a form. */
-  name?: string
+  name?: string | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**

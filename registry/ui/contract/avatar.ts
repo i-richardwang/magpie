@@ -7,7 +7,7 @@ export interface AvatarProps {
   /** Whom it stands for, as their name is written: what is drawn is its initials (`initialsOf`). */
   name: string
   /** Where it sits in a layout (a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**

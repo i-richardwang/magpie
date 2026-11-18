@@ -14,7 +14,7 @@ import { SignOutIcon } from './icons'
  * on the page's own surface, which on a phone has no panel drawn on it. The panel draws it
  * again on top, its button turned to a close (D7).
  */
-export function MobileBar(props: { className?: string; children: React.ReactNode }) {
+export function MobileBar(props: { className?: string | undefined; children: React.ReactNode }) {
   return (
     <div
       className={`flex h-14 shrink-0 items-center gap-3 border-b border-line-soft bg-page px-4 ${props.className ?? ''}`}
@@ -64,7 +64,7 @@ export function MobileNav(props: {
 export const MobileNavClose = BaseDialog.Close
 
 /** The menu's pages, under the app's search where it has one (a SearchButton), as the sidebar's. */
-export function MobileNavLinks(props: { search?: React.ReactNode; children: React.ReactNode }) {
+export function MobileNavLinks(props: { search?: React.ReactNode | undefined; children: React.ReactNode }) {
   return (
     <nav className="flex flex-col gap-1 px-3 py-2">
       {props.search && <div className="pb-2">{props.search}</div>}
@@ -77,24 +77,24 @@ const ROW =
   'group flex w-full cursor-default items-center gap-3 rounded-lg px-4 text-left text-ink transition-colors duration-(--duration-fast) ease-standard hover:bg-hover-soft'
 
 /** A page in the menu, as Laper's are: a row a thumb can take, large, its icon grey until it is the page one is on. */
-export function MobileNavLink(props: {
-  to: LinkProps['to'] & string
-  search?: LinkProps['search']
-  exact?: boolean
-  icon: React.ReactNode
-  onClick?: () => void
-  children: React.ReactNode
-}) {
+export function MobileNavLink(
+  props: Pick<LinkProps, 'search'> & {
+    to: LinkProps['to'] & string
+    exact?: boolean | undefined
+    icon: React.ReactNode
+    onClick?: (() => void) | undefined
+    children: React.ReactNode
+  },
+) {
+  const { exact = false, icon, children, ...link } = props
   return (
     <Link
-      to={props.to}
-      search={props.search}
-      activeOptions={{ exact: props.exact ?? false, includeSearch: false }}
-      onClick={props.onClick}
+      {...link}
+      activeOptions={{ exact, includeSearch: false }}
       className={`${ROW} py-3.75 text-body data-[status=active]:bg-tray data-[status=active]:font-medium`}
     >
-      <span className="flex shrink-0 text-ink-2 group-data-[status=active]:text-ink *:size-5.5">{props.icon}</span>
-      {props.children}
+      <span className="flex shrink-0 text-ink-2 group-data-[status=active]:text-ink *:size-5.5">{icon}</span>
+      {children}
     </Link>
   )
 }
@@ -103,7 +103,7 @@ export function MobileNavLink(props: {
 export function MobileNavFootLink(props: {
   to: LinkProps['to'] & string
   icon: React.ReactNode
-  onClick?: () => void
+  onClick?: (() => void) | undefined
   children: React.ReactNode
 }) {
   return (
@@ -130,7 +130,11 @@ export function MobileNavAction(props: Omit<React.ComponentProps<'button'>, 'cla
  * avatar and name, and at the end, given `onSignOut`, a bare 44px button that signs them out,
  * its 20px glyph grey, lit under the pointer as the rows are.
  */
-export function MobileNavAccount(props: { name: string; avatar: React.ReactNode; onSignOut?: () => void }) {
+export function MobileNavAccount(props: {
+  name: string
+  avatar: React.ReactNode
+  onSignOut?: (() => void) | undefined
+}) {
   const labels = useLabels()
   return (
     <div className="mt-3 flex items-center gap-3 border-t border-line-ghost px-1 pt-3">

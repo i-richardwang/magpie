@@ -10,12 +10,15 @@ import { PaginationFoot, PaginationSteps, STEP } from './pagination'
 // as any link opens a page, and in a new tab when asked to. It needs the app's router, so it
 // is a file of its own, and the contract's Pagination beside it needs none.
 
+/** What a link's address holds, as the app's router types it. */
+type Search = NonNullable<LinkProps['search']>
+
 /**
  * The list's address at `page`: what the address holds, with the page, the first left out. It
  * is cast to the router's own type, which only an app's routes can spell out.
  */
 const at = (page: number) =>
-  ((held: Record<string, unknown>) => ({ ...held, page: page === 1 ? undefined : page })) as LinkProps['search']
+  ((held: Record<string, unknown>) => ({ ...held, page: page === 1 ? undefined : page })) as Search
 
 /** A step that is a link to its page; faded and still where there is none that way. */
 function LinkStep({ label, page, disabled, children }: StepProps) {

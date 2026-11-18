@@ -104,8 +104,8 @@ export function PaginationSteps(props: {
   page: number
   last: number
   onPage: (page: number) => void
-  label?: string
-  step?: (step: StepProps) => React.ReactNode
+  label?: string | undefined
+  step?: ((step: StepProps) => React.ReactNode) | undefined
 }) {
   const labels = useLabels()
   const { page, last, onPage, label } = props
@@ -133,8 +133,8 @@ export function PaginationFoot(props: {
   page: number
   pageSize: number
   total: number
-  className?: string
-  children?: React.ReactNode
+  className?: string | undefined
+  children?: React.ReactNode | undefined
 }) {
   const labels = useLabels()
   const { page, pageSize, total, className = '' } = props

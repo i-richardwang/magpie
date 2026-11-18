@@ -8,5 +8,5 @@ import type { Input } from '@base-ui/react/input'
  */
 export interface InputProps extends Omit<Input.Props, 'className' | 'style' | 'render' | 'size' | 'prefix'> {
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

@@ -17,6 +17,18 @@ const ruler = (value: number | null, onValueChange: (step: number) => void) => (
   />
 )
 
+describe('a ruler read out', () => {
+  test('with nothing chosen, says so rather than naming the first step', () => {
+    render(ruler(null, vi.fn()))
+    expect(screen.getByRole('slider', { name: 'Week' }).getAttribute('aria-valuetext')).toBe('None chosen')
+  })
+
+  test('with a step chosen, names it', () => {
+    render(ruler(10, vi.fn()))
+    expect(screen.getByRole('slider', { name: 'Week' }).getAttribute('aria-valuetext')).toBe('Week 11')
+  })
+})
+
 describe('choosing from the ruler by keys (D34)', () => {
   test.each(['ArrowRight', 'ArrowLeft', 'PageUp'])('with nothing chosen, %s chooses the first step', async (key) => {
     const user = userEvent.setup()

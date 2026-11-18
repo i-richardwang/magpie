@@ -20,7 +20,11 @@ const SWATCH_SIZES = {
  * deep as a drawing lays it, from 0 to 1, or hatched, as a drawing marks what it has too
  * little of to shade.
  */
-export function Swatch(props: { color?: string; shade?: number | 'hatch'; size?: keyof typeof SWATCH_SIZES }) {
+export function Swatch(props: {
+  color?: string | undefined
+  shade?: number | 'hatch' | undefined
+  size?: keyof typeof SWATCH_SIZES | undefined
+}) {
   const { color = 'var(--color-data)', shade = 1, size = 'sm' } = props
   return (
     <span

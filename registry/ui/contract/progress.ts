@@ -21,7 +21,7 @@ export interface ProgressProps
   /** What is under way, as a screen reader says it: "Uploading report.pdf". */
   'aria-label': string
   /** `md` unless given. */
-  size?: ProgressSize
+  size?: ProgressSize | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

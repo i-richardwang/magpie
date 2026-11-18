@@ -17,7 +17,7 @@ export function ConfirmButton(
     /** The confirm dialog's action label. */
     confirmLabel: string
     /** A line under the title on what will be lost. */
-    description?: React.ReactNode
+    description?: React.ReactNode | undefined
     onConfirm: () => void
   },
 ) {

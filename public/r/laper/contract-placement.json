@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-placement",
   "registryDependencies": [
-    "@magpie/lock"
+    "@magpie-laper/lock"
   ],
   "files": [
     {

@@ -7,11 +7,11 @@
     "lucide-react@^1"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-labels",
-    "@magpie/contract-pagination",
-    "@magpie/select"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-labels",
+    "@magpie-wren/contract-pagination",
+    "@magpie-wren/select"
   ],
   "files": [
     {

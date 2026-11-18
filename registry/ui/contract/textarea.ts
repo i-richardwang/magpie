@@ -10,14 +10,14 @@ import type { Field } from '@base-ui/react/field'
 export interface TextareaProps
   extends Omit<React.ComponentProps<'textarea'>, 'className' | 'style' | 'value' | 'defaultValue' | 'children'> {
   /** What it holds, where the app holds it; `defaultValue` where it does not. */
-  value?: string
-  defaultValue?: string
+  value?: string | undefined
+  defaultValue?: string | undefined
   /** What is typed into it, as it is typed. */
-  onValueChange?: (value: string, eventDetails: Field.Control.ChangeEventDetails) => void
+  onValueChange?: ((value: string, eventDetails: Field.Control.ChangeEventDetails) => void) | undefined
   /** How many lines tall it is drawn; given none, it is as tall as the style draws an empty one. */
-  rows?: number
+  rows?: number | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**

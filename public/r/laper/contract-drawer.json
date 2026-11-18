@@ -2,8 +2,8 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-drawer",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/contract-overlay"
+    "@magpie-laper/lock",
+    "@magpie-laper/contract-overlay"
   ],
   "files": [
     {

@@ -6,10 +6,10 @@
     "lucide-react@^1"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-alert",
-    "@magpie/contract-tone"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-alert",
+    "@magpie-wren/contract-tone"
   ],
   "files": [
     {

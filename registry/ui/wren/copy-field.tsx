@@ -12,7 +12,7 @@ import { CopyButton } from './copy-button'
 /** The contract's CopyField, with what only wren's takes. */
 export type CopyFieldProps = ContractProps & {
   /** What is set before the value and not copied with it: the prompt of a command to run ("$"). */
-  prefix?: string
+  prefix?: string | undefined
 }
 
 export function CopyField(props: CopyFieldProps) {

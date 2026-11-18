@@ -1,7 +1,9 @@
 /*
- * The wren style's stylesheets, from the one an app imports after Tailwind: the tokens, the
- * base rules the components are drawn against, then a sheet to each component, in the
- * components layer, so a utility an app passes one overrides what its sheet sets.
+ * The wren style's stylesheets, from the one an app imports after Tailwind and the contract's
+ * role names (../contract/roles.css): wren's tokens, the base rules the components are drawn
+ * against, then a sheet to each component, in the components layer, so a utility an app passes
+ * one overrides what its sheet sets. Every value and base rule holds under wren's root alone,
+ * `:root[data-style='wren']`, which the app marks on <html>.
  *
  * A sheet comes after every sheet it builds on, so that where two set the same thing, the one
  * that builds wins by coming later, with no selector doubled to beat the other. First the

@@ -21,10 +21,10 @@ export interface Subpage {
 export function Page(props: {
   title: string
   /** A mode the whole page is in, set beside the title. */
-  tag?: React.ReactNode
+  tag?: React.ReactNode | undefined
   /** Header pills (md buttons, segments), wrapping under the title where they do not fit. */
-  actions?: React.ReactNode
-  subpages?: readonly Subpage[]
+  actions?: React.ReactNode | undefined
+  subpages?: readonly Subpage[] | undefined
   children: React.ReactNode
 }) {
   return (
@@ -52,7 +52,7 @@ export function Page(props: {
 /** One panel of a SplitPage: its title, the pills acting on what it holds, and what it holds. */
 interface Pane {
   title: string
-  actions?: React.ReactNode
+  actions?: React.ReactNode | undefined
   children: React.ReactNode
 }
 
@@ -88,7 +88,7 @@ function SplitPanel({ pane, level }: { pane: Pane; level: 1 | 2 }) {
  * The panel a page is drawn in, on the canvas beside the sidebar; on a phone, the page itself.
  * The container its header's gutter is measured against (page-body).
  */
-function Panel({ className = '', children }: { className?: string; children: React.ReactNode }) {
+function Panel({ className = '', children }: { className?: string | undefined; children: React.ReactNode }) {
   return (
     <section
       className={`@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page md:rounded-xl md:border md:border-line-faint md:bg-panel ${className}`}
@@ -108,7 +108,12 @@ function PanelScroll({ children }: { children: React.ReactNode }) {
 }
 
 /** A panel's header: its title and actions in one row, at least 56px tall, then a line. */
-function PanelHeader(props: { title: string; tag?: React.ReactNode; actions?: React.ReactNode; level?: 1 | 2 }) {
+function PanelHeader(props: {
+  title: string
+  tag?: React.ReactNode | undefined
+  actions?: React.ReactNode | undefined
+  level?: 1 | 2 | undefined
+}) {
   const Title = props.level === 2 ? 'h2' : 'h1'
   return (
     <>

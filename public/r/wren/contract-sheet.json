@@ -2,13 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-sheet",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/contract-overlay"
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-overlay"
   ],
   "files": [
     {
       "path": "registry/ui/contract/sheet.ts",
-      "content": "import type { OverlayBodyProps, OverlayFooterProps, OverlayProps } from './overlay'\n\n// What a sheet is in every style: Base UI's Drawer, a panel slid in over the page from one of\n// its edges, holding a detail or a short task beside what was in view. Like a dialog it holds\n// the keyboard's focus while it is open and leaves what is behind it inert, with its title, a\n// close button named by `Labels.close`, and what the caller puts in it: a body, and a foot of\n// the caller's own Buttons where it has actions. A swipe towards its edge asks to close it, as\n// Escape, the close button and a press outside do, unless it is busy. It is controlled, as\n// every overlay is (`overlay.ts`).\n\n/** Which edge of the screen it slides in from, and is swiped back towards. */\nexport type SheetSide = 'left' | 'right'\n\n/** A sheet: a title over a SheetBody, and a SheetFooter where it has actions. */\nexport interface SheetProps extends OverlayProps {\n  /** `right` unless given. */\n  side?: SheetSide\n}\n\n/** What a sheet shows, under its title, which scrolls when it outgrows the screen's height. */\nexport type SheetBodyProps = OverlayBodyProps\n\n/** A sheet's foot, under its body: the caller's own Buttons. */\nexport type SheetFooterProps = OverlayFooterProps\n",
+      "content": "import type { OverlayBodyProps, OverlayFooterProps, OverlayProps } from './overlay'\n\n// What a sheet is in every style: Base UI's Drawer, a panel slid in over the page from one of\n// its edges, holding a detail or a short task beside what was in view. Like a dialog it holds\n// the keyboard's focus while it is open and leaves what is behind it inert, with its title, a\n// close button named by `Labels.close`, and what the caller puts in it: a body, and a foot of\n// the caller's own Buttons where it has actions. A swipe towards its edge asks to close it, as\n// Escape, the close button and a press outside do, unless it is busy. It is controlled, as\n// every overlay is (`overlay.ts`).\n\n/** Which edge of the screen it slides in from, and is swiped back towards. */\nexport type SheetSide = 'left' | 'right'\n\n/** A sheet: a title over a SheetBody, and a SheetFooter where it has actions. */\nexport interface SheetProps extends OverlayProps {\n  /** `right` unless given. */\n  side?: SheetSide | undefined\n}\n\n/** What a sheet shows, under its title, which scrolls when it outgrows the screen's height. */\nexport type SheetBodyProps = OverlayBodyProps\n\n/** A sheet's foot, under its body: the caller's own Buttons. */\nexport type SheetFooterProps = OverlayFooterProps\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/sheet.ts"
     }

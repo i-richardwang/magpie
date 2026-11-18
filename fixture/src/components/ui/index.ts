@@ -1,7 +1,7 @@
 // What this app uses of Magpie, drawn by the style it chose: the one module that names it, so
 // its pages name none. The style is also named by the registry it installs from
-// (components.json) and the sheet its stylesheet imports; to be drawn by another, an app
-// changes all three and installs again.
+// (components.json), the sheet its stylesheet imports and its root (`data-style` in
+// index.html); to be drawn by another, an app changes all four and installs again.
 
 export { CHINESE } from './contract/labels-zh'
 export { useToast } from './contract/toast'

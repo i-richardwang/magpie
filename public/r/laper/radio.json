@@ -5,10 +5,10 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-content",
-    "@magpie/contract-radio"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-content",
+    "@magpie-laper/contract-radio"
   ],
   "files": [
     {

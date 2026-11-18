@@ -14,7 +14,7 @@ import type { Tone } from '../contract/tone'
 /** wren's own: a message in any of the contract's tones, which `toast()` takes. */
 export interface ToastMessage extends Omit<ContractMessage, 'tone'> {
   /** How it went: the contract's two, or `info`, `warning` and `neutral` beside them. */
-  tone?: Tone
+  tone?: Tone | undefined
 }
 
 /** The mark each tone leads with, in its hue (toast.css); a neutral one is the ink's. */

@@ -5,11 +5,11 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/button",
-    "@magpie/contract-labels",
-    "@magpie/popup"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/button",
+    "@magpie-laper/contract-labels",
+    "@magpie-laper/popup"
   ],
   "files": [
     {

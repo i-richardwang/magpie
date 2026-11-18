@@ -4,7 +4,7 @@ What each release gives an app, and what the app changes to take it. An app take
 naming its tag in `components.json` and installing again:
 
 ```sh
-MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/all --overwrite
+MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
 ## 0.4.0 — 2026-11-16
@@ -15,18 +15,22 @@ draws every component of the contract.
 
 Every app changes where it installs from and where the files land:
 
-- Each style is a registry of its own. In `components.json` the address gains the style,
-  `…/public/r/laper/{name}.json`, and everything is `@magpie/all`, no longer `@magpie/laper`.
+- Each style is a registry of its own, named for it. In `components.json` the registry is
+  `@magpie-laper` and its address gains the style, `…/public/r/laper/{name}.json`; everything
+  is `@magpie-laper/all`, no longer `@magpie/laper`.
+- The app's root names its style, `<html data-style="laper">`: the style's sheets set their
+  tokens on that root and apply their base rules under it, and draw nothing outside it.
 - The primitives land in `src/components/ui/laper/`, the stylesheets in `src/styles/laper/`,
   and the lock in `src/components/ui/laper/magpie-lock.ts`, which names its release
-  (`VERSION`); the lock's test fails where the styles installed are of different releases. Before installing, an app removes
-  what 0.3.0 installed: `src/styles/`, and every file in `src/components/ui/` but an `index.ts`
-  of its own.
+  (`VERSION`); the lock's test fails where the styles installed are of different releases.
+  Before installing, an app removes what 0.3.0 installed: `src/styles/`, and every file in
+  `src/components/ui/` but an `index.ts` of its own.
 - An app keeps `src/components/ui/index.ts`, the list of what it uses, each from the style's
   folder (`export { Button } from './laper/button'`), and its pages import from it, no longer
   from a primitive's file. It is the one module that names the style.
-- The app's stylesheet imports one sheet, `./styles/laper/index.css`, which the install adds.
-  An app removes the typefaces' and the stylesheets' `@import` lines it had.
+- The app's stylesheet imports two sheets, which the install adds: the contract's role names,
+  `./styles/contract/roles.css`, then the style's, `./styles/laper/index.css`. An app removes
+  the typefaces' and the stylesheets' `@import` lines it had.
 - `labels`, `labels-zh` and `explain` are the contract's, in `src/components/ui/contract/`:
   `./contract/labels-zh` in an app's `index.ts`.
 - `ButtonLink` names no router: it is an `<a>`, or the app's link drawn in its place.
@@ -124,8 +128,12 @@ Every app changes where it installs from and where the files land:
   `text-ink-danger`). On a light page the warning amber is a step deeper, to be seen where a
   dot stands alone.
 - `Labels` gains `numberField`, `increase`, `decrease`, `showPassword`, `choose`, `showing`,
-  `previousPages` and `nextPages`; an app with its own labels adds them. `perPage` reads
-  "Per page:", and a page's count "Showing 1-10 of 23".
+  `previousPages`, `nextPages` and `noneChosen` (how a `Ruler` with nothing chosen is read
+  out); an app with its own labels adds them. `perPage` reads "Per page:", and a page's count
+  "Showing 1-10 of 23".
+- The primitives compile under `exactOptionalPropertyTypes`, and every optional prop takes
+  `undefined` as it takes the prop left out, so an app's wrapper may pass on one it was given
+  unset.
 - An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
   element it renders into.
 - `laper`'s `figure` and `stale` utilities are gone, as no primitive draws with them: a figure
@@ -156,6 +164,10 @@ What is new:
 - The contract's role tokens, the names an app's own pages are styled with (`ink`, `line`,
   `page`, `text-caption`), which every style defines. They are `laper`'s names but for
   the status colours above, so a page written on it changes nothing else.
+- Every style can be installed into one app beside the others, each registry named in
+  `components.json`, and their sheets built together: `data-style` on the root chooses whose
+  sheets draw the page, and nothing of one style's sheets shows under another. The components
+  are still the ones the app's index names, chosen when it is built.
 - The contract's first components, the same in every style: `Button`, `ButtonLink`, `Input`,
   `Field`, `Select`, `Switch`, `Segmented`, `Tooltip`, `Popover`, `Menu`, `Dialog`,
   `ConfirmDialog`, `useToast`, `Avatar`, `Skeleton`, `Checkbox`, `CheckboxGroup`, `RadioGroup`,
@@ -175,7 +187,7 @@ What is new:
   `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
   and `RadioGroup`, `Tabs`, `Table`, `Pagination`, `Toolbar` (with a separator), `Tag` (in two
   sizes and two looks), `Status`, `Alert`, `Empty` (in two sizes), `Meter`, `Progress`,
-  `Spinner`, `ScrollArea` (down or across, by `axis`, and taking Base UI's `overflowEdgeThreshold`), `Sheet`, `Drawer`,
+  `Spinner`, `ScrollArea` (taking Base UI's `overflowEdgeThreshold`), `Sheet`, `Drawer`,
   `NumberField` (in the input's sizes), `Textarea` (which may grow with what is typed), `PasswordInput` (in the input's sizes, with a `prefix`),
   `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` (with a `prefix`) and `UiProvider`. `FormGroup` takes an `icon`; `toast()` takes all five tones. It
   brings `motion`, `clsx` and `lucide-react`.

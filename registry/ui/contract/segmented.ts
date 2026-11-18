@@ -12,9 +12,9 @@ export interface SegmentedOption<Value extends string = string> {
   /** What it is called: shown on it, and its name to a screen reader. */
   label: string
   /** Drawn before the label, which the option sizes. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
   /** It is shown, and cannot be chosen. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 export interface SegmentedProps<Value extends string = string> {
@@ -26,7 +26,7 @@ export interface SegmentedProps<Value extends string = string> {
   onValueChange: (value: Value) => void
   options: ReadonlyArray<SegmentedOption<Value>>
   /** As wide as what holds it, the options sharing it equally; as wide as its labels unless given. */
-  block?: boolean
+  block?: boolean | undefined
   /** Where it sits in a layout (a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

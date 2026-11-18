@@ -1,5 +1,5 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
@@ -19,7 +19,13 @@ afterEach(() => {
 })
 
 /** A user, and a clipboard that takes what is written, or refuses it. */
-function setup({ refuse = false, pointerEventsCheck }: { refuse?: boolean; pointerEventsCheck?: 0 } = {}) {
+function setup({
+  refuse = false,
+  pointerEventsCheck = PointerEventsCheckLevel.EachApiCall,
+}: {
+  refuse?: boolean
+  pointerEventsCheck?: PointerEventsCheckLevel
+} = {}) {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, pointerEventsCheck })
   const writeText = vi.fn((_: string) => (refuse ? Promise.reject(new Error('Denied')) : Promise.resolve()))
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
@@ -98,7 +104,7 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
   })
 
   test('does nothing while disabled', async () => {
-    const { user, writeText } = setup({ pointerEventsCheck: 0 })
+    const { user, writeText } = setup({ pointerEventsCheck: PointerEventsCheckLevel.Never })
     const onClick = vi.fn()
     renderKey({ onClick, disabled: true })
     await user.click(screen.getByRole('button', { name: 'Copy API key' }))

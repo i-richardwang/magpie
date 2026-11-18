@@ -23,7 +23,7 @@ export interface PopoverProps extends Pick<Popover.Root.Props, 'open' | 'default
   /** What it is, said by a screen reader as it opens: the dialog's name. */
   'aria-label': string
   /** `bottom` unless given. */
-  side?: Side
+  side?: Side | undefined
   /** `center` unless given. */
-  align?: Align
+  align?: Align | undefined
 }

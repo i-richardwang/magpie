@@ -10,11 +10,11 @@ export interface EmptyProps {
   /** What is missing: "No reports yet". */
   title: React.ReactNode
   /** Why, or what would fill it, in a line under the title. */
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   /** A mark above the words, which the style sizes and frames. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
   /** The way forward: a Button or two. */
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
   /** Where it sits in a layout (a height, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

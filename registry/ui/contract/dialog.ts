@@ -14,7 +14,7 @@ export type DialogSize = 'md' | 'lg'
 /** A dialog: a title over a DialogBody, and a DialogFooter where it has actions. */
 export interface DialogProps extends OverlayProps {
   /** `md` unless given. */
-  size?: DialogSize
+  size?: DialogSize | undefined
 }
 
 /** What a dialog shows, under its title, which scrolls when it outgrows the window. */
@@ -37,7 +37,7 @@ export interface ConfirmDialogProps extends OverlayControl {
   /** The question, as its heading and its name. */
   title: React.ReactNode
   /** What going ahead will do, read out with the question. */
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   /** The action's words: what it does, in a few ("Delete project"). */
   confirmLabel: React.ReactNode
   /**
@@ -46,5 +46,5 @@ export interface ConfirmDialogProps extends OverlayControl {
    */
   onConfirm: () => void
   /** `primary` unless given. */
-  variant?: ConfirmDialogVariant
+  variant?: ConfirmDialogVariant | undefined
 }

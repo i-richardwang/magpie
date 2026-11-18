@@ -20,15 +20,15 @@ export interface TabsProps
     'className' | 'style' | 'render' | 'orientation' | 'value' | 'defaultValue' | 'onValueChange'
   > {
   /** The selected tab's value, where the app holds it: its panel is the one shown. */
-  value?: string
+  value?: string | undefined
   /** The tab selected at first, where the app leaves it to the tabs. */
-  defaultValue?: string
+  defaultValue?: string | undefined
   /** Another tab was selected, by a press or the keyboard: its value. */
-  onValueChange?: (value: string, eventDetails: BaseTabs.Root.ChangeEventDetails) => void
+  onValueChange?: ((value: string, eventDetails: BaseTabs.Root.ChangeEventDetails) => void) | undefined
   /** Its list and its panels. */
   children: React.ReactNode
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -62,7 +62,7 @@ export interface TabLinkProps extends Omit<BaseTabs.Tab.Props, 'className' | 'st
   /** The tab's value, which the tabs are given while its address is the current one. */
   value: string
   /** Where it goes, for a plain `<a>`; a router's link given as `render` carries its own. */
-  href?: string
+  href?: string | undefined
   /** What it is called, shown on it and its name to a screen reader. */
   children: React.ReactNode
 }
@@ -75,7 +75,7 @@ export interface TabsPanelProps extends Omit<BaseTabs.Panel.Props, 'className' |
   /** The value of the tab it belongs to. */
   value: string
   /** What it holds. */
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
   /** Where it sits in a layout (a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

@@ -11,7 +11,7 @@ import { useId, useState } from 'react'
 /** Base UI's form, less what would redraw it. */
 export interface FormProps extends Omit<BaseForm.Props, 'className' | 'style' | 'render'> {
   /** Where it sits in a layout (a width, a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -28,13 +28,13 @@ export interface FormGroupProps {
   /** What the fields in it are about, as its heading. */
   title: React.ReactNode
   /** An icon before the heading, drawn at the heading's size. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
   /** A line under the heading, which describes the fields as a group. */
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   /** A small command at the end of the heading, such as restoring a preset's values. */
-  extra?: React.ReactNode
+  extra?: React.ReactNode | undefined
   /** Folds the group closed under its heading, for settings seldom needed. */
-  collapsible?: boolean
+  collapsible?: boolean | undefined
   children: React.ReactNode
 }
 

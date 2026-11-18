@@ -12,9 +12,9 @@
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
   /** Its name, said as the table is reached. */
-  'aria-label'?: string
+  'aria-label'?: string | undefined
   /** The id of what names it on the page, such as the heading over it, in place of `aria-label`. */
-  'aria-labelledby'?: string
+  'aria-labelledby'?: string | undefined
 }
 
 export interface TableProps extends TableName {
@@ -25,9 +25,9 @@ export interface TableProps extends TableName {
   /** What is said in its place while it has no rows; the column names go with the table, as there is nothing under them. */
   empty: React.ReactNode
   /** What stands under the rows, inside the table's frame: a total, or the controls that page a long list. Not shown while it has no rows. */
-  foot?: React.ReactNode
+  foot?: React.ReactNode | undefined
   /** A least width for the table, under which it scrolls sideways inside its frame rather than squeeze its columns. */
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -49,7 +49,7 @@ export interface TableSkeletonProps {
   /** The cells of one row, each holding a Skeleton the size of what the column holds. */
   children: React.ReactNode
   /** The least width of the table it stands for. */
-  className?: string
+  className?: string | undefined
 }
 
 /** One row of the table, holding a TableCell for each column. */
@@ -60,19 +60,19 @@ export interface TableRowProps {
 /** How a column is set: a column of figures (`numeric`) at its far end, in digits of one width so they line up; any other at its start. */
 interface TableColumn {
   /** The column holds figures; given on its TableHead and on each of its cells. */
-  numeric?: boolean
+  numeric?: boolean | undefined
   /** Its column's width, where it sets one. */
-  className?: string
+  className?: string | undefined
 }
 
 /** A column's name, in the table's first row: a column header to a screen reader. */
 export interface TableHeadProps extends TableColumn {
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
 }
 
 /** A cell of a row, read with its column's name. */
 export interface TableCellProps extends TableColumn {
-  children?: React.ReactNode
+  children?: React.ReactNode | undefined
   /** How many columns it spans, as a cell standing for a whole row's worth does. */
-  colSpan?: number
+  colSpan?: number | undefined
 }

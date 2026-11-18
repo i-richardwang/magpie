@@ -78,13 +78,13 @@ const ROW_LABEL = 'min-w-0 @sm:min-w-28 @sm:flex-1 @sm:max-w-60'
  */
 export function SettingRow(props: {
   label: string
-  hint?: string
+  hint?: string | undefined
   /** What is said under a required control that has been left empty. */
-  missing?: string
+  missing?: string | undefined
   /** The control's width: beside its name a text field's unless said; in an inline row, the control's own unless said. */
-  width?: ControlWidth
+  width?: ControlWidth | undefined
   /** For a small control, a switch or a few segments, which stays beside its label on a phone too. */
-  inline?: boolean
+  inline?: boolean | undefined
   children: React.ReactNode
 }) {
   const { label, hint, missing, inline = false, children } = props
@@ -122,7 +122,7 @@ export function SettingRow(props: {
  * SettingRows that are saved together, a line between each two. Disabling it disables every
  * control inside, Base UI ones included.
  */
-export function FieldGroup(props: { disabled?: boolean; children: React.ReactNode }) {
+export function FieldGroup(props: { disabled?: boolean | undefined; children: React.ReactNode }) {
   return (
     <BaseFieldset.Root disabled={props.disabled} className="divide-y divide-line">
       {props.children}

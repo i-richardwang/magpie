@@ -1,27 +1,42 @@
 /* How figures, marks and loading look. Owned by the data display primitives (marks, meters, skeletons, readouts); tokens only this recipe needs are declared here. */
-@theme {
-  /* A usage meter near its limit (≥95% used): red sunk into the track, Laper's useAIUsage p(): color-mix(destructive 55%, muted). */
-  --color-danger-fill: color-mix(in srgb, var(--color-danger) 55%, var(--color-tray));
-  /* A skeleton's base: Laper's vs skeleton, bg-accent (#f4f6f5), opaque. */
-  --color-skeleton: var(--color-hover);
-  /* The band that sweeps it: Laper's .skeleton-shimmer::after, the foreground at 8% (5% in the dark scheme). */
-  --color-skeleton-sweep: light-dark(
-    color-mix(in srgb, var(--color-ink) 8%, transparent),
-    color-mix(in srgb, var(--color-ink) 5%, transparent)
-  );
-  /* The highlight etched along a keycap's top edge and under its text: Laper's --laper-etch-highlight (#ffffff85; none in the dark scheme). */
-  --color-etch: light-dark(rgb(255 255 255 / 0.52), transparent);
-  /* A readout's rows: Laper's chart tooltip sets them at text-[11px]. */
-  --text-readout: 0.6875rem;
-  --text-readout--line-height: 1.3333;
-  /* A swatch's corner: Laper's tooltip swatch is rounded-[1px]. */
-  --radius-swatch: 1px;
-  /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
-  --radius-rank: 0.4em;
-  /* A progress bar's track: Laper's (kg), the foreground at 12% in the background's colour. */
-  --color-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-page));
-  /* Where its fill ends: the foreground at 34% in the background's colour (kg's gradient). */
-  --color-progress-end: color-mix(in srgb, var(--color-ink) 34%, var(--color-page));
+@theme inline reference {
+  --color-danger-fill: var(--color-danger-fill);
+  --color-skeleton: var(--color-skeleton);
+  --color-skeleton-sweep: var(--color-skeleton-sweep);
+  --color-etch: var(--color-etch);
+  --text-readout: var(--text-readout);
+  --text-readout--line-height: var(--text-readout--line-height);
+  --radius-swatch: var(--radius-swatch);
+  --radius-rank: var(--radius-rank);
+  --color-progress-track: var(--color-progress-track);
+  --color-progress-end: var(--color-progress-end);
+}
+
+@layer theme {
+  :root[data-style='laper'] {
+    /* A usage meter near its limit (≥95% used): red sunk into the track, Laper's useAIUsage p(): color-mix(destructive 55%, muted). */
+    --color-danger-fill: color-mix(in srgb, var(--color-danger) 55%, var(--color-tray));
+    /* A skeleton's base: Laper's vs skeleton, bg-accent (#f4f6f5), opaque. */
+    --color-skeleton: var(--color-hover);
+    /* The band that sweeps it: Laper's .skeleton-shimmer::after, the foreground at 8% (5% in the dark scheme). */
+    --color-skeleton-sweep: light-dark(
+      color-mix(in srgb, var(--color-ink) 8%, transparent),
+      color-mix(in srgb, var(--color-ink) 5%, transparent)
+    );
+    /* The highlight etched along a keycap's top edge and under its text: Laper's --laper-etch-highlight (#ffffff85; none in the dark scheme). */
+    --color-etch: light-dark(rgb(255 255 255 / 0.52), transparent);
+    /* A readout's rows: Laper's chart tooltip sets them at text-[11px]. */
+    --text-readout: 0.6875rem;
+    --text-readout--line-height: 1.3333;
+    /* A swatch's corner: Laper's tooltip swatch is rounded-[1px]. */
+    --radius-swatch: 1px;
+    /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
+    --radius-rank: 0.4em;
+    /* A progress bar's track: Laper's (kg), the foreground at 12% in the background's colour. */
+    --color-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-page));
+    /* Where its fill ends: the foreground at 34% in the background's colour (kg's gradient). */
+    --color-progress-end: color-mix(in srgb, var(--color-ink) 34%, var(--color-page));
+  }
 }
 
 /*
@@ -49,8 +64,10 @@
  * a height its owner gives it (h-4) holds.
  */
 @layer base {
-  .skeleton-text {
-    height: 0.8em;
+  :where(:root[data-style='laper']) {
+    .skeleton-text {
+      height: 0.8em;
+    }
   }
 }
 

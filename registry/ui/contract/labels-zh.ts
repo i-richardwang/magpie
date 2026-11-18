@@ -41,6 +41,7 @@ export const CHINESE: Labels = {
   showing: '',
   readFailed: '读取失败',
   retry: '刷新',
+  noneChosen: '未选择',
   page: (page) => `第 ${count(page)} 页`,
   previousPages: (pages) => `向前 ${count(pages)} 页`,
   nextPages: (pages) => `向后 ${count(pages)} 页`,

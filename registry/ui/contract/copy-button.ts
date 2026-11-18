@@ -22,5 +22,5 @@ export interface CopyButtonProps
    */
   label: string
   /** Where it sits in a layout (a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }

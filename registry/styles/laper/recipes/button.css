@@ -1,112 +1,119 @@
 /* How buttons look and answer. Owned by the button primitives and the segmented ones (Segmented, Tabs); tokens only this recipe needs are declared here. */
-@theme {
-  /* Laper's destructive-foreground, laid on the filled danger button. */
-  --color-danger-ink: light-dark(#f9fbfa, #fafafa);
-  /* The chosen segment, lifted off its track: Laper's, the same in either scheme. */
-  --shadow-thumb: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
+@theme inline reference {
+  --color-danger-ink: var(--color-danger-ink);
+  --shadow-thumb: var(--shadow-thumb);
+  --animate-shake: var(--animate-shake);
+  --animate-spin-arc: var(--animate-spin-arc);
+}
 
-  /* Laper's animate-shake: a disabled button clicked (Bo.SHAKE_DURATION 500). */
-  --animate-shake: shake 0.5s ease-in-out;
-  /* Laper's laper-spin: the loading arc. */
-  --animate-spin-arc: spin-arc 0.8s linear infinite;
+@layer theme {
+  :root[data-style='laper'] {
+    /* Laper's destructive-foreground, laid on the filled danger button. */
+    --color-danger-ink: light-dark(#f9fbfa, #fafafa);
+    /* The chosen segment, lifted off its track: Laper's, the same in either scheme. */
+    --shadow-thumb: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
 
-  @keyframes shake {
-    0%,
-    100% {
-      transform: translateX(0);
-    }
-    10%,
-    30%,
-    50%,
-    70%,
-    90% {
-      transform: translateX(-4px);
-    }
-    20%,
-    40%,
-    60%,
-    80% {
-      transform: translateX(4px);
-    }
-  }
+    /* Laper's animate-shake: a disabled button clicked (Bo.SHAKE_DURATION 500). */
+    --animate-shake: shake 0.5s ease-in-out;
+    /* Laper's laper-spin: the loading arc. */
+    --animate-spin-arc: spin-arc 0.8s linear infinite;
 
-  @keyframes spin-arc {
-    to {
-      transform: rotate(360deg);
-    }
+    /*
+     * How a filled button grows under the pointer, lets go of it, and gives under a press. Laper
+     * drives the scale with a spring (stiffness 400, damping 40) beneath a 200ms CSS transition
+     * that restarts every frame, so it creeps while the spring runs and catches up once it has
+     * settled. Measured on its Settings → Profile Save under a real pointer, three runs alike:
+     * 1.0002 at 100ms, 1.0009 at 200ms, 1.0018 at 300ms, 1.0099 at 350ms,
+     * 1.0175 at 400ms, 1.02 at 480ms; leaving runs the same curve back. This is that curve.
+     */
+    --duration-press: 480ms;
+    --ease-press: linear(
+      0,
+      0.001 10.4%,
+      0.009 20.8%,
+      0.024 31.3%,
+      0.042 41.7%,
+      0.065 52.1%,
+      0.081 60.4%,
+      0.094 60.8%,
+      0.119 62.9%,
+      0.159 64.6%,
+      0.219 66.4%,
+      0.303 68.1%,
+      0.405 69.8%,
+      0.508 71.6%,
+      0.6 73.3%,
+      0.68 75%,
+      0.744 76.6%,
+      0.797 78.5%,
+      0.84 80.4%,
+      0.876 82.1%,
+      0.905 83.7%,
+      0.927 85.4%,
+      0.947 87.1%,
+      0.963 88.9%,
+      0.976 90.8%,
+      0.986 92.5%,
+      0.992 94.1%,
+      0.997 96%,
+      1
+    );
+    /*
+     * The same spring with no CSS transition over it, as Laper's round close button (Wh) runs it:
+     * critically damped at ω = 20/s, drawn over --duration-press-spring. Measured 1.0088 at
+     * 100ms, 1.0173 at 200ms.
+     */
+    --duration-press-spring: 400ms;
+    --ease-press-spring: linear(
+      0,
+      0.062 5%,
+      0.191 10%,
+      0.337 15%,
+      0.475 20%,
+      0.594 25%,
+      0.692 30%,
+      0.769 35%,
+      0.829 40%,
+      0.874 45%,
+      0.908 50%,
+      0.934 55%,
+      0.952 60%,
+      0.966 65%,
+      0.976 70%,
+      0.983 75%,
+      0.988 80%,
+      0.991 85%,
+      0.994 90%,
+      0.996 95%,
+      1
+    );
   }
 }
 
-:root {
-  /*
-   * How a filled button grows under the pointer, lets go of it, and gives under a press. Laper
-   * drives the scale with a spring (stiffness 400, damping 40) beneath a 200ms CSS transition
-   * that restarts every frame, so it creeps while the spring runs and catches up once it has
-   * settled. Measured on its Settings → Profile Save under a real pointer, three runs alike:
-   * 1.0002 at 100ms, 1.0009 at 200ms, 1.0018 at 300ms, 1.0099 at 350ms,
-   * 1.0175 at 400ms, 1.02 at 480ms; leaving runs the same curve back. This is that curve.
-   */
-  --duration-press: 480ms;
-  --ease-press: linear(
-    0,
-    0.001 10.4%,
-    0.009 20.8%,
-    0.024 31.3%,
-    0.042 41.7%,
-    0.065 52.1%,
-    0.081 60.4%,
-    0.094 60.8%,
-    0.119 62.9%,
-    0.159 64.6%,
-    0.219 66.4%,
-    0.303 68.1%,
-    0.405 69.8%,
-    0.508 71.6%,
-    0.6 73.3%,
-    0.68 75%,
-    0.744 76.6%,
-    0.797 78.5%,
-    0.84 80.4%,
-    0.876 82.1%,
-    0.905 83.7%,
-    0.927 85.4%,
-    0.947 87.1%,
-    0.963 88.9%,
-    0.976 90.8%,
-    0.986 92.5%,
-    0.992 94.1%,
-    0.997 96%,
-    1
-  );
-  /*
-   * The same spring with no CSS transition over it, as Laper's round close button (Wh) runs it:
-   * critically damped at ω = 20/s, drawn over --duration-press-spring. Measured 1.0088 at
-   * 100ms, 1.0173 at 200ms.
-   */
-  --duration-press-spring: 400ms;
-  --ease-press-spring: linear(
-    0,
-    0.062 5%,
-    0.191 10%,
-    0.337 15%,
-    0.475 20%,
-    0.594 25%,
-    0.692 30%,
-    0.769 35%,
-    0.829 40%,
-    0.874 45%,
-    0.908 50%,
-    0.934 55%,
-    0.952 60%,
-    0.966 65%,
-    0.976 70%,
-    0.983 75%,
-    0.988 80%,
-    0.991 85%,
-    0.994 90%,
-    0.996 95%,
-    1
-  );
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-4px);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes spin-arc {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* The gradient's top stop, registered so that it can fade under the pointer (Laper's overlay: transition-colors duration-150). */

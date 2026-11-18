@@ -22,7 +22,7 @@ import { Highlight, SearchField, SearchSkeleton } from './search'
 export interface CommandItem {
   key: string
   title: string
-  description?: string | null
+  description?: string | null | undefined
   link: LinkOptions
 }
 
@@ -47,7 +47,7 @@ export function CommandPalette(props: {
   'aria-label': string
   open: boolean
   onOpenChange: (open: boolean) => void
-  onClosed?: () => void
+  onClosed?: (() => void) | undefined
   term: string
   onTermChange: (term: string) => void
   groups: CommandGroup[]

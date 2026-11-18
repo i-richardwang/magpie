@@ -60,7 +60,7 @@ const sameDraft = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === J
  */
 export function useDraft<D, K extends string = never>(
   initial: D,
-  options: { filled?: (draft: D) => boolean; creates?: boolean } = {},
+  options: { filled?: ((draft: D) => boolean) | undefined; creates?: boolean | undefined } = {},
 ) {
   const [saved, setSaved] = useState(initial)
   const [draft, setDraftState] = useState(initial)
@@ -77,7 +77,10 @@ export function useDraft<D, K extends string = never>(
   /** Changes some of a record draft's values. */
   const patch = (values: Partial<D>) => set((current) => ({ ...current, ...values }))
 
-  const save = (action: (draft: D) => Promise<unknown>, says: { done: string; failed: string; leave?: () => void }) => {
+  const save = (
+    action: (draft: D) => Promise<unknown>,
+    says: { done: string; failed: string; leave?: (() => void) | undefined },
+  ) => {
     const snapshot = draft
     return run(
       'save',
@@ -128,7 +131,7 @@ function Footer({ form, label, className }: { form: DraftState; label: React.Rea
 }
 
 /** The foot of a form in a dialog (DialogForm), kept in view under its body, as Laper's settings Profile tab. `children` is Save's label, where it is not Save. */
-export function DialogFormFooter({ form, children }: { form: DraftState; children?: React.ReactNode }) {
+export function DialogFormFooter({ form, children }: { form: DraftState; children?: React.ReactNode | undefined }) {
   const labels = useLabels()
   return <Footer form={form} label={children ?? labels.save} className="shrink-0" />
 }

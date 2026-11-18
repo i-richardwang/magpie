@@ -10,7 +10,7 @@ interface StatusBase extends Omit<React.ComponentProps<'span'>, 'className' | 's
   /** How it stands, which picks the mark's colour. */
   tone: Tone
   /** Where it sits in a layout (a margin), never how it looks. */
-  className?: string
+  className?: string | undefined
 }
 
 /** The mark and the words that say the state, which are what is read; the mark is drawn only. */
@@ -19,7 +19,7 @@ interface StatusWithWords extends StatusBase {
   children: React.ReactNode
   'aria-label'?: undefined
   /** A mark in the dot's place, which the status sizes and colours: a spinning ring for work under way. */
-  icon?: React.ReactNode
+  icon?: React.ReactNode | undefined
 }
 
 /**

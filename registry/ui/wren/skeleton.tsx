@@ -24,7 +24,11 @@ const LINE_SIZES = {
  * type scale (`body` unless given), so nothing shifts when the words arrive. Of several, the
  * last stops two thirds of the way, as a paragraph's does. As wide as what holds it.
  */
-export function SkeletonText(props: { rows?: number; size?: keyof typeof LINE_SIZES; className?: string }) {
+export function SkeletonText(props: {
+  rows?: number | undefined
+  size?: keyof typeof LINE_SIZES | undefined
+  className?: string | undefined
+}) {
   const { rows = 1, size = 'body', className } = props
   return (
     <span aria-hidden="true" className={clsx('wren-skeleton-text', className)}>
@@ -40,7 +44,7 @@ export function SkeletonText(props: { rows?: number; size?: keyof typeof LINE_SI
 }
 
 /** wren's Avatar still loading, at its size and in its shape. */
-export function SkeletonAvatar({ className }: { className?: string }) {
+export function SkeletonAvatar({ className }: { className?: string | undefined }) {
   return <span aria-hidden="true" className={clsx('wren-skeleton wren-skeleton-avatar', className)} />
 }
 
@@ -50,7 +54,11 @@ const BUTTON_SIZES = {
 }
 
 /** wren's Button still loading, at its height (`md` unless given), and square where it is only an icon. */
-export function SkeletonButton(props: { size?: keyof typeof BUTTON_SIZES; icon?: boolean; className?: string }) {
+export function SkeletonButton(props: {
+  size?: keyof typeof BUTTON_SIZES | undefined
+  icon?: boolean | undefined
+  className?: string | undefined
+}) {
   const { size = 'md', icon = false, className } = props
   return (
     <span

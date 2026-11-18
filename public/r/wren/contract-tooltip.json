@@ -2,13 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-tooltip",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/contract-placement"
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-placement"
   ],
   "files": [
     {
       "path": "registry/ui/contract/tooltip.ts",
-      "content": "import type { Side } from './placement'\n\n/**\n * A short visual label for what is under the pointer or has the keyboard's focus, in every\n * style: Base UI's Tooltip, which a style dresses. It is for sighted readers only, shown on a\n * rest of the pointer or on focus and gone on Escape or when either leaves, and never reaches\n * a screen reader or a touch screen. So what it describes is named on its own (its text, or an\n * `aria-label` that says what the tooltip says), and nothing a reader must know is left to it.\n */\nexport interface TooltipProps {\n  /** What it shows: a few words, which may wrap. */\n  content: React.ReactNode\n  /**\n   * The one element it describes, which it opens from and which keeps its own role, name and\n   * behaviour: a Button, a link, a native element. A component given here passes on the props\n   * and the ref it is handed to the element it draws.\n   */\n  children: React.ReactElement\n  /** `top` unless given. */\n  side?: Side\n}\n",
+      "content": "import type { Side } from './placement'\n\n/**\n * A short visual label for what is under the pointer or has the keyboard's focus, in every\n * style: Base UI's Tooltip, which a style dresses. It is for sighted readers only, shown on a\n * rest of the pointer or on focus and gone on Escape or when either leaves, and never reaches\n * a screen reader or a touch screen. So what it describes is named on its own (its text, or an\n * `aria-label` that says what the tooltip says), and nothing a reader must know is left to it.\n */\nexport interface TooltipProps {\n  /** What it shows: a few words, which may wrap. */\n  content: React.ReactNode\n  /**\n   * The one element it describes, which it opens from and which keeps its own role, name and\n   * behaviour: a Button, a link, a native element. A component given here passes on the props\n   * and the ref it is handed to the element it draws.\n   */\n  children: React.ReactElement\n  /** `top` unless given. */\n  side?: Side | undefined\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/tooltip.ts"
     }

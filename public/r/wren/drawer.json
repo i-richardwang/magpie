@@ -5,11 +5,11 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-drawer",
-    "@magpie/contract-overlay",
-    "@magpie/panel"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-drawer",
+    "@magpie-wren/contract-overlay",
+    "@magpie-wren/panel"
   ],
   "files": [
     {

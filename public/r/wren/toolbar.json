@@ -6,11 +6,11 @@
     "clsx@^2"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/button",
-    "@magpie/contract-toolbar",
-    "@magpie/tooltip"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/button",
+    "@magpie-wren/contract-toolbar",
+    "@magpie-wren/tooltip"
   ],
   "files": [
     {

@@ -5,15 +5,15 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-number-field",
-    "@magpie/input"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-number-field",
+    "@magpie-laper/input"
   ],
   "files": [
     {
       "path": "registry/ui/laper/number-field.tsx",
-      "content": "import { NumberField as BaseNumberField } from '@base-ui/react/number-field'\n\nimport type { NumberFieldProps as ContractProps } from '../contract/number-field'\nimport { useNumberFieldProps } from '../contract/number-field'\nimport { FIELD_INPUT } from './input'\n\n/** The contract's NumberField, with its unit set inside the field. */\nexport type NumberFieldProps = ContractProps & {\n  /** What the number counts, set inside the field on the right: `GB`, `days`. */\n  unit?: string\n}\n\n/** A number within a range, in the field's well, its figures of one width, with its unit set inside the field on the right. */\nexport function NumberField(props: NumberFieldProps) {\n  const { input, root } = useNumberFieldProps(props)\n  const { unit, ...rest } = root\n  return (\n    <BaseNumberField.Root {...rest}>\n      <BaseNumberField.Group className=\"relative\">\n        <BaseNumberField.Input {...input} className={`${FIELD_INPUT} tabular-nums ${unit ? 'pr-12' : ''}`} />\n        {unit && (\n          <span className=\"pointer-events-none absolute inset-y-0 right-3 flex items-center text-caption text-ink-2\">\n            {unit}\n          </span>\n        )}\n      </BaseNumberField.Group>\n    </BaseNumberField.Root>\n  )\n}\n",
+      "content": "import { NumberField as BaseNumberField } from '@base-ui/react/number-field'\n\nimport type { NumberFieldProps as ContractProps } from '../contract/number-field'\nimport { useNumberFieldProps } from '../contract/number-field'\nimport { FIELD_INPUT } from './input'\n\n/** The contract's NumberField, with its unit set inside the field. */\nexport type NumberFieldProps = ContractProps & {\n  /** What the number counts, set inside the field on the right: `GB`, `days`. */\n  unit?: string | undefined\n}\n\n/** A number within a range, in the field's well, its figures of one width, with its unit set inside the field on the right. */\nexport function NumberField(props: NumberFieldProps) {\n  const { input, root } = useNumberFieldProps(props)\n  const { unit, ...rest } = root\n  return (\n    <BaseNumberField.Root {...rest}>\n      <BaseNumberField.Group className=\"relative\">\n        <BaseNumberField.Input {...input} className={`${FIELD_INPUT} tabular-nums ${unit ? 'pr-12' : ''}`} />\n        {unit && (\n          <span className=\"pointer-events-none absolute inset-y-0 right-3 flex items-center text-caption text-ink-2\">\n            {unit}\n          </span>\n        )}\n      </BaseNumberField.Group>\n    </BaseNumberField.Root>\n  )\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/laper/number-field.tsx"
     }

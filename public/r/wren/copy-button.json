@@ -6,13 +6,13 @@
     "lucide-react@^1"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/button",
-    "@magpie/contract-copy",
-    "@magpie/contract-copy-button",
-    "@magpie/contract-labels",
-    "@magpie/tooltip"
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/button",
+    "@magpie-wren/contract-copy",
+    "@magpie-wren/contract-copy-button",
+    "@magpie-wren/contract-labels",
+    "@magpie-wren/tooltip"
   ],
   "files": [
     {

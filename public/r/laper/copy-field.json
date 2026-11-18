@@ -5,12 +5,12 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/contract-copy",
-    "@magpie/contract-copy-field",
-    "@magpie/contract-labels",
-    "@magpie/icons"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-copy",
+    "@magpie-laper/contract-copy-field",
+    "@magpie-laper/contract-labels",
+    "@magpie-laper/icons"
   ],
   "files": [
     {

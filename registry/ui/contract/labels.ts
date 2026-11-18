@@ -76,6 +76,8 @@ export interface Labels {
   /** What a card says in place of what it could not read, and the button that reads it again. */
   readFailed: string
   retry: string
+  /** How a ruler is read out while none of its steps is chosen. */
+  noneChosen: string
 
   // Said by wren alone.
   /** What the button to one page is called, given its number. */
@@ -132,6 +134,7 @@ export const ENGLISH: Labels = {
   showing: 'Showing',
   readFailed: "Couldn't load",
   retry: 'Try again',
+  noneChosen: 'None chosen',
   page: (page) => `Page ${count(page)}`,
   previousPages: (pages) => `Previous ${count(pages)} pages`,
   nextPages: (pages) => `Next ${count(pages)} pages`,

@@ -25,18 +25,18 @@ const VARIANTS = {
 /** The contract's Select, with what only wren's takes. */
 export type SelectProps<Value extends string | null = string> = ContractProps<Value> & {
   /** `md` unless given; `sm` for a toolbar, a table's cell, a card's head. */
-  size?: keyof typeof SIZES
+  size?: keyof typeof SIZES | undefined
   /**
    * `field` unless given: in a form, drawn as the inputs around it. `ghost` has no shell until
    * the pointer is over it, for a toolbar or a table's cell, where a row of shells is noise.
    */
-  variant?: keyof typeof VARIANTS
+  variant?: keyof typeof VARIANTS | undefined
   /**
    * Offers to empty the choice: a cross in the trigger while something is chosen, and
    * Backspace or Delete on the trigger, each reporting `null`. Only a select whose value can
    * be `null` is cleared.
    */
-  clearable?: null extends Value ? boolean : never
+  clearable?: (null extends Value ? boolean : never) | undefined
 }
 
 export function Select<Value extends string | null = string>(props: SelectProps<Value>) {

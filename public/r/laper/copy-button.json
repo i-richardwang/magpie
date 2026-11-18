@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "copy-button",
   "registryDependencies": [
-    "@magpie/lock",
-    "@magpie/styles",
-    "@magpie/button",
-    "@magpie/contract-copy",
-    "@magpie/contract-copy-button",
-    "@magpie/contract-labels",
-    "@magpie/icons",
-    "@magpie/tooltip"
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/button",
+    "@magpie-laper/contract-copy",
+    "@magpie-laper/contract-copy-button",
+    "@magpie-laper/contract-labels",
+    "@magpie-laper/icons",
+    "@magpie-laper/tooltip"
   ],
   "files": [
     {

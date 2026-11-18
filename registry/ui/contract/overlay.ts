@@ -12,12 +12,12 @@ export interface OverlayControl {
   /** Asks to open or close: once for each Escape, close button, press outside or swipe away that would close it. */
   onOpenChange: (open: boolean) => void
   /** Called once it has gone from the page, its closing movement done: the time to unmount it or drop what it showed. */
-  onClosed?: () => void
+  onClosed?: (() => void) | undefined
   /**
    * Work it started is under way: nothing that closes it asks to, a swipe included, until the
    * app says the work is done; a panel swiped away springs back.
    */
-  busy?: boolean
+  busy?: boolean | undefined
 }
 
 /** What a dialog, a sheet and a drawer take alike: a panel with a title over what the caller puts in it. */
@@ -25,13 +25,13 @@ export interface OverlayProps extends OverlayControl {
   /** What it is called: its heading, and the name a screen reader gives it. */
   title: React.ReactNode
   /** A line under the title on what it is for, read out with its name. */
-  description?: React.ReactNode
+  description?: React.ReactNode | undefined
   /**
    * A press outside does not ask to close, so drafts typed into it are not lost to a stray
    * press; Escape, the close button and a swipe, where it has one, still do. Each style may
    * show that the press was refused.
    */
-  disablePointerDismissal?: boolean
+  disablePointerDismissal?: boolean | undefined
   /** What it holds, under the title: its body, and its footer where it has actions. */
   children: React.ReactNode
 }

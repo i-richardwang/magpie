@@ -9,8 +9,8 @@ import type { Labels } from './labels'
  */
 export interface UiProviderProps {
   /** How a failure is put in the app's words; where it has none for one, what reports it says only what was being done. */
-  explain?: Explain
+  explain?: Explain | undefined
   /** The words the primitives say for themselves: `ENGLISH` unless given, `CHINESE`, or the app's own. */
-  labels?: Labels
+  labels?: Labels | undefined
   children: React.ReactNode
 }
