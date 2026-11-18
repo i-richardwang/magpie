@@ -41,15 +41,11 @@ interface Geometry {
   padAlone: string
   icon: string
   spinner: number
-  room: string
-  shift: string
 }
 
 /**
  * Laper's sizes: the box, its padding without an icon, with a leading one and with an icon
- * alone, the icon's size, the spinner's in pixels, and, for words with no icon while loading,
- * the room the spinner and its gap take before them (drawn into the padding) and how far the
- * two move over, half that, to stay centred.
+ * alone, the icon's size, and the spinner's in pixels (its ES).
  */
 const SIZES: Record<ButtonSize, Geometry> = {
   /** Laper's small. */
@@ -60,8 +56,6 @@ const SIZES: Record<ButtonSize, Geometry> = {
     padAlone: 'px-2.5',
     icon: 'size-3.5',
     spinner: 14,
-    room: '-ml-5',
-    shift: 'translate-x-2.5',
   },
   /** Laper's medium. */
   md: {
@@ -71,8 +65,6 @@ const SIZES: Record<ButtonSize, Geometry> = {
     padAlone: 'px-3',
     icon: 'size-4',
     spinner: 16,
-    room: '-ml-6',
-    shift: 'translate-x-3',
   },
   /** Laper's large. */
   lg: {
@@ -82,8 +74,6 @@ const SIZES: Record<ButtonSize, Geometry> = {
     padAlone: 'px-3.5 xl:px-4',
     icon: 'size-4 xl:size-4.5',
     spinner: 18,
-    room: '-ml-6.5',
-    shift: 'translate-x-3.25',
   },
 }
 
@@ -98,8 +88,6 @@ const PILL: Geometry = {
   padAlone: 'px-3',
   icon: 'size-4',
   spinner: 16,
-  room: '-ml-5.5',
-  shift: 'translate-x-2.75',
 }
 
 /** A header pill's box, look and motion, for a control drawn as one: the pill select. */
@@ -125,9 +113,9 @@ export type ButtonProps = Omit<ContractProps, 'variant' | 'size'> & Look
 
 /**
  * The icon is sized and padded for the button's size as Laper's are, an icon alone in even
- * padding with no room kept for words. Loading, as Laper's: the spinner stands in the icon's
- * place (before the words where there is no icon), the words at half, a faint band sweeping
- * across; the button keeps its width (D8), the spinner and words taking the padding's room.
+ * padding with no room kept for words. Loading, as Laper's (its ButtonContent): the spinner
+ * stands in the icon's place, or before the words where there is none, widening the button by
+ * itself and the gap; the words at half; a faint band sweeping across beneath them.
  */
 export function Button(props: ButtonProps) {
   const {
@@ -163,27 +151,28 @@ export function Button(props: ButtonProps) {
       }}
       className={`${looks} data-disabled:cursor-not-allowed ${looksDisabled ? 'opacity-60' : ''} ${shaking.on ? 'animate-shake' : ''} ${className}`}
     >
-      {icon && (
-        <span className={`flex shrink-0 items-center justify-center [&>svg]:size-full ${geometry.icon}`}>
-          {loading ? <Spinner size={geometry.spinner} /> : icon}
+      {loading && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+          <span className="shimmer-band absolute inset-0" />
         </span>
+      )}
+      {loading ? (
+        <span className="relative flex shrink-0 items-center justify-center">
+          <Spinner size={geometry.spinner} />
+        </span>
+      ) : (
+        icon && (
+          <span className={`relative flex shrink-0 items-center justify-center [&>svg]:size-full ${geometry.icon}`}>
+            {icon}
+          </span>
+        )
       )}
       {words && (
         <span
           {...busy.label}
-          className={`inline-flex items-center gap-[inherit] ${loading && !icon ? geometry.shift : ''}`}
+          className={`relative inline-flex items-center gap-[inherit] ${loading ? 'opacity-50' : ''}`}
         >
-          {loading && !icon && (
-            <span className={`flex ${geometry.room}`}>
-              <Spinner size={geometry.spinner} />
-            </span>
-          )}
-          <span className={`inline-flex items-center gap-[inherit] ${loading ? 'opacity-50' : ''}`}>{children}</span>
-        </span>
-      )}
-      {loading && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-          <span className="shimmer-band absolute inset-0" />
+          {children}
         </span>
       )}
       {busy.status && <span className="sr-only" {...busy.status} />}

@@ -121,4 +121,13 @@ describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
     await rest()
     expect(screen.getByText('Every report this month')).toBeTruthy()
   })
+
+  test('says the shortcut that does what the element does, as the element’s own', () => {
+    render(
+      <Tooltip content="Bold" keys={['mod', 'B']}>
+        <button type="button">B</button>
+      </Tooltip>,
+    )
+    expect(screen.getByRole('button', { name: 'B' }).getAttribute('aria-keyshortcuts')).toBe('Meta+B Control+B')
+  })
 })

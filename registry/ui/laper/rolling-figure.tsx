@@ -129,18 +129,20 @@ function roll(element: HTMLElement, text: string): () => void {
 
 /**
  * A figure whose characters flip to their new values when it changes, as Laper's statistics
- * and credits do; on first appearance it flips up from 0. Set still where motion is reduced (D4).
+ * and credits do; on first appearance it flips up from `from`, a frame after it is set, as
+ * Laper's statistics start each figure at 0 and a sum of money at $0.00. Set still where
+ * motion is reduced (D4).
  */
-export function RollingFigure({ text }: { text: string }) {
+export function RollingFigure({ text, from = '0' }: { text: string; from?: string | undefined }) {
   const ref = useRef<HTMLSpanElement>(null)
   const stop = useRef<(() => void) | null>(null)
   const shown = useRef<string | null>(null)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once, from the first text; the effect below rolls every change after it
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once, from the first text and where it starts; the effect below rolls every change after it
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
-    const start = prefersReducedMotion() ? text : '0'
+    const start = prefersReducedMotion() ? text : from
     setSlots(element, start)
     shown.current = start
     return () => {

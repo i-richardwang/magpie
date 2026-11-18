@@ -82,7 +82,7 @@ Rules:
   the footer rests at the foot of the panel when the form is short and stays pinned there
   while a long one scrolls, as Laper's settings footer.
 - Save is disabled until the form has changed **and** every required field is filled. While
-  saving, it shows a spinner and keeps its width.
+  saving, it shows a spinner before its word, as any loading button does.
 - After a successful save, a toast confirms it, then the dialog closes or the footer returns to
   disabled. A failure is shown beside the button. A field's own error shows under the field.
 - There is no revert. Laper has none.
@@ -170,8 +170,8 @@ Rules:
 - A **log read from its newest end** (each page what came before the last entry shown) grows
   downwards instead: a button under its last entry brings the next older ones, kept with those
   shown. A new entry would move every page's numbers along, so it has none to link to.
-- The **phone menu** ends with the account (avatar and name), with a sign-out button at its
-  end when there is a session to end.
+- The **phone menu** is the sidebar on a narrow window: the same search, places and foot rows,
+  and at its end the account (avatar and name), which opens the same account menu (D75, D77).
 
 ## Deviation register
 
@@ -188,16 +188,16 @@ app draws its charts: the style itself draws none.
 | D5 | Error colour | `text-error` points at an undefined `--error`, so error text renders black | `ink-danger`, plus a red invalid state on fields | Laper bug |
 | D6 | Keyboard | Escape on a select closes the whole dialog; menus don't return focus; segments ignore arrow keys | Escape closes only the popup; focus returns to the trigger; arrow keys work | Laper bugs |
 | D7 | Phones | Settings modal fixed at 900px; the menu drawer covers its own close control | Dialogs fit the screen; the menu has its own bar with a close button | Laper is unusable there |
-| D8 | Loading button | The spinner in the icon's place, the words at half; with no icon the button widens to fit it | The same, its width kept: with no icon the spinner and words take the padding's room, centred | No layout shift |
+| D8 | Unavailable button under the pointer | A disabled or loading button, and the round close button, still light up under the pointer | Still while disabled or loading | A control that takes no press does not answer the pointer |
 | D9 | Chart readout | Built, but its opacity never leaves 0, so it never shows | Shown, as Laper's code intends | Laper bug |
-| D10 | Smallest text | 10px hints and errors in dialogs, and the command palette's group names | 12px | Legibility |
+| D10 | Smallest text | 10px hints and errors in dialogs, the command palette's group names, and the line under the name in the phone menu's account row | 12px | Legibility |
 | D11 | Backdrop press | Closes every dialog, even with unsaved drafts | Closes every dialog but one holding a `DialogForm` | Drafts are not lost |
 | D12 | Disabled button | No fade; not-allowed cursor; shakes on click | Laper's cursor and shake, plus a 60% fade | A disabled button should read as disabled |
 | D13 | Default theme | Light | Follows the system | Owner's choice |
 | D14 | Collapsed sidebar | Forgotten on reload | Remembered (localStorage) | Same as our other remembered UI state |
 | D15 | Selection in dark | Deep green at 15%, nearly invisible on the dark page | Bright green at 15% in the dark scheme | Visibility |
 | D16 | Multi-series chart | Dithered area, never shown with several series | Dithered areas stacked (Laper's `stackType: "stacked"`) | Laper has no multi-series precedent |
-| D17 | Rank keycaps | Gold, silver and bronze | Keycap form; the active one in the brand, the rest neutral | Order means "active", not a podium |
+| D17 | Rank keycaps | Gold, silver and bronze, then a pale grey (#b8bcc2) whose number reads at 1.9:1 | Keycap form; the active one in the brand, the rest in that grey, their number in the secondary ink on a light page | Order means "active", not a podium; a rank's number is read |
 | D18 | Current sub-page | Settings modal: invisible tint | Laper's project-settings style (brand 10% fill, brand text) | The current page must be visible |
 | D19 | Table | The billing table (names inside a card) and the cast table (on the page) disagree | The cast table: on the page with no card, head 32px in 13px medium grey, rows 64px under lines at half strength, cells 12px in; in a Section's table card where the page asks | The table Laper's users work in every day |
 | D20 | Usage meter | (no precedent: what is metered is the app's own) | Fills with what is used, as Laper's usage meters do; amber near the limit and red at it where the app asks (`usageTone`) | Copy Laper's meaning; a meter of anything else is in a tone only when given one |
@@ -215,7 +215,7 @@ app draws its charts: the style itself draws none.
 | D32 | Command palette's place | Centred in the window, so the field typed into moves as the list under it grows and shrinks | Hangs from 12% of the window's height; fills a phone's screen, without the foot naming keys | The field stays put while one types; a phone has no keys to name |
 | D33 | Results while searching | What was found last, unmarked, until the new results replace it | Faded to 60% until then | What is shown is seen to be on its way out |
 | D34 | Timeline ruler | The arrangement ruler only measures; nothing is chosen from it | The same ruler, chosen from by pointer or arrow keys (a slider to assistive technology), the step chosen shaded in the data's green from its names down, its foot barred | One control, not a slider over a ruler naming the same steps twice |
-| D35 | What could not be read | Its data cards centre the reason in the error colour, the way to reload under it | That it could not be read, in grey where the content would start, the way to read it again at the line's end; the reason not shown | Red is for what is destructive or wrong; the reason is nothing the viewer can act on |
+| D35 | What could not be read | Its data cards centre the reason in the error colour, the way to reload under it | That it could not be read, in grey where the content would start, the way to read it again at the line's end, which turns while it reads (Laper's card drops back to its loading skeleton); the reason not shown | Red is for what is destructive or wrong; the reason is nothing the viewer can act on |
 | D36 | Warning amber | One amber on both pages, 2.1:1 against the light one | A step deeper on a light page, 3.2:1 | A status dot may stand alone, with no words beside it, and must still be seen |
 | D37 | Textarea height | The project description field is always 3 lines | 3 lines unless `rows` is given | The contract's `rows` is how many lines it is drawn |
 | D38 | Password show/hide | Passed over by Tab, with no name and no state; works while the field is disabled; a press takes the focus | A toggle reached after the field, named, pressed while the password shows, off however the field is disabled; a press leaves the focus in the field | A keyboard cannot use Laper's |
@@ -240,6 +240,28 @@ app draws its charts: the style itself draws none.
 | D57 | Tag tones | The keycap has one tone | Neutral is the keycap; info, success, warning and danger edge it in their colour, as a rank keycap is edged, the words staying grey | The contract's tone must show on the tag, and grey words keep 4.5:1 |
 | D58 | Segment focus | The browser's ring, outside the segment | The brand ring (D3), 2px inside the segment | A track that scrolls would clip a ring drawn outside it |
 | D59 | Table head | Stays at the top of the page as the page scrolls | Scrolls with the rows | A table wider than its place scrolls sideways inside its own frame, where a head cannot hold to the page; a long list is paged (D55) |
+| D60 | Ghost button loading | The band sweeps the whole box | The band stays inside the button | A button with no fill would show a band where it has no edge |
+| D61 | Scroll fade | 100–120px, on full-height editor pages only | 24px at an end with more past it | A fade any scroll area can carry; Laper's would wash out half a short list |
+| D62 | Figure columns | Left, in proportional figures | Right, in tabular figures | The contract's `numeric` column lines figures up |
+| D63 | Copy field mark | Squeezed below 14px by a long value | Keeps 14px | The mark stays legible |
+| D64 | Autocomplete highlight | The first suggestion lit as the list opens, so Enter takes it | None lit until the arrow keys move | The contract's Autocomplete holds what is typed: Enter keeps it unless a suggestion was chosen |
+| D65 | Sidebar foot | Promotion cards (getting started, earning credits); settings and signing out in the account card's menu | The rows an app keeps apart from its pages (`foot`) drawn as the pages are | What leads to a page looks like what leads to a page |
+| D66 | Palette while searching | Its skeleton rows have no width, so nothing shows | The rows shown at 35–70% | Laper's layout bug: shown as its code intends, as D9 |
+| D67 | List search | None: Laper's only searches are the docs palette and the selector cards | `SearchInput`, the Input's well holding the palette's search row | A list an app filters needs a search of its own |
+| D68 | Save failure | Nothing in the footer when a save fails | Why, in red beside Save | The failure is said where the press was made |
+| D69 | What one card or entry cannot show | None | A grey line saying so and a small way to put it right, in a Paper or a PaneItem | An app must say why a reading is missing, and where to fix it |
+| D70 | Readout's place | Always above, at least 44px under the plot's top, covering a high point | Under the mark where there is no room above it | The mark stays in view |
+| D71 | Readout total | None | The rows summed under a line, where asked | A stacked chart is read by its sum |
+| D72 | Legend | None: Laper's charts have no legend | A row lit as Laper's rows are under the pointer, held while pressed, 8px corners | A chart of several series names them |
+| D73 | Swatch | 8px only | Also 10px beside a title, in a drawing's shades, and hatched | A map's legend shows how deep each shade is |
+| D74 | Colour on the lens under the keys | A brand ring, nearly unseen on the black colour | The colour grows as under the pointer, ringed (D3) | The keyboard's place must be seen |
+| D75 | Phone account row | A 44px sign-out button at its end | The whole row opens the account's menu, the account card's chevron in that slot | One list of places for every width: the account and its menu are the same on a phone |
+| D76 | Skip link | None | A small secondary button over the logo's corner, ringed (D3), shown only while it has the focus, moving the focus to the page | A keyboard reaches the page past the navigation |
+| D77 | Phone menu search | None | The app's search above the places | The same list on every width |
+| D78 | Icon button disabled | Disabled natively: out of the Tab order, no tooltip | Said to be unavailable: focusable, its tooltip shows, a press does nothing | The contract's Button |
+| D79 | Icon button loading | None | Laper's Spinner at the icon's size in its place, as Laper's Button shows work | The contract's IconButton shows work under way |
+| D80 | Save with a field wrong | Laper never checks a field on Save | Save focuses the first field found wrong and says what is wrong under it, saving nothing | The contract's PageForm, a Base UI form; Laper has no required fields |
+| D81 | A table row that opens a page | Not seen: such rows are on project pages, which are not opened | The Table's row lit as under the pointer, the link's hit area over the whole row | The contract's RowLink in a TableRow |
 
 ## Verifying parity
 

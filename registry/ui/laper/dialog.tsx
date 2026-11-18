@@ -1,8 +1,10 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
-import { createContext, use, useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import type { ConfirmDialogProps, DialogProps } from '../contract/dialog'
+import type { DialogFormProps } from '../contract/form'
+import { DialogFormRoot, DraftsScope } from '../contract/form'
 import { useLabels } from '../contract/labels'
 import { dismissibleParts, overlayParts } from '../contract/overlay'
 import { Button } from './button'
@@ -32,9 +34,6 @@ const dialogCard = (width: keyof typeof DIALOG_WIDTH, enter = 'veil-dialog') =>
 const CONFIRM_SCRIM =
   'fixed inset-0 z-(--layer-modal) bg-alert-scrim transition-opacity duration-(--duration-fast) ease-standard starting:opacity-0 data-ending-style:opacity-0'
 const CONFIRM_ENTER = 'starting:opacity-0'
-
-/** Lets a DialogForm tell the dialog round it that it holds drafts, so a press on the scrim is refused. */
-const DialogDrafts = createContext<((has: boolean) => void) | null>(null)
 
 /**
  * A modal over the page, built as Laper's are: the title fixed at the top with a round close
@@ -66,7 +65,7 @@ export function Dialog(props: DialogProps) {
         />
         <BaseDialog.Popup className={dialogCard(size)}>
           <OverlayHeader parts={BaseDialog} title={title} description={description} busy={busy} />
-          <DialogDrafts value={setDrafts}>{children}</DialogDrafts>
+          <DraftsScope onHeld={setDrafts}>{children}</DraftsScope>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
@@ -88,20 +87,8 @@ export const DialogFooter = OverlayFooter
  * body scrolls. Its fields are drafts until saved, so while it is there the dialog it is in
  * refuses a press on the scrim, as under `disablePointerDismissal` (D11).
  */
-export function DialogForm(props: {
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
-  children: React.ReactNode
-}) {
-  const setDrafts = use(DialogDrafts)
-  useLayoutEffect(() => {
-    setDrafts?.(true)
-    return () => setDrafts?.(false)
-  }, [setDrafts])
-  return (
-    <form noValidate onSubmit={props.onSubmit} className="flex min-h-0 flex-1 flex-col">
-      {props.children}
-    </form>
-  )
+export function DialogForm(props: DialogFormProps) {
+  return <DialogFormRoot {...props} className="flex min-h-0 flex-1 flex-col" />
 }
 
 /**

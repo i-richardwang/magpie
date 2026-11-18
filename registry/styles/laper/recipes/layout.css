@@ -4,6 +4,8 @@
   --color-brand-tint: var(--color-brand-tint);
   --color-line-faint: var(--color-line-faint);
   --color-line-ghost: var(--color-line-ghost);
+  --color-hover-faint: var(--color-hover-faint);
+  --color-tray-soft: var(--color-tray-soft);
   --container-page: var(--container-page);
   --container-paper: var(--container-paper);
   --shadow-rim: var(--shadow-rim);
@@ -17,14 +19,18 @@
     --color-brand-tint: color-mix(in oklab, var(--color-brand) 10%, transparent);
     /* The panel's edge: Laper's border/50. */
     --color-line-faint: color-mix(in oklab, var(--color-line) 50%, transparent);
+    /* A row of the phone's menu under the pointer: Laper's bg-muted/60. */
+    --color-tray-soft: color-mix(in oklab, var(--color-tray) 60%, transparent);
     /* Above the mobile menu's account row: Laper's border/40. */
     --color-line-ghost: color-mix(in oklab, var(--color-line) 40%, transparent);
+    /* A side panel's entry under the pointer: Laper's leaderboard row, bg-accent/[0.035]. */
+    --color-hover-faint: color-mix(in oklab, var(--color-hover) 3.5%, transparent);
     /* The widest a page's content runs, past which it is centred in its panel (D27). */
     --container-page: 64rem;
     /* A Paper's width (w-paper), which its grid lays out by: wider than Laper's 180px script card (D26). */
     --container-paper: 240px;
     /* The sidebar's account card, lit along its top edge: Laper's inset 0 1px 0 (background 85%, white 15%). */
-    --shadow-rim: inset 0 1px 0 color-mix(in srgb, var(--color-card) 85%, white 15%);
+    --shadow-rim: inset 0 1px 0 color-mix(in srgb, var(--color-page) 85%, white 15%);
 
     /* Content arriving: rows rising into a list, one after another. */
     --duration-enter: 380ms;

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-page",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/page.ts",
+      "content": "import type { useRender } from '@base-ui/react/use-render'\n\n// A page of an app, in every style: what its route draws in the AppShell. Its header names it\n// (its one `h1`), with the state its subject is in and the controls acting on all of it; where\n// it has sub-pages, the way between them; and what it holds, scrolling under the header. A\n// sub-page is a link as a NavLink is, so the page needs no router, and the one in view says so\n// with `aria-current=\"page\"`. What a page holds is laid in Sections. How the header is drawn,\n// where the sub-pages are listed and how far the content is inset are the style's.\n\nexport interface PageProps {\n  /** What the page is: its heading, and the document's. */\n  title: string\n  /** The state its subject is in, set beside the title: a Tag, a Status. */\n  status?: React.ReactNode | undefined\n  /** Controls acting on the whole page (a range, a filter, a refresh), at the header's end, wrapping where they do not fit. */\n  actions?: React.ReactNode | undefined\n  /** Its sub-pages: PageLinks, listed as a navigation landmark named by the title. */\n  subpages?: React.ReactNode | undefined\n  /** What it holds: Sections, or the sub-page in view. */\n  children: React.ReactNode\n}\n\n/**\n * One of a page's sub-pages: an `<a>` (`href`), or the router's link in its place (`render`),\n * saying it is the one in view with `aria-current=\"page\"`, which a router's link sets itself,\n * and `current` sets on a plain `<a>`.\n */\nexport interface PageLinkProps extends Omit<useRender.ComponentProps<'a'>, 'className' | 'style' | 'children'> {\n  /** What the sub-page is called. */\n  children: string\n  /** It is the sub-page in view, for a plain `<a>`; a router's link given as `render` says so itself. */\n  current?: boolean | undefined\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/page.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

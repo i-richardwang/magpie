@@ -17,10 +17,14 @@ type MenuKind = 'actions' | 'account'
 
 const KIND = createContext<MenuKind>('actions')
 
-/** Each kind's card, its gap to the trigger, and its rows' pointer: the hand over the account menu's, as its row buttons show. */
+/**
+ * Each kind's card, its gap to the trigger, and its rows: an action menu's lit in the hover
+ * grey under the pointer or the keys (vu's hover:bg-accent focus:bg-accent), the account
+ * menu's in the tray's; the hand over both, as Laper's rows show it.
+ */
 const KINDS: Record<MenuKind, { card: string; offset: number; row: string }> = {
-  actions: { card: 'w-48', offset: POPUP_OFFSET, row: '' },
-  account: { card: 'w-64 leading-normal', offset: 8, row: 'cursor-pointer' },
+  actions: { card: 'w-48', offset: POPUP_OFFSET, row: 'popup-item-hover cursor-pointer' },
+  account: { card: 'w-64 leading-normal', offset: 8, row: 'popup-item cursor-pointer' },
 }
 
 /** Opens `children` (MenuItem, MenuLink, MenuHeader, MenuSeparator) from `trigger`, lined up with its start unless told otherwise. */
@@ -45,8 +49,8 @@ export function Menu(
   )
 }
 
-/** A row of a Menu, an action's or a page's, with its kind's pointer. */
-const useItemRow = () => `popup-item flex items-center gap-2 p-2 ${KINDS[use(KIND)].row}`
+/** A row of a Menu, an action's or a page's, drawn as its kind's. */
+const useItemRow = () => `flex items-center gap-2 p-2 ${KINDS[use(KIND)].row}`
 
 /** What a row shows: 12px type and its 16px icon in the same ink, before it in an action menu, at the row's end in the account menu. */
 function ItemContent({ icon, children }: { icon?: React.ReactNode | undefined; children: React.ReactNode }) {

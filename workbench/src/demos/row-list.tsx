@@ -1,0 +1,177 @@
+import { useState } from 'react'
+
+import type { Style } from '../../../styles'
+import { Case } from '../demo'
+
+export const title = 'RowList'
+export const group = 'Layout'
+
+const ENTRIES = [
+  { name: 'Weekly numbers', when: '2026-03-02 09:14', change: '+12' },
+  { name: 'Monthly review', when: '2026-03-01 18:40', change: '-4' },
+  { name: 'Pipeline health', when: '2026-02-27 11:05', change: '+30' },
+] as const
+
+const CADENCES = [
+  { value: 'daily', label: 'Daily' },
+  { value: 'weekly', label: 'Weekly' },
+  { value: 'monthly', label: 'Monthly' },
+]
+
+/** An entry's name over when it happened, as an app lays a row out in the contract's roles. */
+function Entry({ name, when }: { name: string; when: string }) {
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="truncate font-medium">{name}</span>
+      <span className="text-caption text-ink-2">{when}</span>
+    </span>
+  )
+}
+
+/** A row's words and its figure at its end. */
+function Spread({ children, figure }: { children: React.ReactNode; figure: string }) {
+  return (
+    <span className="flex items-center justify-between gap-6">
+      {children}
+      <span className="font-medium tabular-nums">{figure}</span>
+    </span>
+  )
+}
+
+export default function RowListDemo({ ui }: { ui: Style }) {
+  const [opened, setOpened] = useState<string | null>(null)
+  const [cadence, setCadence] = useState('weekly')
+  return (
+    <>
+      <Case title="Rows of data" layout="stack">
+        <ui.Section title="History" description="What changed, newest first.">
+          <ui.RowList ordered>
+            {ENTRIES.map((entry) => (
+              <ui.Row key={entry.name}>
+                <Spread figure={entry.change}>
+                  <Entry {...entry} />
+                </Spread>
+              </ui.Row>
+            ))}
+          </ui.RowList>
+        </ui.Section>
+      </Case>
+      <Case
+        title="Rows that open what they stand for"
+        note="A button or a link stretched over the row: lit under the pointer, and while it has the keyboard."
+        layout="stack"
+      >
+        <ui.Section title="Reports">
+          <ui.RowList>
+            {ENTRIES.slice(0, 2).map((entry) => (
+              <ui.Row key={entry.name}>
+                <ui.RowButton onClick={() => setOpened(entry.name)}>
+                  <Entry {...entry} />
+                </ui.RowButton>
+              </ui.Row>
+            ))}
+            <ui.Row>
+              <ui.RowLink href="#/row-list">
+                <Entry name="Pipeline health" when="Opens its page" />
+              </ui.RowLink>
+            </ui.Row>
+          </ui.RowList>
+        </ui.Section>
+        <p className="text-caption text-ink-2">{opened ? `Opened ${opened}` : 'Nothing opened yet'}</p>
+      </Case>
+      <Case title="Facts" note="A fact's name leads its row, and what it is ends it." layout="stack">
+        <ui.Section title="Report">
+          <ui.RowList>
+            <ui.Row label="Observer">Lin Wei</ui.Row>
+            <ui.Row label="Time">2026-03-02 06:10 to 08:45</ui.Row>
+            <ui.Row label="Point">
+              <ui.RowLink href="#/row-list">North lake, east shore</ui.RowLink>
+            </ui.Row>
+            <ui.Row
+              label="Serial"
+              control={
+                <ui.Button size="sm" variant="ghost">
+                  Copy
+                </ui.Button>
+              }
+            >
+              R-20260302-0042
+            </ui.Row>
+          </ui.RowList>
+        </ui.Section>
+      </Case>
+      <Case title="A control beside each name" layout="stack">
+        <ui.Section title="Schedules">
+          <ui.RowList>
+            <ui.Row
+              width="select"
+              control={
+                <ui.Select
+                  aria-label="Weekly numbers cadence"
+                  value={cadence}
+                  onValueChange={setCadence}
+                  options={CADENCES}
+                />
+              }
+            >
+              <Entry name="Weekly numbers" when="Sent to 12 readers" />
+            </ui.Row>
+            <ui.Row
+              width="select"
+              control={<ui.Select aria-label="Monthly review cadence" defaultValue="monthly" options={CADENCES} />}
+            >
+              <Entry name="Monthly review" when="Sent to 4 readers" />
+            </ui.Row>
+          </ui.RowList>
+        </ui.Section>
+      </Case>
+      <Case title="Rows of a table, each opening its page" layout="wide">
+        <ui.Section title="Reports" content="table">
+          <ui.Table
+            aria-label="Reports"
+            empty="No reports yet."
+            head={
+              <>
+                <ui.TableHead>Report</ui.TableHead>
+                <ui.TableHead numeric>Change</ui.TableHead>
+              </>
+            }
+          >
+            {ENTRIES.map((entry) => (
+              <ui.TableRow key={entry.name}>
+                <ui.TableCell>
+                  <ui.RowLink href="#/row-list">{entry.name}</ui.RowLink>
+                </ui.TableCell>
+                <ui.TableCell numeric>{entry.change}</ui.TableCell>
+              </ui.TableRow>
+            ))}
+          </ui.Table>
+        </ui.Section>
+      </Case>
+      <Case title="Nothing in the list" layout="stack">
+        <ui.Section title="History">
+          <ui.RowList empty="Nothing has changed yet.">{[]}</ui.RowList>
+        </ui.Section>
+      </Case>
+      <Case title="While the rows are read" layout="stack">
+        <ui.Section title="History">
+          <ui.RowListSkeleton rows={3}>
+            <Spread figure="">
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <ui.Skeleton className="h-4 w-2/5" />
+                <ui.Skeleton className="h-3 w-24" />
+              </span>
+            </Spread>
+          </ui.RowListSkeleton>
+        </ui.Section>
+      </Case>
+      <Case title="Facts while they are read" layout="stack">
+        <ui.Section title={<ui.Skeleton className="h-4 w-16" />}>
+          <ui.RowListSkeleton rows={3} label={<ui.Skeleton className="h-4 w-14" />}>
+            <ui.Skeleton className="h-4 w-40" />
+          </ui.RowListSkeleton>
+        </ui.Section>
+      </Case>
+    </>
+  )
+}

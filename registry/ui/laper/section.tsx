@@ -1,31 +1,26 @@
 import { useLabels } from '../contract/labels'
+import type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'
 import { Button } from './button'
 
 /** The card a tray holds its content in. */
 export const CARD = 'rounded-2xl bg-page shadow-card'
 
 /** How a Section's card holds what it is given: rows edge to edge, a figure inset p-6 (Laper's settings-row rhythm), or a Table, clipped to the card's corners as it scrolls sideways. */
-const SECTION_CONTENT = { rows: CARD, figure: `${CARD} p-6`, table: `${CARD} overflow-hidden` }
+const SECTION_CONTENT: Record<SectionContent, string> = {
+  rows: CARD,
+  figure: `${CARD} p-6`,
+  table: `${CARD} overflow-hidden`,
+}
 
 /**
- * The one container content is grouped in, on a page or in a dialog: a tray pressed
- * into what holds it, with a title and its actions above a card with the content.
+ * The one container content is grouped in, on a page or in a dialog, as Laper's settings
+ * groups: a tray pressed into what holds it, with a title (12px medium, red where it is
+ * `danger`, as Laper's Danger Zone means to be: its text-error renders black, D5), a line
+ * under it and its actions (sm buttons and segments, as Laper's are) above a card with the
+ * content. The title is a skeleton while it is still to be read, as Laper's settings groups
+ * load.
  */
-export function Section(props: {
-  /** What the group is; a skeleton while that is still to be read, as Laper's settings groups load. */
-  title: React.ReactNode
-  /** A line under the title on what the card holds now, as Laper's settings groups have. */
-  description?: React.ReactNode | undefined
-  /** Controls that act on the whole section, set against the title: sm (28px) buttons and segments, as Laper's are. */
-  action?: React.ReactNode | undefined
-  /** danger for what cannot be undone, titled in red as Laper's Danger Zone is. */
-  tone?: 'danger' | undefined
-  /** What the card holds: rows (RowList) unless said, a figure or a chart, or a Table. */
-  content?: keyof typeof SECTION_CONTENT | undefined
-  /** What the card holds could not be read: the card says so in place of it, with the way to read it again. */
-  failure?: Retry | undefined
-  children?: React.ReactNode | undefined
-}) {
+export function Section(props: SectionProps) {
   return (
     <section className="flex flex-col rounded-2xl bg-tray p-1 shadow-inset">
       {/* Inset as far as the rows of the card, so the title and the content share one edge. */}
@@ -36,7 +31,7 @@ export function Section(props: {
           </h2>
           {props.description && <p className="text-caption leading-snug text-ink-2">{props.description}</p>}
         </div>
-        {props.action && <div className="flex shrink-0 items-center gap-2">{props.action}</div>}
+        {props.actions && <div className="flex shrink-0 items-center gap-2">{props.actions}</div>}
       </header>
       {/*
         A container: what is in the card lays itself out by the card's width, not the window's,
@@ -55,28 +50,22 @@ export function Section(props: {
  * Laper's settings cards say it (Billing's "No invoices"). A panel or a list standing on its
  * own with nothing in it is an Empty, Laper's other pattern (EmptyState).
  */
-export function SectionEmpty({ children }: { children: React.ReactNode }) {
+export function SectionEmpty({ children }: SectionEmptyProps) {
   return <p className="px-6 py-8 text-caption text-ink-2">{children}</p>
-}
-
-/** How what could not be read is read again: `onRetry` asks once more, and `retrying` is while it is on its way. */
-export interface Retry {
-  onRetry: () => void
-  retrying: boolean
 }
 
 /**
  * What a card shows when what it holds could not be read, where it would start and as tall as
  * a SectionEmpty: that it could not be read, in grey, and at the line's end the one way to put
- * it right. Why it failed (a database's or a network's words) is nothing the viewer can act on,
- * so it is not shown.
+ * it right, a small ghost button as Laper's Refresh is. Why it failed (a database's or a
+ * network's words) is nothing the viewer can act on, so it is not shown.
  */
 function SectionFailure({ onRetry, retrying }: Retry) {
   const labels = useLabels()
   return (
-    <div className="flex items-center justify-between gap-4 px-6 py-7">
+    <div className="flex items-center justify-between gap-4 px-6 py-6.5">
       <p className="text-caption text-ink-2">{labels.readFailed}</p>
-      <Button variant="ghost" loading={retrying} onClick={onRetry}>
+      <Button variant="ghost" size="sm" loading={retrying} onClick={onRetry}>
         {labels.retry}
       </Button>
     </div>

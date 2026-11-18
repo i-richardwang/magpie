@@ -25,13 +25,17 @@
     );
     /* The highlight etched along a keycap's top edge and under its text: Laper's --laper-etch-highlight (#ffffff85; none in the dark scheme). */
     --color-etch: light-dark(rgb(255 255 255 / 0.52), transparent);
-    /* A readout's rows: Laper's chart tooltip sets them at text-[11px]. */
+    /* A readout's rows: Laper's chart tooltip sets them at text-[11px], on the page's line-height (1.5). */
     --text-readout: 0.6875rem;
-    --text-readout--line-height: 1.3333;
+    --text-readout--line-height: 1.5;
     /* A swatch's corner: Laper's tooltip swatch is rounded-[1px]. */
     --radius-swatch: 1px;
     /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
     --radius-rank: 0.4em;
+    /* A rank that is not the active one: Laper's leaderboard colour for every rank past the third (le.default), in both schemes. */
+    --color-rank: #b8bcc2;
+    /* Its number: the secondary ink on a light page, where Laper's grey is too faint to read; that grey on a dark one, where it reads better than the ink (D17). */
+    --color-rank-ink: light-dark(var(--color-ink-2), var(--color-rank));
     /* A progress bar's track: Laper's (kg), the foreground at 12% in the background's colour. */
     --color-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-page));
     /* Where its fill ends: the foreground at 34% in the background's colour (kg's gradient). */
@@ -157,7 +161,9 @@
 
 /*
  * A rank, as Laper's leaderboard keycaps are: its colour (--rank) tints the face, the edge and
- * the number; the bottom edge 3px. The brand marks the one that is active; the rest are keycap grey.
+ * the number (--rank-ink, where the number is in another ink); the bottom edge 3px. The brand
+ * marks the one that is active; the rest are in Laper's grey for a rank past the podium, their
+ * number in --color-rank-ink, as Laper's grey on a light page is too faint to read (D17).
  */
 @utility rank-key {
   border: 1.5px solid color-mix(in srgb, var(--rank) 70%, transparent);
@@ -169,7 +175,8 @@
     color-mix(in srgb, var(--rank) 38%, transparent)
   );
   box-shadow: inset 0 1px 0 0 var(--color-etch);
-  color: var(--rank);
+  color: var(--rank-ink, var(--rank));
+  text-shadow: 0 1px 0 var(--color-etch);
   line-height: 1;
 }
 

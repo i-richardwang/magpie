@@ -63,8 +63,8 @@ export function Table(props: TableProps) {
 
 /**
  * The contract's TableSkeleton: its column names in place over `rows` rows, at most
- * `SKELETON_ROWS`. Its rows are ruled as the table's and do not light under the pointer, as
- * Laper's loading sheet's do not.
+ * `SKELETON_ROWS`. Its rows are ruled as the table's, the last as well, and do not light under
+ * the pointer, as Laper's loading sheet's do not.
  */
 export function TableSkeleton({ head, rows, className, children }: TableSkeletonProps) {
   return (
@@ -72,7 +72,7 @@ export function TableSkeleton({ head, rows, className, children }: TableSkeleton
       <Table head={head} empty={null} className={className}>
         {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-          <tr key={index} className={ROW_LINE}>
+          <tr key={index} className="border-b border-line/50">
             {children}
           </tr>
         ))}

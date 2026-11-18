@@ -50,6 +50,17 @@ export default function TooltipDemo({ ui }: { ui: Style }) {
           <ui.Button disabled>Send now</ui.Button>
         </ui.Tooltip>
       </Case>
+      <Case
+        title="With a shortcut"
+        note="keys names the shortcut that does the same: the button says it to a screen reader, and a style may show it after the words."
+      >
+        <ui.Tooltip content="Search" keys={['mod', 'K']}>
+          <ui.Button>Search</ui.Button>
+        </ui.Tooltip>
+        <ui.Tooltip content="Send now" keys={['mod', 'Enter']}>
+          <ui.Button variant="primary">Send now</ui.Button>
+        </ui.Tooltip>
+      </Case>
       <Case title="Long text" note="It wraps within its own width.">
         <ui.Tooltip content="Sends this week's figures to the 12 people on the Sales team now, ahead of Monday's usual copy, which is still sent as planned.">
           <ui.Button>Send now</ui.Button>

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-kbd"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/kbd.tsx",
+      "content": "import { clsx } from 'clsx'\nimport {\n  ArrowBigUp,\n  ArrowDown,\n  ArrowLeft,\n  ArrowRight,\n  ArrowRightToLine,\n  ArrowUp,\n  ChevronUp,\n  Command,\n  CornerDownLeft,\n  Delete,\n  Grid2x2,\n  Option,\n  Space,\n} from 'lucide-react'\n\nimport type { KbdProps as ContractProps } from '../contract/kbd'\nimport { keyName, useKeys } from '../contract/kbd'\n\n// Keys to press, drawn by styles/wren/components/kbd.css: each in a small filled cap, the keys\n// an Apple keyboard marks with a symbol drawn as that symbol there, and in words elsewhere.\n\n/** The keys drawn as a symbol on an Apple keyboard, and those drawn as one on every keyboard. */\nconst ON_APPLE: Record<string, React.ReactNode> = {\n  mod: <Command className=\"wren-kbd-narrow\" />,\n  Meta: <Command className=\"wren-kbd-narrow\" />,\n  Alt: <Option className=\"wren-kbd-narrow\" />,\n  Control: <ChevronUp />,\n  Shift: <ArrowBigUp className=\"wren-kbd-wide\" strokeWidth={1.75} />,\n  Enter: <CornerDownLeft />,\n  Backspace: <Delete />,\n  Tab: <ArrowRightToLine />,\n}\n\nconst EVERYWHERE: Record<string, React.ReactNode> = {\n  Meta: <Grid2x2 />,\n  ' ': <Space />,\n  ArrowUp: <ArrowUp />,\n  ArrowDown: <ArrowDown />,\n  ArrowLeft: <ArrowLeft />,\n  ArrowRight: <ArrowRight />,\n}\n\nconst drawn = (key: string, apple: boolean) =>\n  (apple ? ON_APPLE[key] : undefined) ?? EVERYWHERE[key] ?? keyName(key, apple)\n\nexport type KbdProps = ContractProps & {\n  /** Every key in one cap, as after a tooltip's words or in a search field's corner. */\n  compact?: boolean | undefined\n  /**\n   * `filled` caps, unless given; `borderless`, the keys with no cap round them, in one, for a\n   * hint in a sentence or a menu's row.\n   */\n  variant?: 'filled' | 'borderless' | undefined\n}\n\nexport function Kbd(props: KbdProps) {\n  const { keys, compact = false, variant = 'filled' } = props\n  const read = useKeys(keys)\n  const cap = clsx('wren-kbd-cap', variant === 'borderless' && 'wren-kbd-borderless')\n  const caps =\n    compact || variant === 'borderless' ? (\n      <span className={cap}>\n        {read.keys.map((key) => (\n          <span key={key} className=\"wren-kbd-key\">\n            {drawn(key, read.apple)}\n          </span>\n        ))}\n      </span>\n    ) : (\n      read.keys.map((key) => (\n        <span key={key} className={cap}>\n          {drawn(key, read.apple)}\n        </span>\n      ))\n    )\n  return (\n    <kbd className=\"wren-kbd\">\n      <span className=\"sr-only\">{read.spoken}</span>\n      <span aria-hidden=\"true\" className=\"wren-kbd-caps\">\n        {caps}\n      </span>\n    </kbd>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/kbd.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

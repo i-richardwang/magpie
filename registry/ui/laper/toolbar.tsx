@@ -1,6 +1,7 @@
 import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'
 
 import type { ToolbarButtonProps, ToolbarProps } from '../contract/toolbar'
+import { IconButtonGlyph, iconButtonLook } from './icon-button'
 import { Tooltip } from './tooltip'
 
 // The few controls floating over a drawing, as Laper's canvas toolbar floats over its boards
@@ -19,19 +20,15 @@ export function Toolbar(props: ToolbarProps) {
 }
 
 /**
- * One of its buttons: a 16px icon inset 6px on 12px corners, lit in the hover grey over 200ms,
- * its name in a tip under it. Disabled, it stays in reach of the arrow keys, faded.
+ * One of its buttons, drawn as an IconButton of the middle size (a 16px icon inset 6px), its
+ * name in a tip under it. Disabled, it stays in reach of the arrow keys, faded.
  */
 export function ToolbarButton(props: ToolbarButtonProps) {
-  const { label, icon, ...rest } = props
+  const { label, icon, keys, ...rest } = props
   return (
-    <Tooltip content={label} side="bottom">
-      <BaseToolbar.Button
-        {...rest}
-        aria-label={label}
-        className="flex rounded-xl p-1.5 text-ink transition-colors duration-(--duration-quick) ease-standard not-data-disabled:hover:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 [&>svg]:size-4"
-      >
-        {icon}
+    <Tooltip content={label} side="bottom" keys={keys}>
+      <BaseToolbar.Button {...rest} aria-label={label} className={`${iconButtonLook('md')} data-disabled:opacity-50`}>
+        <IconButtonGlyph size="md">{icon}</IconButtonGlyph>
       </BaseToolbar.Button>
     </Tooltip>
   )

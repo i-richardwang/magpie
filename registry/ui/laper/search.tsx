@@ -5,6 +5,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { useRef } from 'react'
 
 import { useLabels } from '../contract/labels'
+import type { SearchInputProps } from '../contract/search'
 import { CloseIcon, SearchIcon } from './icons'
 import { POPUP_HEAD } from './popup'
 import { Skeleton } from './skeleton'
@@ -26,10 +27,11 @@ import { Spinner } from './spinner'
 export type SearchLook = 'field' | 'palette' | 'popup'
 
 const LOOKS: Record<SearchLook, { row: string; icon: string }> = {
-  field: { row: 'field h-9 w-full gap-2 rounded-xl px-3 text-body', icon: 'size-3.5' },
-  palette: { row: 'w-full gap-3 px-4 py-3 text-body', icon: 'size-4' },
+  field: { row: 'field h-9 w-full gap-2 rounded-xl px-3 text-body', icon: 'size-3.5 text-ink-2' },
+  // The glass in ink, as Laper's palette draws it (its colour is the row's own).
+  palette: { row: 'w-full gap-3 px-4 py-3 text-body', icon: 'size-4 text-ink' },
   // Its width the card's own, as wide as its margins reach past the padding: a full width would stop short of the edge.
-  popup: { row: `${POPUP_HEAD} h-10 gap-2 px-3.5 text-caption`, icon: 'size-3.5' },
+  popup: { row: `${POPUP_HEAD} h-10 gap-2 px-3.5 text-caption`, icon: 'size-3.5 text-ink-2' },
 }
 
 /**
@@ -42,6 +44,8 @@ export function SearchField(props: {
   input?: useRender.RenderProp | undefined
   end?: React.ReactNode | undefined
   inputProps: React.ComponentProps<'input'>
+  /** Where it sits in a layout (a width, a margin), never how it looks. */
+  className?: string | undefined
 }) {
   const { look = 'field' } = props
   const field = useRef<HTMLInputElement>(null)
@@ -63,7 +67,7 @@ export function SearchField(props: {
   const row = useRender({
     defaultTagName: 'div',
     props: {
-      className: `flex cursor-text items-center ${LOOKS[look].row}`,
+      className: `flex cursor-text items-center ${LOOKS[look].row} ${props.className ?? ''}`,
       onMouseDown(event: React.MouseEvent) {
         const target = event.target as HTMLElement
         if (target === field.current || target.closest('button')) return
@@ -72,7 +76,7 @@ export function SearchField(props: {
       },
       children: (
         <>
-          <SearchIcon className={`text-ink-2 ${LOOKS[look].icon}`} />
+          <SearchIcon className={LOOKS[look].icon} />
           {input}
           {props.end && <span className="-mr-1 flex shrink-0 items-center gap-1 text-ink-2">{props.end}</span>}
         </>
@@ -112,8 +116,8 @@ export function SearchSpinner() {
   )
 }
 
-/** Laper's palette's rows while the first results are on their way (EP): four, each a bar of its own length. */
-const SKELETON_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-1/3']
+/** Laper's palette's rows while the first results are on their way: four, each a bar of its own length, within Laper's 35% to 70%. */
+const SKELETON_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-7/20']
 
 export function SearchSkeleton() {
   return (
@@ -131,16 +135,11 @@ export function SearchSkeleton() {
  * A page's search of what it lists: the field, a spinner while the list follows what was
  * typed, and once something is typed the button that empties it (Escape empties it too).
  */
-export function SearchInput(props: {
-  'aria-label': string
-  placeholder: string
-  value: string
-  onValueChange: (value: string) => void
-  searching?: boolean | undefined
-}) {
+export function SearchInput(props: SearchInputProps) {
   const { value, onValueChange, searching = false } = props
   return (
     <SearchField
+      className={props.className}
       inputProps={{
         type: 'search',
         enterKeyHint: 'search',

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-kbd",
+    "@magpie-laper/indicator"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/kbd.tsx",
+      "content": "import type { KbdProps } from '../contract/kbd'\nimport { keyName, useKeys } from '../contract/kbd'\nimport { KEYCAP } from './indicator'\n\n/** A key's name as Laper writes it (MU): as the contract names it, but Alt and Meta alike on every keyboard. */\nconst written = (key: string, apple: boolean) => (key === 'Meta' ? 'Cmd' : key === 'Alt' ? 'Alt' : keyName(key, apple))\n\n/**\n * Keys to press, as Laper's (Ml): a keycap each, its name in words or an arrow, joined by a +\n * in the secondary ink at half. `mod` is Cmd on an Apple keyboard, as Laper writes it, and Ctrl\n * elsewhere (D31). Its letters are not spaced out: Laper's ask for wider tracking, which\n * computes to none there.\n */\nexport function Kbd({ keys }: KbdProps) {\n  const read = useKeys(keys)\n  return (\n    <kbd className=\"inline-flex items-center gap-1 font-sans\">\n      <span className=\"sr-only\">{read.spoken}</span>\n      {read.keys.map((key, index) => (\n        <span key={key} aria-hidden=\"true\" className=\"contents\">\n          {index > 0 && <span className=\"px-0.5 text-micro text-ink-2/50\">+</span>}\n          <span className={`${KEYCAP} text-micro`}>{written(key, read.apple)}</span>\n        </span>\n      ))}\n    </kbd>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/kbd.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -23,9 +23,11 @@ export type SegmentedProps<Value extends string = string> = ContractProps<Value>
   size?: keyof typeof SIZES | undefined
 }
 
-/** Writes where the chosen option is onto the track, or marks it unmeasured where none is. */
-function placeThumb(track: HTMLElement) {
-  const chosen = track.querySelector<HTMLElement>(':scope > [data-checked]')
+/**
+ * Writes where the chosen option is onto the track, or marks it unmeasured where none is: a
+ * Segmented's, or what else is drawn on its track (the links between a page's sub-pages).
+ */
+export function placeThumb(track: HTMLElement, chosen: HTMLElement | null) {
   if (!chosen) {
     delete track.dataset.measured
     return
@@ -39,19 +41,21 @@ function placeThumb(track: HTMLElement) {
   track.dataset.measured = ''
 }
 
+const chosenIn = (track: HTMLElement) => track.querySelector<HTMLElement>(':scope > [data-checked]')
+
 export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
   const { 'aria-label': label, value, onValueChange, options, block = false, size = 'md', className } = props
   const track = useRef<HTMLDivElement>(null)
 
   // Any render may move the chosen option: another value, another label, another size.
   useLayoutEffect(() => {
-    if (track.current) placeThumb(track.current)
+    if (track.current) placeThumb(track.current, chosenIn(track.current))
   })
 
   useEffect(() => {
     const element = track.current
     if (!element) return
-    const observer = new ResizeObserver(() => placeThumb(element))
+    const observer = new ResizeObserver(() => placeThumb(element, chosenIn(element)))
     observer.observe(element)
     return () => observer.disconnect()
   }, [])

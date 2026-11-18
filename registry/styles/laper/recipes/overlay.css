@@ -28,8 +28,8 @@
     --color-command-foot: color-mix(in oklab, var(--color-tray) 50%, transparent);
     /* What travels far and lands soft: a toast moving in its stack (Laper's layout curve). */
     --ease-layout: cubic-bezier(0.22, 1, 0.36, 1);
-    /* A toast at the foot of the screen: ringed in the surface, as Laper's are, then a soft drop. */
-    --shadow-toast: 0 0 0 2px var(--color-page), 0 8px 24px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5));
+    /* A toast at the foot of the screen: ringed in the surface, as Laper's are, then a soft drop, the same in either scheme. */
+    --shadow-toast: 0 0 0 2px var(--color-page), 0 8px 24px rgb(0 0 0 / 0.08);
     /*
      * A toast's tones: Laper's fixed hexes from .laper-toast (its success is a muted sage, not
      * its brand green; its error a soft brick), the same in either scheme.
@@ -282,10 +282,10 @@
     color-mix(in oklab, var(--tone) 4%, transparent),
     color-mix(in oklab, var(--tone) 28%, transparent)
   );
-  /* Ringed in the page, then a hairline of black at 4% (#0000000a; the shade in the dark scheme). */
+  /* Ringed in the page, then a hairline of black at 4% (#0000000a) in either scheme. */
   box-shadow:
     0 0 0 2px var(--color-page),
-    0 0 0 3px light-dark(rgb(0 0 0 / 0.04), var(--color-shade));
+    0 0 0 3px rgb(0 0 0 / 0.04);
   color: var(--tone);
 
   &::before {

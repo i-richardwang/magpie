@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Style } from '../../styles'
 
 /** The order the workbench lists its groups in. */
-export const GROUPS = ['Actions', 'Forms', 'Choices', 'Data', 'Status', 'Overlays'] as const
+export const GROUPS = ['Layout', 'Actions', 'Forms', 'Choices', 'Data', 'Status', 'Overlays'] as const
 
 /**
  * What a file in `demos/` gives: the component's name as the list shows it, the group it is
@@ -14,6 +14,16 @@ export interface Demo {
   title: string
   group: (typeof GROUPS)[number]
   default: React.ComponentType<{ ui: Style }>
+}
+
+/**
+ * What a file in `own/<style>/` gives: a component the contract does not name, which that
+ * style alone draws (docs/contract.md, What a style may add). Its page takes the style's own
+ * component from its folder, so it is shown only while that style draws the workbench.
+ */
+export interface OwnDemo {
+  title: string
+  default: React.ComponentType
 }
 
 /**

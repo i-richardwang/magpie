@@ -16,7 +16,7 @@ describe.each(EACH_STYLE)('a Toolbar drawn by %s', (_, { Toolbar, ToolbarButton,
           <ToolbarButton label="Fit" icon={<svg data-testid="fit-icon" />} onClick={actions.fit} />
           <ToolbarButton label="Zoom out" icon={<svg />} onClick={actions.zoomOut} disabled />
           <span>100%</span>
-          <ToolbarButton label="Zoom in" icon={<svg />} />
+          <ToolbarButton label="Zoom in" icon={<svg />} keys={['mod', '=']} />
         </Toolbar>
         <button type="button">After</button>
       </>,
@@ -29,6 +29,11 @@ describe.each(EACH_STYLE)('a Toolbar drawn by %s', (_, { Toolbar, ToolbarButton,
       expect(toolbar.contains(screen.getByRole('button', { name }))).toBe(true)
     }
     expect(screen.getByRole('button', { name: 'Fit' }).contains(screen.getByTestId('fit-icon'))).toBe(true)
+  })
+
+  test('says the shortcut a button is given', () => {
+    renderZoom()
+    expect(screen.getByRole('button', { name: 'Zoom in' }).getAttribute('aria-keyshortcuts')).toBe('Meta+= Control+=')
   })
 
   test('acts once on a button pressed, and not at all on a disabled one', async () => {

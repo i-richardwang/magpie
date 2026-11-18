@@ -1,7 +1,8 @@
 /*
  * Form and FormGroup (ui/wren/form.tsx): the form, which stacks its fields, then a group: its
  * heading, ruled off from the fields under it, what the heading holds, the fold of a
- * collapsible group, and the group's body.
+ * collapsible group, and the group's body. Then a PageForm and the footer of the forms that
+ * save a draft.
  */
 
 /*
@@ -153,4 +154,46 @@
 .wren-form-group-body {
   display: flex;
   flex-direction: column;
+}
+
+/* A page's form stacks its Sections 16px apart, as a form stacks its groups, its footer 16px under them. */
+.wren-page-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The footer sets what it holds at its end, 8px apart. */
+.wren-form-footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* That the draft is unsaved, in small words read in ink-hint (4.5:1 on the page and the canvas), after a small mark. */
+.wren-form-unsaved-icon {
+  flex: none;
+  margin-inline-start: 8px;
+  color: var(--color-ink-hint);
+}
+
+.wren-form-unsaved {
+  flex: none;
+  margin-inline-end: 4px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-hint);
+}
+
+/* Reset, a ghost button filled faintly at rest as a form's footer has it, and as a ghost under the pointer. */
+.wren-button.wren-form-reset {
+  background: var(--color-fill-tertiary);
+}
+
+/* Why the last save failed, at the footer's start, in the danger ink. */
+.wren-form-failure {
+  min-width: 0;
+  margin-inline-end: auto;
+  font-size: var(--text-caption);
+  color: var(--color-ink-danger);
 }

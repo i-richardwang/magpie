@@ -139,6 +139,13 @@
   white-space: normal;
 }
 
+/* The words and, after them, the shortcut's cap. */
+.wren-tooltip-words {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
 /*
  * A group's card, gliding from one trigger to the next on the card's spring, slowed to settle
  * in `--wren-tooltip-glide` (stiffness 380 and damping 28 keep its damping ratio, and so its

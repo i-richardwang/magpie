@@ -98,10 +98,6 @@
   &::placeholder {
     color: var(--color-ink-hint);
   }
-
-  &[data-disabled] {
-    cursor: not-allowed;
-  }
 }
 
 .wren-input-slot {

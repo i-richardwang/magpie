@@ -219,6 +219,11 @@ export default function TableDemo({ ui }: { ui: Style }) {
           {[]}
         </ui.Table>
       </Case>
+      <Case layout="wide" title="With no rows, said in a line">
+        <ui.Table aria-label="Reports" head={<ReportsHead ui={ui} />} empty="No reports">
+          {[]}
+        </ui.Table>
+      </Case>
       <Case
         layout="wide"
         title="Skeleton"

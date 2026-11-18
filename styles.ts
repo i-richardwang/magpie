@@ -10,20 +10,47 @@ import type { ConfirmDialogProps, DialogBodyProps, DialogFooterProps, DialogProp
 import type { DrawerBodyProps, DrawerFooterProps, DrawerProps } from './registry/ui/contract/drawer'
 import type { EmptyProps } from './registry/ui/contract/empty'
 import type { FieldProps } from './registry/ui/contract/field'
+import type {
+  DialogFormFooterProps,
+  DialogFormProps,
+  PageFormProps,
+  PageFormSkeletonProps,
+} from './registry/ui/contract/form'
+import type { IconButtonLinkProps, IconButtonProps } from './registry/ui/contract/icon-button'
 import type { InputProps } from './registry/ui/contract/input'
+import type { KbdProps } from './registry/ui/contract/kbd'
 import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from './registry/ui/contract/menu'
 import type { MeterProps } from './registry/ui/contract/meter'
 import type { NumberFieldProps } from './registry/ui/contract/number-field'
+import type { PageLinkProps, PageProps } from './registry/ui/contract/page'
 import type { PageSize, PaginationProps } from './registry/ui/contract/pagination'
 import type { PasswordInputProps } from './registry/ui/contract/password-input'
 import type { PopoverProps } from './registry/ui/contract/popover'
 import type { ProgressProps } from './registry/ui/contract/progress'
 import type { UiProviderProps } from './registry/ui/contract/provider'
 import type { RadioGroupProps, RadioProps } from './registry/ui/contract/radio'
+import type {
+  RowButtonProps,
+  RowLinkProps,
+  RowListProps,
+  RowListSkeletonProps,
+  RowProps,
+} from './registry/ui/contract/row-list'
 import type { ScrollAreaProps } from './registry/ui/contract/scroll-area'
+import type { SearchInputProps } from './registry/ui/contract/search'
+import type { SectionEmptyProps, SectionProps } from './registry/ui/contract/section'
 import type { SegmentedProps } from './registry/ui/contract/segmented'
 import type { SelectProps } from './registry/ui/contract/select'
+import type { FieldGroupProps, SettingRowProps } from './registry/ui/contract/setting-row'
 import type { SheetBodyProps, SheetFooterProps, SheetProps } from './registry/ui/contract/sheet'
+import type {
+  AppShellProps,
+  NavButtonProps,
+  NavLinkProps,
+  SidebarAccountProps,
+  SidebarProps,
+  SidebarSearchProps,
+} from './registry/ui/contract/shell'
 import type { SkeletonProps } from './registry/ui/contract/skeleton'
 import type { SpinnerProps } from './registry/ui/contract/spinner'
 import type { StatusProps } from './registry/ui/contract/status'
@@ -53,6 +80,7 @@ import {
   Dialog as LaperDialog,
   DialogBody as LaperDialogBody,
   DialogFooter as LaperDialogFooter,
+  DialogForm as LaperDialogForm,
 } from './registry/ui/laper/dialog'
 import {
   Drawer as LaperDrawer,
@@ -61,7 +89,14 @@ import {
 } from './registry/ui/laper/drawer'
 import { Empty as LaperEmpty } from './registry/ui/laper/empty'
 import { Field as LaperField } from './registry/ui/laper/field'
+import {
+  DialogFormFooter as LaperDialogFormFooter,
+  PageForm as LaperPageForm,
+  PageFormSkeleton as LaperPageFormSkeleton,
+} from './registry/ui/laper/form'
+import { IconButton as LaperIconButton, IconButtonLink as LaperIconButtonLink } from './registry/ui/laper/icon-button'
 import { Input as LaperInput } from './registry/ui/laper/input'
+import { Kbd as LaperKbd } from './registry/ui/laper/kbd'
 import {
   Menu as LaperMenu,
   MenuItem as LaperMenuItem,
@@ -70,20 +105,39 @@ import {
 } from './registry/ui/laper/menu'
 import { Meter as LaperMeter } from './registry/ui/laper/meter'
 import { NumberField as LaperNumberField } from './registry/ui/laper/number-field'
+import { Page as LaperPage, PageLink as LaperPageLink } from './registry/ui/laper/page'
 import { Pagination as LaperPagination } from './registry/ui/laper/pagination'
 import { PasswordInput as LaperPasswordInput } from './registry/ui/laper/password-input'
 import { Popover as LaperPopover } from './registry/ui/laper/popover'
 import { Progress as LaperProgress } from './registry/ui/laper/progress'
 import { UiProvider as LaperUiProvider } from './registry/ui/laper/provider'
 import { Radio as LaperRadio, RadioGroup as LaperRadioGroup } from './registry/ui/laper/radio'
+import {
+  Row as LaperRow,
+  RowButton as LaperRowButton,
+  RowLink as LaperRowLink,
+  RowList as LaperRowList,
+  RowListSkeleton as LaperRowListSkeleton,
+} from './registry/ui/laper/row-list'
 import { ScrollArea as LaperScrollArea } from './registry/ui/laper/scroll-area'
+import { SearchInput as LaperSearchInput } from './registry/ui/laper/search'
+import { Section as LaperSection, SectionEmpty as LaperSectionEmpty } from './registry/ui/laper/section'
 import { Segmented as LaperSegmented } from './registry/ui/laper/segmented'
 import { Select as LaperSelect } from './registry/ui/laper/select'
+import { FieldGroup as LaperFieldGroup, SettingRow as LaperSettingRow } from './registry/ui/laper/setting-row'
 import {
   Sheet as LaperSheet,
   SheetBody as LaperSheetBody,
   SheetFooter as LaperSheetFooter,
 } from './registry/ui/laper/sheet'
+import {
+  AppShell as LaperAppShell,
+  NavButton as LaperNavButton,
+  NavLink as LaperNavLink,
+  Sidebar as LaperSidebar,
+  SidebarAccount as LaperSidebarAccount,
+  SidebarSearch as LaperSidebarSearch,
+} from './registry/ui/laper/shell'
 import { Skeleton as LaperSkeleton } from './registry/ui/laper/skeleton'
 import { Spinner as LaperSpinner } from './registry/ui/laper/spinner'
 import { Status as LaperStatus } from './registry/ui/laper/status'
@@ -119,6 +173,7 @@ import {
   Dialog as WrenDialog,
   DialogBody as WrenDialogBody,
   DialogFooter as WrenDialogFooter,
+  DialogForm as WrenDialogForm,
 } from './registry/ui/wren/dialog'
 import {
   Drawer as WrenDrawer,
@@ -127,7 +182,14 @@ import {
 } from './registry/ui/wren/drawer'
 import { Empty as WrenEmpty } from './registry/ui/wren/empty'
 import { Field as WrenField } from './registry/ui/wren/field'
+import {
+  DialogFormFooter as WrenDialogFormFooter,
+  PageForm as WrenPageForm,
+  PageFormSkeleton as WrenPageFormSkeleton,
+} from './registry/ui/wren/form'
+import { IconButton as WrenIconButton, IconButtonLink as WrenIconButtonLink } from './registry/ui/wren/icon-button'
 import { Input as WrenInput } from './registry/ui/wren/input'
+import { Kbd as WrenKbd } from './registry/ui/wren/kbd'
 import {
   Menu as WrenMenu,
   MenuItem as WrenMenuItem,
@@ -136,20 +198,39 @@ import {
 } from './registry/ui/wren/menu'
 import { Meter as WrenMeter } from './registry/ui/wren/meter'
 import { NumberField as WrenNumberField } from './registry/ui/wren/number-field'
+import { Page as WrenPage, PageLink as WrenPageLink } from './registry/ui/wren/page'
 import { Pagination as WrenPagination } from './registry/ui/wren/pagination'
 import { PasswordInput as WrenPasswordInput } from './registry/ui/wren/password-input'
 import { Popover as WrenPopover } from './registry/ui/wren/popover'
 import { Progress as WrenProgress } from './registry/ui/wren/progress'
 import { UiProvider as WrenUiProvider } from './registry/ui/wren/provider'
 import { Radio as WrenRadio, RadioGroup as WrenRadioGroup } from './registry/ui/wren/radio'
+import {
+  Row as WrenRow,
+  RowButton as WrenRowButton,
+  RowLink as WrenRowLink,
+  RowList as WrenRowList,
+  RowListSkeleton as WrenRowListSkeleton,
+} from './registry/ui/wren/row-list'
 import { ScrollArea as WrenScrollArea } from './registry/ui/wren/scroll-area'
+import { SearchInput as WrenSearchInput } from './registry/ui/wren/search'
+import { Section as WrenSection, SectionEmpty as WrenSectionEmpty } from './registry/ui/wren/section'
 import { Segmented as WrenSegmented } from './registry/ui/wren/segmented'
 import { Select as WrenSelect } from './registry/ui/wren/select'
+import { FieldGroup as WrenFieldGroup, SettingRow as WrenSettingRow } from './registry/ui/wren/setting-row'
 import {
   Sheet as WrenSheet,
   SheetBody as WrenSheetBody,
   SheetFooter as WrenSheetFooter,
 } from './registry/ui/wren/sheet'
+import {
+  AppShell as WrenAppShell,
+  NavButton as WrenNavButton,
+  NavLink as WrenNavLink,
+  Sidebar as WrenSidebar,
+  SidebarAccount as WrenSidebarAccount,
+  SidebarSearch as WrenSidebarSearch,
+} from './registry/ui/wren/shell'
 import { Skeleton as WrenSkeleton } from './registry/ui/wren/skeleton'
 import { Spinner as WrenSpinner } from './registry/ui/wren/spinner'
 import { Status as WrenStatus } from './registry/ui/wren/status'
@@ -182,6 +263,7 @@ import { Tooltip as WrenTooltip } from './registry/ui/wren/tooltip'
 /** The contract: what each of its components takes. */
 interface Contract {
   Alert: AlertProps
+  AppShell: AppShellProps
   Autocomplete: AutocompleteProps
   Avatar: AvatarProps
   Button: ButtonProps
@@ -195,6 +277,8 @@ interface Contract {
   Dialog: DialogProps
   DialogBody: DialogBodyProps
   DialogFooter: DialogFooterProps
+  DialogForm: DialogFormProps
+  DialogFormFooter: DialogFormFooterProps
   Drawer: DrawerProps
   DrawerBody: DrawerBodyProps
   DrawerFooter: DrawerFooterProps
@@ -203,22 +287,44 @@ interface Contract {
   SheetFooter: SheetFooterProps
   Empty: EmptyProps
   Field: FieldProps
+  FieldGroup: FieldGroupProps
+  IconButton: IconButtonProps
+  IconButtonLink: IconButtonLinkProps
   Input: InputProps
+  Kbd: KbdProps
   Menu: MenuProps
   MenuItem: MenuItemProps
   MenuLink: MenuLinkProps
   MenuSeparator: MenuSeparatorProps
   Meter: MeterProps
+  NavButton: NavButtonProps
+  NavLink: NavLinkProps
   NumberField: NumberFieldProps
+  Page: PageProps
+  PageLink: PageLinkProps
+  PageForm: PageFormProps
+  PageFormSkeleton: PageFormSkeletonProps
   Pagination: PaginationProps
   PasswordInput: PasswordInputProps
   Popover: PopoverProps
   Progress: ProgressProps
   Radio: RadioProps
   RadioGroup: RadioGroupProps
+  Row: RowProps
+  RowButton: RowButtonProps
+  RowLink: RowLinkProps
+  RowList: RowListProps
+  RowListSkeleton: RowListSkeletonProps
   ScrollArea: ScrollAreaProps
+  SearchInput: SearchInputProps
+  Section: SectionProps
+  SectionEmpty: SectionEmptyProps
   Segmented: SegmentedProps
   Select: SelectProps
+  SettingRow: SettingRowProps
+  Sidebar: SidebarProps
+  SidebarAccount: SidebarAccountProps
+  SidebarSearch: SidebarSearchProps
   Skeleton: SkeletonProps
   Spinner: SpinnerProps
   Status: StatusProps
@@ -274,6 +380,7 @@ const style = <Given extends Style>(given: Given & Conforming<Given>): Style => 
 export const STYLES = {
   laper: style({
     Alert: LaperAlert,
+    AppShell: LaperAppShell,
     Autocomplete: LaperAutocomplete,
     Avatar: LaperAvatar,
     Button: LaperButton,
@@ -287,6 +394,8 @@ export const STYLES = {
     Dialog: LaperDialog,
     DialogBody: LaperDialogBody,
     DialogFooter: LaperDialogFooter,
+    DialogForm: LaperDialogForm,
+    DialogFormFooter: LaperDialogFormFooter,
     Drawer: LaperDrawer,
     DrawerBody: LaperDrawerBody,
     DrawerFooter: LaperDrawerFooter,
@@ -295,22 +404,44 @@ export const STYLES = {
     SheetFooter: LaperSheetFooter,
     Empty: LaperEmpty,
     Field: LaperField,
+    FieldGroup: LaperFieldGroup,
+    IconButton: LaperIconButton,
+    IconButtonLink: LaperIconButtonLink,
     Input: LaperInput,
+    Kbd: LaperKbd,
     Menu: LaperMenu,
     MenuItem: LaperMenuItem,
     MenuLink: LaperMenuLink,
     MenuSeparator: LaperMenuSeparator,
     Meter: LaperMeter,
+    NavButton: LaperNavButton,
+    NavLink: LaperNavLink,
     NumberField: LaperNumberField,
+    Page: LaperPage,
+    PageLink: LaperPageLink,
+    PageForm: LaperPageForm,
+    PageFormSkeleton: LaperPageFormSkeleton,
     Pagination: LaperPagination,
     PasswordInput: LaperPasswordInput,
     Popover: LaperPopover,
     Progress: LaperProgress,
     Radio: LaperRadio,
     RadioGroup: LaperRadioGroup,
+    Row: LaperRow,
+    RowButton: LaperRowButton,
+    RowLink: LaperRowLink,
+    RowList: LaperRowList,
+    RowListSkeleton: LaperRowListSkeleton,
     ScrollArea: LaperScrollArea,
+    SearchInput: LaperSearchInput,
+    Section: LaperSection,
+    SectionEmpty: LaperSectionEmpty,
     Segmented: LaperSegmented,
     Select: LaperSelect,
+    SettingRow: LaperSettingRow,
+    Sidebar: LaperSidebar,
+    SidebarAccount: LaperSidebarAccount,
+    SidebarSearch: LaperSidebarSearch,
     Skeleton: LaperSkeleton,
     Spinner: LaperSpinner,
     Status: LaperStatus,
@@ -334,6 +465,7 @@ export const STYLES = {
   }),
   wren: style({
     Alert: WrenAlert,
+    AppShell: WrenAppShell,
     Autocomplete: WrenAutocomplete,
     Avatar: WrenAvatar,
     Button: WrenButton,
@@ -347,6 +479,8 @@ export const STYLES = {
     Dialog: WrenDialog,
     DialogBody: WrenDialogBody,
     DialogFooter: WrenDialogFooter,
+    DialogForm: WrenDialogForm,
+    DialogFormFooter: WrenDialogFormFooter,
     Drawer: WrenDrawer,
     DrawerBody: WrenDrawerBody,
     DrawerFooter: WrenDrawerFooter,
@@ -355,22 +489,44 @@ export const STYLES = {
     SheetFooter: WrenSheetFooter,
     Empty: WrenEmpty,
     Field: WrenField,
+    FieldGroup: WrenFieldGroup,
+    IconButton: WrenIconButton,
+    IconButtonLink: WrenIconButtonLink,
     Input: WrenInput,
+    Kbd: WrenKbd,
     Menu: WrenMenu,
     MenuItem: WrenMenuItem,
     MenuLink: WrenMenuLink,
     MenuSeparator: WrenMenuSeparator,
     Meter: WrenMeter,
+    NavButton: WrenNavButton,
+    NavLink: WrenNavLink,
     NumberField: WrenNumberField,
+    Page: WrenPage,
+    PageLink: WrenPageLink,
+    PageForm: WrenPageForm,
+    PageFormSkeleton: WrenPageFormSkeleton,
     Pagination: WrenPagination,
     PasswordInput: WrenPasswordInput,
     Popover: WrenPopover,
     Progress: WrenProgress,
     Radio: WrenRadio,
     RadioGroup: WrenRadioGroup,
+    Row: WrenRow,
+    RowButton: WrenRowButton,
+    RowLink: WrenRowLink,
+    RowList: WrenRowList,
+    RowListSkeleton: WrenRowListSkeleton,
     ScrollArea: WrenScrollArea,
+    SearchInput: WrenSearchInput,
+    Section: WrenSection,
+    SectionEmpty: WrenSectionEmpty,
     Segmented: WrenSegmented,
     Select: WrenSelect,
+    SettingRow: WrenSettingRow,
+    Sidebar: WrenSidebar,
+    SidebarAccount: WrenSidebarAccount,
+    SidebarSearch: WrenSidebarSearch,
     Skeleton: WrenSkeleton,
     Spinner: WrenSpinner,
     Status: WrenStatus,

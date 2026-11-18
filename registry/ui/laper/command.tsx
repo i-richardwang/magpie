@@ -6,8 +6,8 @@ import { useEffect, useEffectEvent, useId, useRef } from 'react'
 
 import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
-import { ArrowRightIcon, CloseIcon, SearchIcon } from './icons'
-import { Kbd } from './indicator'
+import { ArrowRightIcon, CloseIcon } from './icons'
+import { Kbd } from './kbd'
 import { ScrollArea } from './scroll-area'
 import { Highlight, SearchField, SearchSkeleton } from './search'
 
@@ -167,14 +167,14 @@ export function CommandPalette(props: {
                               </span>
                               {item.description && (
                                 <>
-                                  <span className="shrink-0 text-ink-2">—</span>
+                                  <span className="shrink-0 text-heading leading-6 text-ink-2">—</span>
                                   <span className="truncate text-caption text-ink-2">
                                     <Highlight text={item.description} term={term} />
                                   </span>
                                 </>
                               )}
                             </span>
-                            <ArrowRightIcon className="size-4 text-ink-2 opacity-0 transition-opacity duration-(--duration-fast) ease-standard group-data-highlighted/item:opacity-100" />
+                            <ArrowRightIcon className="size-4 opacity-0 transition-opacity duration-(--duration-fast) ease-standard group-data-highlighted/item:opacity-100" />
                           </Autocomplete.Item>
                         )}
                       </Autocomplete.Collection>
@@ -187,13 +187,13 @@ export function CommandPalette(props: {
               <span id={keysNote} className="sr-only">
                 {labels.paletteKeys}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd keys={['↑']} />
-                <Kbd keys={['↓']} />
+              <span aria-hidden="true" className="flex items-center gap-1.5">
+                <Kbd keys={['ArrowUp']} />
+                <Kbd keys={['ArrowDown']} />
               </span>
-              <span className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex items-center gap-3">
                 <Kbd keys={['Enter']} />
-                <Kbd keys={['Esc']} />
+                <Kbd keys={['Escape']} />
               </span>
             </div>
           </Autocomplete.Root>
@@ -216,27 +216,4 @@ export function useCommandShortcut(toggle: () => void) {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [])
-}
-
-/**
- * What opens the palette, drawn as the field it opens to, as Laper's (Pne): a rounded well with
- * the magnifying glass, what it searches for in grey, and its keys at the end, left out on a
- * narrow screen. Folded into the sidebar's 40px column, the glass alone.
- */
-export function SearchButton(props: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={props.label}
-      aria-keyshortcuts="Meta+K Control+K"
-      onClick={props.onClick}
-      className="flex h-10 w-full shrink-0 cursor-pointer items-center gap-3 rounded-xl border border-line bg-page px-4 text-left text-body text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-hover collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:p-0"
-    >
-      <SearchIcon className="size-4" />
-      <span className="min-w-0 flex-1 truncate collapsed:hidden">{props.label}</span>
-      <span className="max-sm:hidden collapsed:hidden">
-        <Kbd keys={['mod', 'K']} />
-      </span>
-    </button>
-  )
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "setting-row",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-field",
+    "@magpie-wren/contract-setting-row"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/setting-row.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\nimport { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'\nimport { clsx } from 'clsx'\n\nimport { fieldRootProps } from '../contract/field'\nimport type { FieldGroupProps, SettingRowProps } from '../contract/setting-row'\nimport { SettingError } from '../contract/setting-row'\n\n// A setting, drawn by styles/wren/components/setting-row.css as a Field laid out in a row\n// (field.css): its name with the hint under it at the start, the control at the end in a\n// column a third of the row wide and never under 240px, the row 16px in from the card's\n// sides and ruled from the one before it. On a phone the name stands over the control, as a\n// form lays out every field there.\n\n/**\n * The label is not a native <label>: a press on it focuses the control without pressing it,\n * so a select does not open and a switch does not flip. Every kind of control stands in the\n * one column, whatever its `width`; an inline control given none keeps its own size.\n */\nexport function SettingRow(props: SettingRowProps) {\n  const { label, hint, missing, width, inline = false, children, ...rest } = props\n  return (\n    <BaseField.Root\n      {...fieldRootProps(rest)}\n      className={clsx(\n        'wren-field wren-field-horizontal wren-setting-row',\n        inline && width === undefined && 'wren-setting-row-own',\n      )}\n    >\n      <div className=\"wren-field-title\">\n        <BaseField.Label nativeLabel={false} render={<div />} className=\"wren-field-label\">\n          {label}\n        </BaseField.Label>\n        {hint && <BaseField.Description className=\"wren-field-hint\">{hint}</BaseField.Description>}\n      </div>\n      <div className=\"wren-field-control wren-setting-row-control\">\n        {children}\n        <SettingError error={props.error} missing={missing} className=\"wren-field-error\" />\n      </div>\n    </BaseField.Root>\n  )\n}\n\n/** Settings saved together, each ruled from the one before it; disabled, every control in it is. */\nexport function FieldGroup(props: FieldGroupProps) {\n  return (\n    <BaseFieldset.Root disabled={props.disabled} className=\"wren-field-group\">\n      {props.children}\n    </BaseFieldset.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/setting-row.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

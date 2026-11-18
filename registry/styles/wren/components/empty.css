@@ -68,7 +68,6 @@
   font-weight: 500;
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
-  text-wrap: balance;
 
   /* A pane's empty title reads as the pane's heading. */
   .wren-empty-lg & {
@@ -83,7 +82,15 @@
   font-size: var(--text-control);
   line-height: calc(22 / 14);
   color: var(--color-ink-hint);
-  text-wrap: pretty;
+
+  /* A line kept to a reading measure: 34 characters under a column, 52 beside a pane's icon. */
+  .wren-empty-md & {
+    max-width: 34ch;
+  }
+
+  .wren-empty-lg & {
+    max-width: 52ch;
+  }
 }
 
 .wren-empty-action {

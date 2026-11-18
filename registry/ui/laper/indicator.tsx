@@ -1,8 +1,6 @@
-import { useSyncExternalStore } from 'react'
-
 // Marks that stand for something beside the words they go with: a swatch for a colour the
-// data is drawn in, a keycap for a rank, and the keys to press. A state's dot is a Status's
-// (status.tsx), and a keycap with a word in it is a Tag (tag.tsx).
+// data is drawn in, and a keycap for a rank. A state's dot is a Status's (status.tsx), a keycap
+// with a word in it is a Tag (tag.tsx), and the keys to press are a Kbd (kbd.tsx).
 
 /** Centred on its line, in a flex row or in running text. */
 export const INLINE_MARK = 'inline-block shrink-0 self-center align-middle'
@@ -42,7 +40,7 @@ export const KEYCAP =
 /**
  * A place in an order, as Laper's leaderboard ranks are: a small keycap with the number,
  * read out by its label ("1st in order"). The one that is active is in the brand; the rest are
- * grey (D17).
+ * in the grey Laper gives every rank past the third, their number darker on a light page (D17).
  */
 export function RankKey({
   active,
@@ -57,34 +55,15 @@ export function RankKey({
     <span
       role="img"
       aria-label={label}
-      className="rank-key inline-flex items-center justify-center rounded-rank text-caption font-semibold tabular-nums select-none"
-      style={{ '--rank': active ? 'var(--color-brand)' : 'var(--color-ink-3)' } as React.CSSProperties}
+      className="rank-key inline-flex items-center justify-center rounded-rank text-caption leading-none font-semibold select-none"
+      style={
+        {
+          '--rank': active ? 'var(--color-brand)' : 'var(--color-rank)',
+          '--rank-ink': active ? undefined : 'var(--color-rank-ink)',
+        } as React.CSSProperties
+      }
     >
       {children}
-    </span>
-  )
-}
-
-const never = () => () => {}
-const modifierKey = () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? 'Cmd' : 'Ctrl')
-/** The key a shortcut is held with: Cmd on a Mac, as Laper writes it, and Ctrl elsewhere (D31); Cmd until the browser says which. */
-const useModifierKey = () => useSyncExternalStore(never, modifierKey, () => 'Cmd')
-
-/**
- * Keys to press, as Laper's (Ml): a keycap each, `mod` standing for the platform's modifier,
- * joined by a faint + when they are pressed together. A hint for the pointer's user; what it
- * does is said in words by what it is on.
- */
-export function Kbd({ keys }: { keys: readonly string[] }) {
-  const mod = useModifierKey()
-  return (
-    <span aria-hidden="true" className="inline-flex items-center gap-1">
-      {keys.map((key, index) => (
-        <span key={key} className="contents">
-          {index > 0 && <span className="px-0.5 text-micro text-ink-3">+</span>}
-          <kbd className={`${KEYCAP} font-sans text-micro tracking-wider`}>{key === 'mod' ? mod : key}</kbd>
-        </span>
-      ))}
     </span>
   )
 }

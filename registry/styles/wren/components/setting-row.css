@@ -1,0 +1,74 @@
+/*
+ * SettingRow and FieldGroup (ui/wren/setting-row.tsx): a Field laid out in a row (field.css), as
+ * a group of settings holds its fields: 16px in from the card's sides, ruled from the row before
+ * it by the fainter line at two thirds, as a form's divider is, the rule 16px in as well; then
+ * the control's column, and a phone's card, where the name stands over the control.
+ */
+
+.wren-setting-row {
+  --wren-setting-row-inset: 16px;
+
+  position: relative;
+  padding-inline: var(--wren-setting-row-inset);
+
+  & + &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--wren-setting-row-inset);
+    height: 1px;
+    background: var(--color-line-soft);
+    opacity: 0.66;
+  }
+}
+
+/*
+ * The control stands in a column a third of the row wide and never under 240px, which it
+ * fills, what is wrong with it under it at the column's end; a small control keeps its own
+ * size at the row's end.
+ */
+.wren-setting-row-control {
+  flex: none;
+  align-items: stretch;
+  width: max(34%, 240px);
+  max-width: 100%;
+
+  > .wren-field-error {
+    align-self: flex-end;
+  }
+
+  .wren-setting-row-own > & {
+    align-items: flex-end;
+    width: auto;
+  }
+}
+
+/*
+ * On a phone the name stands over the control, as a form lays out every field there: the
+ * control takes the row's width, a small one keeping its own size at the start, and what is
+ * wrong with it runs from the start under it.
+ */
+@media (width <= 575.98px) {
+  .wren-setting-row {
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+
+    > .wren-setting-row-control {
+      align-items: stretch;
+      width: 100%;
+
+      > .wren-field-error {
+        align-self: auto;
+      }
+    }
+  }
+}
+
+/* A fieldset that draws nothing of its own: the rows in it are the group. */
+.wren-field-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

@@ -101,13 +101,55 @@ Every app changes where it installs from and where the files land:
 - `Spinner` takes `size` as `sm`, `md` or `lg`, as well as in pixels, and is said to a screen
   reader where it is given an `aria-label`. A `ScrollArea` that scrolls shows the focus ring
   when the keyboard reaches it.
-- The narrow screen's menu is in `mobile-nav`, no longer in `drawer`, and its parts are named
-  for it: `Drawer` is `MobileNav`, `DrawerClose` `MobileNavClose`, `DrawerNav`
-  `MobileNavLinks`, `DrawerLink` `MobileNavLink`, `DrawerFootLink` `MobileNavFootLink`,
-  `DrawerAction` `MobileNavAction`, `DrawerAccount` `MobileNavAccount`, `DrawerFoot`
-  `MobileNavFoot`. `MobileBar` and `BarButton` come with it. The contract's panel from the side
-  of the screen is `Sheet`, in `sheet`; `drawer` now holds the contract's `Drawer`, a panel
-  from the bottom.
+- An app's frame is the contract's (`docs/contract.md`, What an app does): the frame it wrote
+  round its routes (the `h-dvh` row, the column padded round the page, its `<main>`) is
+  `<AppShell sidebar={<Sidebar …>…</Sidebar>}>`, and the hand-written phone menu is gone: the
+  `Sidebar` draws the narrow window's bar and the panel it opens, from the same places.
+  `mobile-nav` is removed with every part of it (`MobileBar`, `BarButton`, `MobileNav` and the
+  rest), and the name `Drawer` is the contract's panel from the bottom; the panel from the side
+  is `Sheet`. `SIDEBAR_SCRIPT` is the contract's, `./contract/sidebar`, its key and attribute
+  unchanged.
+  - `Sidebar`: what was `actions` (rows kept apart from the places) is `foot`, and what was
+    `foot` (the account) is `account`.
+  - `NavLink` names no router: `<NavLink to="/" exact>` is
+    `<NavLink render={<Link to="/" activeOptions={{ exact: true }} />}>`, and `search` goes on
+    the `Link`. The page one is on is the one marked `aria-current="page"`, as a router's link
+    marks it, or `current` on a plain `<a>`.
+  - `AccountCard` is `SidebarAccount`, which opens the account's menu itself:
+    `<Menu trigger={<AccountCard name avatar />}>…</Menu>` is
+    `<SidebarAccount name avatar>…rows…</SidebarAccount>`. `SearchButton` is `SidebarSearch`.
+  - `Page`: `tag` is `status`, and `subpages` are links,
+    `subpages={<PageLink render={<Link to="/sources" />}>Sources</PageLink>}`.
+  - `Section`: `action` is `actions`, and `Retry` is the contract's, `./contract/section`.
+  - `Labels` gains `navigation`, `menu` and `skipToContent`, and no longer has `signOut`; an
+    app with its own labels adds and removes them.
+- `IconButton` and `IconButtonLink` are new, in `icon-button`: a control shown as an icon alone,
+  its `label` its name and its tooltip, with a Button's states (`loading`, disabled) and
+  `pressed` for a toggle. `laper`'s `ToolbarButton` is drawn as one.
+- `Tooltip`, `IconButton`, `IconButtonLink` and `ToolbarButton` take `keys`, the shortcut
+  that does what the element does (`keys={['mod', 'K']}`), which the element says to a screen
+  reader. `laper`'s tooltips show no keys, as Laper's do not.
+- `Kbd` is the contract's, in `kbd`, no longer in `indicator`, and is read out ("Ctrl+K"). Its
+  keys are named as `KeyboardEvent.key` names them: `'Escape'` and `'ArrowUp'` where an app wrote
+  `'Esc'` and `'↑'`.
+- `SearchInput` is the contract's: its `placeholder` may be left out, and it takes `className`
+  for its width, in place of the box an app wrapped it in.
+- `SettingRow` and `FieldGroup` are the contract's, in `setting-row`, no longer in `field`.
+  `label` and `hint` take any node; `missing` is what is said under a required control left
+  empty; `inline` says only that the control is small, and whether it stays beside its name on
+  a phone is the style's. A `FieldGroup` is Base UI's fieldset: `disabled` turns off every
+  control in it.
+- `RowList`, `Row`, `RowButton`, `RowLink` and `RowListSkeleton` are the contract's.
+  `RowLink` names no router: `<RowLink to="/runs/$id" params={{ id }}>` is
+  `<RowLink render={<Link to="/runs/$id" params={{ id }} />}>`, and it works in a `TableRow`
+  too. A `Row` takes a `label`, for a fact, or a `control` and its `width`; a fact's row stands
+  24px in and its value starts level with its name. `RowButton` is Base UI's Button.
+- `PageForm`, `PageFormSkeleton`, `DialogForm`, `DialogFormFooter` and `useDraft` are the
+  contract's, `useDraft` from `./contract/form`; it also returns `changed` and `reset`.
+  `DialogFormFooter`'s `children` are Save's words, where they are not "Save". Both forms are
+  Base UI forms: Save checks every field and focuses the first one wrong, and `onSubmit` is
+  called only once all are right. A dialog holding a `DialogForm` is not closed by a press
+  outside; Escape still closes it.
 - `SearchSelect` is `Combobox`, and its option's type, `SearchOption`, is the contract's
   `ComboboxOption` (`./contract/combobox`). It is a trigger showing the choice, opening a card
   with the search at its head: `placeholder` is what the trigger shows while nothing is
@@ -136,13 +178,19 @@ Every app changes where it installs from and where the files land:
   unset.
 - An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
   element it renders into.
+- `laper`'s `Row` takes no `index`: a list's rows are there at once, as Laper's are, and only
+  cards (`Paper`, `PaneItem`) arrive in turn. `RollingFigure` takes `from`, what it rolls up
+  from as it first shows (`'0'` unless given, `'$0.00'` for a sum of money). `SidebarAccount` takes
+  a `detail`, a quiet line under the name. `PageFormSkeleton` draws no
+  footer until the form is there to save.
 - `laper`'s `figure` and `stale` utilities are gone, as no primitive draws with them: a figure
   in running type is `tabular-nums`, at `text-figure` where it is the figure a reader comes
   for, and what is on its way out is faded by the primitive that shows it.
 - `laper` is drawn closer to Laper, which a page may notice:
   - Buttons and segmented controls have Laper's squircle corners. The `squircle` utility is
     those 24px corners; the switch's own are `switch-corners`. A loading button keeps its
-    words, at half strength, after the spinner, a band of light sweeping it.
+    words, at half strength, after the spinner, a band of light sweeping it; with no icon it
+    widens by the spinner and its gap, as Laper's does.
   - `Tabs` are a segmented track with a sliding thumb.
   - A `Radio` or a `Checkbox` with words is a card as wide as its column; a row of them in a
     `flex` shares the width.
@@ -158,6 +206,21 @@ Every app changes where it installs from and where the files land:
   - An action `Menu` is 192px wide. The scrims of a dialog, a sheet and a drawer cover the
     window however far the page is scrolled. `Autocomplete` no longer marks the letters
     matched, and `CopyField` no longer draws its label and shows a link without its scheme.
+  - `CopyButton` draws Laper's clipboard, a tick on it once copied. An action menu's rows show
+    the hand, and are lit in the dark scheme's own grey. A danger toast's badge is a cross in a
+    ring. A `TableSkeleton` rules its last row too.
+  - An inline `SettingRow` sets its control level with the top of its name, a long hint
+    running on below the two.
+  - A `NavButton`'s icon gives way to the chevron under the pointer, as a `NavLink`'s does. A
+    `SplitPage`'s panels have Laper's lower header, 43px over its own line. On a phone the
+    menu's bar is 56px, its page rows 52px in 14px type, its foot rows 4px apart. A
+    `SidebarSearch` is 46px tall, and the command palette's rows 36px.
+  - `Paper`'s quiet line stands 8px under its title, and `PaperSkeleton`'s bars are as tall as
+    the lines they hold. A `PaneItem` lights faintly under the pointer. A `Section` that could
+    not be read offers to read it again with a small button.
+  - A `RankKey` is 20.5px tall in plain figures, the ranks not active in Laper's pale grey, their
+    number darker on a light page. A `Kbd`'s letters are not spaced out. A `Readout` is on
+    the card's colour, its lines at the page's line height.
 
 What is new:
 
@@ -187,7 +250,7 @@ What is new:
   `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
   and `RadioGroup`, `Tabs`, `Table`, `Pagination`, `Toolbar` (with a separator), `Tag` (in two
   sizes and two looks), `Status`, `Alert`, `Empty` (in two sizes), `Meter`, `Progress`,
-  `Spinner`, `ScrollArea` (taking Base UI's `overflowEdgeThreshold`), `Sheet`, `Drawer`,
+  `Spinner`, `ScrollArea`, `Sheet`, `Drawer`,
   `NumberField` (in the input's sizes), `Textarea` (which may grow with what is typed), `PasswordInput` (in the input's sizes, with a `prefix`),
   `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` (with a `prefix`) and `UiProvider`. `FormGroup` takes an `icon`; `toast()` takes all five tones. It
   brings `motion`, `clsx` and `lucide-react`.

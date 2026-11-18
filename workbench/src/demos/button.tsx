@@ -1,5 +1,5 @@
 import type { Style } from '../../../styles'
-import { Case, Icon } from '../demo'
+import { Case, Icon, Trash } from '../demo'
 
 export const title = 'Button'
 export const group = 'Actions'
@@ -38,6 +38,32 @@ export default function ButtonDemo({ ui }: { ui: Style }) {
         <ui.Button disabled>Disabled</ui.Button>
         <ui.Button variant="primary" disabled>
           Disabled
+        </ui.Button>
+        <ui.Button variant="ghost" disabled>
+          Disabled
+        </ui.Button>
+        <ui.Button variant="danger" disabled>
+          Disabled
+        </ui.Button>
+      </Case>
+      <Case title="Loading in each look and size, with an icon and without">
+        <ui.Button size="sm" loading>
+          Download
+        </ui.Button>
+        <ui.Button size="sm" loading icon={<Mark />}>
+          Upload
+        </ui.Button>
+        <ui.Button variant="ghost" size="sm" loading>
+          Load more
+        </ui.Button>
+        <ui.Button loading icon={<Mark />}>
+          New report
+        </ui.Button>
+        <ui.Button variant="primary" loading icon={<Mark />}>
+          New report
+        </ui.Button>
+        <ui.Button variant="danger" loading icon={<Trash />}>
+          Delete
         </ui.Button>
       </Case>
       <Case title="A link drawn as a button">
