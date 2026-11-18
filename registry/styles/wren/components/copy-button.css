@@ -1,0 +1,19 @@
+/*
+ * CopyButton (ui/wren/copy-button.tsx): wren's bare icon square (`wren-button-glyph`,
+ * button.css), its icon in ink while pressed.
+ */
+.wren-copy-button {
+  &:active:not([data-disabled]) {
+    color: var(--color-ink);
+  }
+
+  /* While the copy is fresh it stays lit, as if pressed, its check in the resting icon's ink. */
+  &[data-copied] {
+    color: var(--color-ink-3);
+    background: var(--color-fill-secondary);
+  }
+
+  &[data-copied]:hover:not([data-disabled]) {
+    background: var(--color-fill);
+  }
+}

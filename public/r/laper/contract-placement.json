@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-placement",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/placement.ts",
+      "content": "/** The side of what it opens from that a popup opens on; it turns to the other where the window ends too soon. */\nexport type Side = 'top' | 'right' | 'bottom' | 'left'\n\n/** Where along that side it lines up with what it opens from: at its start, its middle, or its end. */\nexport type Align = 'start' | 'center' | 'end'\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/placement.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-drawer",
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/contract-overlay"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/drawer.ts",
+      "content": "import type { OverlayBodyProps, OverlayFooterProps, OverlayProps } from './overlay'\n\n// What a drawer is in every style: Base UI's Drawer, a panel risen from the bottom edge of the\n// screen over the page, holding a detail or a short task, as a phone's own sheets do. It is as\n// tall as what it holds, up to a height that leaves the top of the screen in view, and its body\n// scrolls beyond that. Like a dialog it holds the keyboard's focus while it is open and leaves\n// what is behind it inert, with its title, a close button named by `Labels.close`, and what the\n// caller puts in it: a body, and a foot of the caller's own Buttons where it has actions. A\n// swipe down asks to close it, as Escape, the close button and a press outside do, unless it\n// is busy. It is controlled, as every overlay is (`overlay.ts`).\n\n/** A drawer: a title over a DrawerBody, and a DrawerFooter where it has actions. */\nexport type DrawerProps = OverlayProps\n\n/**\n * What a drawer shows, under its title, which scrolls once the drawer has risen as high as it\n * goes. A swipe down that starts in it scrolls it back to its top first, and only then moves\n * the drawer.\n */\nexport type DrawerBodyProps = OverlayBodyProps\n\n/** A drawer's foot, under its body: the caller's own Buttons. */\nexport type DrawerFooterProps = OverlayFooterProps\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/drawer.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

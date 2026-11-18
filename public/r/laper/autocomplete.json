@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "autocomplete",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-autocomplete",
+    "@magpie-laper/contract-search",
+    "@magpie-laper/input",
+    "@magpie-laper/popup",
+    "@magpie-laper/search"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/autocomplete.tsx",
+      "content": "import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'\n\nimport type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'\nimport { AutocompleteRoot } from '../contract/autocomplete'\nimport { SearchStatus } from '../contract/search'\nimport { FIELD_INPUT } from './input'\nimport { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'\nimport { SearchSkeleton, SearchSpinner } from './search'\n\n// A line of text with suggestions under it: Base UI's Autocomplete. The field is Laper's input\n// (hu); the list is the one its chat opens as an @ is typed (MentionMenu): the card its selects\n// open, rows 8px in all round lit in the accent's grey under the pointer's hand or the keys, at\n// most 208px of them, and its line for nothing found a step taller. Its value is the text; a\n// suggestion fills it in.\n\n/** A suggestion's row, as the chat's (MentionMenu): a popup's row lit in the hover grey, 8px in all round, in the ink, under the hand. */\nconst SUGGESTION = 'popup-item-hover flex w-full cursor-pointer items-center gap-2 p-2 text-left text-ink'\n\n/**\n * Typed into, it reports the text through `onValueChange`, its owner answering with `options`,\n * `searching` while they are on their way; a spinner stands at the field's end meanwhile. The\n * list opens as one types, or on a press, while it has something to show.\n */\nexport function Autocomplete(props: AutocompleteProps) {\n  const { options, searching = false, empty, placeholder, 'aria-label': label, className = '', ...root } = props\n  return (\n    <AutocompleteRoot options={options} searching={searching} empty={empty} {...root}>\n      <BaseAutocomplete.InputGroup className={`relative ${className}`}>\n        <BaseAutocomplete.Input\n          aria-label={label}\n          placeholder={placeholder}\n          className={`${FIELD_INPUT} truncate ${searching ? 'pr-9' : ''}`}\n        />\n        {searching && (\n          <span className=\"absolute inset-y-0 right-1 flex items-center text-ink-3\">\n            <SearchSpinner />\n          </span>\n        )}\n      </BaseAutocomplete.InputGroup>\n      <BaseAutocomplete.Portal>\n        <BaseAutocomplete.Positioner sideOffset={POPUP_OFFSET} className={POPUP_LAYER}>\n          <BaseAutocomplete.Popup aria-busy={searching} className={`${POPUP_CARD} w-(--anchor-width)`}>\n            <BaseAutocomplete.Status className=\"sr-only\">\n              <SearchStatus searching={searching} found={options.length} />\n            </BaseAutocomplete.Status>\n            <BaseAutocomplete.Empty>\n              {searching ? <SearchSkeleton /> : empty && <p className=\"px-2 py-3 text-ink-2\">{empty}</p>}\n            </BaseAutocomplete.Empty>\n            <BaseAutocomplete.List\n              aria-busy={searching}\n              className=\"max-h-[min(var(--available-height),13rem)] scroll-py-1.5 overflow-y-auto scroll-hidden transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60\"\n            >\n              {(option: AutocompleteOption) => (\n                <BaseAutocomplete.Item key={option.value} value={option} className={SUGGESTION}>\n                  <span className=\"min-w-0 flex-1 truncate\">{option.label ?? option.value}</span>\n                </BaseAutocomplete.Item>\n              )}\n            </BaseAutocomplete.List>\n          </BaseAutocomplete.Popup>\n        </BaseAutocomplete.Positioner>\n      </BaseAutocomplete.Portal>\n    </AutocompleteRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/autocomplete.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

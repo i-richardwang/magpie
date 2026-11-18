@@ -1,0 +1,132 @@
+/*
+ * Segmented (ui/wren/segmented.tsx), which writes on the track where the chosen option is,
+ * as `--wren-segmented-left`, `-right`, `-top`, `-width` and `-height`, and marks the track
+ * `data-measured` once it has. The thumb slides between those places on a transition, which
+ * ends at once for a reader who prefers less motion (base.css). Tabs are drawn by this sheet
+ * too, with what differs in tabs.css.
+ */
+
+.wren-segmented {
+  /* How long the thumb takes to slide. */
+  --wren-segmented-slide: 240ms;
+
+  position: relative;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: center;
+  align-self: flex-start;
+  box-sizing: border-box;
+  padding: 3px;
+  border: 1px solid var(--color-fill-quaternary);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+}
+
+.wren-segmented-sm {
+  --wren-segmented-height: 26px;
+  --wren-segmented-padding: 10px;
+  --wren-segmented-font-size: var(--text-caption);
+}
+
+.wren-segmented-md {
+  --wren-segmented-height: 32px;
+  --wren-segmented-padding: 12px;
+  --wren-segmented-font-size: var(--text-control);
+}
+
+.wren-segmented-block {
+  display: flex;
+  align-self: stretch;
+  width: 100%;
+}
+
+/* Laid under the options, at the chosen one's box, once that has been measured. */
+.wren-segmented-thumb {
+  pointer-events: none;
+  position: absolute;
+  inset-block-start: var(--wren-segmented-top);
+  inset-inline-start: var(--wren-segmented-left);
+  display: none;
+  width: var(--wren-segmented-width);
+  height: var(--wren-segmented-height);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  transition-timing-function: var(--ease-out);
+  transition-duration: var(--wren-segmented-slide);
+  transition-property: inset-inline-start, inset-block-start, width, height;
+
+  [data-measured] > & {
+    display: block;
+  }
+
+  &:dir(rtl) {
+    inset-inline-start: var(--wren-segmented-right);
+  }
+}
+
+.wren-segmented-option {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  /* Over the thumb. */
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--wren-segmented-height);
+  padding-inline: var(--wren-segmented-padding);
+  border-radius: var(--radius-md);
+  font-size: var(--wren-segmented-font-size);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  outline: none;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not([data-checked], [data-disabled]) {
+    color: var(--color-ink);
+  }
+
+  &:active:not([data-disabled]) {
+    transform: scale(0.98);
+  }
+
+  &[data-checked] {
+    color: var(--color-ink);
+  }
+
+  /* In a track as wide as what holds it, the options share it equally. */
+  .wren-segmented-block > & {
+    flex: 1 1 0;
+  }
+
+  /* Before the thumb is in place, the chosen option is drawn on its ground. */
+  .wren-segmented:not([data-measured]) > &[data-checked] {
+    background: var(--color-raised);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-3);
+  }
+}
+
+/* An option's icon, drawn at one size whatever the option's. */
+.wren-segmented-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-labels",
+    "@magpie-laper/contract-popover",
+    "@magpie-laper/pill",
+    "@magpie-laper/popup"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/popover.tsx",
+      "content": "import { Popover as BasePopover } from '@base-ui/react/popover'\n\nimport { useLabels } from '../contract/labels'\nimport type { PopoverProps } from '../contract/popover'\nimport { PILL_TRIGGER, PillFace } from './pill'\nimport { POPUP_LAYER } from './popup'\n\n/**\n * A few controls that open from their trigger, as the cast table's display settings do: the\n * card of a menu, 288px wide and 8px off its trigger, each of `children` a band of its own,\n * 16px in and 12px over and under, a line between each two. Its Fields each take effect as\n * they change (a choice saves on change). Escape and a press outside close it. A choice in a\n * page's header opens from a PopoverPill lined up with its end (`align=\"end\"`).\n */\nexport function Popover(props: PopoverProps) {\n  const { trigger, children, 'aria-label': name, side = 'bottom', align = 'center', ...state } = props\n  return (\n    <BasePopover.Root {...state}>\n      <BasePopover.Trigger render={trigger} />\n      <BasePopover.Portal>\n        <BasePopover.Positioner side={side} align={align} sideOffset={8} className={POPUP_LAYER}>\n          <BasePopover.Popup\n            aria-label={name}\n            className=\"popup flex w-72 max-w-(--available-width) flex-col divide-y divide-line rounded-xl text-caption *:px-4 *:py-3\"\n          >\n            {children}\n          </BasePopover.Popup>\n        </BasePopover.Positioner>\n      </BasePopover.Portal>\n    </BasePopover.Root>\n  )\n}\n\n/**\n * The pill in a page's header a Popover opens from, held darker while it is open: it shows\n * `label`, the choice made in the popover, and is read out as what it sets, then what it\n * shows (Labels.named).\n */\nexport function PopoverPill(props: React.ComponentProps<'button'> & { 'aria-label': string; label: string }) {\n  const { label, 'aria-label': what, ...rest } = props\n  const labels = useLabels()\n  return (\n    <button type=\"button\" {...rest} aria-label={labels.named(what, label)} className={PILL_TRIGGER}>\n      <PillFace label={label} />\n    </button>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/popover.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

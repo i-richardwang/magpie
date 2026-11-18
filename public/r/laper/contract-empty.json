@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-empty",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/empty.ts",
+      "content": "/**\n * What stands in the place of content there is none of, in every style: in a table, a list, a\n * panel. It says what is missing in its title, why or what would fill it under that, and\n * offers the way forward (a Button to create the first one) as its children. An icon above\n * is drawn only; the words are what is read. It is part of the page, not a live region: where\n * content goes away while the reader is there (the last item removed, a search that finds\n * nothing), saying so is the caller's.\n */\nexport interface EmptyProps {\n  /** What is missing: \"No reports yet\". */\n  title: React.ReactNode\n  /** Why, or what would fill it, in a line under the title. */\n  description?: React.ReactNode | undefined\n  /** A mark above the words, which the style sizes and frames. */\n  icon?: React.ReactNode | undefined\n  /** The way forward: a Button or two. */\n  children?: React.ReactNode | undefined\n  /** Where it sits in a layout (a height, a margin), never how it looks. */\n  className?: string | undefined\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/empty.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

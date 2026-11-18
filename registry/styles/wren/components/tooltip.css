@@ -1,0 +1,269 @@
+/*
+ * Tooltip (ui/wren/tooltip.tsx): the positioner Base UI places, the card in it, then what the
+ * card holds, then the card a group's tooltips share as it glides between them. The card opens
+ * from the side it is on, a little smaller and nearer the trigger, and goes back the same way:
+ * a tooltip above rises from below.
+ */
+
+.wren-tooltip-positioner {
+  --wren-tooltip-max-width: 320px;
+  /*
+   * The card's spring, sampled into linear(): stiffness 700, damping 38, about 4% past its mark
+   * before it settles. It opens the card in `--wren-tooltip-enter`, and a group's card glides
+   * on it in `--wren-tooltip-glide`. Declared here, so the positioner a group's card glides
+   * with reads it too.
+   */
+  --wren-tooltip-spring: linear(
+    0,
+    0.041,
+    0.14,
+    0.268,
+    0.407,
+    0.541,
+    0.662,
+    0.765,
+    0.849,
+    0.915,
+    0.964,
+    0.998,
+    1.02,
+    1.032,
+    1.038,
+    1.039,
+    1.036,
+    1.032,
+    1.027,
+    1.022,
+    1.016,
+    1.012,
+    1.008,
+    1.005,
+    1.003
+  );
+
+  z-index: var(--z-index-popup);
+
+  /* Never shown while what it describes is scrolled out of sight, or gone. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+.wren-tooltip {
+  /*
+   * How long it takes to open, on the card's spring, and to go. The spring drives the movement
+   * only; the fade is on a curve that never overshoots, as one that did would seem to stall
+   * short of full and then jump to it.
+   */
+  --wren-tooltip-enter: 280ms;
+  --wren-tooltip-exit: 100ms;
+  /* The fade's curve: quick at first, then easing into full, never past it. */
+  --wren-tooltip-fade: cubic-bezier(0.33, 1, 0.68, 1);
+  /* How far nearer the trigger, and how much smaller, it starts and ends. */
+  --wren-tooltip-shift: 3px;
+  --wren-tooltip-scale: 0.97;
+
+  /*
+   * The card keeps a compositor layer of its own: dropped when the fade ends, the browser
+   * would draw it again on whole pixels, and a single line's fractional width would jump for
+   * a frame.
+   */
+  will-change: transform, opacity;
+  user-select: none;
+  position: relative;
+  transform-origin: var(--transform-origin);
+  box-sizing: border-box;
+  max-width: var(--available-width);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  color: var(--color-ink-2);
+  background: var(--color-raised);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--wren-tooltip-fade), var(--wren-tooltip-spring);
+  transition-duration: var(--duration-base), var(--wren-tooltip-enter);
+  transition-property: opacity, transform;
+
+  &[data-side='top'] {
+    --wren-tooltip-from: 0, var(--wren-tooltip-shift);
+  }
+
+  &[data-side='bottom'] {
+    --wren-tooltip-from: 0, calc(var(--wren-tooltip-shift) * -1);
+  }
+
+  &[data-side='left'] {
+    --wren-tooltip-from: var(--wren-tooltip-shift), 0;
+  }
+
+  &[data-side='right'] {
+    --wren-tooltip-from: calc(var(--wren-tooltip-shift) * -1), 0;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translate(var(--wren-tooltip-from)) scale(var(--wren-tooltip-scale));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-tooltip-exit);
+  }
+
+  /*
+   * Opened by the keyboard's focus or at once after another closed, sent away by Escape or a
+   * press: it is there, or gone, with no movement.
+   */
+  &[data-instant] {
+    transition: none;
+  }
+}
+
+/*
+ * The width cap is here, not on the card: while Base UI measures the card it sets
+ * `--available-width` to max-content, inside which min() would be invalid and the card
+ * measured uncapped.
+ */
+.wren-tooltip-content {
+  --wren-tooltip-inset-block: 4px;
+  --wren-tooltip-inset: 8px;
+
+  /* Less the card's hairline, so the card with it is the cap. */
+  max-width: calc(var(--wren-tooltip-max-width) - 2px);
+  padding: var(--wren-tooltip-inset-block) var(--wren-tooltip-inset);
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+/*
+ * A group's card, gliding from one trigger to the next on the card's spring, slowed to settle
+ * in `--wren-tooltip-glide` (stiffness 380 and damping 28 keep its damping ratio, and so its
+ * shape). The positioner moves; the card's box grows or shrinks between the size Base UI
+ * writes for the old words (`--popup-width`, `--popup-height`) and the new, a frame later; and
+ * the old words and the new, each keeping its own width so neither wraps anew, crossfade
+ * through a blur inside the box's clip, the old leaving towards where the pointer came from
+ * and the new arriving from where it went. A trigger more than 280px away is reached at once
+ * (`data-repop`) and the card plays a short entrance there instead.
+ */
+.wren-tooltip-positioner-glide {
+  --wren-tooltip-glide: 380ms;
+
+  will-change: transform, opacity;
+  width: min(var(--positioner-width), var(--wren-tooltip-max-width), var(--available-width));
+  height: var(--positioner-height);
+  transition-timing-function: var(--wren-tooltip-spring);
+  transition-duration: var(--wren-tooltip-glide);
+  transition-property: inset-block-start, inset-inline-start, inset-inline-end, inset-block-end, transform;
+
+  &[data-instant],
+  &[data-repop] {
+    transition: none;
+  }
+}
+
+.wren-tooltip-glide {
+  width: var(--popup-width, auto);
+  height: var(--popup-height, auto);
+  transition-timing-function:
+    var(--wren-tooltip-fade), var(--wren-tooltip-spring), var(--wren-tooltip-spring), var(--wren-tooltip-spring);
+  transition-duration:
+    var(--duration-base), var(--wren-tooltip-enter), var(--wren-tooltip-glide), var(--wren-tooltip-glide);
+  transition-property: opacity, transform, width, height;
+
+  &[data-repop] {
+    transition: none;
+  }
+}
+
+.wren-tooltip-viewport {
+  --wren-tooltip-words-shift: 8px;
+  --wren-tooltip-words-blur: 4px;
+
+  position: relative;
+  overflow: clip;
+
+  [data-previous],
+  [data-current] {
+    transform: translateX(0);
+    opacity: 1;
+    filter: blur(0);
+    transition:
+      transform var(--wren-tooltip-glide) var(--wren-tooltip-spring),
+      opacity calc(var(--wren-tooltip-glide) / 2) var(--wren-tooltip-fade),
+      filter calc(var(--wren-tooltip-glide) / 2) var(--wren-tooltip-fade);
+  }
+
+  /* The new words wait a moment, so they do not land on the old. */
+  [data-current] {
+    transition-delay: 0s, calc(var(--wren-tooltip-glide) / 6), calc(var(--wren-tooltip-glide) / 6);
+  }
+
+  [data-previous][data-ending-style],
+  [data-current][data-starting-style] {
+    filter: blur(var(--wren-tooltip-words-blur));
+  }
+
+  /* The old words keep the width they had, laid over the new; the clip shows the new as the box grows over them. */
+  [data-previous] {
+    position: absolute;
+    inset-block-start: var(--wren-tooltip-inset-block);
+    inset-inline-start: var(--wren-tooltip-inset);
+    width: calc(var(--popup-width) - var(--wren-tooltip-inset) * 2 - 2px);
+  }
+
+  &[data-transitioning] [data-current] {
+    width: calc(var(--positioner-width) - var(--wren-tooltip-inset) * 2 - 2px);
+  }
+
+  &[data-repop] [data-previous] {
+    display: none;
+  }
+
+  &[data-repop] [data-current] {
+    transition: none;
+  }
+
+  &[data-activation-direction~='right'] [data-previous][data-ending-style] {
+    transform: translateX(calc(var(--wren-tooltip-words-shift) * -1));
+    opacity: 0;
+  }
+
+  &[data-activation-direction~='right'] [data-current][data-starting-style] {
+    transform: translateX(var(--wren-tooltip-words-shift));
+    opacity: 0;
+  }
+
+  &[data-activation-direction~='left'] [data-previous][data-ending-style] {
+    transform: translateX(var(--wren-tooltip-words-shift));
+    opacity: 0;
+  }
+
+  &[data-activation-direction~='left'] [data-current][data-starting-style] {
+    transform: translateX(calc(var(--wren-tooltip-words-shift) * -1));
+    opacity: 0;
+  }
+
+  &[data-activation-direction~='down'] [data-previous][data-ending-style] {
+    transform: translateY(calc(var(--wren-tooltip-words-shift) * -1));
+    opacity: 0;
+  }
+
+  &[data-activation-direction~='down'] [data-current][data-starting-style] {
+    transform: translateY(var(--wren-tooltip-words-shift));
+    opacity: 0;
+  }
+
+  &[data-activation-direction~='up'] [data-previous][data-ending-style] {
+    transform: translateY(var(--wren-tooltip-words-shift));
+    opacity: 0;
+  }
+
+  &[data-activation-direction~='up'] [data-current][data-starting-style] {
+    transform: translateY(calc(var(--wren-tooltip-words-shift) * -1));
+    opacity: 0;
+  }
+}

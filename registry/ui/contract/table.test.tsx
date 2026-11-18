@@ -1,0 +1,238 @@
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+
+import type { Style } from '../../../styles'
+import { EACH_STYLE } from '../../../testing/styles'
+import { usePagedRows } from './pagination'
+import { SKELETON_ROWS } from './table'
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+/** Lays every element out 100px high and 200px wide, holding content `wide` pixels across, as the test page has no layout of its own. */
+function layOut(wide: number) {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(wide)
+}
+
+const PLANTS = [
+  { name: 'Fern', count: 12 },
+  { name: 'Ivy', count: 7 },
+]
+
+describe.each(EACH_STYLE)(
+  'a Table drawn by %s',
+  (_, { Table, TableHead, TableRow, TableCell, TableSkeleton, Skeleton }) => {
+    const head = (
+      <>
+        <TableHead>Plant</TableHead>
+        <TableHead numeric>Count</TableHead>
+      </>
+    )
+
+    /** A table of the plants given, under a name of its own. */
+    const renderTable = (plants: typeof PLANTS, foot?: React.ReactNode) =>
+      render(
+        <Table aria-label="Plants" head={head} empty="No plants yet" foot={foot}>
+          {plants.map((plant) => (
+            <TableRow key={plant.name}>
+              <TableCell>{plant.name}</TableCell>
+              <TableCell numeric>{plant.count}</TableCell>
+            </TableRow>
+          ))}
+        </Table>,
+      )
+
+    test('is a table to a screen reader, with its name, its column headers and a row for each', () => {
+      renderTable(PLANTS)
+      const table = screen.getByRole('table', { name: 'Plants' })
+      expect(
+        within(table)
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent),
+      ).toEqual(['Plant', 'Count'])
+      const [names, ...rows] = within(table).getAllByRole('row')
+      expect(within(names!).getAllByRole('columnheader')).toHaveLength(2)
+      expect(
+        rows.map((row) =>
+          within(row)
+            .getAllByRole('cell')
+            .map((cell) => cell.textContent),
+        ),
+      ).toEqual([
+        ['Fern', '12'],
+        ['Ivy', '7'],
+      ])
+    })
+
+    test('can be named by the heading over it', () => {
+      render(
+        <section>
+          <h2 id="plants-heading">Plants on hand</h2>
+          <Table aria-labelledby="plants-heading" head={head} empty="No plants yet">
+            <TableRow>
+              <TableCell>Fern</TableCell>
+              <TableCell numeric>12</TableCell>
+            </TableRow>
+          </Table>
+        </section>,
+      )
+      expect(screen.getByRole('table', { name: 'Plants on hand' })).toBeTruthy()
+    })
+
+    test('says what it would hold while it has no rows, and shows no table and no foot', () => {
+      renderTable([], <span>2 plants in all</span>)
+      expect(screen.getByText('No plants yet')).toBeTruthy()
+      expect(screen.queryByRole('table')).toBeNull()
+      expect(screen.queryByText('2 plants in all')).toBeNull()
+    })
+
+    test('shows what stands under its rows', () => {
+      renderTable(PLANTS, <span>2 plants in all</span>)
+      expect(screen.getByText('2 plants in all')).toBeTruthy()
+    })
+
+    test('shows every row it is given, with nothing to page through', () => {
+      const many = Array.from({ length: 30 }, (_, index) => ({ name: `Plant ${index + 1}`, count: index }))
+      renderTable(many)
+      const [, ...rows] = within(screen.getByRole('table', { name: 'Plants' })).getAllByRole('row')
+      expect(rows).toHaveLength(30)
+      expect(screen.queryByRole('navigation')).toBeNull()
+    })
+
+    test('lets a cell span the columns of its row', () => {
+      render(
+        <Table aria-label="Plants" head={head} empty="No plants yet">
+          <TableRow>
+            <TableCell colSpan={2}>None in stock</TableCell>
+          </TableRow>
+        </Table>,
+      )
+      expect(screen.getByRole('cell', { name: 'None in stock' }).getAttribute('colspan')).toBe('2')
+    })
+
+    test('while its rows load, holds the rows that are coming, hidden from assistive technology', () => {
+      const { container } = render(
+        <section aria-label="Plants" aria-busy="true">
+          <TableSkeleton head={head} rows={3}>
+            <TableCell>
+              <Skeleton className="h-4 w-24" />
+            </TableCell>
+            <TableCell numeric>
+              <Skeleton className="h-4 w-8" />
+            </TableCell>
+          </TableSkeleton>
+        </section>,
+      )
+      const region = screen.getByRole('region', { name: 'Plants' })
+      expect(within(region).queryByRole('table')).toBeNull()
+      expect(within(region).queryAllByRole('columnheader')).toHaveLength(0)
+      expect(container.querySelectorAll('tbody tr')).toHaveLength(3)
+      expect(container.querySelector('table')?.closest('[aria-hidden="true"]')).toBeTruthy()
+    })
+
+    test('while its rows load, holds no more of them than SKELETON_ROWS', () => {
+      const { container } = render(
+        <TableSkeleton head={head} rows={500}>
+          <TableCell>…</TableCell>
+          <TableCell numeric>…</TableCell>
+        </TableSkeleton>,
+      )
+      expect(container.querySelectorAll('tbody tr')).toHaveLength(SKELETON_ROWS)
+    })
+
+    test('is reached with the keyboard while it is wider than its frame', async () => {
+      layOut(600)
+      const user = userEvent.setup()
+      renderTable(PLANTS)
+      await user.tab()
+      expect(document.activeElement?.contains(screen.getByRole('table', { name: 'Plants' }))).toBe(true)
+    })
+
+    test('is passed over by the keyboard while it fits its frame', async () => {
+      layOut(200)
+      const user = userEvent.setup()
+      render(
+        <>
+          <Table aria-label="Plants" head={head} empty="No plants yet">
+            <TableRow>
+              <TableCell>Fern</TableCell>
+              <TableCell numeric>12</TableCell>
+            </TableRow>
+          </Table>
+          <button type="button">After</button>
+        </>,
+      )
+      await user.tab()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After' }))
+    })
+  },
+)
+
+/** The rows in view, by the name in each. */
+const shownNames = () =>
+  within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
+
+/** A long list paged by its owner, as an app pages one: the page's rows, and the Pagination as the foot. */
+function Paged({ ui, count, sized = false }: { ui: Style; count: number; sized?: boolean }) {
+  const [pageSize, setPageSize] = useState(10)
+  const plants = Array.from({ length: count }, (_, index) => `Plant ${index + 1}`)
+  const paged = usePagedRows(plants, pageSize)
+  return (
+    <ui.Table
+      aria-label="Plants"
+      head={<ui.TableHead>Plant</ui.TableHead>}
+      empty="No plants yet"
+      foot={<ui.Pagination {...paged.pagination} onPageSizeChange={sized ? setPageSize : undefined} />}
+    >
+      {paged.rows.map((plant) => (
+        <ui.TableRow key={plant}>
+          <ui.TableCell>{plant}</ui.TableCell>
+        </ui.TableRow>
+      ))}
+    </ui.Table>
+  )
+}
+
+describe.each(EACH_STYLE)('a long list paged by its owner, drawn by %s', (_, ui) => {
+  test('shows the rows of the page in view, and steps through the pages from its foot', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<Paged ui={ui} count={23} />)
+    expect(shownNames()).toEqual(Array.from({ length: 10 }, (_, index) => `Plant ${index + 1}`))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()[0]).toBe('Plant 11')
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()).toEqual(['Plant 21', 'Plant 22', 'Plant 23'])
+  })
+
+  test('keeps the row that led the page in view when a page holds more', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<Paged ui={ui} count={60} sized />)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()[0]).toBe('Plant 21')
+    await user.click(screen.getByRole('combobox', { name: 'Rows per page' }))
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option')
+    await user.click(options.find((option) => option.textContent?.match(/\d+/)?.[0] === '25') as HTMLElement)
+    expect(shownNames()).toHaveLength(25)
+    expect(shownNames()).toContain('Plant 21')
+  })
+
+  test('opens on the first page again once the list holds another number of rows', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const { rerender } = render(<Paged ui={ui} count={23} />)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()[0]).toBe('Plant 11')
+    rerender(<Paged ui={ui} count={31} />)
+    expect(shownNames()[0]).toBe('Plant 1')
+  })
+})

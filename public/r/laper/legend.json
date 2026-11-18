@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "legend",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/legend.tsx",
+      "content": "import { Toggle } from '@base-ui/react/toggle'\n\n/**\n * A row of a chart's legend that picks its series out, Base UI's Toggle: lit under the pointer,\n * and while pressed. What it shows is its children's.\n */\nexport function LegendItem(props: {\n  pressed: boolean\n  onPressedChange: (pressed: boolean) => void\n  children: React.ReactNode\n}) {\n  return (\n    <Toggle\n      pressed={props.pressed}\n      onPressedChange={(pressed) => props.onPressedChange(pressed)}\n      className=\"legend-item block w-full cursor-pointer rounded-lg text-left\"\n    >\n      {props.children}\n    </Toggle>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/legend.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

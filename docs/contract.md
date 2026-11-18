@@ -1,0 +1,298 @@
+# The contract
+
+Magpie holds more than one style. A style is a whole design language: its tokens, the rules its
+components are drawn against, and the components themselves, with their own look and motion.
+What the styles share is the contract: for each component both have, one name, one set of
+props, and one behaviour. An app is written against the contract, so the pages it wrote are
+drawn by whichever style it installs.
+
+## Layers
+
+| Layer | What it is | Where |
+|---|---|---|
+| The contract | What every style promises: each shared component's props as a type, the role tokens' names, what has no look at all (the words primitives say, how a failure is explained), and what every style builds the same way on Base UI, as helpers its components are made of | `registry/ui/contract/`, `registry/styles/contract/` |
+| A style | How it is drawn and how it moves: stylesheets from one entry, and a component to each of the contract's, taking all the contract says | `registry/styles/<style>/`, `registry/ui/<style>/` |
+| The app | Which style draws it, the colours of its own brand over the style's role tokens, and everything that knows its data | its own `src/` |
+
+Beside the types, the contract holds what every style builds the same way on Base UI, which a
+style's component is made of rather than writing it again: a part's root as the contract has
+it (`ComboboxRoot`, `AutocompleteRoot`, `SpinnerRoot`, `ToastRaise`), how a field is checked
+and shows what is wrong (`fieldRootProps`, `FieldError`), how a component's props are parted
+between Base UI's parts (`splitTextareaProps`, `useNumberFieldProps`), the choice of a page's
+size (`pageSizeChoice`), what a search tells assistive technology (`SearchStatus`,
+`search.ts`), the keys that empty a choice (`clearKeys`, `clearable.ts`), whether a caller's
+content draws anything and how words beside a box name it (`hasContent`,
+`useLabelledByChildren`, `content.ts`), how a busy button says so (`useBusyName`, `busy.ts`),
+what an overlay gives Base UI's parts to refuse a close while busy, say it has closed and keep
+the focus through a press outside (`overlayParts`, `dismissibleParts`, `overlay.ts`), and the
+sides and alignments a popup takes (`Side`, `Align`, `placement.ts`). A style draws around
+them; what it draws is its own.
+
+Under them is machinery no style owns: the build that turns the sources into registries, the
+lock that holds an app's installed files to what was built, and the fixture that installs each
+style into an app, and every style into one, and checks it there.
+
+`registry/` is laid out as it lands under an app's `src/`: `ui/` as `components/ui/`, `styles/`
+as `styles/`. So a style's file imports the contract by the same path here and in the app
+(`../contract/button`), and nothing is rewritten on the way in.
+
+## What an app does
+
+An app names its style in four places, and nowhere else:
+
+1. **The registry it installs from**, in `components.json`: each style is a registry of its
+   own, `public/r/<style>/`, named for it (`@magpie-laper`), and its items carry no style in
+   their names (`button`, `styles`, `all`).
+2. **Its own index**, `src/components/ui/index.ts`: the list of what it uses, each from the
+   style's folder (`export { Button } from './laper/button'`). Its pages import from the index,
+   never from a style's folder.
+3. **Its stylesheet**, which gains the style's line at install,
+   `@import './styles/<style>/index.css'`, after the contract's,
+   `@import './styles/contract/roles.css'`, which comes once before every style's.
+4. **Its root**, `<html data-style="laper">`: a style's sheets draw nothing outside the root
+   that names it.
+
+To be drawn by another style it changes those four and installs again. The type-checker then
+reports what the app took from the old style alone (below), and nothing else in its pages
+changes. What it cannot report is what a style does of its own within the contract: `laper`'s
+disabled button shakes when pressed, `wren`'s stays still.
+
+It also keeps its own layers inside its root, as Base UI asks of an app: `isolation: isolate`
+on the element it renders into. What floats is portalled to the end of `<body>`, and is then
+over the whole page under any style.
+
+The colour scheme is the contract's too: every style follows `color-scheme` on the root, the
+system's by default, and `data-theme="light"` or `"dark"` on `<html>` where the app lets its
+user choose. An app's theme switch works under any style.
+
+### Two styles in one app
+
+Every style can be installed into one app beside the others, and their sheets built together:
+
+- **Each is a registry of its own**, `@magpie-laper` and `@magpie-wren`, so `components.json`
+  names both, and its files land in folders of its own (`components/ui/<style>/`,
+  `styles/<style>/`). The contract's files are installed once, the same from every style.
+- **Each style's sheets set nothing outside its root.** The role tokens are declared once, as
+  names alone (`styles/contract/roles.css`, which the app imports before every style's sheet,
+  never again after one): Tailwind writes a utility for each that reads its variable, and each
+  style gives every variable its value on `:root[data-style='<style>']`, its own tokens too.
+  Its base rules apply under that root alone. The build refuses a token set anywhere else, and
+  a rule on the root written on any other.
+- **What a sheet names for the whole document is one style's.** A utility, a variant, a
+  keyframe or a registered property is defined by one style only, and the build refuses two
+  styles that define one name; a style's classes carry its name (`wren-tag`). A token may be
+  named by more than one style, as its value is set on each style's root, but never for a value
+  Tailwind keeps for itself (`full`, `none`): `--radius-full` would take `rounded-full` from
+  every style, and the build refuses it.
+
+So the attribute on the root chooses which style's sheets draw the page, and nothing of one
+style's sheets shows under the other. The components drawn are the ones the app's index names
+(`export { Button } from './laper/button'`), chosen when it is built, so the attribute and the
+index name the same style. What an app does not do yet is choose the components as it runs:
+a switch while it runs would load each style's from an index of its own, on demand, and set
+the attribute with them; the contract's types make one style's component stand in for
+another's, and an app's pages, importing from its index alone and styled with role tokens
+every style defines, would not change.
+
+## Role tokens
+
+An app's own pages are styled with utilities that name a role (`text-ink-2`, `border-line`),
+and Tailwind writes no rule for a name it does not know, silently. So the roles a page may
+name are the contract's too: every style defines each of these, with the meaning given here
+and its own value, and the build refuses a style that leaves one out. Their names are declared
+once, in `registry/styles/contract/roles.css`.
+
+| Token | What it is |
+|---|---|
+| `canvas` | The ground everything is on |
+| `page` | What content is laid on over it: a card's ground, a control's |
+| `line`, `line-soft` | An edge, and a fainter one |
+| `ink`, `ink-2`, `ink-3` | Text, by emphasis: what is read, what is secondary (4.5:1 or more on the canvas and the page), and what carries nothing that must be read |
+| `brand`, `brand-ink` | The one action to take and what is on, and what is written on it. A skin sets these two to give any style an app's own brand |
+| `info`, `success`, `warning`, `danger` | A status, as a mark or a fill: news, what is healthy, what to watch, what is destructive or wrong. 3:1 or more on the canvas and the page, since a mark may stand alone |
+| `ink-danger` | What is destructive or wrong, as text |
+| `text-micro`, `caption`, `body`, `title`, `heading`, `headline`, `figure`, `hero` | The type scale, by what is set in it: an axis's ticks, small print, running text, a page's title, a section's, a dialog's, the numbers a reader comes for, the one number a page leads with |
+| `rounded-xs`, `sm`, `md`, `lg` | Radii, from a mark's to a card's |
+| `font-sans`, `font-mono` | The style's faces |
+
+Breakpoints and spacing are Tailwind's own, which no style redefines.
+
+A style has more tokens than these, for its own components (`laper`'s `tray`, `wren`'s
+`fill`). A page that names one of those is drawn by that style only, and nothing reports it
+when the app switches: an app that means to switch keeps its pages to the table above. A
+role enters the contract as a component does, once every style has it.
+
+## Conventions
+
+Every style is built on Base UI, at the one version Magpie pins. Where Base UI has the part, a
+style dresses that part and does not write its own: the part's keyboard, focus and
+screen-reader behaviour are Base UI's, the same under every style, and what Base UI's
+documentation asks of a part is asked here. Where it has none, a style's component is built
+with Base UI's own tools for one (`useRender`, `mergeProps`).
+
+What the contract says of every component it names:
+
+- **Names** are Base UI's where a component is the part Base UI names: Button, Dialog, Menu,
+  Select, Popover, Tooltip, Toast, Switch. Where one part of Base UI's makes more than one
+  component, each is named for what it is: Base UI's drawer is the `Sheet` from the side and
+  the `Drawer` from the bottom.
+- **Looks and sizes** are `variant` and `size`. A size is `sm`, `md` or `lg`; a variant is named
+  for what the control is for (`primary`, `danger`), never for how one style draws it.
+- **State** is given and reported as Base UI does: `value` and `onValueChange`, `open` and
+  `onOpenChange`, `checked` and `onCheckedChange`. `disabled` and `loading` are booleans.
+- **A component that dresses one Base UI part** takes what that part takes, less what would
+  redraw it (`className`, `style`, `render`).
+- **A link is a link.** Base UI's Button is not to be drawn as an `<a>`, which has its own
+  meaning to a keyboard and a screen reader, so what takes the viewer elsewhere in a button's
+  look is a component of its own, `ButtonLink`: an `<a>`, or the router's link in its place,
+  `<ButtonLink render={<Link to="/reports" />}>`. The contract names no router, and in-app
+  navigation stays typed as the app's routes are.
+- **No contract component needs a router.** Each works in an app that has none, and its
+  registry item lists none among its dependencies. What a style adds that uses one (pages
+  that are links, a scroller whose place the router keeps) is asked for by a prop or a
+  component of that style's own.
+- **An optional prop takes `undefined`** as it takes the prop left out (`size?: Size |
+  undefined`, as React's and Base UI's are written), so a component that wraps one may pass on
+  a prop it was itself given unset. A prop handed straight to another library (a router link's
+  `search`) is typed as that library types it.
+- **An icon is a node** the caller passes; the slot it lands in sizes it.
+- **What is read is at least 4.5:1** against what it is read on, in both schemes: a label on
+  a filled button, a link on the page. A style whose source falls short is deepened here.
+- **Words** a primitive says for itself come from `Labels` (English unless the app gives its
+  own through `UiProvider`), and how a failure is worded is the app's to say (`explain`).
+- **`className`**, where the contract lets it through, places the component in a layout (a
+  width, a margin). It is not for restyling: a look a page needs is a look the style grows.
+- **Reduced motion.** Under `prefers-reduced-motion: reduce` nothing moves except what shows
+  work under way (a spinner, a busy bar): a transition or an animation ends at once, where it
+  was going, and so does a movement a style drives from script (a spring).
+
+## What a style may add
+
+A style takes everything the contract says, and may take more:
+
+- a look, a size or a prop of its own on a contract component (`laper`'s `pill` button; `wren`'s
+  `dashed` button, `block`, `iconPosition`, and a small switch);
+- components of its own, which the contract does not name.
+
+An app that uses these is tied to that style in those places, and the type-checker names each
+one when the app switches. When a second style gives the same thing, it moves into the
+contract.
+
+A style may not ask for a prop the contract does not have, nor give a contract prop another
+meaning.
+
+## How a style is held to it
+
+1. **By its types.** `styles.ts`, at the repository's root, lists every style by what it gives
+   for the contract.
+   A component fits its place there only if all the contract says can be passed to it and it
+   names every prop the contract names. The build refuses a style that is not listed.
+2. **By its behaviour.** The tests beside the contract (`registry/ui/contract/*.test.tsx`) run
+   once for each style in that list: what a press does, what `disabled` and `loading` refuse,
+   where focus stays, that a link is a link.
+3. **Installed.** `bun run fixture` installs each style into the same app, written against the
+   contract alone, switched the way an app switches, and type-checks, tests and builds it.
+4. **By its lock.** Each style writes the SHA-256 of every file it installs, the contract's
+   among them, and the test an app runs holds its files to the locks of the styles it has.
+
+## The contract today
+
+What each style adds is what it takes beyond the contract, props and components, which ties an
+app that uses them to that style and which the type-checker names when it switches. The last
+column is what a style does of its own within the contract, which no type reports.
+
+| Contract | What it settles | `laper` adds | `wren` adds | Of each style's own |
+|---|---|---|---|---|
+| `Button` (`button.ts`, `busy.ts`) | Base UI's Button, with `variant` (`primary`, `secondary`, `ghost`, `danger`), `size`, `icon` and `loading`, which keeps focus on the button and is said in its name ("Save in progress"). Disabled, it stays in the Tab order and under the pointer, is said to be unavailable (`aria-disabled`), and a press does nothing, as while loading | `variant="pill"` | `variant="dashed"`, `block`, `iconPosition` | `laper`: a disabled button shakes when pressed |
+| `ButtonLink` (`button.ts`) | A link in a button's `variant` and `size`: an `<a>`, or the router's link through `render` | `variant="pill"` | `variant="dashed"`, `block` | |
+| `Input` (`input.ts`) | Base UI's Input: `value`, `defaultValue`, `onValueChange`, and an `<input>`'s own; it takes part in the Base UI field it is in | | `size`, `prefix`, `suffix` | |
+| `Field` (`field.tsx`) | Base UI's field around one control: `label`, `hint`, `error`, and the field's own `name`, `disabled`, `validate`, `validationMode`. It checks the control as it is left (unless `validationMode` says otherwise) and clears the error once the value is put right. Whatever finds the value wrong (`error`, the form's errors for its `name`, the browser's constraints, `validate`) marks the control invalid, and its message is shown under the control and read out as its description, after the hint, which stays. A press on the label focuses the control and does nothing else: a select does not open, a switch does not flip, a checkbox is not ticked | `SettingRow`, `FieldGroup` | `layout`, `required`, `labelHidden`, `fieldset`; `Form`, `FormGroup` | |
+| `Select` (`select.ts`) | Base UI's select over `options` (`value`, `label`, `disabled`): `value`, `defaultValue`, `onValueChange`, `placeholder`, `disabled`, a form's `name`; an option whose value is `null` stands for none. Its list is modal while open, as Base UI has it: a press outside only closes it; Escape closes it with nothing changed | `variant` (`field`, `pill`, `compact`), `loading` | `size`, `variant` (`field`, `ghost`), `clearable` | |
+| `Switch` (`switch.ts`) | Base UI's switch: `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, a form's `name` | | `size` (`sm`, `md`) | |
+| `Segmented` (`segmented.ts`) | One choice of a few, always one chosen, on Base UI's radio group: `aria-label`, `value`, `onValueChange`, `options` (`value`, `label`, `icon`, `disabled`), `block` | | `size` (`sm`, `md`) | |
+| `Tooltip` (`tooltip.ts`) | Base UI's tooltip on the one element it describes, which keeps its own name: `content`, `side` (a `Side`, `placement.ts`) | | `TooltipGroup`, whose tooltips share one card that glides between them | Both group the tooltips under `UiProvider`, so one opened soon after another closes skips the wait. `laper` waits Base UI's 600ms and skips it within 300ms of the last; `wren` waits 400ms |
+| `Popover` (`popover.ts`) | Base UI's popover: the `trigger` button, what it holds as `children`, its name (`aria-label`), `side` and `align` (a `Side` and an `Align`, `placement.ts`), `open`, `onOpenChange` | `PopoverPill`, a header's pill to open it from | `openOnHover` | |
+| `Menu`, `MenuItem`, `MenuLink`, `MenuSeparator` (`menu.ts`) | Base UI's menu, composed: the `trigger` button, `side` and `align` (as a Popover's), `open`, `onOpenChange`; an item's `icon`, `variant` (`action`, `danger`), `disabled`; a link that is an `<a>`, or the router's through `render`. It is modal while open, as Base UI has it: a press outside only closes it | `kind`, `MenuHeader` | `MenuGroup`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `Submenu` | |
+| `Dialog`, `DialogBody`, `DialogFooter` (`dialog.ts`, `overlay.ts`) | Base UI's dialog, controlled, as every overlay is: `open`, `onOpenChange`, `onClosed`, `title`, `description`, `size` (`md`, `lg`), `busy`, `disablePointerDismissal`. Escape, its close button and a press outside close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The footer holds the caller's Buttons; the body is reached by the keyboard, with its ring, while it scrolls | `DialogForm`, which keeps the dialog from a press outside while it holds drafts, and `DialogFormFooter` for them | | `wren`: a refused press outside shakes the panel |
+| `ConfirmDialog` (`dialog.ts`, `overlay.ts`) | Base UI's alert dialog as one set of props: `title`, `description`, `confirmLabel`, `onConfirm`, `variant` (`primary`, `danger`), `busy`. Cancel and the action are its only buttons, and Cancel has the focus as it opens; Escape answers it as Cancel unless it is busy, and a press outside never does, nor takes the focus from it | `ConfirmButton` | | |
+| `useToast` (`toast.tsx`) | Raises a toast in the style's stack, which its `UiProvider` holds: `title`, `description`, `tone` (`success`, `danger`, told at once as an alert). At most three show at once (`TOAST_LIMIT`), and each stays five seconds (`TOAST_MS`) | | `toast()`, for where a hook cannot reach, and its `ToastMessage`, which take every `Tone` | |
+| `Avatar` (`avatar.ts`) | Someone's initials, drawn from `name` beside where the name is written | `size`, and `children` drawn in the initials' place | | |
+| `Checkbox`, `CheckboxGroup` (`checkbox.ts`) | Base UI's checkbox: `checked`, `defaultChecked`, `onCheckedChange`, `indeterminate`, `disabled`, a form's `name`; its `children` are its label, and a press on them ticks it. The group holds the `value` of each box ticked, and a `parent` box ticks them all | | | |
+| `RadioGroup`, `Radio` (`radio.ts`) | Base UI's radio group: `value`, `defaultValue`, `onValueChange`, `disabled`, a form's `name`; a radio's `children` are its label | | | |
+| `Tabs`, `TabsList`, `Tab`, `TabLink`, `TabsPanel` (`tabs.ts`) | Base UI's tabs, composed: `value`, `defaultValue`, `onValueChange`; a tab's `value` and `disabled`; a tab that is an `<a>`, or the router's link through `render`; a panel's `keepMounted` | | | |
+| `Table`, `TableRow`, `TableHead`, `TableCell`, `TableSkeleton` (`table.ts`) | The page's own table, composed: `head`, the rows as `children`, `empty`, `foot`, a name; a column's `numeric` on its head and cells; the skeleton's `rows`, of which it holds at most `SKELETON_ROWS` (10). It shows every row it is given: a long list is paged by its owner, through `foot` (`usePagedRows`, in `pagination.ts`, holds the page). A cell's text stays on one line; a table wider than its frame scrolls sideways inside it, reached by the keyboard while it does | | | |
+| `Pagination` (`pagination.ts`) | The way between a list's pages: `page`, `onPageChange`, `total`, `pageSize`, and the choice of a size where `onPageSizeChange` is given. The rows in view out of how many are shown and said politely as the page changes; the steps are a landmark. On a single page there is nothing to step: the steps are not shown, only the count | `PaginationLinks`, its steps links of the app's router | | `laper`: steps to the first and last page, and a page's number typed. `wren`: the pages around the one in view |
+| `Toolbar`, `ToolbarButton` (`toolbar.ts`) | Base UI's toolbar, a few controls floating over what they act on: its `aria-label`; a button's `label`, its name and its tooltip, and its `icon` | | `ToolbarSeparator` | `wren`: its buttons share one tooltip, which glides between them |
+| `Tone` (`tone.ts`) | How something stands, in the words every component that shows a state takes: `neutral`, `info`, `success`, `warning`, `danger`, listed as `TONES` | | | |
+| `Tag` (`tag.ts`) | A short word beside a name: `children`, `tone`, `icon` | | `size`, `variant` (`filled`, `outlined`) | |
+| `Status` (`status.ts`) | A mark in a `tone`'s colour with the words that say the state, or alone and named by `aria-label`, which it also shows under the pointer | | | `wren`: its mark grows in from half its size as the tone changes |
+| `Alert` (`alert.ts`) | A notice of a lasting state, in the page: `tone`, `title`, `description`, the way forward as `children`, and `role` (`alert`, `status`) where it appears in answer to something | | | |
+| `Empty` (`empty.ts`) | What stands where there is no content: `title`, `description`, `icon`, the way forward as `children` | `SectionEmpty`, `PanelEmpty`, for those two places | `size` (`md`, `lg`) | |
+| `Meter` (`meter.ts`) | Base UI's meter, a measurement in a known range as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`), `tone` (`success`, `warning`, `danger`), in which it is drawn only when given one. `usageTone` is the tone of a meter of what is used against a limit, for its caller to give it | `MeterSkeleton` | | |
+| `Progress` (`progress.ts`) | Base UI's progress, how far a task has got as a bar: `value`, `min`, `max`, `aria-label`, `size` (`sm`, `md`) | | | |
+| `Spinner` (`spinner.tsx`) | Work of no known length under way: `size` (`sm`, `md`, `lg`); given an `aria-label` it is said as a progress bar with no end | A `size` in pixels | | |
+| `ScrollArea` (`scroll-area.ts`) | Base UI's scroll area, scrolling down or across inside the page, reached by the keyboard while there is more: `children`, `axis`, `fade` (down's), `className` for its size | `scrollRestoration`, a name the app's router keeps its place by | `overflowEdgeThreshold`, Base UI's | |
+| `Sheet`, `SheetBody`, `SheetFooter` (`sheet.ts`, `overlay.ts`) | Base UI's drawer as a side panel: a panel from the side of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `side` (`right`, `left`), `busy`, `disablePointerDismissal`. Escape, its close button, a press outside and a swipe towards its edge close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The body is reached by the keyboard, with its ring, while it scrolls | | | |
+| `Drawer`, `DrawerBody`, `DrawerFooter` (`drawer.ts`, `overlay.ts`) | Base UI's drawer as a bottom panel, for a phone first: a panel risen from the bottom edge of the screen over the page, holding a detail or a short task, a dialog to a screen reader. `open`, `onOpenChange`, `onClosed`, `title`, `description`, `busy`, `disablePointerDismissal`. It is as tall as what it holds, up to a height that leaves the top of the screen in view. Escape, its close button, a press outside and a swipe down close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The body is reached by the keyboard, with its ring, while it scrolls, and a swipe down in it scrolls it to its top before it moves the drawer | | | |
+| `NumberField` (`number-field.ts`) | Base UI's number field, a number or nothing: `value`, `onValueChange`, `onValueCommitted`, `min`, `max`, `step` (and `smallStep`, `largeStep`), `format`, `locale`, and what a form makes of it (`name`, `required`, `disabled`, `readOnly`): what of Base UI's a caller decides. Unless `format` says otherwise it is written as `Intl.NumberFormat` writes it in the page's language (1234 as 1,234) | A `unit` set in the field | `size` | |
+| `Textarea` (`textarea.ts`) | Text of several lines, in a `Field` as an `Input` is: `value`, `onValueChange`, `rows`; given `rows`, it is drawn that many lines tall | | `autoSize`, growing with what is typed | |
+| `PasswordInput` (`password-input.ts`) | An `Input` for a password, with a toggle that shows what was typed while it is on (said to be pressed), disabled with the field however it is disabled (its own `disabled`, a disabled `Field`); a press on it leaves the focus in the input | | `size`, `prefix` | |
+| `Combobox` (`combobox.tsx`) | Base UI's combobox with its input in the popup: one option chosen from a list its owner searches. A trigger showing the choice (or `placeholder`) opens a popup headed by the search, the focus in it, the first option found highlighted for Enter; Escape closes it, the focus back on the trigger. A letter typed on the shut trigger moves the choice to the option it begins. `options`, `value` (the option), `onValueChange`, `onSearch` (each key typed, and `''` as the search empties), `searching`, `empty`, `clearable` (a button by the trigger; Backspace or Delete on it), `placeholder`, `searchPlaceholder`, `disabled`, `name` | `variant` (`field`, `pill`), `loading`; `TreeSelect` | | |
+| `Autocomplete` (`autocomplete.tsx`) | Base UI's autocomplete: a text field whose value is the text, with suggestions under it, opened as one types, by a press on the field or the down arrow, and shut while it would show nothing; Escape closes it with the text as it was. `options`, `value`, `onValueChange`, `searching`, `empty`, `placeholder`, `disabled`, `name` | | `suffix` | |
+| `CopyButton`, `CopyField` (`copy-button.ts`, `copy-field.ts`, `copy.ts`) | A value copied to the clipboard, by a small button or shown on its own with the way to copy it: `label`, `value`. A CopyField's `label` is not drawn: it names the control that copies, for a screen reader, and the toast. A toast says that it was copied, or that it could not be, and is what a screen reader hears. While the copy is fresh, `copied` is true and the control carries `data-copied`; a style draws it where its look has a mark for it. A CopyField's value is read out with the control that copies it | | A CopyField's `prefix` (a command's `$`) | `laper`: the value cut short where it does not fit, a link's way to it in the secondary ink. `wren`: the value scrolled where it does not fit |
+| `Skeleton` (`skeleton.ts`) | A placeholder sized by `className`, hidden from assistive technology; the region it fills says that it is loading | `shape` | `SkeletonText`, `SkeletonAvatar`, `SkeletonButton` | |
+| `UiProvider` (`provider.ts`) | `labels`, `explain`, and around the app the stack its toasts are shown in | | | |
+| `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves: every word any style says, in one dictionary, so an app sets its words once whatever style it installs. They are grouped by who says them: the contract and every style, `laper` alone, `wren` alone | | | |
+| `Explain` (`explain.ts`) | How a failure is worded | | | |
+
+Everything else `laper` has is, for now, its own: a component enters the contract when a second
+style draws it.
+
+## The styles
+
+- **`laper`** copies Laper's logged-in app, 1:1. `docs/laper.md` is its standard.
+- **`wren`** is the quiet, neutral style that two of the apps Magpie serves each keep a copy
+  of: a near-black primary, hue kept for status, system typefaces, springs under a press. It
+  draws every component of the contract, the two copies reconciled in each. `docs/wren.md` is
+  its standard.
+
+## Scope
+
+Magpie holds what a different app could install and use as it is. Whatever says which app it
+is in stays in that app.
+
+| Magpie's | The app's |
+|---|---|
+| Role tokens: surfaces, text, a style's own primary and status colours, type, radii, durations | Colours that stand for the app's own things: its brand, the brands of what it lists, the palette its series are told apart by |
+| Base rules and component styles, each used by a primitive or a state any app's content can be in | Styles only one of its own components needs |
+| Primitives: controls, overlays, the shell and the frames of a page, the marks figures are shown with | Components that know its data, and its pages, built from primitives |
+| The glyphs the primitives draw themselves (a chevron, a cross, a tick), and the frame icons are drawn in | Its logo, and the icons of its pages and its actions, drawn in that frame |
+| The few words a primitive says for itself (`Labels`) | Every word that names its own things, passed to the primitive by its caller |
+| How a failure is shown | Why it failed, in its words (`explain`) |
+
+A new entry passes three tests:
+
+1. **It is named for what it is**, never for what one app uses it for: `Meter`, not a quota
+   bar; `--color-data`, not an agent's colour.
+2. **Everything it shows comes from its caller**: text, icons, colours of the caller's things,
+   rows. It reads no app's modules, storage keys or routes, and names nothing of an app's in
+   its code.
+3. **Nothing in it waits for a use.** A token, a utility or a glyph is here because a primitive
+   reads it, or because it is a state any app's content takes. What only one app's component
+   needs arrives with that component, once it passes the first two tests.
+
+A component that fails them is not turned away for good: its neutral part moves here (the frame,
+the mark, the motion) and what names the app stays behind.
+
+## Bringing a component into the contract
+
+1. Read what each style's source does with it, and what the apps pass it. Settle one set of
+   props by the conventions above; what only one style has stays that style's.
+2. Write its type in `registry/ui/contract/`, saying what each prop means in words that hold
+   for every style. What every style would build the same way on Base UI (how a prop reaches
+   Base UI's parts, a behaviour no look changes) is written there too, as a helper each
+   style's component is made of.
+3. Write, beside it, the tests of what it promises, over `EACH_STYLE`.
+4. Bring each style's component to it, and add it to the `Contract` interface in `styles.ts`
+   and to each style's entry in `STYLES` there.
+5. Use it in the fixture's page, so every style is installed and built with it.

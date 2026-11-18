@@ -1,0 +1,37 @@
+/*
+ * Spinner (ui/wren/spinner.tsx): Lucide's loader in the secondary ink, 14px beside a small
+ * label or a status, 20px in a field or a line of text, 32px alone in a panel. It turns once
+ * a second, slower than the quick turn inside a pressed button, as an icon left turning does.
+ */
+
+.wren-spinner {
+  display: block;
+  flex-shrink: 0;
+  width: var(--wren-spinner-size);
+  height: var(--wren-spinner-size);
+  color: var(--color-ink-2);
+  animation: wren-spinner-turn 1s linear infinite;
+}
+
+.wren-spinner-sm {
+  --wren-spinner-size: 14px;
+}
+
+.wren-spinner-md {
+  --wren-spinner-size: 20px;
+}
+
+.wren-spinner-lg {
+  --wren-spinner-size: 32px;
+}
+
+.wren-spinner-named {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+@keyframes wren-spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

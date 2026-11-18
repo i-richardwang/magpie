@@ -1,0 +1,112 @@
+/*
+ * Input (ui/wren/input.tsx): the shell a field is drawn in, then its sizes, then the control
+ * inside it and what stands beside the control. The shell is edged on a light page and filled
+ * on a dark one, where an edge alone would not show.
+ */
+
+.wren-input {
+  /*
+   * The halo round an edged shell whose control has focus. A filled shell, on a dark page,
+   * shows focus by the caret alone: no edge lights and no halo is drawn.
+   */
+  --wren-input-halo: light-dark(#f5f5f5, transparent);
+
+  cursor: text;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: 12px;
+  border: 1px solid light-dark(var(--color-line-soft), transparent);
+  color: var(--color-ink);
+  background: light-dark(var(--color-page), var(--color-fill-tertiary));
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+
+  /*
+   * Disabled is read from the control the shell holds, not from anything in it: a number
+   * field's step is disabled at its bound while the field is not.
+   */
+  &:hover:not(:focus-within, :has(> .wren-input-control[data-disabled])) {
+    background: light-dark(var(--color-page), var(--color-fill-secondary));
+
+    /* A field found wrong keeps its danger edge under the pointer. */
+    &:not(:has([data-invalid])) {
+      border-color: light-dark(var(--color-line), transparent);
+    }
+  }
+
+  &:focus-within {
+    border-color: light-dark(var(--color-brand), transparent);
+    box-shadow: 0 0 0 2px var(--wren-input-halo);
+  }
+
+  &:has([data-invalid]) {
+    border-color: var(--color-danger);
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px var(--color-danger-soft);
+    }
+  }
+
+  /*
+   * What is typed in a disabled field is in the faintest ink, greyed further by the field's
+   * fade: it is not read to be acted on, so it is spared the 4.5:1 text is otherwise held to.
+   */
+  &:has(> .wren-input-control[data-disabled]) {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+    opacity: 0.66;
+  }
+}
+
+.wren-input-sm {
+  height: 24px;
+  padding-inline: 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+}
+
+.wren-input-md {
+  height: 32px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+}
+
+/* A form that has the screen to itself: the one size set larger than running text. */
+.wren-input-lg {
+  height: 40px;
+  border-radius: var(--radius-lg);
+  font-size: 1rem;
+}
+
+.wren-input-control {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  background: transparent;
+  outline: none;
+
+  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the shell's ground. */
+  &::placeholder {
+    color: var(--color-ink-hint);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+  }
+}
+
+.wren-input-slot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-ink-3);
+}

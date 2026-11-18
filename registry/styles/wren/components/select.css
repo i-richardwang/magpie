@@ -1,0 +1,176 @@
+/*
+ * Select (ui/wren/select.tsx): the box that holds the trigger and its clear button, with its
+ * sizes and looks, which the trigger reads; then the trigger and its parts. The trigger is
+ * drawn as wren's input is, edged on a light page and filled on a dark one; the list it opens
+ * is listbox.css.
+ */
+
+.wren-select {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.wren-select-md {
+  --wren-select-pad: 11px;
+}
+
+.wren-select-sm {
+  --wren-select-pad: 8px;
+}
+
+/* Edged on a light page, filled on a dark one, where an edge alone would not show. */
+.wren-select-field {
+  --wren-select-edge: light-dark(var(--color-line-soft), transparent);
+  --wren-select-edge-hover: light-dark(var(--color-line), transparent);
+  --wren-select-ground: light-dark(var(--color-page), var(--color-fill-tertiary));
+  --wren-select-ground-hover: light-dark(var(--color-page), var(--color-fill-secondary));
+  --wren-select-ground-open: light-dark(var(--color-fill-tertiary), var(--color-fill-secondary));
+  --wren-select-ground-disabled: light-dark(
+    color-mix(in srgb, var(--color-page) 60%, transparent),
+    color-mix(in srgb, var(--color-fill-tertiary) 55%, transparent)
+  );
+}
+
+/* No shell until the pointer is over it. */
+.wren-select-ghost {
+  --wren-select-edge: transparent;
+  --wren-select-edge-hover: transparent;
+  --wren-select-ground: transparent;
+  --wren-select-ground-hover: var(--color-fill-tertiary);
+  --wren-select-ground-open: var(--color-fill-tertiary);
+  --wren-select-ground-disabled: color-mix(in srgb, var(--color-fill-tertiary) 55%, transparent);
+}
+
+.wren-select-trigger {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding-inline: var(--wren-select-pad);
+  border: 1px solid var(--wren-select-edge);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  text-align: start;
+  color: var(--color-ink);
+  background: var(--wren-select-ground);
+  outline: none;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not([data-disabled], [data-popup-open]) {
+    background: var(--wren-select-ground-hover);
+  }
+
+  &:hover:not([data-disabled], [data-popup-open], [data-invalid]) {
+    border-color: var(--wren-select-edge-hover);
+  }
+
+  &[data-popup-open]:not([data-disabled]) {
+    background: var(--wren-select-ground-open);
+  }
+
+  &[data-invalid] {
+    border-color: var(--color-danger);
+  }
+
+  /* A disabled choice is in the faintest ink, as a disabled field's text is; the chevron fades. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+    background: var(--wren-select-ground-disabled);
+  }
+}
+
+.wren-select-md .wren-select-trigger {
+  min-height: 32px;
+  padding-block: 4px;
+  font-size: var(--text-body);
+  line-height: 20px;
+}
+
+.wren-select-sm .wren-select-trigger {
+  min-height: 24px;
+  padding-block: 0;
+  font-size: var(--text-caption);
+  line-height: 18px;
+}
+
+.wren-select-value {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the trigger's ground. */
+  &[data-placeholder] {
+    color: var(--color-ink-hint);
+  }
+
+  /* Room after it for the clear button, which stands before the chevron. */
+  .wren-select-clearable & {
+    margin-inline-end: 20px;
+  }
+}
+
+.wren-select-chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-ink-2);
+  transition: transform var(--duration-base) var(--ease-out);
+
+  &[data-popup-open] {
+    transform: rotate(180deg);
+  }
+
+  [data-disabled] > & {
+    color: var(--color-ink-3);
+  }
+}
+
+/* Shown while the pointer is over the select or the keyboard is on it, 6px before the chevron. */
+.wren-select-clear {
+  cursor: pointer;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--wren-select-pad) + 20px);
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  color: var(--color-ink-3);
+  background: none;
+  opacity: 0;
+  transition:
+    color var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+
+  &:hover {
+    color: var(--color-ink-2);
+  }
+
+  .wren-select:hover > &,
+  .wren-select:has(:focus-visible) > & {
+    opacity: 1;
+  }
+}
+
+/*
+ * The list it opens: at least as wide as the trigger, and wider where its longest label needs
+ * it, up to the room the window leaves, past which its labels are cut short.
+ */
+.wren-select-popup {
+  width: auto;
+  min-width: var(--anchor-width);
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-drawer",
+    "@magpie-wren/contract-overlay",
+    "@magpie-wren/panel"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/drawer.tsx",
+      "content": "import { Drawer as BaseDrawer } from '@base-ui/react/drawer'\n\nimport type { DrawerProps } from '../contract/drawer'\nimport { dismissibleParts } from '../contract/overlay'\nimport { PanelBody, PanelFooter, PanelHeader } from './panel'\n\n// Drawers, drawn by styles/wren/components/drawer.css: a panel on the page's surface along the\n// bottom edge of the screen, as wide as the screen, lined where it meets the page, over a veil\n// that darkens it. It rises from the edge as tall as what it holds, follows a finger or a\n// pointer that drags it down, and leaves faster than it came. It holds a panel's header, over a\n// hairline, body and foot (panel.tsx).\n\n/**\n * A modal panel at the bottom of the screen. Escape, the close button, a press outside and a\n * swipe down each ask to close, unless it is busy, when a swipe lets the panel spring back; a\n * press outside does not under `disablePointerDismissal`. The header stays outside Base UI's\n * Content, so a drag that starts on it moves the panel, while text in the body can still be\n * selected.\n */\nexport function Drawer(props: DrawerProps) {\n  const { title, description, busy = false, children } = props\n  const { root, outside } = dismissibleParts(props)\n  return (\n    <BaseDrawer.Root {...root} swipeDirection=\"down\">\n      <BaseDrawer.Portal>\n        <BaseDrawer.Backdrop className=\"wren-panel-edge-backdrop\" />\n        <BaseDrawer.Viewport {...outside} className=\"wren-panel-edge-viewport\">\n          <BaseDrawer.Popup className=\"wren-panel-edge wren-drawer\">\n            <PanelHeader parts={BaseDrawer} title={title} description={description} busy={busy} />\n            <BaseDrawer.Content className=\"wren-panel-content\">{children}</BaseDrawer.Content>\n          </BaseDrawer.Popup>\n        </BaseDrawer.Viewport>\n      </BaseDrawer.Portal>\n    </BaseDrawer.Root>\n  )\n}\n\n/** What a drawer shows, a panel's body: it takes the height the panel has, and scrolls inside it once the panel can rise no higher. */\nexport const DrawerBody = PanelBody\n\n/** The drawer's foot, a panel's, over a hairline: the caller's buttons, at its end. */\nexport const DrawerFooter = PanelFooter\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/drawer.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

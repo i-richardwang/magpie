@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-avatar"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/avatar.tsx",
+      "content": "import { Avatar as BaseAvatar } from '@base-ui/react/avatar'\nimport { clsx } from 'clsx'\n\nimport type { AvatarProps } from '../contract/avatar'\nimport { initialsOf } from '../contract/avatar'\n\n/**\n * The contract's Avatar, drawn by styles/wren/components/avatar.css: a 28px rounded square on\n * the line colour, holding the initials of the name in bold.\n */\nexport function Avatar({ name, className }: AvatarProps) {\n  return (\n    <BaseAvatar.Root aria-hidden=\"true\" className={clsx('wren-avatar', className)}>\n      <BaseAvatar.Fallback>{initialsOf(name)}</BaseAvatar.Fallback>\n    </BaseAvatar.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/avatar.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

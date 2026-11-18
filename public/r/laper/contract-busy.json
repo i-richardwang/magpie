@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-busy",
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/contract-labels"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/busy.ts",
+      "content": "import { useId } from 'react'\n\nimport { useLabels } from './labels'\n\n/**\n * How a button says, to a screen reader, that the work its press started is under way: its\n * name gains the words for it (`Labels.inProgress`). This is what Base UI asks of a button\n * that changes while it holds focus: a change to its name is announced, and a change to what\n * is drawn inside it may not be. So while it is busy the button names itself outright, by\n * what named it before, then by an element holding the words, which only a screen reader\n * meets. What named it before is the caller's `aria-labelledby`, or the button itself for\n * its `aria-label`, or else its label, the element a style draws its children in.\n *\n * Gives what the button takes (`button`), what its label takes (`label`), and, while it is\n * busy, what the element with the words takes (`status`), which a style draws out of sight.\n */\nexport function useBusyName(\n  busy: boolean,\n  given: { id?: string | undefined; 'aria-label'?: string | undefined; 'aria-labelledby'?: string | undefined },\n) {\n  const labels = useLabels()\n  const ownId = useId()\n  const labelId = useId()\n  const statusId = useId()\n  const id = given.id ?? ownId\n  const namedBy = given['aria-labelledby'] ?? (given['aria-label'] === undefined ? labelId : id)\n  return {\n    button: {\n      id,\n      'aria-labelledby': busy ? `${namedBy} ${statusId}` : given['aria-labelledby'],\n      'aria-busy': busy || undefined,\n    },\n    label: { id: labelId },\n    status: busy ? { id: statusId, children: labels.inProgress } : undefined,\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/busy.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

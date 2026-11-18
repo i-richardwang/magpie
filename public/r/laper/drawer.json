@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-drawer",
+    "@magpie-laper/contract-overlay",
+    "@magpie-laper/overlay"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/drawer.tsx",
+      "content": "import { Drawer as BaseDrawer } from '@base-ui/react/drawer'\n\nimport type { DrawerProps } from '../contract/drawer'\nimport { dismissibleParts } from '../contract/overlay'\nimport { OverlayBody, OverlayFooter, OverlayHeader, PANEL_SCRIM } from './overlay'\n\n/**\n * The panel: a sheet's card (the page's surface, its faint edge, 24px corners, its shadow) set\n * on the bottom edge of the screen, its top corners round and its foot flush with the edge, so\n * it has no edge there. It spans a phone's screen and stands at a sheet's width, 540px, in the\n * middle of a wider one, and is as tall as what it holds up to 56px from the top, where a\n * sheet starts, under where the app's header ends. Its foot is kept clear of a phone's home\n * bar, and runs 3rem on past the screen's edge, so a drag upwards, which lifts it a little\n * against a growing pull, never shows a gap under it. It rises its own height over 250ms on\n * the drawer curve, from its first frame (starting:), since owners mount a drawer already\n * open, and fades in as it comes, through the layer's fade as well (veil-sheet); it goes back\n * down the same way, quicker after a fast swipe, and follows a swipe by\n * `--drawer-swipe-movement-y`. Over it the pointer is the page's own, not the viewport's hand.\n */\nconst DRAWER_PANEL =\n  'veil-sheet cursor-auto fixed inset-x-0 -bottom-12 z-(--layer-modal) mx-auto flex max-h-[calc(100dvh-3.5rem+3rem)] w-full max-w-135 flex-col overflow-hidden rounded-t-2xl border border-b-0 border-line-soft bg-page pb-[calc(env(safe-area-inset-bottom)+3rem)] text-body text-ink shadow-sm outline-none translate-y-[var(--drawer-swipe-movement-y,0px)] transition-[translate,opacity] duration-(--duration-drawer) ease-drawer starting:translate-y-[calc(100%-3rem)] data-ending-style:translate-y-[calc(100%-3rem)] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*var(--duration-drawer))] data-swiping:duration-0'\n\n/**\n * A panel risen from the bottom of the screen, holding a detail or a short task: a sheet's\n * card, with a dialog's title, its round close button in the corner, a body that scrolls under\n * the title (DrawerBody), and a foot that stays in view (DrawerFooter). Escape, the close\n * button, a press on the scrim and a swipe down ask to close through onOpenChange, unless it\n * is busy, when a swipe lets the panel spring back; a press on the scrim does not under\n * `disablePointerDismissal`, as a dialog with drafts stays open (D11). The header stays\n * outside Base UI's Content, so a drag that starts on it moves the panel, while text in the\n * body can still be selected. onClosed follows once it has gone down, for the owner to\n * unmount it.\n */\nexport function Drawer(props: DrawerProps) {\n  const { title, description, busy = false, children } = props\n  const { root, outside } = dismissibleParts(props)\n  return (\n    <BaseDrawer.Root {...root} swipeDirection=\"down\">\n      <BaseDrawer.Portal>\n        <BaseDrawer.Backdrop className={PANEL_SCRIM} />\n        {/* The press outside lands on the viewport: Laper's wrapper shows the hand there where it closes. */}\n        <BaseDrawer.Viewport\n          {...outside}\n          className={`fixed inset-0 z-(--layer-modal) ${root.disablePointerDismissal ? '' : 'cursor-pointer'}`}\n        >\n          <BaseDrawer.Popup className={DRAWER_PANEL}>\n            <OverlayHeader parts={BaseDrawer} title={title} description={description} busy={busy} />\n            <BaseDrawer.Content className=\"flex min-h-0 flex-1 flex-col\">{children}</BaseDrawer.Content>\n          </BaseDrawer.Popup>\n        </BaseDrawer.Viewport>\n      </BaseDrawer.Portal>\n    </BaseDrawer.Root>\n  )\n}\n\n/** What a drawer holds, under its title: the card's body (OverlayBody), scrolling once the drawer has risen as high as it goes. */\nexport const DrawerBody = OverlayBody\n\n/** A drawer's foot, its card's own (OverlayFooter). */\nexport const DrawerFooter = OverlayFooter\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/drawer.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

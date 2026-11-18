@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-avatar",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/avatar.ts",
+      "content": "// Someone, drawn small beside their name: in every style, their initials on a disc of the\n// style's own shape, on Base UI's Avatar (the root, and the fallback, which is what Base UI\n// draws initials as). It stands beside the name, which is written out where it is shown, so it\n// is hidden from assistive technology: read out, it would say the name twice, or say letters.\n\nexport interface AvatarProps {\n  /** Whom it stands for, as their name is written: what is drawn is its initials (`initialsOf`). */\n  name: string\n  /** Where it sits in a layout (a margin), never how it looks. */\n  className?: string | undefined\n}\n\n/**\n * A name's initials, as every style draws them: the first letter of each of its first two\n * words, in capitals. A name in a script with no spaces between its words gives its first\n * character.\n */\nexport const initialsOf = (name: string) =>\n  name\n    .trim()\n    .split(/\\s+/)\n    .slice(0, 2)\n    .map((word) => Array.from(word)[0] ?? '')\n    .join('')\n    .toUpperCase()\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/avatar.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

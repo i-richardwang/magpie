@@ -2,8 +2,8 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true, "defaultBranch": "main" },
   "files": {
-    // registry.json is written by scripts/registry.ts, and public/r built from it.
-    "includes": ["**", "!registry.json", "!public/r"]
+    // public/r is written by scripts/registry.ts.
+    "includes": ["**", "!public/r"]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
   "javascript": {

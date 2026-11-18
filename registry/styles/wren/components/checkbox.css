@@ -1,0 +1,65 @@
+/*
+ * Checkbox (ui/wren/checkbox.tsx): the box, then the mark inside it. The box is edged in the
+ * fainter line, which the pointer turns to a control's, over the box or over the label it
+ * shares with its words (choice.css).
+ */
+
+.wren-checkbox {
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-xs);
+  color: var(--color-brand-ink);
+  background: var(--color-page);
+  outline: none;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  /* The pointer finds a lone box 6px beyond its edge, as in a list's row, with no label to widen it. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
+  &:hover:not([data-disabled], [data-checked], [data-indeterminate]),
+  .wren-choice-label:hover > &:not([data-disabled], [data-checked], [data-indeterminate]) {
+    border-color: var(--color-line);
+  }
+
+  &[data-invalid]:not([data-checked], [data-indeterminate]) {
+    border-color: var(--color-danger);
+  }
+
+  &[data-checked],
+  &[data-indeterminate] {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    border-color: var(--color-fill);
+    color: var(--color-ink);
+    opacity: 0.25;
+    background: var(--color-fill);
+  }
+}
+
+.wren-checkbox-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

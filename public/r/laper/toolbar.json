@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toolbar",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-toolbar",
+    "@magpie-laper/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/toolbar.tsx",
+      "content": "import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'\n\nimport type { ToolbarButtonProps, ToolbarProps } from '../contract/toolbar'\nimport { Tooltip } from './tooltip'\n\n// The few controls floating over a drawing, as Laper's canvas toolbar floats over its boards\n// (fit, zoom out, zoom in): each an icon, named in a tip. Base UI's Toolbar gives it one stop\n// for Tab and the arrow keys between its buttons.\n\n/** Laper's canvas toolbar: 44px high on its squircle, the page's colour in a faint edge, shadow-md, its buttons 2px apart. Where it floats is the caller's. */\nexport function Toolbar(props: ToolbarProps) {\n  const { className = '', ...rest } = props\n  return (\n    <BaseToolbar.Root\n      {...rest}\n      className={`squircle flex h-11 items-center gap-0.5 border border-line-soft bg-page px-1 shadow-md ${className}`}\n    />\n  )\n}\n\n/**\n * One of its buttons: a 16px icon inset 6px on 12px corners, lit in the hover grey over 200ms,\n * its name in a tip under it. Disabled, it stays in reach of the arrow keys, faded.\n */\nexport function ToolbarButton(props: ToolbarButtonProps) {\n  const { label, icon, ...rest } = props\n  return (\n    <Tooltip content={label} side=\"bottom\">\n      <BaseToolbar.Button\n        {...rest}\n        aria-label={label}\n        className=\"flex rounded-xl p-1.5 text-ink transition-colors duration-(--duration-quick) ease-standard not-data-disabled:hover:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 [&>svg]:size-4\"\n      >\n        {icon}\n      </BaseToolbar.Button>\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/toolbar.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

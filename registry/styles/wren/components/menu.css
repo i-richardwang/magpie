@@ -1,0 +1,204 @@
+/*
+ * Menu (ui/wren/menu.tsx): the positioner Base UI places, the card in it, then its rows: a
+ * row, the danger look, the separator, a group's heading, and a row's parts (icon, label,
+ * tick, chevron). The card unfolds from its trigger as it opens and folds back as it goes.
+ */
+
+.wren-menu-positioner {
+  z-index: var(--z-index-popup);
+
+  /* Never shown while its trigger is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+.wren-menu {
+  /* It folds back as quickly as it unfolded, on the accelerating curve. */
+  --wren-menu-enter: 140ms;
+  --wren-menu-exit: 140ms;
+  /* How far folded it starts and ends, in its height. */
+  --wren-menu-fold: 0.92;
+  /* The room an icon takes, and its gap to the label, kept in every row where any has one. */
+  --wren-menu-icon-size: 14px;
+  --wren-menu-icon-gap: 12px;
+
+  will-change: transform, opacity;
+  overflow-y: auto;
+  transform-origin: var(--transform-origin);
+  box-sizing: border-box;
+  min-width: 220px;
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  outline: none;
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-out);
+  transition-duration: var(--wren-menu-enter);
+  transition-property: opacity, transform;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: scaleY(var(--wren-menu-fold));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-menu-exit);
+  }
+
+  /*
+   * Opened from the keyboard it is there at once; sent away by Escape it still folds back, as
+   * from a press. A submenu's card appears beside its row at once, and goes the same way.
+   */
+  &[data-instant]:not([data-ending-style]),
+  &.wren-menu-submenu {
+    transition: none;
+  }
+
+  /*
+   * Where any of its own rows, or a group's, has an icon, a row without one keeps the room
+   * empty. Only its own rows are looked at: a submenu's card may be placed inside it, and
+   * lines up on its own.
+   */
+  &:has(> .wren-menu-item > .wren-menu-icon, > [role='group'] > .wren-menu-item > .wren-menu-icon) {
+    & > .wren-menu-item:not(:has(> .wren-menu-icon)),
+    & > [role='group'] > .wren-menu-item:not(:has(> .wren-menu-icon)) {
+      &::before {
+        content: '';
+        flex-shrink: 0;
+        width: var(--wren-menu-icon-size);
+        margin-inline-end: var(--wren-menu-icon-gap);
+      }
+    }
+  }
+}
+
+.wren-menu-item {
+  cursor: default;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body);
+  line-height: 20px;
+  /* A row drawn as a link keeps a row's ink: this layer comes after the base rule for links. */
+  color: var(--color-ink);
+  text-decoration: none;
+  outline: none;
+  transition: background-color var(--duration-base) var(--ease-out);
+
+  /* Reached by the pointer or the keys, or holding its submenu open. */
+  &:is([data-highlighted], [data-popup-open]) {
+    background: var(--color-fill-tertiary);
+  }
+
+  &[data-highlighted]:active:not([data-disabled]) {
+    background: var(--color-fill-secondary);
+  }
+
+  &[data-disabled] {
+    --wren-menu-icon-color: var(--color-ink-4);
+
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+    opacity: 0.5;
+    background: transparent;
+  }
+}
+
+/* Its icon is drawn in danger's hue; its words, which are read, in danger's ink. */
+.wren-menu-item-danger {
+  --wren-menu-icon-color: var(--color-danger);
+
+  color: var(--color-ink-danger);
+
+  &[data-highlighted]:not([data-disabled]) {
+    background: var(--color-danger-soft);
+  }
+}
+
+.wren-menu-separator {
+  height: 1px;
+  margin-block: 4px;
+  background: var(--color-line);
+}
+
+/*
+ * A group's heading, small and in capitals. It names the group to a screen reader, so it is
+ * in ink-2, which is read at 4.5:1 or more.
+ */
+.wren-menu-group-label {
+  user-select: none;
+  padding-block: 8px 4px;
+  padding-inline: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  color: var(--color-ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+
+  [role='group']:first-child > & {
+    padding-block-start: 4px;
+  }
+}
+
+.wren-menu-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--wren-menu-icon-size);
+  height: var(--wren-menu-icon-size);
+  margin-inline-end: var(--wren-menu-icon-gap);
+  color: var(--wren-menu-icon-color, var(--color-ink-2));
+
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* The tick of a checked row is in the row's own ink. */
+.wren-menu-tick {
+  display: flex;
+  color: var(--color-ink);
+}
+
+.wren-menu-label {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-menu-chevron {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 8px;
+  color: var(--color-ink-2);
+
+  & svg {
+    width: 12px;
+    height: 12px;
+  }
+}

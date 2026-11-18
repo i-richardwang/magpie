@@ -1,0 +1,200 @@
+/* What opens from a control. Owned by the select, combobox, autocomplete, command palette, popover, menu and colour picker primitives; tokens only this recipe needs are declared here. */
+@theme inline reference {
+  --shadow-lg: var(--shadow-lg);
+  --color-lens: var(--color-lens);
+}
+
+@layer theme {
+  :root[data-style='laper'] {
+    /* Laper's shadow-lg, lifting a popup off the page. */
+    --shadow-lg: 0 2px 4px 0 var(--color-shade), 0 4px 6px -1px var(--color-shade);
+    /* The colour picker's lens: Laper's bg-black, in either scheme, for the colours to glow on. */
+    --color-lens: #000;
+
+    /* The colour picker (Laper's HoneycombColorPicker): its lens opening, a colour arriving, a colour growing under the pointer. */
+    --duration-lens: 800ms;
+    --duration-color-appear: 600ms;
+    --duration-color-grow: 300ms;
+  }
+}
+
+/*
+ * A surface floating over the page, opened from a control, as Laper's menus and selects
+ * are (yc / HN): the page's own colour, edged at 60% and lifted by Laper's light shadow-lg.
+ * It fades in, growing from its middle as it comes up from just below, whichever side of
+ * its control it opens on. Its size and type are its own.
+ */
+@utility popup {
+  border: 1px solid var(--color-line-soft);
+  background-color: var(--color-page);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-ink);
+  outline: none;
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-appear);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 8px;
+  }
+}
+
+/*
+ * One row in a popup, as Laper's menu items are (vu): 8px squircle corners, as every rounded
+ * corner is (base.css), lit in the tray's grey as the pointer or the keys reach it, fading in
+ * over 150ms. Its padding, type and layout are the primitive's.
+ */
+@utility popup-item {
+  border-radius: var(--radius-lg);
+  corner-shape: squircle;
+  cursor: default;
+  outline: none;
+  user-select: none;
+  transition-property: background-color, color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &[data-highlighted] {
+    background-color: var(--color-tray);
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+/* The same row lit in the hover grey, as Laper's select lights its options (KN) and its chat its suggestions: in its accent. */
+@utility popup-item-hover {
+  @apply popup-item;
+
+  &[data-highlighted] {
+    background-color: var(--color-hover);
+  }
+}
+
+/*
+ * The disc a colour picker opens, as Laper's HoneycombColorPicker draws it: black, round, a
+ * rim of all its colours around it, turning once as it grows out of its middle. Its size is
+ * the primitive's, which knows how many colours it holds.
+ */
+@utility color-lens {
+  position: relative;
+  border-radius: calc(infinity * 1px);
+  background-color: var(--color-lens);
+  box-shadow: var(--shadow-xl);
+  outline: none;
+  animation: lens-open var(--duration-lens) var(--ease-settle) both;
+
+  /* The rim: a 4px ring just outside the disc, its colours (--lens-rim) at 70%. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    padding: 4px;
+    border-radius: inherit;
+    background: var(--lens-rim);
+    mask:
+      linear-gradient(#fff 0 0) content-box exclude,
+      linear-gradient(#fff 0 0);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+}
+
+@keyframes lens-open {
+  from {
+    opacity: 0;
+    scale: 0.1;
+    rotate: 0deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 360deg;
+  }
+}
+
+/*
+ * One colour on the lens, a button holding a breathing ball: 40px, glowing in its own colour
+ * (--ball), each on a beat of its own (--breathe, --breathe-delay, --breathe-min); it arrives
+ * after the lens has opened (--appear-delay), and under the pointer or the keys it stops
+ * breathing, grows to 52px and comes over its neighbours. The chosen one is ringed in the
+ * page's colour. Where it sits (left, top, --cell-layer) is the primitive's.
+ */
+@utility color-cell {
+  position: absolute;
+  z-index: var(--cell-layer);
+  display: flex;
+  width: 52px;
+  height: 52px;
+  translate: -50% -50%;
+  cursor: pointer;
+  border-radius: calc(infinity * 1px);
+  animation: color-appear var(--duration-color-appear) var(--ease-settle) var(--appear-delay) both;
+
+  & > span {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    animation: color-breathe var(--breathe) ease-in-out var(--breathe-delay) infinite;
+    animation-play-state: var(--breathing, running);
+  }
+
+  & > span > span {
+    position: relative;
+    width: var(--ball-size, 40px);
+    height: var(--ball-size, 40px);
+    border-radius: calc(infinity * 1px);
+    background-color: var(--ball);
+    box-shadow:
+      0 0 12px 3px color-mix(in srgb, var(--ball) 40%, transparent),
+      0 0 6px 1.5px color-mix(in srgb, var(--ball) 27%, transparent);
+    transition-property: width, height;
+    transition-duration: var(--duration-color-grow);
+    transition-timing-function: ease-out;
+  }
+
+  &[aria-pressed='true'] > span > span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      0 0 0 2px var(--color-page),
+      0 0 8px 4px color-mix(in srgb, var(--color-ink) 30%, transparent),
+      0 0 16px 6px color-mix(in srgb, var(--color-ink) 15%, transparent);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      z-index: var(--layer-raised);
+      --ball-size: 52px;
+      --breathing: paused;
+    }
+  }
+
+  &:focus-visible {
+    z-index: var(--layer-raised);
+    --ball-size: 52px;
+    --breathing: paused;
+  }
+}
+
+@keyframes color-appear {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes color-breathe {
+  50% {
+    scale: var(--breathe-min);
+  }
+}

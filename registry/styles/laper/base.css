@@ -1,0 +1,107 @@
+/* What holds on every element of a page laper draws, before any component: Laper's global rules, and our approved deviations from them (docs/laper.md). */
+@layer base {
+  :root[data-style='laper'] {
+    color-scheme: light dark;
+    /* Laper's: the page does not bounce past its ends. */
+    overscroll-behavior-y: none;
+  }
+
+  :root[data-style='laper'][data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-style='laper'][data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /* Laper shrinks everything a step on a phone: its root drops to 15px under 640px. */
+  @media (max-width: 639px) {
+    :root[data-style='laper'] {
+      font-size: 15px;
+    }
+  }
+
+  /* The rest holds on the root and what it holds; `&` is the root itself, which `*` and the scrollbar's parts must reach too. */
+  :where(:root[data-style='laper']) {
+    body {
+      /* Laper leaves smoothing to the system (no antialiased), so type keeps its full weight on macOS. */
+      @apply bg-canvas font-sans text-body text-ink;
+    }
+
+    /* An edge with no colour named takes the line's, as Laper's do. */
+    &,
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      border-color: var(--color-line);
+    }
+
+    ::selection {
+      color: var(--color-ink);
+      background-color: var(--color-selection);
+    }
+
+    /*
+     * Every rounded corner is a squircle where the browser draws one, as Laper's are, a full
+     * round excepted. Where it does not, the radii step down to Laper's fallbacks (tokens.css).
+     */
+    [class*='rounded'] {
+      corner-shape: squircle;
+    }
+
+    .rounded-full {
+      corner-shape: round;
+    }
+
+    /* What scrolls natively (a select's list, a narrow screen's row of sub-pages) gets Laper's 5px bar; ScrollArea draws its own. */
+    &::-webkit-scrollbar,
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    &::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb,
+    ::-webkit-scrollbar-thumb {
+      border-radius: 2.5px;
+      background-color: var(--color-thumb);
+      transition: background-color var(--duration-quick);
+    }
+
+    &::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--color-thumb-active);
+    }
+
+    /* One ring for every control: 2px of the brand at 40%, hugging its edge (Laper's component ring, used everywhere: deviation D3). */
+    :focus-visible {
+      outline: 2px solid color-mix(in oklab, var(--color-brand) 40%, transparent);
+      outline-offset: 0;
+    }
+
+    /*
+     * Those who ask for less motion get none (Laper's motion ignores the setting: deviation D4):
+     * transitions and animations end at once, at where they were going, with no wait before
+     * them, so what arrives a beat after another is there with it. The loading arc keeps
+     * turning: it says work is under way, and still, it would read as stuck.
+     */
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      *:not(.animate-spin-arc),
+      ::before,
+      ::after {
+        /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0s !important;
+        /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */
+      }
+    }
+  }
+}

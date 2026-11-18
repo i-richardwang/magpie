@@ -1,0 +1,89 @@
+/*
+ * Field (ui/wren/field.tsx): the field, then its two layouts, then its parts: the label and
+ * hint, the control and its error. A field stands 16px clear of what is above and below it;
+ * in a form, 10px, with the form's gap between (form.css).
+ */
+
+.wren-field {
+  display: flex;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: 16px;
+}
+
+/* A field that is a fieldset, for a group of controls, sheds the fieldset's own frame. */
+fieldset.wren-field {
+  min-width: 0;
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+}
+
+.wren-field-vertical {
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.wren-field-horizontal {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The label with its hint under it, taking what the control leaves in a row. */
+.wren-field-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  text-align: start;
+}
+
+/* Not a native label (ui/wren/field.tsx), so it keeps a label's arrow under the pointer. */
+.wren-field-label {
+  cursor: default;
+  display: block;
+  width: fit-content;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+/* The hint is read, so it is set in ink-hint, which holds 4.5:1 on the page and the canvas. */
+.wren-field-hint {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: 1.44;
+  color: var(--color-ink-hint);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.wren-field-required {
+  display: inline-block;
+  margin-inline-end: 4px;
+  font-size: var(--text-body);
+  line-height: 1;
+  color: var(--color-danger);
+}
+
+/* The control with its error under it: at the row's end in a row, as wide as the field when stacked. */
+.wren-field-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+
+  .wren-field-vertical > & {
+    align-items: stretch;
+    width: 100%;
+  }
+}
+
+.wren-field-error {
+  font-size: var(--text-caption);
+  color: var(--color-ink-danger);
+}

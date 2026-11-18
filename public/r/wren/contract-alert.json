@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-alert",
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-tone"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/alert.ts",
+      "content": "import type { Tone } from './tone'\n\n/**\n * A notice of a lasting state, set in the page where it applies, in every style: a title that\n * says the conclusion (\"Sync is paused\"), a line under it on why or what to do, and the way to\n * put it right (a Button) at its end. Its tone picks its mark and colour; the title says the\n * same in words.\n *\n * What a screen reader is told depends on how it came to be there, so the caller says it with\n * `role`. A notice that is simply part of the page, there when the page is read, takes none:\n * it is read in its place like the rest. One that appears in response to something gets a\n * live region: `alert` when what the reader did has not happened or must be dealt with now\n * (it is said at once, interrupting), `status` for news that can wait (said after what the\n * reader is hearing). A live region is announced when it appears with its words, and again\n * when they change.\n */\nexport interface AlertProps {\n  /** How it stands: `info` unless given. */\n  tone?: Tone | undefined\n  /** The conclusion, in a few words. */\n  title: React.ReactNode\n  /** Why, or what to do, in a line under the title. */\n  description?: React.ReactNode | undefined\n  /** The way forward, at its end: a Button or two. */\n  children?: React.ReactNode | undefined\n  /** How it is announced as it appears: none unless given, as part of the page. */\n  role?: 'alert' | 'status' | undefined\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string | undefined\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/alert.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

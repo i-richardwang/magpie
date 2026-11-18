@@ -1,0 +1,59 @@
+/*
+ * Radio (ui/wren/radio.tsx): the circle, then the dot inside it. It is edged and filled as a
+ * checkbox is, and held with its words in the same label (choice.css), so the two read as one
+ * family in a form.
+ */
+
+.wren-radio {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-line-soft);
+  border-radius: 50%;
+  color: var(--color-brand-ink);
+  background: var(--color-page);
+  outline: none;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not([data-disabled], [data-checked]),
+  .wren-choice-label:hover > &:not([data-disabled], [data-checked]) {
+    border-color: var(--color-line);
+  }
+
+  &[data-invalid]:not([data-checked]) {
+    border-color: var(--color-danger);
+  }
+
+  &[data-checked] {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    border-color: var(--color-fill);
+    color: var(--color-ink);
+    opacity: 0.25;
+    background: var(--color-fill);
+  }
+}
+
+.wren-radio-indicator {
+  display: block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}

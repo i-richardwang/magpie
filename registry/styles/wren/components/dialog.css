@@ -1,0 +1,149 @@
+/*
+ * Dialog and ConfirmDialog (ui/wren/dialog.tsx): the veil over the page, the viewport that
+ * centres the panel, the panel, then what its parts (panel.css) do in it. The veil fades; the
+ * panel grows into place from a little smaller as it opens, and shrinks a little and fades,
+ * faster, as it goes. The veil and the viewport share the `--z-index-popup` step, and the
+ * viewport, coming after, covers the veil.
+ */
+
+.wren-dialog-backdrop {
+  /* The page's own colour, laid over it at 60%: a dialog lightens what is behind it, never darkens it. */
+  --wren-dialog-scrim: color-mix(in srgb, var(--color-page) 60%, transparent);
+  --wren-dialog-scrim-fade: 180ms;
+
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  background: var(--wren-dialog-scrim);
+  transition: opacity var(--wren-dialog-scrim-fade) var(--ease-soft);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+/* A press on it, round the panel, is a press outside the dialog. */
+.wren-dialog-viewport {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wren-dialog {
+  --wren-dialog-enter: 220ms;
+  --wren-dialog-exit: 120ms;
+  /* A refused press shakes the panel, quick off the mark and settling. */
+  --wren-dialog-shake: 300ms;
+  --wren-dialog-shake-ease: cubic-bezier(0.36, 0.66, 0.04, 1);
+  --wren-dialog-width: 520px;
+  /* Its parts (panel.css) as a dialog draws them: closer together, ruled only while the body scrolls under the header or the foot. */
+  --wren-panel-inset: 16px;
+  --wren-panel-header-block: 8px;
+  --wren-panel-body-start: 0;
+  --wren-panel-body-end: 16px;
+  --wren-panel-rule: transparent;
+  --wren-panel-title-size: var(--text-body);
+  --wren-panel-title-tracking: normal;
+  /* Its close button is rounder, and does not give under a press, staying as it is under the pointer. */
+  --wren-panel-close-radius: var(--radius-lg);
+  --wren-panel-close-press: 1.04;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: var(--wren-dialog-width);
+  max-height: calc(100dvh - 64px);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  background: var(--color-raised);
+  outline: none;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-soft);
+  transition-duration: var(--wren-dialog-enter);
+  transition-property: opacity, scale;
+
+  &[data-starting-style] {
+    scale: 0.97;
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    scale: 0.98;
+    opacity: 0;
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-dialog-exit);
+  }
+}
+
+/* For a table, figures, or a form laid out in two columns. */
+.wren-dialog-lg {
+  --wren-dialog-width: 640px;
+}
+
+/* A question asked once more, with little to say. */
+.wren-dialog-confirm {
+  --wren-dialog-width: 420px;
+}
+
+/* On `translate`, so it does not fight the growth on `scale` if both play at once. */
+@keyframes wren-dialog-refuse {
+  0%,
+  100% {
+    translate: 0;
+  }
+
+  20% {
+    translate: -5px;
+  }
+
+  40% {
+    translate: 5px;
+  }
+
+  60% {
+    translate: -3px;
+  }
+
+  80% {
+    translate: 2px;
+  }
+}
+
+.wren-dialog-refuse {
+  animation: wren-dialog-refuse var(--wren-dialog-shake) var(--wren-dialog-shake-ease);
+}
+
+/* A confirm has no close button, so its header is inset alike at both ends. */
+.wren-dialog-confirm > .wren-panel-header {
+  padding-inline-end: var(--wren-panel-inset);
+}
+
+/*
+ * While the body has more past an end, a hairline rules it off from the header or the foot
+ * there: the divider, which a dark page's raised panel does not swallow as it does line-soft.
+ */
+.wren-dialog:has(> .wren-panel-body[data-overflow-y-start]) > .wren-panel-header {
+  border-block-end-color: var(--color-divider);
+}
+
+.wren-dialog > .wren-panel-body[data-overflow-y-end] + .wren-panel-footer {
+  border-block-start-color: var(--color-divider);
+}
+
+/* What a confirm says will happen, set as running text between the question and its answers. */
+.wren-dialog-confirm-description {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+}

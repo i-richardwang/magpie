@@ -1,0 +1,178 @@
+/*
+ * What holds on every element, before any component: the page wren's components are drawn
+ * against. Each rule holds only under wren's root, `:root[data-style='wren']`: one on the root
+ * itself is written on it, and the rest stand inside `:where()` of it, so they weigh what they
+ * would on their own. Where a rule is for every element, `&` keeps the root among them.
+ */
+@layer base {
+  :root[data-style='wren'] {
+    color-scheme: light dark;
+    font-synthesis: style;
+    text-autospace: normal;
+    /* The page does not bounce past its ends. */
+    overscroll-behavior: none;
+  }
+
+  :root[data-style='wren'][data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-style='wren'][data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  :where(:root[data-style='wren']) {
+    body {
+      font-size: var(--text-body);
+      font-feature-settings: 'cv01';
+      font-optical-sizing: auto;
+      font-kerning: normal;
+      font-variant-ligatures: common-ligatures contextual;
+      /* Figures are all of one width, so numbers in a column or a changing count line up. */
+      font-variant-numeric: tabular-nums;
+      font-size-adjust: from-font;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      /* Unitless, so controls at other sizes keep the proportion: 22px at the base size. */
+      line-height: calc(22 / 14);
+      color: var(--color-ink);
+      text-wrap: pretty;
+      text-rendering: optimizelegibility;
+      overflow-wrap: anywhere;
+      background-color: var(--color-canvas);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    code,
+    kbd,
+    samp,
+    pre {
+      font-family: var(--font-mono);
+      font-feature-settings:
+        'liga' 0,
+        'calt' 0;
+      font-variant-ligatures: none;
+    }
+
+    &::selection,
+    ::selection {
+      color: #000000;
+      background: var(--color-selection);
+    }
+
+    /* An edge with no colour named is the fainter line. */
+    &,
+    &::before,
+    &::after,
+    *,
+    ::before,
+    ::after {
+      border-color: var(--color-line-soft);
+      scrollbar-color: var(--color-fill) transparent;
+      scrollbar-width: thin;
+    }
+
+    /*
+     * wren's components are drawn on resets that differ from Tailwind's: a form control
+     * inherits only its face, size and line height and keeps the browser's own for the rest, a
+     * button keeps its padding, an svg stays inline on the baseline, and a link is info's words'
+     * colour.
+     */
+    button,
+    input,
+    select,
+    optgroup,
+    textarea {
+      font: revert;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      letter-spacing: revert;
+    }
+
+    button {
+      padding: revert;
+    }
+
+    svg {
+      display: revert;
+      vertical-align: revert;
+    }
+
+    a {
+      cursor: pointer;
+      color: var(--color-ink-info);
+      text-decoration: none;
+      transition: color var(--duration-slower);
+
+      &:hover {
+        color: var(--color-info-hover);
+      }
+
+      &:active {
+        color: var(--color-info-active);
+      }
+    }
+
+    /*
+     * What takes focus and no component owns has the same ring. A component's own elements
+     * (their classes start `wren-`) are left out: its sheet says how its focus looks.
+     */
+    :where(a, button, [tabindex], [role='checkbox'], [role='radio']):not([class^='wren-'], [class*=' wren-']) {
+      @apply focus-ring;
+    }
+
+    /*
+     * For a reader who prefers less motion, transitions and animations end at once; what a
+     * spring drives does the same (ui/wren/transitions.ts). A turning ring keeps turning, a
+     * button's and a Spinner's: it says work is under way, and still, it would read as stuck.
+     */
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &::before,
+      &::after,
+      *:not(.wren-button-spinner, .wren-spinner),
+      ::before,
+      ::after {
+        /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */
+      }
+    }
+  }
+}
+
+/*
+ * The keyboard's focus. A component's sheet writes `@apply focus-ring`; one that draws the
+ * outline on another element reads the same variables.
+ */
+@layer theme {
+  :root[data-style='wren'] {
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
+    --focus-ring-color: var(--color-focus);
+    --focus-ring-animation: focus-ring-in var(--duration-slow) var(--ease-snap);
+
+    @media (forced-colors: active) {
+      --focus-ring-color: CanvasText;
+      --focus-ring-animation: none;
+    }
+  }
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    animation: var(--focus-ring-animation);
+  }
+}
+
+@keyframes focus-ring-in {
+  from {
+    outline-color: transparent;
+    outline-offset: 5px;
+  }
+}

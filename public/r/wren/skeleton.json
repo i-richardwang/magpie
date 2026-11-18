@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/skeleton.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { SkeletonProps } from '../contract/skeleton'\n\n// Placeholders, drawn by styles/wren/components/skeleton.css: a faint rounded block that\n// breathes while content is on its way, and the shapes wren builds from it for what it most\n// often stands for: lines of text, its Avatar, its Button. Each is hidden from assistive\n// technology; that content is loading is said once, by the region they fill.\n\n/** The contract's Skeleton: one block, as wide as what holds it and 1em tall unless `className` sizes it. */\nexport function Skeleton({ className }: SkeletonProps) {\n  return <span aria-hidden=\"true\" className={clsx('wren-skeleton', className)} />\n}\n\nconst LINE_SIZES = {\n  caption: 'wren-skeleton-line-caption',\n  control: 'wren-skeleton-line-control',\n  body: 'wren-skeleton-line-body',\n  heading: 'wren-skeleton-line-heading',\n}\n\n/**\n * Lines of text still loading, each taking exactly one line box of text set at a step of the\n * type scale (`body` unless given), so nothing shifts when the words arrive. Of several, the\n * last stops two thirds of the way, as a paragraph's does. As wide as what holds it.\n */\nexport function SkeletonText(props: {\n  rows?: number | undefined\n  size?: keyof typeof LINE_SIZES | undefined\n  className?: string | undefined\n}) {\n  const { rows = 1, size = 'body', className } = props\n  return (\n    <span aria-hidden=\"true\" className={clsx('wren-skeleton-text', className)}>\n      {Array.from({ length: rows }, (_, row) => (\n        <span\n          // biome-ignore lint/suspicious/noArrayIndexKey: rows are told apart by their place alone\n          key={row}\n          className={clsx('wren-skeleton wren-skeleton-line', LINE_SIZES[size])}\n        />\n      ))}\n    </span>\n  )\n}\n\n/** wren's Avatar still loading, at its size and in its shape. */\nexport function SkeletonAvatar({ className }: { className?: string | undefined }) {\n  return <span aria-hidden=\"true\" className={clsx('wren-skeleton wren-skeleton-avatar', className)} />\n}\n\nconst BUTTON_SIZES = {\n  sm: 'wren-skeleton-button-sm',\n  md: 'wren-skeleton-button-md',\n}\n\n/** wren's Button still loading, at its height (`md` unless given), and square where it is only an icon. */\nexport function SkeletonButton(props: {\n  size?: keyof typeof BUTTON_SIZES | undefined\n  icon?: boolean | undefined\n  className?: string | undefined\n}) {\n  const { size = 'md', icon = false, className } = props\n  return (\n    <span\n      aria-hidden=\"true\"\n      className={clsx(\n        'wren-skeleton wren-skeleton-button',\n        BUTTON_SIZES[size],\n        icon && 'wren-skeleton-button-icon',\n        className,\n      )}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/skeleton.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

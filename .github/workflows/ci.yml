@@ -23,8 +23,8 @@ jobs:
       - run: bun run test
       - run: bun run build
       # What apps install is the committed build: a change to the sources comes with it.
-      - run: git diff --exit-code -- registry.json registry/laper/lock/magpie-lock.ts public/r
-      # Installed into an app as an app installs it, it type-checks, holds to its lock and builds.
+      - run: test -z "$(git status --porcelain -- 'registry/ui/*/magpie-lock.ts' public/r)"
+      # Installed into an app as an app installs it, each style type-checks, holds to its lock and builds.
       - run: bun run fixture
       # A release's tag is the version its package.json names, which its lock records.
       - if: github.ref_type == 'tag'

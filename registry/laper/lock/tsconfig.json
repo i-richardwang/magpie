@@ -1,6 +1,0 @@
-{
-  // The lock's test runs in Node, in the app's Vitest, reading the installed files from disk.
-  "extends": "../../../tsconfig.json",
-  "include": ["."],
-  "compilerOptions": { "types": ["node"] }
-}

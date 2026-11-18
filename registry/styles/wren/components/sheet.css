@@ -1,0 +1,33 @@
+/*
+ * Sheet (ui/wren/sheet.tsx): an edge panel (panel.css) the screen's full height along its left or
+ * right side, which Base UI writes as `data-swipe-direction`. Only the two corners facing the
+ * page are rounded, and only that edge is lined; the edge on the screen's stays square and bare.
+ */
+
+.wren-sheet {
+  --wren-panel-inset: 16px;
+  --wren-sheet-width: 378px;
+  --wren-panel-edge-x: 1;
+  --wren-panel-edge-y: 0;
+  --wren-panel-away: 100%;
+
+  inset-block: 0;
+  width: var(--wren-sheet-width);
+  max-width: 100%;
+
+  &[data-swipe-direction='right'] {
+    right: 0;
+    border-inline-start: 1px solid var(--color-line);
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+  }
+
+  &[data-swipe-direction='left'] {
+    --wren-panel-edge-x: -1;
+
+    left: 0;
+    border-inline-end: 1px solid var(--color-line);
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
+}

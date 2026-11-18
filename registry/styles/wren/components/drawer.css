@@ -1,0 +1,36 @@
+/*
+ * Drawer (ui/wren/drawer.tsx): an edge panel (panel.css) along the bottom of the screen, as wide
+ * as the screen, as tall as what it holds up to a height that leaves the screen's top in view.
+ */
+
+.wren-drawer {
+  /* How much of the screen's top it leaves in view at its tallest: a header's height. */
+  --wren-drawer-gap: 56px;
+  /*
+   * How far it runs on past the screen's bottom edge, out of sight, so a drag upwards, which
+   * lifts it a little against a growing pull, never shows a gap under it.
+   */
+  --wren-drawer-bleed: 48px;
+  /*
+   * What it holds keeps to a column 1024px wide in the middle of a wide screen, and to 16px
+   * from the panel's sides on a narrower one. A percentage here is of what each part is laid
+   * in, which is the panel's width for all of them.
+   */
+  --wren-panel-inset: max(16px, calc((100% - 1024px) / 2));
+  /* The body's column is the same 1024px, its words a further 16px in from its sides. */
+  --wren-panel-body-inset: calc(16px + max(0px, (100% - 1024px) / 2));
+  --wren-panel-edge-x: 0;
+  --wren-panel-edge-y: 1;
+  /* Just out of sight below the screen's edge, where it starts and ends. */
+  --wren-panel-away: calc(100% - var(--wren-drawer-bleed));
+
+  inset-inline: 0;
+  bottom: calc(-1 * var(--wren-drawer-bleed));
+  max-height: calc(100dvh - var(--wren-drawer-gap) + var(--wren-drawer-bleed));
+  /* Its foot is kept clear of a phone's home bar, and of the part past the screen's edge. */
+  padding-block-end: calc(env(safe-area-inset-bottom) + var(--wren-drawer-bleed));
+  /* Only the edge and the two corners facing the page are lined and rounded; the foot on the screen's edge stays square and bare. */
+  border-block-start: 1px solid var(--color-line);
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}

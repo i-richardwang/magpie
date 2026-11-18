@@ -1,0 +1,70 @@
+/*
+ * Tabs (ui/wren/tabs.tsx), drawn as a Segmented is (segmented.css): its track, its thumb and
+ * its options are the list, the selected tab's ground and the tabs. This sheet holds only what
+ * differs: the track has no edge, the thumb stands off it on a small shadow and is placed by
+ * the `--active-tab-*` variables Base UI writes on its indicator, the selected tab is in the
+ * brand colour, and a tab may be a link. Then the panel.
+ */
+
+.wren-tabs {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/*
+ * As wide as its tabs; where they outgrow their place the track scrolls sideways, its
+ * scrollbar hidden as the track's own ground bounds it.
+ */
+.wren-tabs-list {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 0;
+  scrollbar-width: none;
+}
+
+/* Base UI places it on the server already, so it is shown from the first frame, not slid in. */
+.wren-tabs-indicator {
+  --wren-segmented-left: var(--active-tab-left);
+  --wren-segmented-right: var(--active-tab-right);
+  --wren-segmented-top: var(--active-tab-top);
+  --wren-segmented-width: var(--active-tab-width);
+  --wren-segmented-height: var(--active-tab-height);
+
+  display: block;
+  box-shadow: var(--shadow-sm);
+}
+
+/*
+ * A tab is a button or a link, so it sheds what either brings of its own. Its ring is drawn
+ * inside it, where the scrolling track cannot clip it.
+ */
+.wren-tabs-tab {
+  --focus-ring-offset: -2px;
+
+  margin: 0;
+  border: 0;
+  text-decoration: none;
+  background: transparent;
+
+  /* The pointer darkens the selected tab to the ink, as it does the others. */
+  &[data-active]:not(:hover, [data-disabled]) {
+    color: var(--color-brand);
+  }
+
+  &[data-disabled] {
+    color: var(--color-ink-4);
+  }
+}
+
+/*
+ * A panel stands 12px under the tabs. It takes focus as the next stop after them, so it shows
+ * the ring, rounded, when it has it.
+ */
+.wren-tabs-panel {
+  padding-block-start: 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+
+  @apply focus-ring;
+}

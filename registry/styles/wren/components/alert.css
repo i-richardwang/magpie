@@ -1,0 +1,110 @@
+/*
+ * Alert (ui/wren/alert.tsx): a band as wide as what holds it, on 5% of its tone's colour over
+ * the page and edged by a hairline of 14% of it, its mark in the tone's colour. What is read
+ * is ink and ink-2, 5:1 or more on every tint in both schemes; the mark is drawn only. On a
+ * narrow screen the way forward goes under the words.
+ */
+
+.wren-alert {
+  --wren-alert-tint: 5%;
+  --wren-alert-edge: 14%;
+
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--wren-alert-tone) var(--wren-alert-tint), var(--color-page));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wren-alert-tone) var(--wren-alert-edge), transparent);
+
+  @media (width <= 480px) {
+    flex-wrap: wrap;
+  }
+}
+
+/* With a line under the title the mark stands by the title's line, and the band is roomier. */
+.wren-alert-detailed {
+  align-items: flex-start;
+  padding-block: 12px;
+  padding-inline: 14px;
+}
+
+/* Neutral is the secondary ink, a step fainter. */
+.wren-alert-neutral {
+  --wren-alert-tone: var(--color-ink-2);
+  --wren-alert-tint: 4%;
+  --wren-alert-edge: 12%;
+}
+
+.wren-alert-info {
+  --wren-alert-tone: var(--color-info);
+}
+
+.wren-alert-success {
+  --wren-alert-tone: var(--color-success);
+}
+
+/* Its mark stands alone, so it takes warning's deepened step, which holds 3:1; the tint stays the amber's. */
+.wren-alert-warning {
+  --wren-alert-tone: var(--color-warning);
+  --wren-alert-mark: var(--color-warning-mark);
+}
+
+.wren-alert-danger {
+  --wren-alert-tone: var(--color-danger);
+}
+
+.wren-alert-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  color: var(--wren-alert-mark, var(--wren-alert-tone));
+}
+
+.wren-alert-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wren-alert-title {
+  font-weight: 500;
+  line-height: 20px;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.wren-alert-description {
+  font-size: var(--text-control);
+  line-height: 20px;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* Set against the words' end; on a narrow screen, under them, in line with the title. */
+.wren-alert-action {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  margin-inline-start: auto;
+
+  @media (width <= 480px) {
+    order: 4;
+    width: calc(100% - 30px);
+    margin-block-start: -2px;
+    margin-inline-start: 30px;
+  }
+}

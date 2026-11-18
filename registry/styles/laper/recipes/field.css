@@ -1,0 +1,153 @@
+/* What is typed into, switched and chosen. Owned by the input, switch, field, search, radio and checkbox primitives; tokens only this recipe needs are declared here. */
+@theme inline reference {
+  --color-knob: var(--color-knob);
+  --color-knob-on: var(--color-knob-on);
+  --color-brand-edge: var(--color-brand-edge);
+  --shadow-knob: var(--shadow-knob);
+  --shadow-glow: var(--shadow-glow);
+  --shadow-glow-danger: var(--shadow-glow-danger);
+  --color-mark: var(--color-mark);
+  --color-tick: var(--color-tick);
+}
+
+@layer theme {
+  :root[data-style='laper'] {
+    /* The knob of a switch, as Laper's is: the page's surface; on, in the dark scheme, the brand green lightened. */
+    --color-knob: var(--color-page);
+    --color-knob-on: light-dark(var(--color-page), color-mix(in oklch, var(--color-brand), white 40%));
+    /* The edge of a switch that is on: the brand green a shade darker. */
+    --color-brand-edge: color-mix(in oklch, var(--color-brand), black 10%);
+    /* A switch's knob, a hairline round it and a short drop beneath. */
+    --shadow-knob:
+      0 0 1px 0.5px light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.1)),
+      0 1px 2px 0 light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
+    /* A field under the pointer or in focus: a ring round its edge and a soft glow beyond (Laper's glow-primary), and the same in red when it is wrong. */
+    --shadow-glow:
+      0 0 0 3px color-mix(in srgb, var(--color-brand) 20%, transparent),
+      0 0 12px color-mix(in srgb, var(--color-brand) 15%, transparent);
+    --shadow-glow-danger:
+      0 0 0 3px color-mix(in srgb, var(--color-danger) 20%, transparent),
+      0 0 12px color-mix(in srgb, var(--color-danger) 15%, transparent);
+    /* What a search matched, marked in what it found: Laper's bg-primary/20. */
+    --color-mark: color-mix(in srgb, var(--color-brand) 20%, transparent);
+    /* The dot or tick on a chosen option's mark: Laper's white, in either scheme. */
+    --color-tick: #fff;
+  }
+}
+
+/*
+ * A field: a bright well with a hairline border. Under the pointer and while it or what it
+ * holds has focus (a search's input among its icon and buttons), as Laper's inputs are, its
+ * edge turns the brand's green and a ring and a soft glow of it spread round. An open select's
+ * focus is in its list, so, as Laper's main select, it shows neither then. Wrong, the edge
+ * stays red and the glow is red. Disabled (or busy saving), it fades to 60% under the
+ * not-allowed cursor and answers nothing.
+ */
+@utility field {
+  border: 1px solid var(--color-line);
+  background-color: var(--color-input);
+  transition-property: border-color, box-shadow, opacity;
+  transition-duration: var(--duration-quick);
+  transition-timing-function: var(--ease-standard);
+
+  &:focus,
+  &[data-popup-open] {
+    outline: none;
+  }
+
+  &:is(:hover, :focus-within):not(:disabled, [data-disabled]) {
+    border-color: var(--color-brand);
+    box-shadow: var(--shadow-glow);
+  }
+
+  &[data-invalid] {
+    border-color: var(--color-danger);
+  }
+
+  &[data-invalid]:is(:hover, :focus-within):not(:disabled, [data-disabled]) {
+    border-color: var(--color-danger);
+    box-shadow: var(--shadow-glow-danger);
+  }
+
+  &:is(:disabled, [data-disabled]) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* A switch's track and knob: Laper's squircle at 10px, between the scale's lg and xl, drawn 5px round where the browser has no squircle. */
+@utility switch-corners {
+  border-radius: 5px;
+
+  @supports (corner-shape: squircle) {
+    border-radius: 10px;
+    corner-shape: squircle;
+  }
+}
+
+/*
+ * An option drawn as a card, as Laper's option rows are (its export dialog's formats): a card
+ * in the page's colour on 12px corners, edged by the line and lifted by shadow-sm, 12px in, its
+ * 12px words in the secondary ink, cut short where they do not fit, before the mark at its end.
+ * Under the pointer it lies on the hover grey, its words in ink. Chosen, it is edged in the
+ * brand and glows (Laper's glow-primary), its words in ink and medium. Its colours ease over
+ * 150ms. Disabled, it fades to 60%; while its field finds it wrong, its edge is red. The mark
+ * inside is the control, and its focus ring is drawn round the card.
+ */
+@utility option-row {
+  @apply flex w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-page p-3 text-left text-caption text-ink-2 shadow-sm transition-colors duration-(--duration-fast) ease-standard select-none;
+  corner-shape: squircle;
+
+  & > :focus-visible {
+    outline: none;
+  }
+
+  &:has(> :focus-visible) {
+    outline: 2px solid color-mix(in oklab, var(--color-brand) 40%, transparent);
+  }
+
+  @media (hover: hover) {
+    &:not(:has(> [data-checked], > [data-disabled])):hover {
+      background-color: var(--color-hover);
+      color: var(--color-ink);
+    }
+  }
+
+  &:has(> :is([data-checked], [data-indeterminate])) {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  &:has(> [data-checked]) {
+    border-color: var(--color-brand);
+    box-shadow: var(--shadow-glow);
+  }
+
+  &:has(> [data-invalid]):not(:has(> [data-checked])) {
+    border-color: var(--color-danger);
+  }
+
+  &:has(> [data-disabled]) {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+/*
+ * The mark of an option, Laper's: 16px, edged 2px in the secondary ink at half on the page's
+ * colour, filled and edged in the brand when chosen, with the tick colour on it; its colours
+ * ease over 150ms. Red-edged while its field finds it wrong and nothing is chosen. The radio's
+ * is round; the checkbox's is the same mark made square.
+ */
+@utility option-mark {
+  @apply flex size-4 shrink-0 items-center justify-center border-2 border-ink-2/50 bg-page text-tick transition-colors duration-(--duration-fast) ease-standard;
+
+  &:is([data-checked], [data-indeterminate]) {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+  }
+
+  &[data-invalid]:not([data-checked], [data-indeterminate]) {
+    border-color: var(--color-danger);
+  }
+}

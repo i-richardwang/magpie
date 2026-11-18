@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status",
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-status",
+    "@magpie-laper/contract-tone",
+    "@magpie-laper/indicator",
+    "@magpie-laper/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/status.tsx",
+      "content": "import type { StatusProps } from '../contract/status'\nimport type { Tone } from '../contract/tone'\nimport { INLINE_MARK } from './indicator'\nimport { Tooltip } from './tooltip'\n\n/**\n * Each tone's dot: Laper's presence colours (tech-green, warning, destructive) for what is\n * healthy, to watch and wrong. News is Laper's info blue, and `neutral`, nothing to report, a\n * grey ring.\n */\nconst DOT_TONES = {\n  neutral: 'border-[1.5px] border-ink-2',\n  info: 'bg-info',\n  success: 'bg-success',\n  warning: 'bg-warning',\n  danger: 'bg-danger',\n} satisfies Record<Tone, string>\n\n/** An icon in the dot's place takes the dot's colour. */\nconst ICON_TONES = {\n  neutral: 'text-ink-2',\n  info: 'text-info',\n  success: 'text-success',\n  warning: 'text-warning',\n  danger: 'text-danger',\n} satisfies Record<Tone, string>\n\n/**\n * A state's dot, Laper's presence dot: 8px, round in its tone's colour, cut out of what it\n * sits on by a 2px ring of the page's colour.\n */\nconst dot = (tone: Tone) => `${INLINE_MARK} size-2 rounded-full ring-2 ring-page ${DOT_TONES[tone]}`\n\n/** The dot beside words that say the state, drawn only. */\nfunction ToneDot({ tone }: { tone: Tone }) {\n  return <span aria-hidden=\"true\" className={dot(tone)} />\n}\n\n/**\n * The contract's Status, as Laper's status dot with its words: the words 12px in ink, 6px after\n * a dot in the tone's colour, the colour kept for the mark (tokens.css, Status). Alone, the dot\n * is an image named by `aria-label`, and that name shows in a tooltip, as the presence dot's\n * name does.\n */\nexport function Status(props: StatusProps) {\n  const { tone, icon, className = '', children, ...rest } = props\n  if (children === undefined) {\n    return (\n      <Tooltip content={rest['aria-label']}>\n        <span {...rest} role=\"img\" className={`${dot(tone)} ${className}`} />\n      </Tooltip>\n    )\n  }\n  return (\n    <span {...rest} className={`inline-flex items-center gap-1.5 text-caption text-ink ${className}`}>\n      {icon ? (\n        <span\n          aria-hidden=\"true\"\n          className={`flex size-3 shrink-0 items-center justify-center [&>svg]:size-full ${ICON_TONES[tone]}`}\n        >\n          {icon}\n        </span>\n      ) : (\n        <ToneDot tone={tone} />\n      )}\n      {children}\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/status.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

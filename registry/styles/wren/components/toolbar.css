@@ -1,0 +1,37 @@
+/* Toolbar (ui/wren/toolbar.tsx): the strip, its buttons, then the line between groups of them. */
+
+.wren-toolbar {
+  /* The raised edge the strip stands on: a hairline under it, softening into a short shadow, in the colours of the lines. */
+  --wren-toolbar-edge:
+    0 1px 0 -1px var(--color-line), 0 1px 2px -0.5px var(--color-line), 0 2px 2px -1px var(--color-line-soft),
+    0 3px 6px -4px var(--color-line-soft);
+
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  box-shadow: var(--wren-toolbar-edge);
+}
+
+/*
+ * Its buttons are wren's bare icon square (`wren-button-glyph`, button.css), which stays lit
+ * while the menu or popover it opened is open (Base UI marks it `data-pressed`).
+ */
+.wren-toolbar-button[data-pressed] {
+  color: var(--color-ink-2);
+  background: var(--color-fill-secondary);
+}
+
+.wren-toolbar-separator {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin-inline: 2px;
+  background: var(--color-divider);
+}

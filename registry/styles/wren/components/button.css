@@ -1,0 +1,207 @@
+/* Button (ui/wren/button.tsx). The blocks are in the order they apply: the box, its size, its look, then what a prop adds, then its parts. */
+
+.wren-button {
+  /* The ring that says work is under way grows into its place, and fades in a little sooner. */
+  --wren-button-spinner-grow: 380ms;
+  --wren-button-spinner-fade: 260ms;
+
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid var(--color-line);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--duration-base) var(--ease-soft),
+    background-color var(--duration-base) var(--ease-soft),
+    background-image var(--duration-base) var(--ease-soft),
+    border-color var(--duration-base) var(--ease-soft),
+    box-shadow var(--duration-base) var(--ease-soft);
+
+  @apply focus-ring;
+
+  /* What takes no press, disabled or at work, is faint, and its look stays still under the pointer. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.wren-button-sm {
+  height: var(--size-button-sm);
+  padding-inline: 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+}
+
+.wren-button-md {
+  height: var(--size-button-md);
+  padding-inline: 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-control);
+}
+
+.wren-button-lg {
+  height: var(--size-button-lg);
+  padding-inline: 16px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+}
+
+/*
+ * An action among others: the container's colour in an edge, which the pointer darkens. A
+ * faint fill is laid over the ground under the pointer and a deeper one while pressed, as an
+ * image, so the ground under it stays the container's.
+ */
+.wren-button-secondary,
+.wren-button-dashed {
+  color: var(--color-ink);
+  background-color: var(--color-page);
+
+  &:hover:not([data-disabled]) {
+    border-color: var(--color-line-hover);
+    background-image: linear-gradient(var(--color-fill-tertiary), var(--color-fill-tertiary));
+  }
+
+  &:is(:active:not([data-disabled]), [data-pressed]) {
+    background-image: linear-gradient(var(--color-fill-secondary), var(--color-fill-secondary));
+  }
+}
+
+/* The same in a dashed edge, for adding one more of what is listed above it. */
+.wren-button-dashed {
+  border-style: dashed;
+}
+
+/*
+ * The one action a screen leads to, filled in the brand colour. It stays pressed while the menu
+ * or the popover it opened is open (Base UI marks their trigger `data-pressed`).
+ */
+.wren-button-primary {
+  border-color: var(--color-brand);
+  color: var(--color-brand-ink);
+  background: var(--color-brand);
+
+  &:hover:not([data-disabled]) {
+    border-color: var(--color-brand-hover);
+    background: var(--color-brand-hover);
+  }
+
+  &:is(:active:not([data-disabled]), [data-pressed]) {
+    border-color: var(--color-brand-active);
+    background: var(--color-brand-active);
+  }
+}
+
+/* One repeated on every row: no edge and no ground until the pointer is over it. */
+.wren-button-ghost {
+  border-color: transparent;
+  color: var(--color-ink);
+  background: transparent;
+
+  &:hover:not([data-disabled]) {
+    background: var(--color-fill-secondary);
+  }
+}
+
+/*
+ * A bare icon square, the ghost look at the small size on the smallest radius: its icon is in
+ * ink-3 at rest, as every icon, and in ink-2 under the pointer. A toolbar's buttons and a
+ * CopyButton are drawn so.
+ */
+.wren-button-glyph {
+  border-radius: var(--radius-xs);
+  color: var(--color-ink-3);
+
+  &:hover:not([data-disabled]) {
+    color: var(--color-ink-2);
+  }
+}
+
+/* One that cannot be undone, filled as the primary is, on danger's solid ground, under the same ink. */
+.wren-button-danger {
+  border-color: var(--color-danger-solid);
+  color: var(--color-brand-ink);
+  background: var(--color-danger-solid);
+
+  &:hover:not([data-disabled]) {
+    border-color: var(--color-danger-hover);
+    background: var(--color-danger-hover);
+  }
+
+  &:is(:active:not([data-disabled]), [data-pressed]) {
+    border-color: var(--color-danger-active);
+    background: var(--color-danger-active);
+  }
+}
+
+.wren-button-block {
+  width: 100%;
+}
+
+.wren-button-icon-end {
+  flex-direction: row-reverse;
+}
+
+/* With an icon and no label it is a square of its height. */
+.wren-button-icon-only {
+  aspect-ratio: 1;
+  padding-inline: 0;
+}
+
+/* What the button holds, set out as the button sets out its parts. */
+.wren-button-label {
+  display: inline-flex;
+  gap: inherit;
+  align-items: center;
+}
+
+/* The icon's box, which draws it at one size whatever the button's. */
+.wren-button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* The ring's place: nothing, and nothing of the gap beside it, until work is under way. */
+.wren-button-spinner-slot {
+  overflow: hidden;
+  width: 0;
+  margin-inline-end: -6px;
+  opacity: 0;
+  transition:
+    width var(--wren-button-spinner-grow) var(--ease-snap),
+    margin var(--wren-button-spinner-grow) var(--ease-snap),
+    opacity var(--wren-button-spinner-fade) var(--ease-snap);
+
+  .wren-button-icon-end > & {
+    margin-inline: -6px 0;
+  }
+
+  &.wren-button-spinner-slot-show {
+    width: 12px;
+    margin-inline: 0;
+    opacity: 1;
+  }
+}
+
+.wren-button-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentcolor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: var(--animate-spin);
+}

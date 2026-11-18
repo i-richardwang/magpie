@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-button",
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/button",
+    "@magpie-laper/contract-labels",
+    "@magpie-laper/dialog"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/confirm-button.tsx",
+      "content": "import { useState } from 'react'\n\nimport { useLabels } from '../contract/labels'\nimport type { ButtonProps } from './button'\nimport { Button } from './button'\nimport { ConfirmDialog } from './dialog'\n\n/**\n * An action that cannot be undone, as docs/laper.md → Dialogs has it and Laper's\n * Delete is: a filled red danger button in its own row of a Section of such actions, which\n * opens a ConfirmDialog asking about `label` (Labels.confirm) whose action is `confirmLabel`.\n * While the action runs (loading) the button shows a spinner.\n */\nexport function ConfirmButton(\n  props: Omit<ButtonProps, 'variant' | 'children' | 'onClick'> & {\n    label: string\n    /** The confirm dialog's action label. */\n    confirmLabel: string\n    /** A line under the title on what will be lost. */\n    description?: React.ReactNode | undefined\n    onConfirm: () => void\n  },\n) {\n  const labels = useLabels()\n  const { label, confirmLabel, description, onConfirm, ...rest } = props\n  const [open, setOpen] = useState(false)\n  return (\n    <>\n      <Button {...rest} variant=\"danger\" onClick={() => setOpen(true)}>\n        {label}\n      </Button>\n      <ConfirmDialog\n        open={open}\n        onOpenChange={setOpen}\n        title={labels.confirm(label)}\n        description={description}\n        confirmLabel={confirmLabel}\n        variant=\"danger\"\n        onConfirm={() => {\n          setOpen(false)\n          onConfirm()\n        }}\n      />\n    </>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/confirm-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

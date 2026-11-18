@@ -1,0 +1,100 @@
+/*
+ * Skeleton (ui/wren/skeleton.tsx): a block on the secondary fill that breathes, fading to half
+ * and back. For a reader who prefers less motion it holds still (base.css ends the animation
+ * at once, where it is opaque).
+ */
+
+.wren-skeleton {
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 1em;
+  border-radius: var(--radius-md);
+  background: var(--color-fill-secondary);
+  /* One breath, to half and back, eased at both ends. */
+  --wren-skeleton-breath: 1.6s;
+  --wren-skeleton-breath-ease: ease-in-out;
+
+  will-change: opacity;
+  animation: wren-skeleton-pulse var(--wren-skeleton-breath) var(--wren-skeleton-breath-ease) infinite;
+}
+
+@keyframes wren-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.wren-skeleton-text {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/*
+ * A quarter of the leading above and below, rounded to whole pixels, and the block filling
+ * the rest of the line box.
+ */
+.wren-skeleton-line {
+  --wren-skeleton-leading: round(calc((var(--wren-skeleton-line-height) - var(--wren-skeleton-font-size)) / 4), 1px);
+
+  height: calc(var(--wren-skeleton-line-height) - 2 * var(--wren-skeleton-leading));
+  margin-block: var(--wren-skeleton-leading);
+
+  &:last-child:not(:first-child) {
+    width: 66%;
+  }
+}
+
+.wren-skeleton-line-caption {
+  --wren-skeleton-font-size: var(--text-caption);
+  --wren-skeleton-line-height: var(--text-caption--line-height);
+}
+
+.wren-skeleton-line-control {
+  --wren-skeleton-font-size: var(--text-control);
+  --wren-skeleton-line-height: var(--text-control--line-height);
+}
+
+.wren-skeleton-line-body {
+  --wren-skeleton-font-size: var(--text-body);
+  --wren-skeleton-line-height: var(--text-body--line-height);
+}
+
+.wren-skeleton-line-heading {
+  --wren-skeleton-font-size: var(--text-heading);
+  --wren-skeleton-line-height: var(--text-heading--line-height);
+}
+
+/* The Avatar's box (avatar.css). */
+.wren-skeleton-avatar {
+  flex: none;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: calc(var(--size-avatar) / 6);
+}
+
+.wren-skeleton-button {
+  flex: none;
+}
+
+/* A Button's height at its size (button.css), and as wide as a short label, or square for an icon alone. */
+.wren-skeleton-button-sm {
+  width: 72px;
+  height: var(--size-button-sm);
+
+  &.wren-skeleton-button-icon {
+    width: var(--size-button-sm);
+  }
+}
+
+.wren-skeleton-button-md {
+  width: 96px;
+  height: var(--size-button-md);
+
+  &.wren-skeleton-button-icon {
+    width: var(--size-button-md);
+  }
+}

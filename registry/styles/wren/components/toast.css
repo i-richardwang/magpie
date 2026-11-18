@@ -1,0 +1,233 @@
+/*
+ * Toast (ui/wren/toast.tsx): the viewport the stack is in, each toast, then what a toast
+ * holds. The stack reads what Base UI writes on each toast: `--toast-index` is its place (the
+ * newest is 0), `--toast-height` its own height, `--toast-frontmost-height` (on the viewport)
+ * the front one's, `--toast-offset-y` the height of those in front of it once spread out,
+ * and `--toast-swipe-movement-x`/`-y` how far it has been dragged.
+ */
+
+.wren-toast-viewport {
+  /* Above every popup, so a toast raised from a dialog or a menu is not under it. */
+  --wren-toast-z-index: calc(var(--z-index-popup) + 10);
+  --wren-toast-edge: 16px;
+  --wren-toast-width: 360px;
+
+  position: fixed;
+  z-index: var(--wren-toast-z-index);
+  inset-block-end: var(--wren-toast-edge);
+  inset-inline-end: var(--wren-toast-edge);
+  width: var(--wren-toast-width);
+  max-width: calc(100vw - var(--wren-toast-edge) * 2);
+  /* F6 moves the keyboard's focus here; the stack spreading out is what shows it. */
+  outline: 0;
+
+  /* On a phone the stack is as wide as the window, less its edges. */
+  @media (width < 30rem) {
+    width: calc(100vw - var(--wren-toast-edge) * 2);
+  }
+}
+
+/*
+ * Gathered, each toast is the front one's height, a little smaller for each place back and
+ * peeking out above the one before; spread out (`data-expanded`, while the pointer or the
+ * keyboard's focus is on the stack), each is its own height, one gap above the next.
+ */
+.wren-toast {
+  /* How long it takes to come and to go, and to change height as the stack spreads or gathers. */
+  --wren-toast-motion: 400ms;
+  --wren-toast-resize: 150ms;
+  --wren-toast-gap: 12px;
+  --wren-toast-peek: 12px;
+  --wren-toast-scale: calc(1 - var(--toast-index) * 0.05);
+  --wren-toast-shrink: calc(1 - var(--wren-toast-scale));
+  --wren-toast-gathered-height: var(--toast-frontmost-height, var(--toast-height));
+  /* Where a spread-out toast stands, and where one swiped sideways leaves from. */
+  --wren-toast-offset-y: calc(
+    var(--toast-swipe-movement-y) -
+    var(--toast-offset-y) -
+    (var(--toast-index) * var(--wren-toast-gap))
+  );
+  /* How it went, as the colour of its mark. */
+  --wren-toast-mark: var(--color-success);
+
+  cursor: default;
+  user-select: none;
+  position: absolute;
+  z-index: calc(1000 - var(--toast-index));
+  inset-block: auto 0;
+  inset-inline: 0;
+  transform-origin: bottom center;
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y) -
+        (var(--toast-index) * var(--wren-toast-peek)) -
+        (var(--wren-toast-shrink) * var(--wren-toast-gathered-height))
+      )
+    )
+    scale(var(--wren-toast-scale));
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--wren-toast-gathered-height);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  background: var(--color-raised);
+  background-clip: padding-box;
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-snap), var(--ease-standard), var(--ease-out);
+  transition-duration: var(--wren-toast-motion), var(--wren-toast-motion), var(--wren-toast-resize);
+  transition-property: transform, opacity, height;
+
+  @apply focus-ring;
+
+  &[data-type='danger'] {
+    --wren-toast-mark: var(--color-danger);
+  }
+
+  &[data-type='info'] {
+    --wren-toast-mark: var(--color-info);
+  }
+
+  /* The mark stands alone, so warning takes its deepened step, which holds 3:1. */
+  &[data-type='warning'] {
+    --wren-toast-mark: var(--color-warning-mark);
+  }
+
+  &[data-type='neutral'] {
+    --wren-toast-mark: var(--color-ink);
+  }
+
+  /* Fills the gap under it, so the pointer crossing from one toast to the next keeps the stack spread out. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    height: calc(var(--wren-toast-gap) + var(--wren-toast-peek) + 8px);
+  }
+
+  &[data-expanded] {
+    transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--wren-toast-offset-y));
+    height: var(--toast-height);
+  }
+
+  /* It comes up from below the window's edge, and goes back down there on the same curve. */
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(150%);
+    opacity: 0;
+  }
+
+  /* Swiped away, it carries on the way it was swiped: down, or off the end. */
+  &[data-ending-style][data-swipe-direction='down'] {
+    transform: translateY(calc(var(--toast-swipe-movement-y) + 150%));
+  }
+
+  &[data-ending-style][data-swipe-direction='right'] {
+    transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--wren-toast-offset-y));
+  }
+
+  /* Beyond how many show at once, a toast is hidden until one in front of it goes. */
+  &[data-limited] {
+    opacity: 0;
+  }
+
+  /* While dragged it follows the finger at once. */
+  &[data-swiping] {
+    transition: none;
+  }
+}
+
+/*
+ * What a toast holds. Behind the front one only its edge shows, so its content is hidden
+ * until the stack spreads out. The padding is here, inside what clips, so the close button's
+ * focus ring is not cut off.
+ */
+.wren-toast-content {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding-block: 12px;
+  padding-inline: 16px;
+  transition: opacity var(--duration-slow) var(--ease-out);
+
+  &[data-behind] {
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  &[data-expanded] {
+    pointer-events: auto;
+    opacity: 1;
+  }
+}
+
+/* The mark, centred on the title's first line. */
+.wren-toast-mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--text-body) * 1.5);
+  color: var(--wren-toast-mark);
+}
+
+.wren-toast-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wren-toast-title-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.wren-toast-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.wren-toast-description {
+  margin: 0;
+  margin-block-start: 4px;
+  font-size: var(--text-control);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.wren-toast-close {
+  cursor: pointer;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-2);
+  background: transparent;
+  transition:
+    color var(--duration-slow) var(--ease-out),
+    background var(--duration-slow) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover {
+    color: var(--color-ink);
+    background: var(--color-fill-secondary);
+  }
+}

@@ -1,0 +1,149 @@
+import { createContext, use } from 'react'
+
+// The few words the primitives say for themselves: what a control with no name in view is
+// called (a close button, a step to the next page), and what is said where the caller has
+// nothing to say (Cancel, Save, how many rows are shown). They are English unless the app
+// gives its own through UiProvider's `labels`; labels-zh.ts holds them in Chinese. Whatever
+// names the app's own things is passed to the primitive by its caller, never kept here.
+//
+// `Labels` is every word any style says, in one dictionary, so an app sets its words once
+// whichever style it installs: those the contract and every style say first, then those only
+// one style's own drawing says.
+
+export interface Labels {
+  // Said by the contract itself, or by every style.
+  /** A button that closes what floats over the page. */
+  close: string
+  /** The landmark toasts are shown in, which F6 moves the keyboard's focus to. */
+  notifications: string
+  /** A button that empties a field or a choice. */
+  clear: string
+  /** The way out of a confirm that changes nothing. */
+  cancel: string
+  /** What the button copying a value is called, given the value's name. */
+  copy: (what: string) => string
+  /** A toast's title once a value has been copied, and when it could not be. */
+  copied: string
+  copyFailed: string
+  /** The field a search is typed into, given what it searches. */
+  searchFor: (what: string) => string
+  /** What a search tells assistive technology: that it is searching, and how many it found, of which how many are listed. */
+  searching: string
+  found: (found: number, listed: number) => string
+  /** What the row of steps between pages is called, and each step in it. */
+  pagination: string
+  previousPage: string
+  nextPage: string
+  /** What the choice of how many rows a page holds is called. */
+  pageSize: string
+  /** Which rows are shown out of how many. */
+  rowsShown: (from: number, to: number, total: number) => string
+  /** What a button's name gains while the work its press started is under way: "Save in progress". */
+  inProgress: string
+  /** What a number field is said to be: a text box a number is typed in, or stepped with the arrow keys. */
+  numberField: string
+  /** The button in a password field that shows what is typed while it is on. */
+  showPassword: string
+
+  // Said by laper alone.
+  /** A form's one Save. */
+  save: string
+  /** A confirm's title, given the action it asks about. */
+  confirm: (action: string) => string
+  /** How a control showing its choice is read out: what it sets, then the choice. */
+  named: (what: string, choice: string) => string
+  /** Beside the key that takes the option a search has highlighted, where a list shows its keys. */
+  choose: string
+  /** The steps down to the level a tree's options are browsed at. */
+  path: string
+  /** How the command palette's keys are used. */
+  paletteKeys: string
+  /** The sidebar's buttons that open and fold it, and the one that signs out. */
+  expandSidebar: string
+  collapseSidebar: string
+  signOut: string
+  /** The row summing the others in a drawing's readout. */
+  total: string
+  /** The steps to the first page and the last. */
+  firstPage: string
+  lastPage: string
+  /** The field the page's number is typed in. */
+  pageNumber: string
+  /** Beside the choice of how many rows a page holds. */
+  perPage: string
+  /** The word set before the rows shown out of how many ("Showing"); empty where the count says it alone, as Chinese's does. */
+  showing: string
+  /** What a card says in place of what it could not read, and the button that reads it again. */
+  readFailed: string
+  retry: string
+  /** How a ruler is read out while none of its steps is chosen. */
+  noneChosen: string
+
+  // Said by wren alone.
+  /** What the button to one page is called, given its number. */
+  page: (page: number) => string
+  /** What a step over several pages at once is called, back or on, given how many it skips. */
+  previousPages: (pages: number) => string
+  nextPages: (pages: number) => string
+  /** One size in the choice of how many rows a page holds, where nothing beside it says what the number counts. */
+  pageSizeOption: (size: number) => string
+  /** The steps beside a number field, up by one step and down by one. */
+  increase: string
+  decrease: string
+}
+
+/** A count as English writes it, its thousands set apart (12,345). */
+const count = new Intl.NumberFormat('en-US').format
+
+export const ENGLISH: Labels = {
+  close: 'Close',
+  notifications: 'Notifications',
+  clear: 'Clear',
+  cancel: 'Cancel',
+  copy: (what) => `Copy ${what}`,
+  copied: 'Copied',
+  copyFailed: 'Copy failed',
+  searchFor: (what) => `Search ${what}`,
+  searching: 'Searching',
+  found: (found, listed) =>
+    listed < found
+      ? `${count(found)} results, the first ${count(listed)} shown`
+      : `${count(found)} ${found === 1 ? 'result' : 'results'}`,
+  pagination: 'Pagination',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  pageSize: 'Rows per page',
+  rowsShown: (from, to, total) => `${count(from)}-${count(to)} of ${count(total)}`,
+  inProgress: 'in progress',
+  numberField: 'Number field',
+  showPassword: 'Show password',
+  save: 'Save',
+  confirm: (action) => `${action}?`,
+  named: (what, choice) => `${what}: ${choice}`,
+  choose: 'Select',
+  path: 'Path',
+  paletteKeys: 'Arrow keys to choose, Enter to open, Cmd or Ctrl with Enter to open in a new tab',
+  expandSidebar: 'Expand sidebar',
+  collapseSidebar: 'Collapse sidebar',
+  signOut: 'Sign out',
+  total: 'Total',
+  firstPage: 'First page',
+  lastPage: 'Last page',
+  pageNumber: 'Page',
+  perPage: 'Per page:',
+  showing: 'Showing',
+  readFailed: "Couldn't load",
+  retry: 'Try again',
+  noneChosen: 'None chosen',
+  page: (page) => `Page ${count(page)}`,
+  previousPages: (pages) => `Previous ${count(pages)} pages`,
+  nextPages: (pages) => `Next ${count(pages)} pages`,
+  pageSizeOption: (size) => `${count(size)} / page`,
+  increase: 'Increase',
+  decrease: 'Decrease',
+}
+
+/** The words in use, set by UiProvider. */
+export const LABELS = createContext(ENGLISH)
+
+export const useLabels = () => use(LABELS)

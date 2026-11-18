@@ -1,0 +1,151 @@
+# The wren style
+
+`wren` is the quiet, neutral style that two of the apps Magpie serves each keep a copy of: a
+near-black brand, hue kept for status, the system's typefaces, springs under a press. This
+document is the standard every change to it follows. What it shares with every other style
+is in `docs/contract.md`, which comes first: a component the contract names is drawn here,
+not designed here.
+
+## Principles
+
+1. **Draw what the source draws.** The source is the library both apps' copies were taken
+   from, as its current release draws it: a component's look, geometry and motion are read
+   from it live, in both schemes and every state. The apps' copies are older; they move to
+   this drawing when they take wren. Where the library has no component, part, size or state
+   the contract asks for, it is drawn from the library's nearest part (a Meter as its progress
+   line) and recorded in the register below. Where nothing comes near, it is not drawn here
+   until the owner agrees how.
+2. **The contract decides what it takes.** Names, props and behaviour are the contract's and
+   Base UI's, not the source's: `variant` not `type`, `sm` not `small`, `onValueChange` not
+   `onChange`. What only wren has is added beside the contract's props.
+3. **Built on Base UI.** Where Base UI has the part, the component dresses it, as Base UI's
+   documentation asks; where it has none, it is built with `useRender` and `mergeProps`.
+4. **Nothing waits for a use.** A token, a class or a helper arrives with the component that
+   reads it.
+5. **What is read holds 4.5:1, and a mark that stands alone 3:1**, in both schemes. Where the
+   source falls short, the value is deepened here, the token's comment says so, and the
+   register records it.
+6. **It names nothing of its sources.** Its files land in apps, so they say what a thing is,
+   never where it came from.
+
+## Stylesheets
+
+```
+registry/styles/wren/index.css          the style's sheet an app imports, after the contract's role names: the sheets below, in this order
+registry/styles/wren/tokens.css         tokens: wren's own names, and the values of the contract's roles and wren's own, grouped by what they are
+registry/styles/wren/base.css           the page components are drawn against, the focus ring, reduced motion
+registry/styles/wren/components/*.css   a sheet to each component, imported in Tailwind's components layer
+```
+
+- **Everything wren sets holds under its root**, `:root[data-style='wren']`, which the app puts
+  on `<html>`, so nothing of wren's reaches a page another style draws. A token's name is
+  declared to Tailwind by `@theme inline reference`, as `--color-fill: var(--color-fill)`, so
+  Tailwind writes the utility that reads it and no value: the contract's roles once for every
+  style, in `styles/contract/roles.css`, and wren's own in `tokens.css`, with how each step of
+  the type scale is set beyond its size (`--text-body--line-height`). Every value is set in
+  `@layer theme` on wren's root. A base rule on the root itself is written on it
+  (`:root[data-style='wren'][data-theme='dark']`); one on what is inside stands in
+  `:where(:root[data-style='wren'])`, so it weighs what it would on its own. A keyframe stands
+  at the top level of its sheet, where Tailwind keeps it.
+- **A component's look is its sheet's**, in plain CSS under classes of its own. Its `.tsx`
+  names those classes and carries no utilities, so nothing has to be merged: a utility an app
+  passes overrides the sheet because utilities come after the components layer. The one
+  utility a component names is Tailwind's `sr-only`, on words only a screen reader hears: it
+  draws nothing, and is the same in every app.
+- **A sheet comes after every sheet it builds on**: `index.css` imports first the drawings
+  other sheets build on (a Button's, a Progress's, the homes below), each after any it builds
+  on itself, then every other component's sheet in alphabetical order. Where two sheets set
+  the same thing on one element, the one that builds wins by coming later, so no selector is
+  doubled to outweigh another sheet.
+- **Classes** are `wren-<component>`, then `wren-<component>-<part or modifier>`: `wren-button`,
+  `wren-button-sm`, `wren-button-icon`. Blocks stand in the order they apply: the box, its
+  sizes, its looks, what a prop adds, its parts.
+- **State is read from what Base UI writes**: `[data-disabled]`, `[data-checked]`,
+  `[data-invalid]`, `[data-pressed]`, `[data-open]`, `[data-starting-style]`. A state Base UI
+  does not mark, the component marks the same way (`data-measured` on a measured track,
+  `data-searching` on a list whose options are on their way). Not from `:disabled` or an ARIA
+  attribute.
+- **Colours are role tokens.** One that changes with the scheme and is not a token is one
+  `light-dark()` of its two values; there is no `.dark` selector.
+- **A token one component needs lives in its sheet**, on the component's class, named
+  `--wren-<component>-<what>`. It moves to `tokens.css` when a second component reads it. A
+  role every style has is named as the contract names it (`ink`, `line`, `page`).
+- **A drawing more than one component wears has a home of its own**, named for what it is and
+  not for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a
+  Combobox and an Autocomplete open, `choice.css` (`wren-choice-*`) is the label a Checkbox
+  and a Radio hold their words in, `panel.css` (`wren-panel-*`, drawn by `PanelHeader`,
+  `PanelBody` and `PanelFooter` in `ui/wren/panel.tsx`) is the header, body and foot inside a
+  Dialog, a Sheet and a Drawer, and the veil, viewport and motion of a panel on an edge of the
+  screen, and the input's shell (`inputShell` in `ui/wren/input.tsx`) is the field every
+  component that is typed into is drawn in. What one of its wearers draws apart, it sets as
+  the home's custom properties on its own class (`--wren-panel-inset` on `.wren-dialog`).
+- **A component drawn as another is** wears that one's classes and keeps only what differs in
+  its own sheet: Tabs are a Segmented's track, thumb and options (`tabs.css` adds the shadow,
+  the brand colour and the panel), a Combobox's trigger is a Select's, a Meter is a Progress
+  in a tone's hue, and a toolbar's buttons and a CopyButton are a Button's bare icon square
+  (`wren-button-glyph`).
+- **Focus** is `@apply focus-ring` on what takes it. A component that draws its ring on
+  another element reads the `--focus-ring-*` variables.
+- **Motion** in a sheet uses the duration and curve tokens, or a timing of the component's
+  own declared on its class (`--wren-dialog-enter`); never a bare value. What moves on a
+  spring gets its transition from `ui/wren/transitions.ts`, which ends it at once for a reader
+  who prefers less motion, as `base.css` does for the sheets.
+
+## What floats
+
+A tooltip, a menu, a select's list, a popover, a dialog: each is Base UI's part, and they
+share one footing (`styles/wren/components/popover.css` is the smallest whole example).
+
+- **It portals as Base UI portals it**, with no container given: to the end of `<body>`, or
+  into the popup it was opened from, so it comes after that one and goes with it. The app
+  keeps its own layers inside its root (`isolation: isolate`, `docs/contract.md`).
+- **One step stacks them all**, `--z-index-popup`, set on the positioner: a later popup covers
+  an earlier one by coming after it in the document.
+- **Its surface** is `raised`, edged by a hairline drawn with its shadow:
+  `box-shadow: var(--shadow-md), 0 0 0 1px var(--color-raised-line)`. A shadow is a step of
+  `--shadow-*` by how large the thing is: `sm` for a tooltip, `md` for a menu, a list of
+  options, a popover and a toast, `lg` for a dialog.
+- **It opens and goes by Base UI's marks**, on the popup: where it comes from and returns to is
+  set under `[data-starting-style]` and `[data-ending-style]`, which side it is on is read from
+  `[data-side]` (where it landed, not where it was asked for), it grows from
+  `var(--transform-origin)`, leaves faster than it came on `--ease-accelerate`, and does not
+  move at all under `[data-instant]`. How long one kind takes is its sheet's
+  (`--wren-<component>-enter`, `-exit`).
+- **Its width is capped by `--available-width`** on the popup, and any fixed cap goes on an
+  element inside it: Base UI sets that variable to `max-content` while it measures.
+- **What opens it is the caller's element**, given to Base UI's trigger as `render`, so it
+  keeps its own role and name. A menu's or a popover's trigger is marked `data-pressed` while
+  its popup is open, which a tooltip's is not: a button reads that mark to stay pressed.
+
+## Components
+
+- **Class names are joined with `clsx`.**
+- **Sizes** are `sm`, `md` and `lg`, `md` unless given.
+- **Icons a caller passes are nodes**, sized by the slot they land in. Glyphs a component
+  draws itself (a chevron, a cross, a tick) are Lucide's, from `lucide-react`.
+- **Words a component says for itself** come from the contract's `Labels` (`useLabels`), in
+  English and in Chinese. A new word is added to both.
+- **A file imports the files beside it, the contract and packages**, and nothing else.
+- **Comments say what a thing is for and why it is so**, in plain English, as if it had always
+  been this way: no history, no comparison with what it replaced.
+
+## Deviation register
+
+Each entry names what the source draws, what wren draws instead, and why. Every entry has the
+owner's approval; a new one waits for it before the code that needs it lands.
+
+| # | Where | Source | Ours | Why |
+|---|---|---|---|---|
+| D1 | Words in grey, in a hue, and on danger | A hint, a placeholder or a total in #8a8a8a; words in a hue at their text step; a destructive button's label on #f35837 | `ink-hint` #727272, the `ink-` steps and `danger-solid` deepened on a light page as little as reaches 4.5:1 | What is read holds 4.5:1 |
+| D2 | Warning standing alone | Amber #feb400, 1.8:1 on a light page | `warning-mark` #bd8600 on a light page (3.2:1) for a dot with no words, a notice's glyph and a meter's bar | A mark that stands alone holds 3:1 |
+| D3 | A neutral dot standing alone | #b0b0b0, 2.2:1 on a light page | `ink-3` | The same |
+| D4 | Status at work | A pulsing dot for work under way | No pulse; work under way is the Status's `icon`, a turning ring in the dot's place | No tone of the contract's means work under way |
+| D5 | Meter | None | The progress line, in success, warning (D2) and danger for its tones | The contract's Meter, drawn from the library's nearest part |
+| D6 | Spinner and reduced motion | Stops | Keeps turning | Still, it would read as stuck (the contract) |
+| D7 | Scroll area focus | Takes focus and shows nothing | The focus ring on its viewport | A keyboard sees where it is |
+| D8 | Password show/hide | Passed over by Tab | A toggle reached after the field, named, pressed while the password shows | The contract's toggle |
+| D9 | Confirm dialog | A close button in its corner | Cancel and the action only | The contract settles a confirmation's two buttons |
+| D10 | Drawer height | Fixed at 378px | As tall as what it holds | The contract's Drawer |
+| D11 | Group folding | Only a boxed group folds | A group under its rule folds too | The contract's `collapsible` |
+| D12 | An empty table | Keeps its column names over the empty line | The empty line alone | The contract's Table with no rows |
+| D13 | Tabs that do not fit | The tabs past the edge are gathered in a menu at the track's end | The track scrolls sideways | One way for every style's Tabs to outgrow its row |

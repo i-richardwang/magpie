@@ -1,0 +1,268 @@
+/* How figures, marks and loading look. Owned by the data display primitives (marks, meters, skeletons, readouts); tokens only this recipe needs are declared here. */
+@theme inline reference {
+  --color-danger-fill: var(--color-danger-fill);
+  --color-skeleton: var(--color-skeleton);
+  --color-skeleton-sweep: var(--color-skeleton-sweep);
+  --color-etch: var(--color-etch);
+  --text-readout: var(--text-readout);
+  --text-readout--line-height: var(--text-readout--line-height);
+  --radius-swatch: var(--radius-swatch);
+  --radius-rank: var(--radius-rank);
+  --color-progress-track: var(--color-progress-track);
+  --color-progress-end: var(--color-progress-end);
+}
+
+@layer theme {
+  :root[data-style='laper'] {
+    /* A usage meter near its limit (≥95% used): red sunk into the track, Laper's useAIUsage p(): color-mix(destructive 55%, muted). */
+    --color-danger-fill: color-mix(in srgb, var(--color-danger) 55%, var(--color-tray));
+    /* A skeleton's base: Laper's vs skeleton, bg-accent (#f4f6f5), opaque. */
+    --color-skeleton: var(--color-hover);
+    /* The band that sweeps it: Laper's .skeleton-shimmer::after, the foreground at 8% (5% in the dark scheme). */
+    --color-skeleton-sweep: light-dark(
+      color-mix(in srgb, var(--color-ink) 8%, transparent),
+      color-mix(in srgb, var(--color-ink) 5%, transparent)
+    );
+    /* The highlight etched along a keycap's top edge and under its text: Laper's --laper-etch-highlight (#ffffff85; none in the dark scheme). */
+    --color-etch: light-dark(rgb(255 255 255 / 0.52), transparent);
+    /* A readout's rows: Laper's chart tooltip sets them at text-[11px]. */
+    --text-readout: 0.6875rem;
+    --text-readout--line-height: 1.3333;
+    /* A swatch's corner: Laper's tooltip swatch is rounded-[1px]. */
+    --radius-swatch: 1px;
+    /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
+    --radius-rank: 0.4em;
+    /* A progress bar's track: Laper's (kg), the foreground at 12% in the background's colour. */
+    --color-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-page));
+    /* Where its fill ends: the foreground at 34% in the background's colour (kg's gradient). */
+    --color-progress-end: color-mix(in srgb, var(--color-ink) 34%, var(--color-page));
+  }
+}
+
+/*
+ * Where content will be once it has loaded, with a band sweeping across it: Laper's
+ * .skeleton-shimmer (90°, ease-in-out, 1.3–1.7s from a random point, set by Skeleton). Still
+ * where motion is reduced (D4).
+ */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-skeleton);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(90deg, transparent 0%, var(--color-skeleton-sweep) 50%, transparent 100%);
+    translate: -100% 0;
+    animation: skeleton-sweep var(--skeleton-duration, 1.5s) ease-in-out var(--skeleton-delay, 0s) infinite both;
+  }
+}
+
+/*
+ * A placeholder for words is as tall as the type around it, a default under every utility, so
+ * a height its owner gives it (h-4) holds.
+ */
+@layer base {
+  :where(:root[data-style='laper']) {
+    .skeleton-text {
+      height: 0.8em;
+    }
+  }
+}
+
+@keyframes skeleton-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+/*
+ * A figure whose characters flip one by one: Laper's SlotText. Each character has a slot as
+ * wide as its glyph (the sizer), and faces that move through it; RollingFigure moves them.
+ */
+@utility slot-text {
+  display: inline-flex;
+  white-space: pre;
+}
+
+@utility char-slot {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  overflow-x: visible;
+  overflow-y: clip;
+  line-height: 1.3;
+  vertical-align: bottom;
+
+  &[data-resizing] {
+    overflow-x: clip;
+  }
+}
+
+@utility char-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre;
+  will-change: transform;
+}
+
+@utility char-sizer {
+  visibility: hidden;
+  white-space: pre;
+}
+
+/*
+ * A key, as Laper draws its keycaps (t3: the sidebar's New, a tip's Tab): a 1.5px edge that
+ * is 4px at the bottom, a highlight etched along the top and under the text.
+ */
+@utility keycap {
+  border: 1.5px solid var(--color-line);
+  border-bottom-width: 4px;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-tray) 60%, transparent),
+    var(--color-tray)
+  );
+  box-shadow: inset 0 1px 0 0 var(--color-etch);
+  text-shadow: 0 1px 0 var(--color-etch);
+  line-height: 1;
+}
+
+/*
+ * Initials on an avatar's wash: white in either scheme, lifted off the colours by a soft
+ * shadow, as Laper's are (0 1px 2px, black at 20%).
+ */
+@utility avatar-initials {
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+/*
+ * A keycap edged in the colour of how what it says stands (--tone), as a rank keycap is
+ * edged in its rank's: the edge at 70%, its deeper foot at 95%. Its face and words keep the
+ * keycap's grey.
+ */
+@utility keycap-tone {
+  border-color: color-mix(in srgb, var(--tone) 70%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--tone) 95%, transparent);
+}
+
+/*
+ * A rank, as Laper's leaderboard keycaps are: its colour (--rank) tints the face, the edge and
+ * the number; the bottom edge 3px. The brand marks the one that is active; the rest are keycap grey.
+ */
+@utility rank-key {
+  border: 1.5px solid color-mix(in srgb, var(--rank) 70%, transparent);
+  border-bottom: 3px solid color-mix(in srgb, var(--rank) 95%, transparent);
+  padding: 2px 0.4em;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--rank) 20%, transparent),
+    color-mix(in srgb, var(--rank) 38%, transparent)
+  );
+  box-shadow: inset 0 1px 0 0 var(--color-etch);
+  color: var(--rank);
+  line-height: 1;
+}
+
+/*
+ * A swatch for what a drawing has too little of to shade: thin lines corner to corner, in the
+ * faintest ink, half seen, close enough for a swatch of 8px to hold more than one.
+ */
+@utility hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--color-ink-3) 50%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* The fill of a usage meter: Laper's Settings → Usage bar, its width and colour easing over 500ms. */
+@utility meter-fill {
+  transition-property: width, background-color;
+  transition-duration: var(--duration-figure);
+  transition-timing-function: var(--ease-standard);
+}
+
+/*
+ * The fill of a progress bar, Laper's (kg, tone neutral): a gradient from the page's colour to
+ * a mid grey, its leading edge softly shadowed, gliding to each new width on Laper's glide
+ * curve. How long each move takes is the Progress's, set inline by Laper's rule.
+ */
+@utility progress-fill {
+  background-image: linear-gradient(90deg, var(--color-page), var(--color-progress-end));
+  box-shadow: 2px 0 6px -2px rgb(0 0 0 / 0.18);
+  transition-property: width;
+  transition-timing-function: var(--ease-glide);
+}
+
+/*
+ * A notice set in the page, as the editor says its sync has failed: framed and washed in the
+ * colour of how it stands (--notice), the edge at 40% and the wash at 10%, a light drop under it.
+ */
+@utility notice {
+  border: 1px solid color-mix(in oklab, var(--notice) 40%, transparent);
+  background-color: color-mix(in oklab, var(--notice) 10%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+
+/*
+ * A quieter notice, in the colours of a chat's warning and info capsules: the edge at 30%, the
+ * wash at 8%, a drop of the tone itself at 8% (18% in the dark scheme) under a white highlight
+ * along the top edge (70%; 4% in the dark scheme).
+ */
+@utility notice-soft {
+  border: 1px solid color-mix(in oklab, var(--notice) 30%, transparent);
+  background-color: color-mix(in oklab, var(--notice) 8%, transparent);
+  box-shadow:
+    0 1px 2px
+    light-dark(color-mix(in srgb, var(--notice) 8%, transparent), color-mix(in srgb, var(--notice) 18%, transparent)),
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+}
+
+/*
+ * The quietest notice, in the colours of the capsule a chat shows a step in: the page's
+ * surface, the line, a neutral drop (black at 4%, 25% in the dark scheme) under the same
+ * white highlight along the top edge.
+ */
+@utility notice-plain {
+  border: 1px solid var(--color-line);
+  background-color: var(--color-page);
+  box-shadow:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.25)),
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+}
+
+/* How a capsule notice comes in, as a chat's hints do: up 20px from 96%, fading in, over 450ms on the settle curve. */
+@utility notice-rise {
+  animation: notice-rise 450ms var(--ease-settle) both;
+}
+
+@keyframes notice-rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+    scale: 0.96;
+  }
+}
+
+/* A press on a row of a legend: it lights under the pointer as Laper's rows do (muted/50), and stays lit while pressed (accent). */
+@utility legend-item {
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    background-color: var(--color-hover-soft);
+  }
+
+  &[data-pressed] {
+    background-color: var(--color-hover);
+  }
+}

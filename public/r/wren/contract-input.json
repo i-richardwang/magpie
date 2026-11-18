@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-input",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/input.ts",
+      "content": "import type { Input } from '@base-ui/react/input'\n\n/**\n * A line of text to type, in every style: Base UI's Input, which a style dresses, so it takes\n * what that takes (`value` or `defaultValue`, `onValueChange`, and an `<input>`'s own), less\n * what would redraw it. It is named by what holds it, a field's label, or by `aria-label`,\n * and inside a Base UI field takes part in it: marked as wrong once the field finds it so.\n */\nexport interface InputProps extends Omit<Input.Props, 'className' | 'style' | 'render' | 'size' | 'prefix'> {\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string | undefined\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/input.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

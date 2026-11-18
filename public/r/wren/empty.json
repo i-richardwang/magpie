@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-empty"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/empty.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { EmptyProps as ContractProps } from '../contract/empty'\n\n// What stands where there is no content, drawn by styles/wren/components/empty.css: the icon\n// given, bare, then a title over a line under it and the way forward. At `md` they stand in a\n// centred column; at `lg` the icon stands beside them.\n\nconst SIZES = {\n  md: 'wren-empty-md',\n  lg: 'wren-empty-lg',\n}\n\nexport interface EmptyProps extends ContractProps {\n  /**\n   * wren's own: `md` (unless given) in the place of a table's, a list's or a panel's content;\n   * `lg` for a whole pane, its icon larger and beside a larger title, all set at the start.\n   */\n  size?: keyof typeof SIZES | undefined\n}\n\n/** The contract's Empty. */\nexport function Empty(props: EmptyProps) {\n  const { title, description, icon, size = 'md', className, children } = props\n  return (\n    <div className={clsx('wren-empty', SIZES[size], className)}>\n      {icon && (\n        <span aria-hidden=\"true\" className=\"wren-empty-icon\">\n          {icon}\n        </span>\n      )}\n      <div className=\"wren-empty-body\">\n        <p className=\"wren-empty-title\">{title}</p>\n        {description && <p className=\"wren-empty-description\">{description}</p>}\n        {children && <div className=\"wren-empty-action\">{children}</div>}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/empty.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

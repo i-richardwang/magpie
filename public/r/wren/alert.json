@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-alert",
+    "@magpie-wren/contract-tone"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/alert.tsx",
+      "content": "import { clsx } from 'clsx'\nimport type { LucideIcon } from 'lucide-react'\nimport { CircleCheckBig, CircleX, Info, TriangleAlert } from 'lucide-react'\n\nimport type { AlertProps } from '../contract/alert'\nimport type { Tone } from '../contract/tone'\n\n// A notice in the page, drawn by styles/wren/components/alert.css: a band on a faint tint of\n// its tone, edged by a hairline of it, with the tone's mark, the title, the line under it and\n// the way forward at its end. A title alone is centred on its mark; with a line under it the\n// band is roomier and the mark larger.\n\n// Neutral is a remark worth stopping at, so it wears the warning's triangle in the secondary ink.\nconst MARKS = {\n  neutral: TriangleAlert,\n  info: Info,\n  success: CircleCheckBig,\n  warning: TriangleAlert,\n  danger: CircleX,\n} satisfies Record<Tone, LucideIcon>\n\n/** The contract's Alert. */\nexport function Alert(props: AlertProps) {\n  const { tone = 'info', title, description, role, className, children } = props\n  const Mark = MARKS[tone]\n  const detailed = description !== undefined && description !== null\n  return (\n    <div role={role} className={clsx('wren-alert', `wren-alert-${tone}`, detailed && 'wren-alert-detailed', className)}>\n      <span aria-hidden=\"true\" className=\"wren-alert-mark\">\n        <Mark size={detailed ? 18 : 16} />\n      </span>\n      <div className=\"wren-alert-content\">\n        <div className=\"wren-alert-title\">{title}</div>\n        {detailed && <div className=\"wren-alert-description\">{description}</div>}\n      </div>\n      {children && <div className=\"wren-alert-action\">{children}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/alert.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

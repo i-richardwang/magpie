@@ -1,0 +1,103 @@
+/*
+ * Switch (ui/wren/switch.tsx), which writes `--wren-switch-on` and `--wren-switch-stretch` on
+ * the thumb, each from 0 to 1: how far it has travelled, and how far a press has stretched
+ * it, by `--wren-switch-stretch-width` toward the track's middle. It travels toward the end
+ * of the line, rightward or, in a right-to-left page, leftward (`--wren-switch-dir`).
+ */
+
+.wren-switch {
+  --wren-switch-dir: 1;
+  --wren-switch-padding: 2px;
+  --wren-switch-stretch-width: 4px;
+  /* The thumb's shadow falls in a deep blue, which reads as a cooler, softer grey than black. */
+  --wren-switch-shadow: #001e50;
+  --wren-switch-travel: calc(var(--wren-switch-width) - var(--wren-switch-padding) * 2 - var(--wren-switch-thumb));
+
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: var(--wren-switch-width);
+  min-width: var(--wren-switch-width);
+  height: var(--wren-switch-height);
+  padding: var(--wren-switch-padding);
+  border: 0;
+  border-radius: 100px;
+  background: var(--color-fill-secondary);
+  outline: none;
+  box-shadow: inset 0 1.5px 2px color-mix(in srgb, var(--color-shadow) 8%, transparent);
+  transition:
+    background var(--duration-slow) var(--ease-out),
+    box-shadow var(--duration-slow) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:dir(rtl) {
+    --wren-switch-dir: -1;
+  }
+
+  &:hover:not([data-disabled]) {
+    background: var(--color-fill);
+  }
+
+  &[data-checked] {
+    background: var(--color-brand);
+    box-shadow: inset 0 1.5px 3px color-mix(in srgb, var(--color-shadow) 18%, transparent);
+
+    &:hover:not([data-disabled]) {
+      background: var(--color-brand-hover);
+    }
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.wren-switch-md {
+  --wren-switch-width: 36px;
+  --wren-switch-height: 22px;
+  --wren-switch-thumb: 18px;
+}
+
+.wren-switch-sm {
+  --wren-switch-width: 28px;
+  --wren-switch-height: 16px;
+  --wren-switch-thumb: 12px;
+}
+
+.wren-switch-thumb {
+  transform: translateX(
+    calc(
+      var(--wren-switch-on) *
+      (var(--wren-switch-travel) - var(--wren-switch-stretch) * var(--wren-switch-stretch-width)) *
+      var(--wren-switch-dir)
+    )
+  );
+  flex-shrink: 0;
+  width: calc(var(--wren-switch-thumb) + var(--wren-switch-stretch) * var(--wren-switch-stretch-width));
+  height: var(--wren-switch-thumb);
+  border-radius: 50%;
+  background: var(--color-page);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--color-shadow) 4%, transparent),
+    0 1px 1px color-mix(in srgb, var(--color-shadow) 6%, transparent),
+    0 3px 8px color-mix(in srgb, var(--wren-switch-shadow) 16%, transparent);
+  transition: box-shadow var(--duration-slow) var(--ease-out);
+
+  .wren-switch[data-disabled] > & {
+    box-shadow: none;
+  }
+
+  .wren-switch:hover:not([data-disabled]) > & {
+    box-shadow:
+      0 0 0 0.5px color-mix(in srgb, var(--color-shadow) 4%, transparent),
+      0 1px 1px color-mix(in srgb, var(--color-shadow) 8%, transparent),
+      0 6px 14px color-mix(in srgb, var(--wren-switch-shadow) 24%, transparent);
+  }
+}

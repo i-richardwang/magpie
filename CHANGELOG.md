@@ -4,8 +4,193 @@ What each release gives an app, and what the app changes to take it. An app take
 naming its tag in `components.json` and installing again:
 
 ```sh
-MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie/laper --overwrite
+MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
+
+## 0.4.0 — 2026-11-16
+
+Magpie holds more than one style, and a contract they all keep (`docs/contract.md`): an app
+written against it is drawn by whichever style it installs. `laper` is joined by `wren`, which
+draws every component of the contract.
+
+Every app changes where it installs from and where the files land:
+
+- Each style is a registry of its own, named for it. In `components.json` the registry is
+  `@magpie-laper` and its address gains the style, `…/public/r/laper/{name}.json`; everything
+  is `@magpie-laper/all`, no longer `@magpie/laper`.
+- The app's root names its style, `<html data-style="laper">`: the style's sheets set their
+  tokens on that root and apply their base rules under it, and draw nothing outside it.
+- The primitives land in `src/components/ui/laper/`, the stylesheets in `src/styles/laper/`,
+  and the lock in `src/components/ui/laper/magpie-lock.ts`, which names its release
+  (`VERSION`); the lock's test fails where the styles installed are of different releases.
+  Before installing, an app removes what 0.3.0 installed: `src/styles/`, and every file in
+  `src/components/ui/` but an `index.ts` of its own.
+- An app keeps `src/components/ui/index.ts`, the list of what it uses, each from the style's
+  folder (`export { Button } from './laper/button'`), and its pages import from it, no longer
+  from a primitive's file. It is the one module that names the style.
+- The app's stylesheet imports two sheets, which the install adds: the contract's role names,
+  `./styles/contract/roles.css`, then the style's, `./styles/laper/index.css`. An app removes
+  the typefaces' and the stylesheets' `@import` lines it had.
+- `labels`, `labels-zh` and `explain` are the contract's, in `src/components/ui/contract/`:
+  `./contract/labels-zh` in an app's `index.ts`.
+- `ButtonLink` names no router: it is an `<a>`, or the app's link drawn in its place.
+  `<ButtonLink to="/reports">` becomes `<ButtonLink render={<Link to="/reports" />}>`, checked
+  against the app's routes as before.
+- A loading `Button` says so in its name, for a screen reader: "Save in progress". `Labels`
+  gains `inProgress`; an app with its own labels adds it.
+- `TextInput` is `Input`, Base UI's name for it, and takes what Base UI's Input takes.
+- `Button` takes what Base UI's Button takes. `className` is a string, for placing it; `style`
+  is not taken.
+- `Segmented`: `fullWidth` is `block`; an option's `icon` is a node (`icon: <ListIcon />`), no
+  longer a component; an option can be `disabled`. `SegmentedOption` is the contract's,
+  `./contract/segmented`.
+- `Avatar` takes a `name`, whose initials it draws; `children`, where an app draws something
+  else in their place, are optional. `size="card"` is `size="md"`, the size it has unless given.
+- `Field` takes nodes for `label`, `hint` and `error`, and Base UI's field's own props (`name`,
+  `disabled`, `validate`, `validationMode`). An `error` of `false` or `''` is no error. The hint
+  stands under the label and stays while there is an error, which is said under the control,
+  whatever found it: the app's `error`, `validate`, the browser's checks or the form's errors.
+- `Tooltip` opens on any of the four sides.
+- `useToast` is the contract's: `export { useToast } from './contract/toast'` in an app's
+  `index.ts`. `tone: 'ok'` is `tone: 'success'`, still what a toast is unless told. A `danger`
+  toast is told to a screen reader at once, as an alert. `Labels` gains `notifications`, the
+  name of the landmark toasts are shown in; an app with its own labels adds it.
+- `MenuItem`'s `danger` is `variant="danger"`. `MenuLink` names no router: it takes an `href`,
+  or the app's link through `render`, `<MenuLink render={<Link to="/account" />}>`. `Menu` takes
+  `align`, `open` and `onOpenChange`, and opens on any of the four sides.
+- `ConfirmDialog` no longer closes itself when its action is pressed: the app closes it in
+  `onConfirm`, or holds it `busy` while the work runs. Escape answers it as Cancel, unless it
+  is busy. Its action is `primary` unless it is
+  given `variant="danger"`. `ConfirmButton` does both, as before.
+- `DialogFooter` is the contract's, a dialog's foot holding the caller's own Buttons. The foot of
+  a draft's form, `<DialogFooter form={draft}>`, is `DialogFormFooter`. `Dialog` takes
+  `disablePointerDismissal`.
+- `Popover` opens from the button it is given as `trigger`, and its `aria-label` names the
+  popover: `<Popover aria-label="Span" label={shown}>` becomes `<Popover aria-label="Span"
+  align="end" trigger={<PopoverPill aria-label="Span" label={shown} />}>`.
+- `Select` also takes `placeholder`, a form's `name`, `className`, and `disabled` on an option.
+- `TableHead` and `TableCell` start at their column's near side unless given `numeric`, which
+  sets a column of figures at its far side in digits of one width: `numeric` goes on the head
+  and on every cell of such a column, and a `text-left` an app passed is removed. A column
+  that sets no inset is inset as the first, the last or one between is. `Table` takes
+  `aria-label` or `aria-labelledby`.
+- `Table` shows every row it is given. A table that paged itself past 10 rows is paged by its
+  owner: `const { rows, pagination } = usePagedRows(all, 10)` (`./contract/pagination`), the
+  table given `rows` and `foot={<Pagination {...pagination} />}`. `PaginationLinks` is in
+  `pagination-links`, no longer in `pagination`. A list of one page shows only its count.
+  `TableSkeleton` takes no `empty`: an app that gave one shows its `Table`'s `empty` once it
+  knows no rows are coming.
+- `ScrollArea`'s `page` is `scrollRestoration="page"`; a scroll area given none is left to
+  start at the top, and one given `scrollRestoration="own"` keeps its place by its own name.
+- `Pagination` offers the choice of a page's size only where it is given `onPageSizeChange`,
+  and takes `pageSizes`, `aria-label` and `className`. `PAGE_SIZES` and `PageSize` are the
+  contract's, `./contract/pagination`. `Labels` gains `page` and `pageSizeOption`; an app with
+  its own labels adds them.
+- `ToolbarButton` takes its icon as `icon`, no longer as `children`. A `Toolbar` is one stop
+  for Tab, and the arrow keys move between its buttons.
+- `Tag` is in `tag`, no longer in `indicator`, and takes a `tone` and an `icon`. `Dot` is
+  `Status`, in `status`: `<Dot tone="ok" />` is `<Status tone="success">Sent</Status>`, or
+  `<Status tone="success" aria-label="Sent" />` for the mark alone. The tones are the
+  contract's: `ok` is `success`, `warn` is `warning`.
+- `Meter` draws its bar itself: `<Meter usedPct={82}><MeterBar /></Meter>` is
+  `<Meter value={82} />`, which also takes `min`, `max`, `size` and a `tone` (`success`,
+  `warning`, `danger`, no longer `ok`, `warn`). It is in a tone only when given one: a meter of
+  what is used, amber near its limit and red at it, says so,
+  `<Meter value={82} tone={usageTone(82)} />` (`usageTone` from `./contract/meter`), and
+  `floor` is gone. `MeterBarSkeleton` is `MeterSkeleton`.
+- `Spinner` takes `size` as `sm`, `md` or `lg`, as well as in pixels, and is said to a screen
+  reader where it is given an `aria-label`. A `ScrollArea` that scrolls shows the focus ring
+  when the keyboard reaches it.
+- The narrow screen's menu is in `mobile-nav`, no longer in `drawer`, and its parts are named
+  for it: `Drawer` is `MobileNav`, `DrawerClose` `MobileNavClose`, `DrawerNav`
+  `MobileNavLinks`, `DrawerLink` `MobileNavLink`, `DrawerFootLink` `MobileNavFootLink`,
+  `DrawerAction` `MobileNavAction`, `DrawerAccount` `MobileNavAccount`, `DrawerFoot`
+  `MobileNavFoot`. `MobileBar` and `BarButton` come with it. The contract's panel from the side
+  of the screen is `Sheet`, in `sheet`; `drawer` now holds the contract's `Drawer`, a panel
+  from the bottom.
+- `SearchSelect` is `Combobox`, and its option's type, `SearchOption`, is the contract's
+  `ComboboxOption` (`./contract/combobox`). It is a trigger showing the choice, opening a card
+  with the search at its head: `placeholder` is what the trigger shows while nothing is
+  chosen, and the search's too unless `searchPlaceholder` is given; `hint` is gone. The search
+  is emptied on closing (`onSearch('')`). A choice is emptied, by its cross or by Backspace or
+  Delete on the trigger, only where the combobox is given `clearable`. The pill is named by its
+  `aria-label` alone.
+- `NumberInput`, in `input`, is `NumberField`, in `number-field`, and takes what Base UI's
+  takes: `decimals={2}` is `format={{ maximumFractionDigits: 2 }} step={0.01}`, and a field
+  that took whole numbers by default says so, `format={{ maximumFractionDigits: 0 }}`. A number
+  is written as the page's language writes it, 1,234 in English; a field that wrote 1234 says
+  `useGrouping: false` in its `format`.
+- `CopyField` takes `className`, says what it did through the contract's `useCopy`, and is
+  read out with its value.
+- Status colours are roles every style defines: `info`, `success`, `warning`, `danger`, and
+  `ink-danger` for what is wrong, as text. A page that named `warn` names `warning`
+  (`bg-warn` is `bg-warning`), and `danger-fg` is `ink-danger` (`text-danger-fg` is
+  `text-ink-danger`). On a light page the warning amber is a step deeper, to be seen where a
+  dot stands alone.
+- `Labels` gains `numberField`, `increase`, `decrease`, `showPassword`, `choose`, `showing`,
+  `previousPages`, `nextPages` and `noneChosen` (how a `Ruler` with nothing chosen is read
+  out); an app with its own labels adds them. `perPage` reads "Per page:", and a page's count
+  "Showing 1-10 of 23".
+- The primitives compile under `exactOptionalPropertyTypes`, and every optional prop takes
+  `undefined` as it takes the prop left out, so an app's wrapper may pass on one it was given
+  unset.
+- An app keeps its own layers inside its root, as Base UI asks: `isolation: isolate` on the
+  element it renders into.
+- `laper`'s `figure` and `stale` utilities are gone, as no primitive draws with them: a figure
+  in running type is `tabular-nums`, at `text-figure` where it is the figure a reader comes
+  for, and what is on its way out is faded by the primitive that shows it.
+- `laper` is drawn closer to Laper, which a page may notice:
+  - Buttons and segmented controls have Laper's squircle corners. The `squircle` utility is
+    those 24px corners; the switch's own are `switch-corners`. A loading button keeps its
+    words, at half strength, after the spinner, a band of light sweeping it.
+  - `Tabs` are a segmented track with a sliding thumb.
+  - A `Radio` or a `Checkbox` with words is a card as wide as its column; a row of them in a
+    `flex` shares the width.
+  - `Table` draws no card: it sits on the page, or in a Section given `content="table"`. Its
+    cells are grey but the first column's, its rows 64px, and the `table-cell-inset` utility is
+    gone.
+  - `Textarea` is 3 lines unless given `rows`, filled grey, and is not resized by hand.
+  - `CopyButton` is an icon alone, showing a check while what it copied is fresh.
+  - `Spinner` is 14, 16 and 32px; the 32px one, alone in a panel, is in the brand.
+  - `Tag` is Laper's keycap, edged in its tone, with no dot. `Status` has an 8px dot and words
+    in the ink. `Alert`'s title is no longer bold, its line under it grey. `Avatar` is washed in
+    colours drawn from the name, its initials white.
+  - An action `Menu` is 192px wide. The scrims of a dialog, a sheet and a drawer cover the
+    window however far the page is scrolled. `Autocomplete` no longer marks the letters
+    matched, and `CopyField` no longer draws its label and shows a link without its scheme.
+
+What is new:
+
+- The contract's role tokens, the names an app's own pages are styled with (`ink`, `line`,
+  `page`, `text-caption`), which every style defines. They are `laper`'s names but for
+  the status colours above, so a page written on it changes nothing else.
+- Every style can be installed into one app beside the others, each registry named in
+  `components.json`, and their sheets built together: `data-style` on the root chooses whose
+  sheets draw the page, and nothing of one style's sheets shows under another. The components
+  are still the ones the app's index names, chosen when it is built.
+- The contract's first components, the same in every style: `Button`, `ButtonLink`, `Input`,
+  `Field`, `Select`, `Switch`, `Segmented`, `Tooltip`, `Popover`, `Menu`, `Dialog`,
+  `ConfirmDialog`, `useToast`, `Avatar`, `Skeleton`, `Checkbox`, `CheckboxGroup`, `RadioGroup`,
+  `Tabs`, `Table`, `Pagination`, `Toolbar`, `Tag`, `Status`, `Alert`, `Empty`, `Meter`,
+  `Progress`, `Spinner`, `ScrollArea`, `Sheet`, `Drawer`, `NumberField`, `Textarea`,
+  `PasswordInput`, `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` and `UiProvider`. What
+  shows a state takes one set of tones, `Tone`: `neutral`, `info`, `success`, `warning`, `danger`.
+- New in `laper`, drawn in its own manner: `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Tabs`,
+  `Alert`, `Empty`, `Progress`, `Sheet`, `Drawer`, `Textarea`, `PasswordInput`, `Autocomplete`
+  and `CopyButton`.
+- The `wren` style: its tokens and base rules, `Button` and `ButtonLink` (with a `dashed` look,
+  `block` and `iconPosition` of its own), `Input` (in three sizes, with a `prefix` and a
+  `suffix`), `Field` (in a row or stacked, with `Form` and `FormGroup` around it), `Switch` and
+  `Segmented` (each with a small size), `Select` (clearable, in two sizes and two looks),
+  `Tooltip` (with a `TooltipGroup`, whose tooltips share one card), `Popover` (which may open
+  on hover), `Menu` (with groups, checkbox and radio items and submenus), `Dialog` and
+  `ConfirmDialog`, toasts (with a `toast()` for where a hook cannot reach), `Avatar`, `Skeleton` (with the shapes of a text, an avatar and a button), `Checkbox`
+  and `RadioGroup`, `Tabs`, `Table`, `Pagination`, `Toolbar` (with a separator), `Tag` (in two
+  sizes and two looks), `Status`, `Alert`, `Empty` (in two sizes), `Meter`, `Progress`,
+  `Spinner`, `ScrollArea` (taking Base UI's `overflowEdgeThreshold`), `Sheet`, `Drawer`,
+  `NumberField` (in the input's sizes), `Textarea` (which may grow with what is typed), `PasswordInput` (in the input's sizes, with a `prefix`),
+  `Combobox`, `Autocomplete`, `CopyButton`, `CopyField` (with a `prefix`) and `UiProvider`. `FormGroup` takes an `icon`; `toast()` takes all five tones. It
+  brings `motion`, `clsx` and `lucide-react`.
 
 ## 0.3.0 — 2026-11-15
 

@@ -1,0 +1,156 @@
+/*
+ * Form and FormGroup (ui/wren/form.tsx): the form, which stacks its fields, then a group: its
+ * heading, ruled off from the fields under it, what the heading holds, the fold of a
+ * collapsible group, and the group's body.
+ */
+
+/*
+ * Fields stand 12px apart and each 10px clear above and below, 32px between one and the next.
+ * A form of groups stands them 48px apart, and the fields in a group keep their own 16px.
+ */
+.wren-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+
+  &:has(> .wren-form-group) {
+    gap: 48px;
+  }
+
+  .wren-field {
+    padding-block: 10px;
+  }
+
+  .wren-form-group-body > .wren-field {
+    padding-block: 16px;
+  }
+}
+
+/* The legend is not a flex item, so the group is a plain block and its body stacks the fields. */
+.wren-form-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wren-form-group-header {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 0;
+  padding-block-end: 16px;
+  border-block-end: 1px solid var(--color-line-soft);
+}
+
+/* The heading, then the command at the end of the row. */
+.wren-form-group-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/*
+ * The heading, set in the subtitle step: the icon, at the heading's size, then the name with
+ * the description under it, each line in the page's own proportion (the step's unitless line
+ * height), whatever the line height around it.
+ */
+.wren-form-group-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--text-subtitle);
+  font-weight: 700;
+  line-height: var(--text-subtitle--line-height);
+  color: var(--color-ink);
+}
+
+.wren-form-group-icon {
+  display: inline-flex;
+  flex: none;
+
+  > svg {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+/* The description is read, so it is set in ink-hint, which holds 4.5:1 on the page and the canvas. */
+.wren-form-group-description {
+  display: block;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-ink-hint);
+}
+
+/* A folding group's heading opens it from its name to the chevron after it, the command left out. */
+.wren-form-group-trigger {
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+
+  @apply focus-ring;
+}
+
+/* The chevron turns over as the group opens. */
+.wren-form-group-indicator {
+  flex: none;
+  color: var(--color-ink-3);
+  transition: transform var(--duration-slow) var(--ease-out);
+
+  [data-panel-open] > & {
+    transform: rotate(180deg);
+  }
+}
+
+/* A command does not heighten the heading, so the heading holds still as it comes and goes. */
+.wren-form-group-extra {
+  position: relative;
+  display: flex;
+  flex: none;
+  margin-block: -4px;
+}
+
+/*
+ * A folding group's panel follows the height Base UI measures. It reaches a focus ring past
+ * the fields on each side but the top, so clipping the fold leaves their rings whole, and
+ * gives that reach back as it folds.
+ */
+.wren-form-group-panel {
+  --wren-form-group-reach: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+
+  overflow: hidden;
+  height: var(--collapsible-panel-height);
+  margin-inline: calc(-1 * var(--wren-form-group-reach));
+  margin-block-end: calc(-1 * var(--wren-form-group-reach));
+  transition:
+    height var(--duration-slow) var(--ease-out),
+    margin-block-end var(--duration-slow) var(--ease-out);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+    margin-block-end: 0;
+  }
+}
+
+.wren-form-group-panel-content {
+  padding: 0 var(--wren-form-group-reach) var(--wren-form-group-reach);
+}
+
+.wren-form-group-body {
+  display: flex;
+  flex-direction: column;
+}

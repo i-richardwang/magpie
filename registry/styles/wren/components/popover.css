@@ -1,0 +1,112 @@
+/*
+ * Popover (ui/wren/popover.tsx): the positioner Base UI places, the card in it, then the arrow
+ * on the card's edge. The card comes in from the side it is on, a little smaller and nearer
+ * the trigger, and goes back the same way, faster: a popover below drops in from above.
+ */
+
+.wren-popover-positioner {
+  z-index: var(--z-index-popup);
+
+  /* Never shown while its trigger is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+.wren-popover {
+  --wren-popover-enter: 150ms;
+  --wren-popover-exit: 75ms;
+  /* How far nearer the trigger, and how much smaller, it starts and ends. */
+  --wren-popover-shift: 6px;
+  --wren-popover-scale: 0.96;
+
+  position: relative;
+  transform-origin: var(--transform-origin);
+  box-sizing: border-box;
+  min-width: 120px;
+  /* What it holds sets the width, which the room the window leaves caps. */
+  max-width: var(--available-width);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  background: var(--color-raised);
+  outline: none;
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-out);
+  transition-duration: var(--wren-popover-enter);
+  transition-property: opacity, transform;
+
+  &[data-side='top'] {
+    --wren-popover-from: 0, var(--wren-popover-shift);
+  }
+
+  &[data-side='bottom'] {
+    --wren-popover-from: 0, calc(var(--wren-popover-shift) * -1);
+  }
+
+  &[data-side='left'] {
+    --wren-popover-from: var(--wren-popover-shift), 0;
+  }
+
+  &[data-side='right'] {
+    --wren-popover-from: calc(var(--wren-popover-shift) * -1), 0;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translate(var(--wren-popover-from)) scale(var(--wren-popover-scale));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-popover-exit);
+  }
+
+  /* Sent away by Escape or a press outside: gone, with no movement. */
+  &[data-instant] {
+    transition: none;
+  }
+}
+
+/*
+ * A 12px by 6px point on the edge facing the trigger, in the card's colour and edged in the
+ * line's, its base laid 1px over the card so the card's hairline does not cross it. Base UI
+ * slides it along that edge to the trigger's middle; it is turned to face the trigger.
+ */
+.wren-popover-arrow {
+  display: flex;
+  width: 12px;
+  height: 6px;
+
+  &[data-side='top'] {
+    bottom: -5px;
+    rotate: 180deg;
+  }
+
+  &[data-side='bottom'] {
+    top: -5px;
+  }
+
+  &[data-side='left'] {
+    right: -8px;
+    rotate: 90deg;
+  }
+
+  &[data-side='right'] {
+    left: -8px;
+    rotate: -90deg;
+  }
+}
+
+.wren-popover-arrow-fill {
+  fill: var(--color-raised);
+}
+
+.wren-popover-arrow-edge {
+  fill: none;
+  stroke: var(--color-line);
+}
