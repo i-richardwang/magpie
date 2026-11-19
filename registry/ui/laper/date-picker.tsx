@@ -33,10 +33,11 @@ const STEP =
  * grey under the pointer; the brand under the chosen one; the secondary ink for a day of the
  * months either side; faded to half where it cannot be chosen; the day the calendar's focus is
  * on, from the pointer or the keys, ringed 3px in the brand at half strength over its
- * neighbours, as Laper's calendar rings it (today, as it opens with nothing chosen).
+ * neighbours, as Laper's calendar rings it (today, as it opens with nothing chosen); 1px in the
+ * brand itself where the keys brought it there.
  */
 const DAY =
-  'flex size-8 items-center justify-center rounded-md text-caption leading-none font-normal transition-colors duration-(--duration-fast) ease-standard select-none not-data-selected:hover:bg-hover disabled:pointer-events-none disabled:opacity-50 focus:relative focus:z-10 focus:outline-none focus:ring-3 focus:ring-brand/50 data-selected:bg-brand data-selected:text-brand-ink'
+  'flex size-8 items-center justify-center rounded-md text-caption leading-none font-normal transition-colors duration-(--duration-fast) ease-standard select-none not-data-selected:hover:bg-hover disabled:pointer-events-none disabled:opacity-50 focus:relative focus:z-10 focus:outline-none focus:ring-3 focus:ring-brand/50 focus-visible:ring-1 focus-visible:ring-brand data-selected:bg-brand data-selected:text-brand-ink'
 
 /** The day picker's month: its caption between its steps, the weekdays, and the weeks 4px apart, 12px in. */
 function Calendar({ calendar }: { calendar: ReturnType<typeof useCalendar> }) {
