@@ -8,7 +8,8 @@ import type { SegmentedProps } from '../contract/segmented'
  * A choice of a few, side by side on a track, as Laper's are (the segmented recipe): each as
  * wide as its label (or, `block`, an equal share of the track), an icon of 14px before it where
  * it has one (Laper's script formats), the chosen one lit and the others faded, a disabled one
- * fainter still, a thumb sliding under it on Laper's spring.
+ * fainter still, a thumb sliding under it on Laper's spring. A label longer than its share is
+ * cut short with an ellipsis.
  */
 export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
   const { 'aria-label': label, value, options, onValueChange, block = false, className = '' } = props
@@ -31,7 +32,7 @@ export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
           className={`segment ${block ? 'min-w-0 flex-1' : ''}`}
         >
           {option.icon && <span className="flex size-3.5 shrink-0 [&>svg]:size-full">{option.icon}</span>}
-          {option.label}
+          <span className="min-w-0 truncate">{option.label}</span>
         </Radio.Root>
       ))}
     </RadioGroup>

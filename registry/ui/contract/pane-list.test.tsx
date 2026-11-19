@@ -23,6 +23,20 @@ describe.each(EACH_STYLE)('a PaneList drawn by %s', (_, { PaneList, PaneItem, Pa
     expect(north.getByText('62 of 100 seats')).toBeTruthy()
   })
 
+  test('draws what stands for an entry before its title, hidden from assistive technology', () => {
+    render(
+      <PaneList aria-label="Readers">
+        <PaneItem avatar={<svg data-testid="mark" />} title="Ada Lin" description="Editor" />
+      </PaneList>,
+    )
+    const entry = screen.getByRole('listitem')
+    const mark = screen.getByTestId('mark')
+    expect(mark.closest('[aria-hidden="true"]')).not.toBeNull()
+    const title = within(entry).getByRole('heading', { level: 3, name: 'Ada Lin' })
+    expect(mark.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(entry).getByRole('heading').textContent).toBe('Ada Lin')
+  })
+
   test('says why it cannot show what it holds, in its place, with the way to put it right', () => {
     render(
       <PaneList>

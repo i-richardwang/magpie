@@ -41,31 +41,50 @@ export function Swatch(
 }
 
 // Choosing a colour, as the HoneycombColorPicker does: a pill showing the colour and its name,
-// opening a black lens of glowing balls (recipes/popup.css), the first in the middle and the
-// rest in a ring round it (D29), each a Radio of the contract's radio group. Pressing one, or
-// Space or Enter on it, chooses it and closes the lens; the arrow keys choose as they move and
-// leave it open. Unlike Laper's, Escape closes it and focus comes back to the pill (D6), which
-// is read out as what it sets and the colour chosen, and fades while the form around it is
-// busy (D12).
+// opening a black lens of glowing balls (recipes/popup.css) on Laper's honeycomb, the first in
+// the middle and the rest in the rings round it, six, then twelve, then eighteen, each a Radio
+// of the contract's radio group. As Laper's, each ring lies over the one outside it and arrives
+// a beat after the one inside it. The chosen one is told to assistive technology alone: its
+// ball is drawn as the others are, as Laper's lens shows it. Pressing one, or Space or Enter on
+// it, chooses it and closes the lens; the arrow keys choose as they move and leave it open.
+// Unlike Laper's, Escape closes it and focus comes back to the pill (D6), which is read out as
+// what it sets and the colour chosen, and fades while the form around it is busy (D12).
 
 /** Laper's distance between two neighbouring balls' middles: closer than they are wide, so they overlap. */
 const NEIGHBOUR = 18 * Math.sqrt(3)
-/** The lens's room around the ring's balls' middles. */
+/** The lens's room around the outer ring's balls' middles. */
 const LENS_MARGIN = 60
 
 /**
- * How far from the lens's middle the ring's balls sit, for neighbours to be Laper's distance
- * apart: up to six are as near the middle as each other, which is Laper's first ring; more
- * widen the ring.
+ * The six ways round a ring of the honeycomb, clockwise from its top: each a step to the next
+ * ball, a neighbour's distance away.
  */
-const ringRadius = (around: number): number => NEIGHBOUR / (2 * Math.sin(Math.PI / Math.max(around, 6)))
+const TURNS = [
+  [Math.sqrt(3) / 2, 0.5],
+  [0, 1],
+  [-Math.sqrt(3) / 2, 0.5],
+  [-Math.sqrt(3) / 2, -0.5],
+  [0, -1],
+  [Math.sqrt(3) / 2, -0.5],
+] as const
 
-/** Where the `index`th of `count` balls sits from the lens's middle: the first on it, the rest clockwise from the top. */
-function seat(index: number, count: number): { x: number; y: number } {
-  if (index === 0) return { x: 0, y: 0 }
-  const radius = ringRadius(count - 1)
-  const angle = ((index - 1) / (count - 1)) * 2 * Math.PI
-  return { x: Number((radius * Math.sin(angle)).toFixed(2)), y: Number((-radius * Math.cos(angle)).toFixed(2)) }
+/** Which ring of the honeycomb the `index`th ball is in: the middle is the 0th; the nth holds 6n. */
+const ringOf = (index: number): number => (index === 0 ? 0 : Math.ceil((Math.sqrt(12 * index + 9) - 3) / 6))
+
+/** Where the `index`th ball sits from the lens's middle: the first on it, each ring after it clockwise from its top, as Laper's. */
+function seat(index: number): { x: number; y: number } {
+  const ring = ringOf(index)
+  if (ring === 0) return { x: 0, y: 0 }
+  let along = index - (3 * ring * (ring - 1) + 1)
+  let x = 0
+  let y = -ring * NEIGHBOUR
+  for (const [dx, dy] of TURNS) {
+    const steps = Math.min(along, ring)
+    x += dx * steps * NEIGHBOUR
+    y += dy * steps * NEIGHBOUR
+    along -= steps
+  }
+  return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) }
 }
 
 /** A number in [0, 1) that is always the same for the same seed, so each ball keeps its own beat (Laper's). */
@@ -82,7 +101,8 @@ export function ColorPicker<Value extends string>(props: ColorPickerProps<Value>
   const [open, setOpen] = useState(false)
   const chosenCell = useRef<HTMLSpanElement>(null)
   const chosen = options.find((option) => option.value === value)
-  const size = 2 * ringRadius(options.length - 1) + LENS_MARGIN
+  const outer = ringOf(options.length - 1)
+  const size = 2 * outer * NEIGHBOUR + LENS_MARGIN
   const rim = `conic-gradient(${[...options, options[0]!].map((option) => option.color).join(', ')})`
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -112,8 +132,8 @@ export function ColorPicker<Value extends string>(props: ColorPickerProps<Value>
               className="absolute inset-0 rounded-[inherit]"
             >
               {options.map((option, index) => {
-                const { x, y } = seat(index, options.length)
-                const middle = index === 0
+                const { x, y } = seat(index)
+                const ring = ringOf(index)
                 return (
                   <Radio.Root<Value>
                     key={option.value}
@@ -125,9 +145,9 @@ export function ColorPicker<Value extends string>(props: ColorPickerProps<Value>
                       {
                         left: `calc(50% + ${x}px)`,
                         top: `calc(50% + ${y}px)`,
-                        '--cell-layer': middle ? 1 : 0,
+                        '--cell-layer': outer - ring,
                         '--ball': option.color,
-                        '--appear-delay': middle ? '0.5s' : '0.525s',
+                        '--appear-delay': `${0.5 + 0.025 * ring}s`,
                         '--breathe': `${(2.8 + 2.2 * steady(index * 3)).toFixed(3)}s`,
                         '--breathe-delay': `${(-4 * steady(index * 3 + 1)).toFixed(3)}s`,
                         '--breathe-min': (0.94 + 0.03 * steady(index * 3 + 2)).toFixed(3),

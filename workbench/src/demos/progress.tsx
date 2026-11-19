@@ -21,8 +21,8 @@ function Running({ ui }: { ui: Style }) {
     <>
       <div className="grid gap-1">
         <div className="flex justify-between text-caption">
-          <span className="text-ink">Uploading the quarter’s reports</span>
-          <span className="text-ink-2 tabular-nums">
+          <span className="text-ink-2">Uploading the quarter’s reports</span>
+          <span className="text-ink tabular-nums">
             {uploaded} of {FILES}
           </span>
         </div>

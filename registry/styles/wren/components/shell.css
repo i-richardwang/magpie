@@ -397,7 +397,7 @@
   white-space: nowrap;
 }
 
-/* The account's line is read, so it is set in ink-hint, which holds 4.5:1 on the canvas. */
+/* The account's line, in the hint's grey. */
 .wren-sidebar-account-detail {
   overflow: hidden;
   font-size: var(--text-caption);

@@ -21,7 +21,7 @@
 }
 
 /*
- * A 24px pill, 10px in before its words and 8px after its chevron, in small type in the hint's
+ * A 24px tag, 6px rounded, 10px in before its words and 8px after its chevron, in small type in the hint's
  * grey; under the pointer, while its menu is open and while a value is chosen or it is on, the
  * words in ink on the secondary fill, easing there over 150ms.
  */
@@ -35,7 +35,7 @@
   padding-block: 0;
   padding-inline: 10px 8px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: var(--text-caption);
   line-height: 1;
@@ -69,13 +69,13 @@
   height: 12px;
 }
 
-/* A 32px pill on the faint fill, edged by the soft line, the line a step deeper under the pointer. */
+/* A 28px tag, 6px rounded, on the faint fill, edged by the soft line, the line a step deeper under the pointer. */
 .wren-filter-chip {
   display: inline-flex;
   align-items: stretch;
-  height: 32px;
+  height: 28px;
   border: 1px solid var(--color-line-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   background: var(--color-fill-tertiary);
   transition: border-color 150ms;
 
@@ -90,16 +90,16 @@
   border-color: var(--color-line);
 }
 
-/* The value 12px in, a chevron 6px from the chip's end, or from the cross where it has one. */
+/* The value 10px in, a chevron 6px from the chip's end, or from the cross where it has one. */
 .wren-filter-chip-trigger {
   cursor: pointer;
   display: inline-flex;
   gap: 6px;
   align-items: center;
   padding-block: 0;
-  padding-inline: 12px;
+  padding-inline: 10px;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: var(--text-control);
   color: var(--color-ink);
@@ -141,16 +141,16 @@
   height: 10px;
 }
 
-/* The cross, 8px after the chevron and 12px from the chip's end, in ink-3, in ink on the secondary fill under the pointer. */
+/* The cross, 8px after the chevron and 10px from the chip's end, in ink-3, in ink on the secondary fill under the pointer. */
 .wren-filter-chip-remove {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   padding-block: 0;
-  padding-inline: 8px 12px;
+  padding-inline: 8px 10px;
   border: 0;
-  border-start-end-radius: 16px;
-  border-end-end-radius: 16px;
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
   color: var(--color-ink-3);
   background: none;
 

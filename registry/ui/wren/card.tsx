@@ -1,16 +1,14 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { ArrowRight } from 'lucide-react'
 
 import type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'
 import { SkeletonText } from './skeleton'
 
 // Cards, drawn by styles/wren/components/card.css as an outlined block on the page's ground,
-// laid out in columns at least 480px wide: a card's name over its quiet line, what it holds at
-// its foot. A card that opens its page has its edge deepened under the pointer and an arrow at
-// the end of its name, which leans toward the page.
+// laid out in columns at least 280px wide: a card's name over its quiet line, what it holds at
+// its foot. A card that opens its page has its edge deepened under the pointer.
 
-/** The cards side by side, in as many columns at least 480px wide as fit, one on a phone. */
+/** The cards side by side, in as many columns at least 280px wide as fit, one on a phone. */
 export function CardGrid(props: CardGridProps) {
   return (
     <ul aria-label={props['aria-label']} className="wren-card-grid">
@@ -19,7 +17,7 @@ export function CardGrid(props: CardGridProps) {
   )
 }
 
-/** wren's own beyond the contract: an icon on a tile leading the card, marking what kind of thing it stands for. */
+/** wren's own beyond the contract: an icon on a square tile leading the card, marking what kind of thing it stands for. */
 interface CardIcon {
   icon?: React.ReactNode | undefined
 }
@@ -48,26 +46,13 @@ export function Card(props: CardProps & CardIcon) {
   )
 }
 
-/** The way to the page a card stands for, as its name: its hit area the whole card, with the arrow that leans toward the page. */
+/** The way to the page a card stands for, as its name: its hit area the whole card. */
 export function CardLink(props: CardLinkProps) {
-  const { render, children, ...rest } = props
+  const { render, ...rest } = props
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>(
-      {
-        className: 'wren-card-link',
-        children: (
-          <>
-            {children}
-            <span aria-hidden="true" className="wren-card-arrow">
-              <ArrowRight size={16} />
-            </span>
-          </>
-        ),
-      },
-      rest,
-    ),
+    props: mergeProps<'a'>({ className: 'wren-card-link' }, rest),
   })
 }
 

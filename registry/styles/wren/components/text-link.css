@@ -1,15 +1,29 @@
 /*
- * TextLink (ui/wren/text-link.tsx): a link in what is read, in the colour and weight of the
- * words around it, underlined under the pointer to say it can be followed.
+ * TextLink (ui/wren/text-link.tsx): a link in what is read, in the link colour, lighter under
+ * the pointer. A name in a table's cell that opens its detail stays in the cell's ink, the
+ * column being a list of names, and is underlined under the pointer to say it can be followed.
  */
 
 .wren-text-link {
   cursor: pointer;
-  color: inherit;
+  color: var(--color-ink-info);
   text-decoration: none;
   text-underline-offset: 4px;
+  transition: color var(--duration-slower) var(--ease-standard);
 
   @apply focus-ring;
+
+  &:hover {
+    color: var(--color-info-hover);
+  }
+
+  &:active {
+    color: var(--color-info-active);
+  }
+}
+
+.wren-table-cell .wren-text-link {
+  color: inherit;
 
   &:hover {
     text-decoration: underline;

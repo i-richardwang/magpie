@@ -15,7 +15,7 @@
   list-style: none;
 }
 
-/* A place above the page, read, so in ink-hint, which holds 4.5:1 on the page. */
+/* A place above the page, in the hint's grey. */
 .wren-breadcrumb-item {
   display: flex;
   gap: 4px;

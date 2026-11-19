@@ -155,6 +155,44 @@ describe.each(EACH_STYLE)(
       expect(document.activeElement?.contains(screen.getByRole('table', { name: 'Plants' }))).toBe(true)
     })
 
+    test('says how a column sorts its rows, and asks for another order by a press on its name', async () => {
+      const user = userEvent.setup()
+      const onSort = vi.fn()
+      render(
+        <Table
+          aria-label="Plants"
+          head={
+            <>
+              <TableHead sort="ascending" onSort={onSort}>
+                Plant
+              </TableHead>
+              <TableHead numeric sort="none" onSort={() => {}}>
+                Count
+              </TableHead>
+              <TableHead>Note</TableHead>
+            </>
+          }
+          empty="No plants yet"
+        >
+          <TableRow>
+            <TableCell>Fern</TableCell>
+            <TableCell numeric>12</TableCell>
+            <TableCell>Shade</TableCell>
+          </TableRow>
+        </Table>,
+      )
+      const [plant, count, note] = screen.getAllByRole('columnheader')
+      expect(plant?.getAttribute('aria-sort')).toBe('ascending')
+      expect(count?.getAttribute('aria-sort')).toBe('none')
+      expect(note?.hasAttribute('aria-sort')).toBe(false)
+      expect(within(note!).queryByRole('button')).toBeNull()
+      await user.click(within(plant!).getByRole('button', { name: 'Plant' }))
+      expect(onSort).toHaveBeenCalledOnce()
+      within(plant!).getByRole('button', { name: 'Plant' }).focus()
+      await user.keyboard('{Enter}')
+      expect(onSort).toHaveBeenCalledTimes(2)
+    })
+
     test('is passed over by the keyboard while it fits its frame', async () => {
       layOut(200)
       const user = userEvent.setup()

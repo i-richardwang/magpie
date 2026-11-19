@@ -6,15 +6,16 @@ import { Case } from '../demo'
 export const title = 'Legend'
 export const group = 'Data'
 
+// The series in the chart roles every style defines, in order.
 const PARTS = [
-  { id: 'north', label: 'North', color: 'var(--color-success)', value: '84,210', detail: '61% · $1,204' },
-  { id: 'south', label: 'South', color: 'var(--color-info)', value: '41,903', detail: '30% · $598' },
-  { id: 'west', label: 'West', color: 'var(--color-warning)', value: '12,488', detail: '9% · $177' },
+  { id: 'north', label: 'North', color: 'var(--color-chart-1)', value: '84,210', detail: '61% · $1,204' },
+  { id: 'south', label: 'South', color: 'var(--color-chart-2)', value: '41,903', detail: '30% · $598' },
+  { id: 'west', label: 'West', color: 'var(--color-chart-3)', value: '12,488', detail: '9% · $177' },
 ]
 
 const PRODUCTS = [
-  { id: 'panels', label: 'Solar Panels', color: 'var(--color-success)' },
-  { id: 'inverters', label: 'Inverters', color: 'var(--color-danger)' },
+  { id: 'panels', label: 'Solar Panels', color: 'var(--color-chart-1)' },
+  { id: 'inverters', label: 'Inverters', color: 'var(--color-chart-2)' },
 ]
 
 export default function LegendDemo({ ui }: { ui: Style }) {
@@ -43,17 +44,12 @@ export default function LegendDemo({ ui }: { ui: Style }) {
           </ui.Legend>
         </div>
       </Case>
-      <Case title="At rest" layout="stack">
+      <Case title="At rest" note="Nothing picked out: every series drawn alike." layout="stack">
         <div className="w-72">
-          <ui.Legend>
-            <ui.LegendItem {...PARTS[1]!} onPressedChange={() => {}} />
-          </ui.Legend>
-        </div>
-      </Case>
-      <Case title="Pressed" layout="stack">
-        <div className="w-72">
-          <ui.Legend>
-            <ui.LegendItem {...PARTS[0]!} pressed onPressedChange={() => {}} />
+          <ui.Legend aria-label="Regions at rest">
+            {PARTS.map((part) => (
+              <ui.LegendItem key={part.id} {...part} onPressedChange={() => {}} />
+            ))}
           </ui.Legend>
         </div>
       </Case>

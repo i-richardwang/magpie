@@ -1,7 +1,7 @@
 /*
  * Statistic (ui/wren/statistic.tsx): a name over a figure, 4px apart. The name is 14px and
  * grey, the figure heavy in tabular digits on its own line, its unit 14px in the secondary ink
- * after it on its baseline, 4px off. Under them, 13px, the change in its tone's words and the
+ * after it on its baseline, 4px off, and a currency's sign as small before it. Under them, 13px, the change in its tone's words and the
  * hint in the secondary ink, 8px apart.
  */
 
@@ -12,7 +12,7 @@
   min-width: 0;
 }
 
-/* The name: read, so in ink-hint, which holds 4.5:1 on the page (D1). */
+/* The name, in the hint's grey. */
 .wren-statistic-label {
   display: block;
   font-size: var(--text-body);
@@ -33,6 +33,7 @@
   white-space: nowrap;
 }
 
+.wren-statistic-prefix,
 .wren-statistic-unit {
   font-size: var(--text-body);
   font-weight: 400;
@@ -59,7 +60,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A change in its tone's words, each held to 4.5:1 (D1); one that means neither in the hint's grey. */
+/* A change in its tone's words; one that means neither in the hint's grey. */
 .wren-statistic-change-neutral {
   color: var(--color-ink-hint);
 }
@@ -114,7 +115,7 @@
     font-size: var(--text-caption);
   }
 
-  /* A word beside the name: read, so in ink-hint rather than the faint ink-3 (D1). */
+  /* A word beside the name, in the hint's grey. */
   .wren-statistic-hint {
     color: var(--color-ink-hint);
   }

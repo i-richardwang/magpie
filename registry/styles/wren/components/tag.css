@@ -41,7 +41,7 @@
 
 /*
  * Each tone's tint, a faint wash of its hue that a dark page lets show more of; its words are
- * in the hue's ink, which holds 4.5:1 on it.
+ * in the hue's ink.
  */
 .wren-tag-info {
   --wren-tag-tone: var(--color-ink-info);

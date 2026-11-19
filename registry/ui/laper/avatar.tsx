@@ -1,20 +1,36 @@
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar'
+import { createContext, use } from 'react'
 
 import type { AvatarProps } from '../contract/avatar'
-import { initialsOf } from '../contract/avatar'
 
 // Someone, drawn as Laper draws a person: a round disc washed in three colours picked from
-// their name, so each person keeps their own, with their initials in white over it.
+// their name, so each person keeps their own, with the first letters of the name in white over
+// it.
+
+/** Where a script writes a word as one character: Chinese, Japanese's kana, Korean. */
+const ONE_CHARACTER_WORDS = /^[\u4e00-\u9fbf\u3040-\u309f\u30a0-\u30ff\uac00-\ud7af]/
+
+/**
+ * The letters a disc holds, as Laper's: the name's first two characters in capitals ("Ada Lin"
+ * is "AD"), or its first alone in a script that writes a word as one ("林小梅" is "林").
+ */
+export function lettersOf(name: string) {
+  const characters = Array.from(name.trim())
+  const first = characters[0] ?? ''
+  return ONE_CHARACTER_WORDS.test(first) ? first : characters.slice(0, 2).join('').toUpperCase()
+}
 
 /**
  * How big a disc is, as Laper's: 36px on the sidebar's account card (`md`, 40px once the
  * sidebar is folded to its icons), 40px in the account menu's header and the mobile menu's
- * account row (`lg`). The initials are 40% of the disc, on a line of their own height: 14px,
- * and 16px on a disc of 40.
+ * account row (`lg`), 44px and ringed in the border in a leaderboard's entry (`xl`). The
+ * letters are 40% of the disc, on a line of their own height: 14px, 16px on a disc of 40 and
+ * 17px on one of 44.
  */
 const AVATAR_SIZE = {
   md: 'size-9 text-title leading-none collapsed:size-10 collapsed:text-heading',
   lg: 'size-10 text-heading leading-none',
+  xl: 'size-11 text-[17px] leading-none ring-1 ring-line',
 }
 
 /** The colours a disc is washed in, in Laper's order: its greens, teals, olives, golds and oranges, purples, roses, reds, blues and grey-greens. */
@@ -105,16 +121,20 @@ function avatarColors(name: string): [string, string, string] {
   return [first, secondColor, AVATAR_COLORS[third] ?? first]
 }
 
+/** The size a disc takes where it is given none, set by what it stands in: a PaneItem's leaderboard place is `xl`. */
+export const AvatarPlace = createContext<keyof typeof AVATAR_SIZE>('md')
+
 /**
- * A round disc holding someone's initials, washed in the three colours their name picks: each
+ * A round disc holding the first letters of someone's name, washed in the three colours their name picks: each
  * a glow from its own point (top left, right of centre, the foot), over the first. The
- * initials are white and semibold, lifted off the wash by a soft shadow, as Laper's are.
- * Laper's own: its `size`, and what the app draws in the initials' place (`children`).
+ * letters are white and semibold, lifted off the wash by a soft shadow, as Laper's are.
+ * Laper's own: its `size`, and what the app draws in the letters' place (`children`).
  */
 export function Avatar(
   props: AvatarProps & { size?: keyof typeof AVATAR_SIZE | undefined; children?: React.ReactNode | undefined },
 ) {
-  const { name, size = 'md', children, className = '' } = props
+  const place = use(AvatarPlace)
+  const { name, size = place, children, className = '' } = props
   const [first, second, third] = avatarColors(name)
   const wash = [
     `radial-gradient(circle at 30% 30%, ${first} 0%, transparent 70%)`,
@@ -128,7 +148,7 @@ export function Avatar(
       style={{ background: wash }}
       className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full avatar-initials font-semibold select-none ${AVATAR_SIZE[size]} ${className}`}
     >
-      <BaseAvatar.Fallback>{children ?? initialsOf(name)}</BaseAvatar.Fallback>
+      <BaseAvatar.Fallback>{children ?? lettersOf(name)}</BaseAvatar.Fallback>
     </BaseAvatar.Root>
   )
 }

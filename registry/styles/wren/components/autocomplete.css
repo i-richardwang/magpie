@@ -15,3 +15,60 @@
 .wren-autocomplete-list {
   max-height: min(320px, var(--available-height));
 }
+
+/* What heads the list, as a select's group title: 12px in the hint's grey, in line with the suggestions' words. */
+.wren-autocomplete-heading {
+  flex-shrink: 0;
+  padding-block: 6px 2px;
+  padding-inline: 12px;
+  font-size: var(--text-caption);
+  line-height: 20px;
+  color: var(--color-ink-hint);
+  user-select: none;
+}
+
+/*
+ * A suggestion's icon and its line, as a menu's: the icon 14px in the secondary ink, 12px
+ * before the words, level with the first line where a line stands under it; the line 12px on
+ * 16px in the hint's grey, each line kept to one.
+ */
+.wren-autocomplete-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 12px;
+  color: var(--color-ink-2);
+
+  & > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .wren-listbox-item:has(.wren-autocomplete-detail) > & {
+    align-self: flex-start;
+    margin-block-start: 3px;
+  }
+}
+
+.wren-autocomplete-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wren-autocomplete-label,
+.wren-autocomplete-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-autocomplete-detail {
+  font-size: var(--text-caption);
+  line-height: 16px;
+  color: var(--color-ink-hint);
+}

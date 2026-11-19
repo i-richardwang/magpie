@@ -51,8 +51,8 @@ function Split({ ui }: { ui: Style }) {
           children: (
             <ui.CardGrid>
               {DRAFTS.map((name) => (
-                <ui.Card key={name} title={name} description="Edited this week">
-                  <p className="text-caption text-ink-2">Two chapters, eleven pages.</p>
+                <ui.Card key={name} title={name} description="Two chapters, eleven pages.">
+                  <p className="text-caption text-ink-2">Edited this week</p>
                 </ui.Card>
               ))}
             </ui.CardGrid>

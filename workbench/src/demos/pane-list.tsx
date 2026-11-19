@@ -9,6 +9,12 @@ function Pane({ children }: { children: React.ReactNode }) {
   return <div className="@container w-80 rounded-lg border border-line bg-page">{children}</div>
 }
 
+const READERS = [
+  { name: 'Ada Lin', papers: '14 papers this month', read: '1,240 pages read' },
+  { name: 'Sam Reyes', papers: '9 papers this month', read: '860 pages read' },
+  { name: 'Kim Osei', papers: '6 papers this month', read: '512 pages read' },
+] as const
+
 const TERMS = [
   { name: 'Design', people: '214 people' },
   { name: 'Research', people: '96 people' },
@@ -22,11 +28,25 @@ export default function PaneListDemo({ ui }: { ui: Style }) {
         <Pane>
           <ui.PaneList aria-label="Accounts">
             <ui.PaneItem title="North office" description="Team plan">
-              <ui.Meter aria-label="Seats used" value={62} />
+              31 of 50 seats
             </ui.PaneItem>
-            <ui.PaneItem title="South office">
-              <ui.Meter aria-label="Seats used" value={18} />
-            </ui.PaneItem>
+            <ui.PaneItem title="South office">9 of 50 seats</ui.PaneItem>
+          </ui.PaneList>
+        </Pane>
+      </Case>
+      <Case title="Entries led by who they stand for" layout="stack">
+        <Pane>
+          <ui.PaneList aria-label="Readers">
+            {READERS.map((reader) => (
+              <ui.PaneItem
+                key={reader.name}
+                avatar={<ui.Avatar name={reader.name} />}
+                title={reader.name}
+                description={reader.papers}
+              >
+                {reader.read}
+              </ui.PaneItem>
+            ))}
           </ui.PaneList>
         </Pane>
       </Case>
@@ -75,7 +95,7 @@ export default function PaneListDemo({ ui }: { ui: Style }) {
                   title={<ui.Skeleton className="w-24" />}
                   description={<ui.Skeleton className="w-16" />}
                 >
-                  <ui.Skeleton className="h-2 w-full" />
+                  <ui.Skeleton className="w-20" />
                 </ui.PaneItem>
               ))}
             </ui.PaneList>

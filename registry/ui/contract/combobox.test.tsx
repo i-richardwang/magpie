@@ -122,6 +122,25 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
     await waitFor(() => expect(listed()).toEqual(['Maple', 'Magnolia']))
   })
 
+  test('opens with the first option highlighted, so Enter takes it', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Owner Combobox={Combobox} onValueChange={onValueChange} />)
+    await user.click(trigger())
+    await search()
+    await highlighted('Maple')
+    await user.keyboard('{Enter}')
+    expect(onValueChange.mock.calls).toEqual([[{ value: 'maple', label: 'Maple' }]])
+  })
+
+  test('opens with the chosen option highlighted', async () => {
+    const user = userEvent.setup()
+    render(<Owner Combobox={Combobox} initial="Oak" />)
+    await user.click(trigger())
+    await search()
+    await highlighted('Oak')
+  })
+
   test('highlights the first option found, so Enter takes it', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()

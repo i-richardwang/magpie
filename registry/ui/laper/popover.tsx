@@ -9,11 +9,12 @@ import { POPUP_LAYER } from './popup'
  * A few controls that open from their trigger, as the cast table's display settings do: the
  * card of a menu, 288px wide and 8px off its trigger, each of `children` a band of its own,
  * 16px in and 12px over and under, a line between each two. Its Fields each take effect as
- * they change (a choice saves on change). Escape and a press outside close it. A choice in a
- * page's header opens from a PopoverPill lined up with its end (`align="end"`).
+ * they change (a choice saves on change). Escape and a press outside close it. Unless told
+ * otherwise it is lined up with its trigger's end, as Laper opens the display settings and a
+ * page header's popovers (from a PopoverPill).
  */
 export function Popover(props: PopoverProps) {
-  const { trigger, children, 'aria-label': name, side = 'bottom', align = 'center', ...state } = props
+  const { trigger, children, 'aria-label': name, side = 'bottom', align = 'end', ...state } = props
   return (
     <BasePopover.Root {...state}>
       <BasePopover.Trigger render={trigger} />

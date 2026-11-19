@@ -66,8 +66,7 @@
 
 /*
  * What the card says in place of options, that it is searching or that it found none, set as
- * an option is, in italics, so it is not taken for one. It is read, so it is in ink-hint,
- * which holds 4.5:1 on the raised surface.
+ * an option is, in italics, so it is not taken for one, in the hint's grey.
  */
 .wren-listbox-empty:not(:empty) {
   padding-block: 6px;

@@ -31,13 +31,18 @@
   min-height: 0;
 
   /*
-   * The side one at the width it was made (300px to 600px, 360px until made otherwise), never
+   * The side one 360px wide until it is made otherwise, and in a narrow card no wider than 40%
+   * of it, so it stays the narrower; once made a width (300px to 600px), at that width, never
    * so wide that the main one is left narrower than 320px.
    */
   &[data-pane='side'] {
     flex: none;
     width: var(--wren-split-side-width);
-    max-width: calc(100% - 320px);
+    max-width: min(40%, calc(100% - 320px));
+
+    &[data-made] {
+      max-width: calc(100% - 320px);
+    }
   }
 
   @media (width < 992px) {
@@ -144,9 +149,9 @@
 }
 
 /*
- * What a panel says while it has nothing: the drawing, then the words in the heading size, in a
- * centred column. In the main panel 16px apart with 64px over and under, the words at 600; in
- * the side one 8px apart inside 16px, the words in bold.
+ * What a panel says while it has nothing: the drawing, then the words in the heading size at
+ * 600, 16px apart, in a centred column with 64px over and under. The side panel's content has no
+ * inset of its own, so there it stands 20px lower and 16px in, level with the main panel's.
  */
 .wren-panel-empty {
   display: flex;
@@ -157,8 +162,7 @@
   text-align: center;
 
   [data-pane='side'] & {
-    gap: 8px;
-    padding: 16px;
+    padding: 84px 16px 64px;
   }
 }
 
@@ -185,8 +189,4 @@
   font-weight: 600;
   line-height: var(--text-heading--line-height);
   color: var(--color-ink);
-
-  [data-pane='side'] & {
-    font-weight: 700;
-  }
 }

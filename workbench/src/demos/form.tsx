@@ -56,7 +56,7 @@ function Fields({
   patch: (values: Partial<{ name: string; language: string }>) => void
 }) {
   return (
-    <ui.Section title="Workspace">
+    <ui.Section title="Workspace" description="How the workspace is named and read.">
       <ui.FieldGroup>
         <ui.SettingRow label="Name" hint="Shown at the foot of every report." missing="A name is needed.">
           <ui.Input required value={draft.name} onValueChange={(name) => patch({ name })} />

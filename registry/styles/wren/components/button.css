@@ -124,11 +124,11 @@
   }
 }
 
-/* One that cannot be undone, filled as the primary is, on danger's solid ground, under the same ink. */
+/* One that cannot be undone, filled as the primary is, on danger's ground, under the same ink. */
 .wren-button-danger {
-  border-color: var(--color-danger-solid);
+  border-color: var(--color-danger);
   color: var(--color-brand-ink);
-  background: var(--color-danger-solid);
+  background: var(--color-danger);
 
   &:hover:not([data-disabled]) {
     border-color: var(--color-danger-hover);

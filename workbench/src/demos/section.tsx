@@ -127,12 +127,21 @@ export default function SectionDemo({ ui }: { ui: Style }) {
       </Case>
       <Case title="What cannot be undone" layout="stack">
         <ui.Section title="Danger zone" tone="danger">
-          <div className="flex items-center justify-between gap-4 px-6 py-4">
-            <p>Delete the project and everything in it.</p>
-            <ui.Button size="sm" variant="danger">
-              Delete
-            </ui.Button>
-          </div>
+          <ui.RowList>
+            <ui.Row
+              inline
+              control={
+                <ui.Button size="sm" variant="danger">
+                  Delete
+                </ui.Button>
+              }
+            >
+              <span className="flex flex-col gap-1">
+                <span className="font-medium">Delete the project</span>
+                <span className="text-ink-2">Everything in it goes too, for good.</span>
+              </span>
+            </ui.Row>
+          </ui.RowList>
         </ui.Section>
       </Case>
     </>

@@ -79,9 +79,8 @@ function PanelHeader(props: {
 }
 
 /**
- * A sub-page in the list, as Laper's settings tabs (px-3 py-2, 12/16.5, 150ms), the one in
- * view in its project-settings style: a brand tint under brand text (D18). Lit under the
- * pointer, the arrow kept over it.
+ * A sub-page in the list, as Laper's settings tabs (px-3 py-2, 12/16.5, 150ms): the one in view
+ * in semibold ink, the rest in grey. Lit under the pointer, the arrow kept over it.
  */
 export function PageLink(props: PageLinkProps) {
   const { current = false, render, ...rest } = props
@@ -93,7 +92,7 @@ export function PageLink(props: PageLinkProps) {
 }
 
 const SUBPAGE_LINK =
-  'flex shrink-0 cursor-default items-center rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-all duration-(--duration-fast) ease-standard not-aria-[current=page]:hover:bg-hover aria-[current=page]:bg-brand-tint aria-[current=page]:font-semibold aria-[current=page]:text-brand'
+  'flex shrink-0 cursor-default items-center rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-all duration-(--duration-fast) ease-standard not-aria-[current=page]:hover:bg-hover aria-[current=page]:font-semibold aria-[current=page]:text-ink'
 
 /**
  * How a page moves to what its own controls choose (a range, a filter): the address takes the

@@ -7,12 +7,19 @@ import { FIELD_INPUT } from './input'
 import { OPTION, OPTION_CHECK, OPTION_LIST, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET, TURNING } from './popup'
 import { Spinner } from './spinner'
 
+/**
+ * A field select, by its size: in a form, as wide as its column and as tall as the fields
+ * around it; small, the 28px select in Laper's display settings, its words 12px (D10).
+ * Laper's select (WN) rests on a fainter edge than its inputs; the field recipe lights it
+ * under the pointer and the keys.
+ */
+const FIELD_TRIGGERS = {
+  md: `${FIELD_INPUT} gap-2 border-line-soft`,
+  sm: 'field h-7 w-full gap-2 rounded-xl border-line-soft px-3 text-caption text-ink',
+}
+
+/** The other triggers, each of the one size. */
 const SELECT_TRIGGERS = {
-  /**
-   * In a form, as wide as its column, like the fields around it. Laper's select (WN) rests on
-   * a fainter edge than its inputs; the field recipe lights it under the pointer and the keys.
-   */
-  field: `${FIELD_INPUT} gap-2 border-line-soft`,
   /** In a page's header, as wide as its label and drawn as the pill buttons there are, held darker while open. */
   pill: `${PILL_BUTTON} data-popup-open:bg-selected`,
   /**
@@ -35,8 +42,8 @@ const SELECT_CHEVRONS = {
 
 /** The contract's Select, with what only Laper's takes. */
 export type SelectProps<Value extends string | null = string> = ContractProps<Value> & {
-  /** `field` unless given. */
-  variant?: keyof typeof SELECT_TRIGGERS | undefined
+  /** `field` (FIELD_TRIGGERS) unless given; a `pill` or a `compact` select has the one size, its own. */
+  variant?: keyof typeof SELECT_CHEVRONS | undefined
   /** Keeps the chosen option visible with a spinner in place of the chevron. */
   loading?: boolean | undefined
 }
@@ -49,6 +56,7 @@ export type SelectProps<Value extends string | null = string> = ContractProps<Va
 export function Select<Value extends string | null = string>(props: SelectProps<Value>) {
   const {
     variant = 'field',
+    size = 'md',
     options,
     value,
     defaultValue,
@@ -72,7 +80,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
       <BaseSelect.Trigger
         aria-label={props['aria-label']}
         aria-busy={loading}
-        className={`group flex cursor-default items-center justify-between text-left text-ink select-none ${SELECT_TRIGGERS[variant]} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'} ${className}`}
+        className={`group flex cursor-default items-center justify-between text-left text-ink select-none ${variant === 'field' ? FIELD_TRIGGERS[size] : SELECT_TRIGGERS[variant]} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'} ${className}`}
       >
         <BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-ink-2" />
         {loading ? (

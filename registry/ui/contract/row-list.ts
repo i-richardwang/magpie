@@ -35,6 +35,11 @@ export interface RowProps {
   control?: React.ReactNode | undefined
   /** The kind of control beside the name, which sets its width as a SettingRow's: `input` unless given. */
   width?: SettingWidth | undefined
+  /**
+   * A small control (a button, a switch) at its own size at the row's end, rather than in the
+   * column a field stands in, as a SettingRow's `inline`.
+   */
+  inline?: boolean | undefined
 }
 
 /**
@@ -55,7 +60,7 @@ export interface RowLinkProps extends Omit<useRender.ComponentProps<'a'>, 'class
 
 /**
  * A RowList while its rows are read, hidden from assistive technology: `rows` rows, each
- * laid out as a Row is (`label`, `control`, `width`) and holding the skeletons in `children`.
+ * laid out as a Row is (`label`, `control`, `width`, `inline`) and holding the skeletons in `children`.
  */
 export interface RowListSkeletonProps extends RowProps {
   rows: number

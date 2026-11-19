@@ -36,6 +36,9 @@
   --color-thumb-active: var(--color-thumb-active);
   --color-selection: var(--color-selection);
   --color-notice-warning: var(--color-notice-warning);
+  --color-ink-success: var(--color-ink-success);
+  --color-ink-info: var(--color-ink-info);
+  --color-ink-warning: var(--color-ink-warning);
   --color-shade: var(--color-shade);
   --color-scrim: var(--color-scrim);
   --color-data: var(--color-data);
@@ -80,8 +83,7 @@
     --ref-grey-100: #eff1f0;
     --ref-grey-150: #e4e8e6;
     --ref-grey-400: #9ca3a0;
-    /* Laper's muted-foreground is #6b7370; ours is a shade deeper for 4.5:1 on the tray and canvas (deviation D2). */
-    --ref-grey-550: #676f6c;
+    --ref-grey-550: #6b7370;
     --ref-grey-900: #171a19;
     /* Laper's dark scheme: zinc. */
     --ref-zinc-50: #fafafa;
@@ -96,12 +98,9 @@
     --ref-green-500: #22c55e;
     --ref-green-600: #0fa958;
     --ref-blue-500: #3b82f6;
-    --ref-amber-600: #d97706;
     --ref-amber-500: #f59e0b;
     --ref-red-600: #dc2626;
     --ref-red-500: #ef4444;
-    --ref-red-700: #b91c1c;
-    --ref-red-300: #fca5a5;
 
     /*
      * Surfaces, from the window inwards: the canvas the sidebar sits on (Laper's sidebar), the
@@ -124,9 +123,8 @@
     /* The fainter edge of what floats or is chosen from: a menu, a select's trigger (Laper's border at 60%). */
     --color-line-soft: color-mix(in oklab, var(--color-line) 60%, transparent);
     /*
-     * Text, by emphasis. ink-2 is everything secondary, readable at 4.5:1 or more on the canvas,
-     * the panel, the tray and the card. ink-3 is fainter and carries nothing to be read: a
-     * field's chevron, the arrow between two names.
+     * Text, by emphasis. ink-2 is everything secondary, Laper's muted-foreground. ink-3 is
+     * fainter and carries nothing to be read: a field's chevron, the arrow between two names.
      */
     --color-ink: light-dark(var(--ref-grey-900), var(--ref-zinc-50));
     --color-ink-2: light-dark(var(--ref-grey-550), var(--ref-zinc-400));
@@ -141,20 +139,31 @@
     /* Text being selected: the brand at 15%, as Laper's ::selection; the bright green in the dark scheme, where the deep one would vanish (D15). */
     --color-selection: color-mix(in srgb, var(--color-brand) 15%, transparent);
     /*
-     * Status, in fills only: a dot, a bar, each 3:1 or more against the page, since a dot may
-     * stand alone (the amber a step deeper on a light page for that: deviation D36). Healthy is
-     * Laper's tech-green, and news its info blue, which it keeps for a chat's notices and
-     * badges. A standing is said in words, grey, as Laper says an invoice's status; red text is
-     * kept for what is destructive or wrong (ink-danger, which Laper means by text-error but
-     * never defines: deviation D5).
+     * Status, in fills only: a dot, a bar, in Laper's own colours, its warning amber the same in
+     * both schemes as Laper's is. Healthy is Laper's tech-green, and news its info blue, which
+     * it keeps for a chat's notices and badges. A standing is said in words, grey, as Laper says
+     * an invoice's status; red text is kept for what is destructive or wrong (ink-danger, which
+     * Laper means by text-error but never defines: deviation D5).
      */
     --color-info: var(--ref-blue-500);
     --color-success: var(--ref-green-600);
-    --color-warning: light-dark(var(--ref-amber-600), var(--ref-amber-500));
+    --color-warning: var(--ref-amber-500);
     /* The amber a warning notice is edged and washed in: a chat's warning capsule's, the same in both schemes. */
     --color-notice-warning: var(--ref-amber-500);
     --color-danger: light-dark(var(--ref-red-600), var(--ref-red-500));
-    --color-ink-danger: light-dark(var(--ref-red-700), var(--ref-red-300));
+    /* A chart's series, deepest first: Laper's chart-1, chart-3 and chart-4, its primary and two greys. */
+    --color-chart-1: var(--color-brand);
+    --color-chart-2: var(--color-ink-2);
+    --color-chart-3: var(--color-ink-3);
+    /* Red words: Laper's --destructive itself, in both schemes. */
+    --color-ink-danger: var(--color-danger);
+    /*
+     * Words in a status colour: a tag's, a notice's title. Laper's text-success is its primary
+     * green; its text-info and text-warning are its info blue and warning amber themselves.
+     */
+    --color-ink-success: var(--color-brand);
+    --color-ink-info: var(--color-info);
+    --color-ink-warning: var(--color-warning);
     /* Shadow is a tint of black; Laper's dark scheme deepens it to half. */
     --color-shade: light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.5));
     /* Laid over the page behind a dialog: the page's own colour, so what is behind fades out rather than darkens. */

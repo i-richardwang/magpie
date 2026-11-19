@@ -1,8 +1,9 @@
 import { NumberField as BaseNumberField } from '@base-ui/react/number-field'
 
+import { useLabels } from '../contract/labels'
 import type { NumberFieldProps as ContractProps } from '../contract/number-field'
 import { useNumberFieldProps } from '../contract/number-field'
-import { FIELD_INPUT } from './input'
+import { StepDownIcon, StepUpIcon } from './icons'
 
 /** The contract's NumberField, with its unit set inside the field. */
 export type NumberFieldProps = ContractProps & {
@@ -10,19 +11,49 @@ export type NumberFieldProps = ContractProps & {
   unit?: string | undefined
 }
 
-/** A number within a range, in the field's well, its figures of one width, with its unit set inside the field on the right. */
+/**
+ * A step, as Laper's NumberStepper draws its arrows: a 36px square on 8px corners, the muted
+ * grey edged by the line, its chevron 16px in the secondary ink. Under the pointer it grows a
+ * little and a ring of the brand spreads round it, and it gives under a press. Where the value
+ * can go no further that way, or cannot be changed, it fades and answers nothing.
+ */
+const STEP =
+  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-tray text-ink-2 transition-[transform,box-shadow,opacity] duration-(--duration-quick) ease-standard focus-visible:outline-none not-data-disabled:not-data-readonly:hover:scale-105 not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_3px_var(--color-mark)] not-data-disabled:not-data-readonly:active:scale-95 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-readonly:cursor-default data-readonly:opacity-60'
+
+/**
+ * The value between the steps, as the NumberStepper's: as wide as the steps leave it, on 8px
+ * corners, its 12px figures medium and centred. Nothing answers the pointer; in focus its edge
+ * turns the brand's and the glow spreads round it, as an Input's; wrong, its edge is red.
+ */
+const VALUE =
+  'h-9 w-full min-w-15 rounded-lg border border-line bg-input px-3 text-center text-caption font-medium text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-(--duration-quick) ease-standard placeholder:font-normal placeholder:text-ink-2 focus:border-brand focus:shadow-glow data-invalid:border-danger data-invalid:focus:shadow-glow-danger data-disabled:cursor-not-allowed data-disabled:opacity-60'
+
+/**
+ * A number within a range, as Laper's NumberStepper: the value typed between a step down and a
+ * step up, 8px apart, its figures of one width, its unit set inside the field on the right.
+ * The steps are for the pointer; the keyboard steps from the field with the arrow keys.
+ */
 export function NumberField(props: NumberFieldProps) {
   const { input, root } = useNumberFieldProps(props)
-  const { unit, ...rest } = root
+  const { unit, className = '', ...rest } = root
+  const labels = useLabels()
   return (
-    <BaseNumberField.Root {...rest}>
-      <BaseNumberField.Group className="relative">
-        <BaseNumberField.Input {...input} className={`${FIELD_INPUT} tabular-nums ${unit ? 'pr-12' : ''}`} />
-        {unit && (
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-caption text-ink-2">
-            {unit}
-          </span>
-        )}
+    <BaseNumberField.Root {...rest} className={className}>
+      <BaseNumberField.Group className="flex items-center gap-2">
+        <BaseNumberField.Decrement aria-label={labels.decrease} className={STEP}>
+          <StepDownIcon />
+        </BaseNumberField.Decrement>
+        <span className="relative min-w-0 flex-1">
+          <BaseNumberField.Input {...input} className={`${VALUE} ${unit ? 'px-12' : ''}`} />
+          {unit && (
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-caption text-ink-2">
+              {unit}
+            </span>
+          )}
+        </span>
+        <BaseNumberField.Increment aria-label={labels.increase} className={STEP}>
+          <StepUpIcon />
+        </BaseNumberField.Increment>
       </BaseNumberField.Group>
     </BaseNumberField.Root>
   )

@@ -19,6 +19,7 @@
 @import './components/input.css' layer(components);
 @import './components/listbox.css' layer(components);
 @import './components/progress.css' layer(components);
+@import './components/skeleton.css' layer(components);
 @import './components/scroll-area.css' layer(components);
 @import './components/panel.css' layer(components);
 @import './components/segmented.css' layer(components);
@@ -70,7 +71,6 @@
 @import './components/setting-row.css' layer(components);
 @import './components/sheet.css' layer(components);
 @import './components/shell.css' layer(components);
-@import './components/skeleton.css' layer(components);
 @import './components/spinner.css' layer(components);
 @import './components/split-page.css' layer(components);
 @import './components/statistic.css' layer(components);

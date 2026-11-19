@@ -8,8 +8,6 @@
   --text-readout--line-height: var(--text-readout--line-height);
   --radius-swatch: var(--radius-swatch);
   --radius-rank: var(--radius-rank);
-  --color-progress-track: var(--color-progress-track);
-  --color-progress-end: var(--color-progress-end);
 }
 
 @layer theme {
@@ -32,14 +30,11 @@
     --radius-swatch: 1px;
     /* A rank keycap's corner, 0.4em of its 12px type (Laper's leaderboard rank, measured 4.8px). */
     --radius-rank: 0.4em;
-    /* A rank that is not the active one: Laper's leaderboard colour for every rank past the third (le.default), in both schemes. */
+    /* A rank's colour, Laper's leaderboard's (le), in both schemes: gold, silver and bronze for the first three (its amber_gold and copper_rust), a pale grey past them. */
+    --color-rank-1: #f4a300;
+    --color-rank-2: #8c9097;
+    --color-rank-3: #bf6a00;
     --color-rank: #b8bcc2;
-    /* Its number: the secondary ink on a light page, where Laper's grey is too faint to read; that grey on a dark one, where it reads better than the ink (D17). */
-    --color-rank-ink: light-dark(var(--color-ink-2), var(--color-rank));
-    /* A progress bar's track: Laper's (kg), the foreground at 12% in the background's colour. */
-    --color-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-page));
-    /* Where its fill ends: the foreground at 34% in the background's colour (kg's gradient). */
-    --color-progress-end: color-mix(in srgb, var(--color-ink) 34%, var(--color-page));
   }
 }
 
@@ -150,20 +145,17 @@
 }
 
 /*
- * A keycap edged in the colour of how what it says stands (--tone), as a rank keycap is
- * edged in its rank's: the edge at 70%, its deeper foot at 95%. Its face and words keep the
- * keycap's grey.
+ * A tag washed in the colour of how what it says stands (--tag), as Laper's warning and danger
+ * tags are (bg-warning/10, bg-error/10), its words in that colour's ink (--tag-ink).
  */
-@utility keycap-tone {
-  border-color: color-mix(in srgb, var(--tone) 70%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--tone) 95%, transparent);
+@utility tag-tint {
+  background-color: color-mix(in oklab, var(--tag) 10%, transparent);
+  color: var(--tag-ink);
 }
 
 /*
  * A rank, as Laper's leaderboard keycaps are: its colour (--rank) tints the face, the edge and
- * the number (--rank-ink, where the number is in another ink); the bottom edge 3px. The brand
- * marks the one that is active; the rest are in Laper's grey for a rank past the podium, their
- * number in --color-rank-ink, as Laper's grey on a light page is too faint to read (D17).
+ * the number; the bottom edge 3px.
  */
 @utility rank-key {
   border: 1.5px solid color-mix(in srgb, var(--rank) 70%, transparent);
@@ -175,7 +167,7 @@
     color-mix(in srgb, var(--rank) 38%, transparent)
   );
   box-shadow: inset 0 1px 0 0 var(--color-etch);
-  color: var(--rank-ink, var(--rank));
+  color: var(--rank);
   text-shadow: 0 1px 0 var(--color-etch);
   line-height: 1;
 }
@@ -197,18 +189,6 @@
   transition-property: width, background-color;
   transition-duration: var(--duration-figure);
   transition-timing-function: var(--ease-standard);
-}
-
-/*
- * The fill of a progress bar, Laper's (kg, tone neutral): a gradient from the page's colour to
- * a mid grey, its leading edge softly shadowed, gliding to each new width on Laper's glide
- * curve. How long each move takes is the Progress's, set inline by Laper's rule.
- */
-@utility progress-fill {
-  background-image: linear-gradient(90deg, var(--color-page), var(--color-progress-end));
-  box-shadow: 2px 0 6px -2px rgb(0 0 0 / 0.18);
-  transition-property: width;
-  transition-timing-function: var(--ease-glide);
 }
 
 /*
@@ -261,15 +241,130 @@
   }
 }
 
-/* A press on a row of a legend: it lights under the pointer as Laper's rows do (muted/50), and stays lit while pressed (accent). */
+/*
+ * An entry of a legend that can be pressed: while one is pressed, the others fade to 40%, as
+ * a readout fades the series not picked out, easing over 150ms.
+ */
 @utility legend-item {
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  transition: opacity var(--duration-fast) var(--ease-standard);
 
-  &:hover {
-    background-color: var(--color-hover-soft);
+  :has(> li > [data-pressed]) > li > &:not([data-pressed]) {
+    opacity: 0.4;
   }
+}
 
-  &[data-pressed] {
-    background-color: var(--color-hover);
+/*
+ * A drawing in Laper's iso parts (its laper-spot): paper fills, four shades for the faces
+ * turned from the light, a white top, hair lines in three greys at 0.6px whatever the size,
+ * a blurred halo under it; Laper's own values in either scheme. The part named top-tray slides
+ * out towards the viewer as the pointer comes over what holds the drawing, on the drawer's
+ * curve over 750ms, as Laper's does.
+ */
+@utility spot {
+  --spot-paper: light-dark(#fbfbfa, #131313);
+  --spot-face: light-dark(#ffffff, #1b1b1b);
+  --spot-top: light-dark(#ffffff, #1c1c1c);
+  --spot-shade-0: light-dark(#dcdcd9, #0f0f0f);
+  --spot-shade-1: light-dark(#e5e5e2, #121212);
+  --spot-shade-2: light-dark(#ededea, #151515);
+  --spot-shade-3: light-dark(#f4f4f1, #181818);
+  --spot-lit-top: light-dark(#ffffff, #262626);
+  --spot-lit-shade: light-dark(#eeeeeb, #1d1d1d);
+  --spot-hi: light-dark(#26262a, #d4d4d4);
+  --spot-mid: light-dark(#8a8a8f, #6a6a6a);
+  --spot-lo: light-dark(#b4b4b8, #3e3e3e);
+  --spot-faint: light-dark(#d4d4d6, #2a2a2a);
+  --spot-lit: light-dark(#000000, #ffffff);
+  --spot-halo: light-dark(rgb(138 138 128 / 0.32), rgb(5 5 5 / 0.9));
+  --spot-dot: light-dark(#3a3a3e, #e6e6e6);
+  display: block;
+  overflow: visible;
+
+  & path,
+  & circle {
+    vector-effect: non-scaling-stroke;
+  }
+  & .iso-fill {
+    fill: var(--spot-paper);
+    stroke: none;
+  }
+  & .iso-shade,
+  & .iso-top {
+    stroke: none;
+  }
+  & .iso-shade[data-shade='0'] {
+    fill: var(--spot-shade-0);
+  }
+  & .iso-shade[data-shade='1'] {
+    fill: var(--spot-shade-1);
+  }
+  & .iso-shade[data-shade='2'] {
+    fill: var(--spot-shade-2);
+  }
+  & .iso-shade[data-shade='3'] {
+    fill: var(--spot-shade-3);
+  }
+  & .iso-top {
+    fill: var(--spot-top);
+  }
+  & .iso-solid[data-lit] > .iso-fill {
+    fill: var(--spot-face);
+  }
+  & .iso-solid[data-lit] > .iso-top {
+    fill: var(--spot-lit-top);
+  }
+  & .iso-solid[data-lit] > .iso-shade {
+    fill: var(--spot-lit-shade);
+  }
+  & .iso-halo {
+    fill: var(--spot-halo);
+    stroke: none;
+    filter: blur(9px);
+    transform: translateY(3px);
+  }
+  & .iso-line {
+    fill: none;
+    stroke: var(--spot-lo);
+    stroke-width: 0.6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & .iso-line[data-tone='hi'] {
+    stroke: var(--spot-hi);
+  }
+  & .iso-line[data-tone='mid'] {
+    stroke: var(--spot-mid);
+  }
+  & .iso-line[data-tone='faint'] {
+    stroke: var(--spot-faint);
+  }
+  & .iso-solid[data-lit] > .iso-edge,
+  & .iso-line[data-tone='lit'] {
+    stroke: var(--spot-lit);
+  }
+  & .iso-dots circle {
+    fill: var(--spot-dot);
+    stroke: none;
+    opacity: 0.32;
+  }
+  & .iso-dots[data-tone='hi'] circle {
+    opacity: 0.85;
+  }
+  & .iso-dots[data-tone='mid'] circle {
+    opacity: 0.45;
+  }
+  & .iso-dots[data-tone='lo'] circle {
+    opacity: 0.22;
+  }
+  & .iso-dots[data-tone='faint'] circle {
+    opacity: 0.12;
+  }
+  & [data-part='top-tray'] {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    transition: transform 750ms var(--ease-drawer);
+  }
+  :hover > & [data-part='top-tray'] {
+    transform: translate(-14.915px, 9.545px);
   }
 }

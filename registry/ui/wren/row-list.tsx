@@ -10,7 +10,7 @@ import { SectionEmpty } from './section'
 // The rows of a list, drawn by styles/wren/components/row-list.css as a group of settings holds
 // its rows: 16px in from the card's sides and ruled from the row before it. A fact's name
 // stands in a column of its own before what it is; a control stands in a SettingRow's column
-// at the row's end. A row that opens what it stands for is lit as a list's row is, on a tile
+// at the row's end, or at its own size there (`inline`). A row that opens what it stands for is lit as a list's row is, on a tile
 // 4px in from its edges.
 
 /** With no rows, it says `empty` where they would start, or is not drawn. */
@@ -22,9 +22,16 @@ export function RowList(props: RowListProps) {
 
 /** What the row holds, as a fact (its name, then what it is) or as it is given, with the control at its end. */
 export function Row(props: RowProps) {
-  const { label, control, children } = props
+  const { label, control, inline = false, children } = props
   return (
-    <li className={clsx('wren-row', label !== undefined && 'wren-row-fact', control && 'wren-row-control')}>
+    <li
+      className={clsx(
+        'wren-row',
+        label !== undefined && 'wren-row-fact',
+        control && 'wren-row-control',
+        control && inline && 'wren-row-inline',
+      )}
+    >
       {label !== undefined ? (
         <>
           <span className="wren-row-label">{label}</span>

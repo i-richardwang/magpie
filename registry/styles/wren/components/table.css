@@ -62,13 +62,101 @@
     inset 0 999px 0 var(--color-fill-quaternary);
 }
 
+/*
+ * A row at least a line of text tall in its cells, so it is 47px whatever it holds: a row of
+ * placeholders too. What a cell holds besides its text and its placeholders stands on the
+ * line's top and is at least as tall, its content centred in it, so an Avatar (22px here) or a
+ * Tag adds nothing to the row.
+ */
+.wren-table-grid > tbody > tr {
+  height: calc(var(--text-body--line-height) + 2 * var(--wren-table-padding-block) + 1px);
+}
+
 .wren-table-grid > tbody > tr > .wren-table-cell {
+  --wren-avatar-size: 22px;
+
   border-block-end: 1px solid var(--wren-table-rule);
   transition: background-color var(--duration-slow) var(--ease-standard);
+
+  & > :not(svg, img, .wren-skeleton) {
+    min-block-size: var(--text-body--line-height);
+    vertical-align: top;
+  }
 }
 
 .wren-table-row:hover > .wren-table-cell {
   --wren-table-cell-bg: var(--color-fill-tertiary);
+}
+
+/*
+ * A column sorted by, or to sort by: its name, then 4px on, the sorter. The name and the sorter
+ * are one button, ringed round the header while it has the keyboard.
+ */
+.wren-table-sort {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  vertical-align: middle;
+  background: none;
+  outline: none;
+
+  &:is(button) {
+    cursor: pointer;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible::after {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: -2px;
+      animation: var(--focus-ring-animation);
+    }
+  }
+}
+
+.wren-table-sort-title {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* The sorter: a 24px square on a 4px corner round a 14px icon in ink-3, the square on the secondary fill while the rows are sorted by it and, its icon in ink-2, under the pointer. */
+.wren-table-sorter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  color: var(--color-ink-3);
+  transition:
+    color var(--duration-base) var(--ease-soft),
+    background-color var(--duration-base) var(--ease-soft);
+
+  &[data-sorted],
+  .wren-table-sort:is(button):hover > & {
+    background-color: var(--color-fill-secondary);
+  }
+
+  .wren-table-sort:is(button):hover > & {
+    color: var(--color-ink-2);
+  }
+
+  & > svg {
+    width: 14px;
+    height: 14px;
+  }
 }
 
 /* Under the last row's rule, 16px down: a total, or the controls that page the list, at the end. */
@@ -81,7 +169,12 @@
   padding-block-start: 16px;
 }
 
-/* With no rows: what the caller says in its stead, centred, with room above and below. */
+/* With no rows: the column names, which cannot be scrolled to, then what the caller says in the rows' stead. */
+.wren-table-names {
+  overflow: hidden;
+}
+
+/* What the caller says in the rows' stead, centred, with room above and below, over the last rule. */
 .wren-table-empty {
   box-sizing: border-box;
   display: flex;
@@ -93,4 +186,5 @@
   line-height: var(--text-body--line-height);
   color: var(--color-ink-hint);
   text-align: center;
+  border-block-end: 1px solid var(--wren-table-rule);
 }

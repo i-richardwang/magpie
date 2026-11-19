@@ -138,8 +138,8 @@
 }
 
 /*
- * A group's heading, small and in capitals. It names the group to a screen reader, so it is
- * in ink-hint, which holds 4.5:1 on the raised surface.
+ * A group's heading, small and in capitals, in the hint's grey. It names the group to a screen
+ * reader too.
  */
 .wren-menu-group-label {
   user-select: none;

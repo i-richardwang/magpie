@@ -122,8 +122,8 @@
  * One colour on the lens, a radio holding a breathing ball: 40px, glowing in its own colour
  * (--ball), each on a beat of its own (--breathe, --breathe-delay, --breathe-min); it arrives
  * after the lens has opened (--appear-delay), and under the pointer or the keys it stops
- * breathing, grows to 52px and comes over its neighbours. The chosen one is ringed in the
- * page's colour. Where it sits (left, top, --cell-layer) is the primitive's.
+ * breathing, grows to 52px and comes over its neighbours. Where it sits (left, top, and
+ * --cell-layer, which lays the inner rings over the outer) is the primitive's.
  */
 @utility color-cell {
   position: absolute;
@@ -147,7 +147,6 @@
   }
 
   & > span > span {
-    position: relative;
     width: var(--ball-size, 40px);
     height: var(--ball-size, 40px);
     border-radius: calc(infinity * 1px);
@@ -158,17 +157,6 @@
     transition-property: width, height;
     transition-duration: var(--duration-color-grow);
     transition-timing-function: ease-out;
-  }
-
-  &[data-checked] > span > span::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow:
-      0 0 0 2px var(--color-page),
-      0 0 8px 4px color-mix(in srgb, var(--color-ink) 30%, transparent),
-      0 0 16px 6px color-mix(in srgb, var(--color-ink) 15%, transparent);
   }
 
   @media (hover: hover) {

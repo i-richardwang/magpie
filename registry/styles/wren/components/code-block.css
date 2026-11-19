@@ -1,9 +1,17 @@
 /*
  * CodeBlock (ui/wren/code-block.tsx): the block, its looks, the button that copies it and the
- * name of its language in its corners, then the code, line under line.
+ * name of its language in its corners, then the code, line under line, and its words' colours.
  */
 
+/*
+ * The hues a word of code is coloured in beyond the status hues: what declares and a boolean in
+ * a purple, a number and a key in a volcano red, a function's name in a deep blue.
+ */
 .wren-code-block {
+  --wren-code-block-storage: light-dark(#892b8a, #d590da);
+  --wren-code-block-number: light-dark(#a53716, #ff9480);
+  --wren-code-block-function: light-dark(#005ae0, #9abeff);
+
   position: relative;
   overflow: hidden;
   display: flex;
@@ -109,4 +117,40 @@
 .wren-code-block-line {
   display: block;
   min-block-size: 1lh;
+}
+
+/*
+ * Its words by what they are: strings in the success hue, keywords and punctuation in the news
+ * hue, types in the warning hue, comments slanted in the faintest ink.
+ */
+.wren-code-block-comment {
+  font-style: italic;
+  color: var(--color-ink-4);
+}
+
+.wren-code-block-string {
+  color: var(--color-success);
+}
+
+.wren-code-block-number,
+.wren-code-block-property {
+  color: var(--wren-code-block-number);
+}
+
+.wren-code-block-keyword,
+.wren-code-block-constant,
+.wren-code-block-punctuation {
+  color: var(--color-info);
+}
+
+.wren-code-block-storage {
+  color: var(--wren-code-block-storage);
+}
+
+.wren-code-block-type {
+  color: var(--color-warning);
+}
+
+.wren-code-block-function {
+  color: var(--wren-code-block-function);
 }

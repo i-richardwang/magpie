@@ -6,19 +6,21 @@ import type { CommandGroup, CommandItem, CommandPaletteProps } from '../contract
 import { CommandRoot, openInTab, resultCount, resultProps } from '../contract/command'
 import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
-import { ArrowRightIcon, CloseIcon } from './icons'
+import { ArrowRightIcon, ChevronRightIcon, CloseIcon } from './icons'
 import { Kbd } from './kbd'
 import { ScrollArea } from './scroll-area'
 import { Highlight, SearchField, SearchSkeleton } from './search'
 
-// The contract's command palette, as Laper's (EP, opened by its Pne and Nne): the search's row
-// at the head, what it found under it in groups, and a foot naming the keys.
+// The contract's command palette, as Laper's docs search (EP, opened by its Pne and Nne): the
+// search's row at the head, what it found under it, each result led by its icon in the grey
+// where it has one and by its group's name, and a foot saying what to do and naming the keys
+// ("Enter to select, Esc to close").
 
 /**
- * Laper's palette: what was found last stays, faded, until the next answer comes (D33). Laper's
- * sits in the middle of the window; this one hangs from near the top, so the field typed into
- * stays put as the list under it grows and shrinks (D32). On a phone it takes the whole screen,
- * with its close button, and the foot, naming keys a phone has none of, is left out.
+ * Laper's palette, in the middle of the window: what was found last stays, faded, until the next
+ * answer comes (D33). Its groups are named in each result, "Guides ›" before the title, as
+ * Laper's are, and to assistive technology by the group. On a phone it takes the whole screen,
+ * with its close button, and the foot, naming keys a phone has none of, is left out (D32).
  */
 export function CommandPalette(props: CommandPaletteProps) {
   const labels = useLabels()
@@ -41,7 +43,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           aria-label={props['aria-label']}
           // The field, however it opened: opened by a touch, Base UI would focus the card and leave the keyboard down.
           initialFocus={input}
-          className="fixed top-[12dvh] left-1/2 z-(--layer-modal) flex max-h-[min(36rem,76dvh)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-line bg-page text-ink shadow-xl outline-none transition-[opacity,scale] duration-(--duration-fast) ease-standard starting:scale-90 starting:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0 max-md:inset-0 max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:rounded-none max-md:border-0"
+          className="fixed top-1/2 left-1/2 z-(--layer-modal) flex max-h-[min(36rem,76dvh)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line bg-page text-ink shadow-xl outline-none transition-[opacity,scale] duration-(--duration-fast) ease-standard starting:scale-90 starting:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0 max-md:inset-0 max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0"
         >
           <CommandRoot term={term} onTermChange={props.onTermChange} groups={groups}>
             <SearchField
@@ -83,10 +85,8 @@ export function CommandPalette(props: CommandPaletteProps) {
                   className="transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
                 >
                   {(group: CommandGroup) => (
-                    <Autocomplete.Group key={group.key} items={group.items} className="mb-2 last:mb-0">
-                      <Autocomplete.GroupLabel className="mb-1 px-2 pt-1 text-caption font-semibold text-ink-2">
-                        {group.label}
-                      </Autocomplete.GroupLabel>
+                    <Autocomplete.Group key={group.key} items={group.items} className="mb-0.5 last:mb-0">
+                      <Autocomplete.GroupLabel className="sr-only">{group.label}</Autocomplete.GroupLabel>
                       <Autocomplete.Collection>
                         {(item: CommandItem) => (
                           <Autocomplete.Item
@@ -94,7 +94,20 @@ export function CommandPalette(props: CommandPaletteProps) {
                             {...resultProps(item, onOpenChange)}
                             className="popup-item group/item flex w-full items-center gap-3 px-2 py-1.5 not-last:mb-0.5"
                           >
+                            {item.icon && (
+                              <span aria-hidden="true" className="flex shrink-0 items-center text-ink-2 [&>svg]:size-4">
+                                {item.icon}
+                              </span>
+                            )}
                             <span className="flex min-w-0 flex-1 items-center gap-2">
+                              {/* The group drawn, not written: it is said once, by the group, and the result's name stays its own. */}
+                              <span
+                                aria-hidden="true"
+                                data-group={group.label}
+                                className="flex shrink-0 items-center gap-2 text-caption text-ink-2 before:content-[attr(data-group)]"
+                              >
+                                <ChevronRightIcon className="size-3.5" />
+                              </span>
                               <span className="truncate text-body">
                                 <Highlight text={item.title} term={term} />
                               </span>
@@ -107,7 +120,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                                 </>
                               )}
                             </span>
-                            <ArrowRightIcon className="size-4 opacity-0 transition-opacity duration-(--duration-fast) ease-standard group-data-highlighted/item:opacity-100" />
+                            <ArrowRightIcon className="size-4 shrink-0 text-ink-2 opacity-0 transition-opacity duration-(--duration-fast) ease-standard group-data-highlighted/item:opacity-100" />
                           </Autocomplete.Item>
                         )}
                       </Autocomplete.Collection>
@@ -116,17 +129,18 @@ export function CommandPalette(props: CommandPaletteProps) {
                 </Autocomplete.List>
               </div>
             </ScrollArea>
-            <div className="flex items-center justify-between border-t border-line bg-command-foot px-4 py-2 text-caption max-md:hidden">
+            <div className="flex items-center justify-between gap-4 border-t border-line bg-command-foot px-4 py-2 text-caption text-ink-2 max-md:hidden">
               <span id={keysNote} className="sr-only">
                 {labels.paletteKeys}
               </span>
-              <span aria-hidden="true" className="flex items-center gap-1.5">
-                <Kbd keys={['ArrowUp']} />
-                <Kbd keys={['ArrowDown']} />
+              <span aria-hidden="true" className="truncate">
+                {props.hint}
               </span>
-              <span aria-hidden="true" className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex shrink-0 items-center gap-2">
                 <Kbd keys={['Enter']} />
+                {labels.paletteSelect}
                 <Kbd keys={['Escape']} />
+                {labels.paletteClose}
               </span>
             </div>
           </CommandRoot>

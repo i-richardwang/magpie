@@ -7,7 +7,8 @@ import { EACH_STYLE } from '../../../testing/styles'
 afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a RowList drawn by %s', (_, style) => {
-  const { RowList, Row, RowButton, RowLink, RowListSkeleton, Select, Table, TableRow, TableCell, TableHead } = style
+  const { RowList, Row, RowButton, RowLink, RowListSkeleton, Select, Button, Table, TableRow, TableCell, TableHead } =
+    style
 
   test('is a list of its rows, in order where the order means something', () => {
     const { rerender } = render(
@@ -74,6 +75,30 @@ describe.each(EACH_STYLE)('a RowList drawn by %s', (_, style) => {
     const row = screen.getByRole('listitem')
     expect(within(row).getByText('Weekly numbers')).toBeTruthy()
     expect(within(row).getByRole('combobox', { name: 'Weekly numbers cadence' })).toBeTruthy()
+  })
+
+  test('holds a small control at its own size after what it acts on', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(
+      <RowList>
+        <Row
+          inline
+          control={
+            <Button size="sm" variant="danger" onClick={onClick}>
+              Delete
+            </Button>
+          }
+        >
+          Delete the project
+        </Row>
+      </RowList>,
+    )
+    const row = screen.getByRole('listitem')
+    const button = within(row).getByRole('button', { name: 'Delete' })
+    expect(row.textContent).toBe('Delete the project' + 'Delete')
+    await user.click(button)
+    expect(onClick).toHaveBeenCalledOnce()
   })
 
   test('opens what a row stands for from the button over it, named by what the row says', async () => {

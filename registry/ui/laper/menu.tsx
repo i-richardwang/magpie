@@ -65,12 +65,15 @@ function ItemContent({ icon, children }: { icon?: React.ReactNode | undefined; c
   )
 }
 
-/** One action in a Menu. A destructive one (`variant="danger"`) is red, icon and all, as Laper's delete is. */
+/**
+ * One action in a Menu, in ink. A destructive one (`variant="danger"`) is drawn as any other, as
+ * Laper's Delete renders: its words say what it does.
+ */
 export function MenuItem(props: MenuItemProps) {
-  const { icon, variant = 'action', children, ...rest } = props
+  const { icon, variant: _, children, ...rest } = props
   const row = useItemRow()
   return (
-    <BaseMenu.Item {...rest} className={`${row} ${variant === 'danger' ? 'text-ink-danger' : 'text-ink'}`}>
+    <BaseMenu.Item {...rest} className={`${row} text-ink`}>
       <ItemContent icon={icon}>{children}</ItemContent>
     </BaseMenu.Item>
   )

@@ -27,7 +27,7 @@ export default function CollapsibleDemo() {
           summary={
             <>
               <CalendarClock className="size-4 text-ink-3" aria-hidden="true" />
-              <span className="text-control font-medium text-ink-2">Runs</span>
+              Runs
             </>
           }
         >

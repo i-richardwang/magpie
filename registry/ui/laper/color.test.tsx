@@ -51,14 +51,15 @@ test('seven colours sit as Laper’s first ring: one in the middle, six round it
   expect(offset('gold')).toEqual([0, -31.2])
 })
 
-test('more colours widen the ring, keeping neighbours as far apart', async () => {
+test('more colours go on into the honeycomb’s second ring, clockwise from its top, a neighbour apart', async () => {
   const user = userEvent.setup()
   const colors = [...COLORS, 'cyan', 'plum']
   render(<Owner colors={colors} />)
   await user.click(screen.getByRole('button', { name: 'Colour: red' }))
-  expect(colors.map(fromMiddle)).toEqual([0, ...Array(8).fill(40.7)])
-  const [gold, green] = [offset('gold'), offset('green')]
-  expect(Math.round(Math.hypot(green[0] - gold[0], green[1] - gold[1]) * 10) / 10).toBe(31.2)
+  expect(colors.map(fromMiddle)).toEqual([0, ...Array(6).fill(31.2), 62.4, 54])
+  expect(offset('cyan')).toEqual([0, -62.4])
+  const [gold, plum] = [offset('gold'), offset('plum')]
+  expect(Math.round(Math.hypot(plum[0] - gold[0], plum[1] - gold[1]) * 10) / 10).toBe(31.2)
 })
 
 test('Escape closes the lens and leaves the colour as it was', async () => {

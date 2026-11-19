@@ -3,15 +3,15 @@ import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-grou
 
 import type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'
 import { useLabelledByChildren } from '../contract/content'
-import { CheckIcon, Icon } from './icons'
 
 /**
- * A box to tick, in the cards Laper chooses several things with (its option rows, the
- * option-row recipe): with words, a card holding them and the mark at its end, glowing once
- * ticked; without, the mark alone. Laper ticks them with the radio's round mark; here it is
- * made square (rounded 4px) with a tick, or a dash while mixed, so a box is told from a radio
- * (D46). A label holds the card, so a press anywhere on it ticks the box, and the words name it
- * outright, even inside a field or a group whose own label names the whole.
+ * A box to tick, in the cards Laper chooses several things with (its export dialog's content
+ * to export: the option-row recipe): with words, a card holding them and the mark at its end,
+ * glowing once ticked; without, the mark alone. The mark is the radio's, as Laper's multiple
+ * choice uses it (option-mark): a white 6px dot on the brand once ticked, a short white dash
+ * while mixed, the card not glowing then (D46). A label holds the card, so a press anywhere on
+ * it ticks the box, and the words name it outright, even inside a field or a group whose own
+ * label names the whole.
  */
 export function Checkbox(props: CheckboxProps) {
   const { children, ...rest } = props
@@ -20,19 +20,13 @@ export function Checkbox(props: CheckboxProps) {
     <BaseCheckbox.Root
       {...control}
       {...rest}
-      className={`option-mark rounded-sm${labelled ? '' : ' data-disabled:opacity-60'}`}
+      className={`option-mark rounded-full${labelled ? '' : ' data-disabled:opacity-60'}`}
     >
       <BaseCheckbox.Indicator
         className="flex"
         render={(indicator, { indeterminate }) => (
           <span {...indicator}>
-            {indeterminate ? (
-              <Icon className="size-3.5">
-                <path d="M6 12h12" />
-              </Icon>
-            ) : (
-              <CheckIcon className="size-3.5" />
-            )}
+            <span className={`rounded-full bg-tick ${indeterminate ? 'h-0.5 w-2' : 'size-1.5'}`} />
           </span>
         )}
       />

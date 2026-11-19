@@ -1,14 +1,31 @@
 /*
  * IconButton (ui/wren/icon-button.tsx): wren's bare icon square (`wren-button-glyph`, button.css)
  * in three sizes, a square of 24, 36 or 44px round an icon of 14, 20 or 24px on a corner that
- * grows with it, then what pressed adds. The menu or popover it opens leaves it unlit.
+ * grows with it, then what pressed adds. The menu or popover it opens leaves it unlit. Loading,
+ * its turning ring is as large as the icon it stands in for.
  */
+
+.wren-icon-button {
+  --wren-icon-button-glyph: 14px;
+
+  .wren-button-spinner-slot-show,
+  .wren-button-spinner {
+    width: var(--wren-icon-button-glyph);
+  }
+
+  .wren-button-spinner {
+    height: var(--wren-icon-button-glyph);
+    border-width: max(1.5px, calc(var(--wren-icon-button-glyph) / 10));
+  }
+}
 
 .wren-icon-button-sm {
   height: 24px;
 }
 
 .wren-icon-button-md {
+  --wren-icon-button-glyph: 20px;
+
   height: 36px;
   border-radius: var(--radius-sm);
 
@@ -19,6 +36,8 @@
 }
 
 .wren-icon-button-lg {
+  --wren-icon-button-glyph: 24px;
+
   height: 44px;
   border-radius: var(--radius-md);
 

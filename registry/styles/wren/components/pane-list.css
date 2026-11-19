@@ -1,22 +1,22 @@
 /*
- * PaneList and its parts (ui/wren/pane-list.tsx): the list, an entry on its tile, its name, its
- * quiet line and what it holds, the note at its end, the way to what it stands for, and what it
+ * PaneList and its parts (ui/wren/pane-list.tsx): the list, an entry on its tile, its avatar, its
+ * name over its quiet line, what it holds at its end, the way to what it stands for, and what it
  * says in place of what it cannot show.
  */
 
-/* The entries one under another, 2px apart. */
+/* The entries one under another, 2px apart, 4px inside whatever holds them, so a lit tile floats clear of its edges. */
 .wren-pane-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: 4px;
   list-style: none;
 }
 
 /*
- * An 8px-rounded tile, 6px over and 12px in, at least 32px tall: what it says, then the note at
- * its end, 12px apart and centred on each other.
+ * An 8px-rounded tile, 6px over and 12px in, at least 32px tall: its avatar, what it says, then
+ * what it holds at its end, 12px apart and centred on each other. At rest in the secondary ink.
  */
 .wren-pane-item {
   position: relative;
@@ -29,16 +29,12 @@
   border-radius: var(--radius-md);
   font-size: var(--text-body);
   line-height: 22px;
-  color: var(--color-ink);
+  color: var(--color-ink-2);
 
-  /* One that opens what it stands for: in the secondary ink, lit in the faintest fill and inked under the pointer, at once. */
-  &:has(.wren-pane-link) {
-    color: var(--color-ink-2);
-
-    &:hover {
-      color: var(--color-ink);
-      background: var(--color-fill-tertiary);
-    }
+  /* One that opens what it stands for: lit in the faintest fill and inked under the pointer, at once. */
+  &:has(.wren-pane-link):hover {
+    color: var(--color-ink);
+    background: var(--color-fill-tertiary);
   }
 
   /* The one open in the page: filled a step deeper, its name in the ink, at 500. */
@@ -52,7 +48,31 @@
   }
 }
 
-/* Its name over its quiet line, 1px apart, each on one line, then what it holds. */
+/*
+ * What stands for it, centred on what it says: an icon 18px in the description's ink, inked
+ * with the name under the pointer and on the one open, or an Avatar at its own size.
+ */
+.wren-pane-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 22px;
+  color: var(--color-ink-hint);
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .wren-pane-item:has(.wren-pane-link):hover &,
+  .wren-pane-item:has(.wren-pane-link[aria-current='page']) & {
+    color: var(--color-ink);
+  }
+}
+
+/* Its name over its quiet line, 1px apart, each on one line. */
 .wren-pane-body {
   display: flex;
   flex: 1;
@@ -71,7 +91,7 @@
   white-space: nowrap;
 }
 
-/* The quiet line is read, so it is set in ink-hint (D1). */
+/* The quiet line, in the description's ink. */
 .wren-pane-description {
   overflow: hidden;
   margin: 0;
@@ -83,17 +103,15 @@
   white-space: nowrap;
 }
 
-.wren-pane-content {
-  min-width: 0;
-  margin-block-start: 8px;
-}
-
+/* What it holds, a small figure at the end of the name's line, in the description's ink. */
 .wren-pane-extra {
   flex: none;
+  align-self: center;
   font-size: var(--text-caption);
   font-weight: 400;
-  line-height: calc(22 / 14);
+  line-height: 22px;
   color: var(--color-ink-hint);
+  white-space: nowrap;
 }
 
 /* The way to what it stands for: its words as they are, its hit area the tile, ringed inside it while it has the keyboard. */
@@ -116,15 +134,13 @@
   }
 }
 
-/* What is wrong, in the hint's ink, and the way to put it right at the line's end, over the entry's link. */
+/* In what it holds' place: what is wrong in the description's ink, then the way to put it right, over the entry's link. */
 .wren-pane-unavailable {
   position: relative;
   display: flex;
-  gap: 12px;
+  flex: none;
+  gap: 8px;
   align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-  margin-block-start: 8px;
 }
 
 .wren-pane-reason {
@@ -132,4 +148,5 @@
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
   color: var(--color-ink-hint);
+  white-space: nowrap;
 }

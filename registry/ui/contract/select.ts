@@ -38,6 +38,8 @@ export interface SelectProps<Value extends string | null = string> {
   'aria-label'?: string | undefined
   /** The name the chosen value is sent under with a form. */
   name?: string | undefined
+  /** `md` unless given; `sm` among small controls: a popover's, a toolbar's, a card's head. */
+  size?: 'sm' | 'md' | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string | undefined
 }

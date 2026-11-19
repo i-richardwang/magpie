@@ -10,7 +10,13 @@ export const group = 'Overlays'
 const Pencil = () => <Icon d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
 const Copy = () => <Icon d="M8 8h12v12H8zM4 16V4h12" />
 const Arrow = () => <Icon d="M5 12h14M13 6l6 6-6 6" />
-const Dots = () => <Icon d="M5 12h.01M12 12h.01M19 12h.01" />
+const Dots = () => (
+  <Icon>
+    <circle cx="5" cy="12" r="1" />
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="19" cy="12" r="1" />
+  </Icon>
+)
 
 const REPORTS = [
   'Weekly sales',

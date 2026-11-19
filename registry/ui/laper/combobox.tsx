@@ -62,10 +62,12 @@ const SELECTOR_OPTION =
   'flex w-full cursor-default flex-col items-start rounded-lg px-2.5 py-2 text-left outline-none select-none transition-colors duration-(--duration-fast) ease-standard not-data-highlighted:hover:bg-hover data-highlighted:bg-brand/10'
 
 /**
- * The selector's card (Xr, jn): 224px wide, or as wide as its trigger, and at most 240px tall,
- * the list under the search and the key shrinking to fit so the two stay in view.
+ * The selector's card (Xr, jn): its own width whatever its trigger's, as Laper's is under a
+ * chip, and at most 240px tall, the list under the search and the key shrinking to fit so the
+ * two stay in view. A Combobox's is Laper's 224px; a TreeSelect's 288px, so the path over its
+ * level reads whole.
  */
-const SELECTOR_CARD = `${POPUP_CARD} flex max-h-[min(var(--available-height),15rem)] w-56 min-w-(--anchor-width) flex-col`
+const SELECTOR_CARD = `${POPUP_CARD} flex max-h-[min(var(--available-height),15rem)] flex-col`
 /** The search at its head: 36px tall, borderless, over a faint line. */
 const SELECTOR_SEARCH = 'mb-1 flex h-9 shrink-0 items-center border-b border-line/30'
 const SELECTOR_INPUT = 'h-full min-w-0 flex-1 bg-transparent px-3 text-ink outline-none placeholder:text-ink-2'
@@ -141,7 +143,7 @@ export function Combobox(props: ComboboxProps) {
       </span>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align={pill ? 'end' : 'start'} className={POPUP_LAYER}>
-          <BaseCombobox.Popup aria-label={label} aria-busy={searching || undefined} className={SELECTOR_CARD}>
+          <BaseCombobox.Popup aria-label={label} aria-busy={searching || undefined} className={`${SELECTOR_CARD} w-56`}>
             <div className={SELECTOR_SEARCH}>
               <BaseCombobox.Input
                 aria-label={label && labels.searchFor(label)}
@@ -175,7 +177,8 @@ export function Combobox(props: ComboboxProps) {
 /**
  * A choice among options lying within one another (a country, its states, their cities), as a
  * pill naming the choice by its path (Ontario · Toronto), opening the Combobox's selector card:
- * the search at its head, the key that takes the highlighted option under it, and the options.
+ * the search at its head, the key that takes the highlighted option under it, and the options,
+ * lined up with the pill's start as Laper's selector is with its chip's.
  * Browsed, the card lists a level: what lies in the choice, or beside it where nothing does,
  * under the path to it, each step of which (`root` the first) chooses what it names; an option
  * with options in it ends in a chevron. A choice applies at once; one with options in it opens
@@ -258,8 +261,8 @@ export function TreeSelect(props: {
     >
       <PillTrigger aria-label={props['aria-label']} label={label} />
       <BaseCombobox.Portal>
-        <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align="end" className={POPUP_LAYER}>
-          <BaseCombobox.Popup aria-label={props['aria-label']} className={SELECTOR_CARD}>
+        <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align="start" className={POPUP_LAYER}>
+          <BaseCombobox.Popup aria-label={props['aria-label']} className={`${SELECTOR_CARD} w-72`}>
             <div className={SELECTOR_SEARCH}>
               <BaseCombobox.Input
                 aria-label={labels.searchFor(props['aria-label'])}

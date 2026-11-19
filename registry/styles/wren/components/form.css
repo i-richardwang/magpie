@@ -78,7 +78,7 @@
   }
 }
 
-/* The description is read, so it is set in ink-hint, which holds 4.5:1 on the page and the canvas. */
+/* The description, in the hint's grey. */
 .wren-form-group-description {
   display: block;
   font-size: var(--text-caption);
@@ -171,7 +171,7 @@
   justify-content: flex-end;
 }
 
-/* That the draft is unsaved, in small words read in ink-hint (4.5:1 on the page and the canvas), after a small mark. */
+/* That the draft is unsaved, in small words in the hint's grey, after a small mark. */
 .wren-form-unsaved-icon {
   flex: none;
   margin-inline-start: 8px;

@@ -96,6 +96,9 @@ export interface Labels {
   showing: string
   /** How a ruler is read out while none of its steps is chosen. */
   noneChosen: string
+  /** In the command palette's foot, after the key that opens the highlighted result, and after the key that closes it. */
+  paletteSelect: string
+  paletteClose: string
 
   // Said by wren alone.
   /** What the button to one page is called, given its number. */
@@ -187,6 +190,8 @@ export const ENGLISH: Labels = {
   perPage: 'Per page:',
   showing: 'Showing',
   noneChosen: 'None chosen',
+  paletteSelect: 'to select',
+  paletteClose: 'to close',
   page: (page) => `Page ${count(page)}`,
   previousPages: (pages) => `Previous ${count(pages)} pages`,
   nextPages: (pages) => `Next ${count(pages)} pages`,

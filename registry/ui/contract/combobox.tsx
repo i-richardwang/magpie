@@ -6,9 +6,10 @@ import { Combobox } from '@base-ui/react/combobox'
 // option's label, or the placeholder while nothing is chosen. Pressed, or given an arrow key,
 // it opens a popup whose head is the search, the focus in it, and under it what the search
 // found. What is typed there is a search, which the owner answers with the options it found
-// (Base UI's async search): nothing is filtered here. As the search changes, the first option
-// found is highlighted, so Enter takes it; the arrow keys move through them, Enter or a press
-// chooses one and closes the popup, and Escape closes it with nothing changed. Either way the
+// (Base UI's async search): nothing is filtered here. As the popup opens, the chosen option is
+// highlighted, or the first where none is, and as the search changes, the first option found,
+// so Enter always takes one; the arrow keys move through them, Enter or a press chooses one
+// and closes the popup, and Escape closes it with nothing changed. Either way the
 // focus is back on the trigger. While the options are on their way it says it is searching,
 // and where none were found it says `empty`, both politely to assistive technology. A letter
 // typed on the shut trigger moves the choice to the option whose label begins with it, as a
@@ -62,10 +63,20 @@ export interface ComboboxProps {
 }
 
 /**
+ * Base UI's highlight of the first option as the list opens and as the search changes
+ * (`autoHighlight="always"`), which its Combobox runs as its Autocomplete does, though the
+ * Combobox's own type names only `true`, the highlight as the search changes.
+ */
+const LIT_AS_IT_OPENS = { autoHighlight: 'always' } as unknown as Pick<
+  Combobox.Root.Props<ComboboxOption>,
+  'autoHighlight'
+>
+
+/**
  * Base UI's Combobox root as the contract has it, which a style draws its Combobox's parts
  * inside: the owner's `options` as they come, nothing filtered here; an option told from the
- * others by its value and shown by its label; the first found highlighted, so Enter takes it;
- * and the owner asked to search as each key is typed, and with `''` as the search is emptied,
+ * others by its value and shown by its label; the chosen one highlighted as it opens, or the
+ * first, and the first found as the search changes, so Enter takes it; and the owner asked to search as each key is typed, and with `''` as the search is emptied,
  * by Clear or as the popup closes.
  */
 export function ComboboxRoot(
@@ -86,7 +97,7 @@ export function ComboboxRoot(
       itemToStringValue={(option: ComboboxOption) => option.value}
       isItemEqualToValue={(option, chosen) => option.value === chosen.value}
       filter={null}
-      autoHighlight
+      {...LIT_AS_IT_OPENS}
       disabled={disabled}
       name={name}
     >

@@ -14,7 +14,7 @@ describe.each(EACH_STYLE)('an Empty drawn by %s', (_, { Empty, Button }) => {
     expect(container.textContent).toBe('No reports yet' + 'Reports you create appear here.')
   })
 
-  test('draws its mark only, given or its own', () => {
+  test('draws its picture only, the icon given or the style’s own in its place', () => {
     const { rerender } = render(<Empty title="No reports yet" />)
     expect(screen.queryByRole('img')).toBeNull()
     rerender(<Empty title="No reports yet" icon={<svg role="img" aria-label="Report" />} />)

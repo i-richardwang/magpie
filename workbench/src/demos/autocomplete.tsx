@@ -1,6 +1,6 @@
 import type { AutocompleteOption } from '../../../registry/ui/contract/autocomplete'
 import type { Style } from '../../../styles'
-import { Case, useSlowSearch } from '../demo'
+import { Case, Icon, useSlowSearch } from '../demo'
 
 export const title = 'Autocomplete'
 export const group = 'Forms'
@@ -22,6 +22,20 @@ const TEAMS: ReadonlyArray<AutocompleteOption> = [
   { value: 'finance@example.com', label: 'Finance · finance@example.com' },
 ]
 
+/** A page of text, as an app's icon draws one. */
+const Page = () => (
+  <Icon
+    strokeLinejoin="round"
+    d="M20 11a3 3 0 0 0-3-3h-.6c-.37 0-.56 0-.71-.03a2 2 0 0 1-1.66-1.66C14 6.16 14 5.97 14 5.6V5a3 3 0 0 0-3-3M8 13h8m-8 4h5m7-7v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h4a8 8 0 0 1 8 8Z"
+  />
+)
+
+const FILES: ReadonlyArray<AutocompleteOption> = [
+  { value: 'Weekly numbers.pdf', detail: 'Library · PDF', icon: <Page /> },
+  { value: 'Weekly numbers, draft.docx', detail: 'This chat · Word', icon: <Page /> },
+  { value: 'Monthly review.xlsx', detail: 'Library · Spreadsheet', icon: <Page /> },
+]
+
 /** What a text suggests of `from`: those that hold it, and nothing for no text. */
 const suggestions = (from: ReadonlyArray<AutocompleteOption>) => (text: string) =>
   text.trim() === ''
@@ -34,11 +48,12 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
   const recipient = useSlowSearch(suggestions(TEAMS), 0)
   const required = useSlowSearch(suggestions(SUBJECTS), 0)
   const narrow = useSlowSearch(suggestions(SUBJECTS), 0)
+  const file = useSlowSearch(suggestions(FILES), 0)
   return (
     <>
       <Case
         title="Suggestions"
-        note="The text is the value, whatever is typed; a suggestion only fills it in. Try “weekly”."
+        note="The text is the value, whatever is typed; a suggestion only fills it in. Try “weekly”: the first suggestion is lit as the list opens, and Enter takes it; Escape shuts the list and keeps what was typed."
         layout="stack"
       >
         <ui.Field label="Subject" hint="Type your own, or take a suggestion.">
@@ -51,6 +66,22 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
           />
         </ui.Field>
         <p className="text-caption text-ink-2">Value: “{subject.term}”</p>
+      </Case>
+      <Case
+        title="Suggestions under a heading, with an icon and a line"
+        note="Try “weekly”: the list headed by what its suggestions are, each led by what kind of thing it is, with where it is from under it."
+        layout="stack"
+      >
+        <ui.Field label="Attach">
+          <ui.Autocomplete
+            className="max-w-sm"
+            placeholder="A file’s name"
+            heading="Files"
+            options={file.found}
+            value={file.term}
+            onValueChange={file.search}
+          />
+        </ui.Field>
       </Case>
       <Case
         title="Searching, and nothing found"

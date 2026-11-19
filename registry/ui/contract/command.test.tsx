@@ -37,7 +37,13 @@ const groupsFor = (term: string, followed: (id: number) => void): CommandGroup[]
       items: THINGS.filter((each) => each.kind === kind && each.name.toLowerCase().includes(term.toLowerCase())).map(
         (each) =>
           each.kind === 'Fruit'
-            ? { key: String(each.id), title: each.name, description: each.detail, href: `/things/${each.id}` }
+            ? {
+                key: String(each.id),
+                title: each.name,
+                description: each.detail,
+                icon: <svg data-testid={`icon ${each.id}`} />,
+                href: `/things/${each.id}`,
+              }
             : {
                 key: String(each.id),
                 title: each.name,
@@ -116,6 +122,18 @@ describe.each(EACH_STYLE)('a CommandPalette drawn by %s', (_, ui) => {
     expect(apple.getAttribute('href')).toBe('/things/1')
     expect(highlighted()).toMatch(/^Apple/)
     expect(announced()).toEqual(['2 results'])
+  })
+
+  test('draws a result’s icon before its title, drawn only, its name its title alone', async () => {
+    const user = userEvent.setup()
+    render(<Palette ui={ui} />)
+    await user.keyboard('{Control>}k{/Control}')
+    await user.type(await field(), 'apple')
+    const apple = await screen.findByRole('option', { name: /Apple/ })
+    const icon = screen.getByTestId('icon 1')
+    expect(apple.contains(icon)).toBe(true)
+    expect(icon.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(icon.compareDocumentPosition(screen.getByText('Apple')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   test("is the router's link where a result gives one, opened on Enter, and closes", async () => {

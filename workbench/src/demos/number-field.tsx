@@ -39,7 +39,7 @@ export default function NumberFieldDemo({ ui }: { ui: Style }) {
         <p className="text-caption text-ink-2">Value: {readers ?? 'empty (null)'}</p>
       </Case>
       <Case title="Named by aria-label alone">
-        <ui.NumberField aria-label="Rows per page" className="w-32" defaultValue={25} step={5} min={5} max={100} />
+        <ui.NumberField aria-label="Rows per page" className="w-40" defaultValue={25} step={5} min={5} max={100} />
       </Case>
       <Case
         title="Written as the page's language writes it"
@@ -101,7 +101,7 @@ export default function NumberFieldDemo({ ui }: { ui: Style }) {
         </ui.Field>
       </Case>
       <Case title="A long number in a narrow field">
-        <ui.NumberField aria-label="Total readers" className="w-32" defaultValue={12345678901234} />
+        <ui.NumberField aria-label="Total readers" className="w-40" defaultValue={12345678901234} />
       </Case>
     </>
   )

@@ -41,7 +41,7 @@
   color: var(--color-ink-danger);
 }
 
-/* The line under the title is read, so it is set in ink-hint, which holds 4.5:1 on the tray. */
+/* The line under the title, in the hint's grey. */
 .wren-section-description {
   margin: 0;
   font-size: var(--text-caption);

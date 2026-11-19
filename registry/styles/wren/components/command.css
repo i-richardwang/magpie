@@ -1,15 +1,15 @@
 /*
  * CommandPalette (ui/wren/command.tsx): a card on the raised surface, 640px wide at most and
- * 500px tall, hung 15% down the window over the dialog's veil. It drops into place from 20px
- * higher and a little smaller as it opens (120ms), and rises back out, fading, as it goes
- * (150ms); the veil fades in 100ms and out in 150ms.
+ * 500px tall, hung 15% down the window over a black mask. It drops into place from 20px higher
+ * and a little smaller as it opens (120ms), and rises back out, fading, as it goes (150ms); the
+ * mask fades in 100ms and out in 150ms.
  */
 
 .wren-command-backdrop {
   position: fixed;
   z-index: var(--z-index-popup);
   inset: 0;
-  background: color-mix(in srgb, var(--color-page) 60%, transparent);
+  background: rgb(0 0 0 / 0.44);
   transition: opacity 100ms ease-in-out;
 
   &[data-ending-style] {
@@ -86,7 +86,7 @@
   outline: none;
 
   &::placeholder {
-    color: var(--color-ink-hint);
+    color: var(--color-ink-4);
   }
 }
 

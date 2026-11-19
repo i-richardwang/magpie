@@ -17,8 +17,8 @@ function Reading(props: { ui: Style; label: string; value: number; max?: number;
   return (
     <div className="grid gap-1">
       <div className="flex justify-between text-caption">
-        <span className="text-ink">{label}</span>
-        <span className="text-ink-2 tabular-nums">
+        <span className="text-ink-2">{label}</span>
+        <span className="text-ink tabular-nums">
           {value} of {max}
         </span>
       </div>
@@ -81,7 +81,7 @@ export default function MeterDemo({ ui }: { ui: Style }) {
       <Case title="A range of its own" note="12 of 40 seats, and a score of 7 between 1 and 10." layout="stack">
         <Reading ui={ui} label="Seats taken" value={12} max={40} />
         <div className="grid gap-1">
-          <span className="text-caption text-ink">Report score: 7</span>
+          <span className="text-caption text-ink-2">Report score: 7</span>
           <ui.Meter aria-label="Report score" value={7} min={1} max={10} tone="success" />
         </div>
       </Case>

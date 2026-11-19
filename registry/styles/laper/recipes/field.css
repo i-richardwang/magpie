@@ -136,8 +136,8 @@
 /*
  * The mark of an option, Laper's: 16px, edged 2px in the secondary ink at half on the page's
  * colour, filled and edged in the brand when chosen, with the tick colour on it; its colours
- * ease over 150ms. Red-edged while its field finds it wrong and nothing is chosen. The radio's
- * is round; the checkbox's is the same mark made square.
+ * ease over 150ms. Red-edged while its field finds it wrong and nothing is chosen. The radio
+ * and the checkbox share it, round, as Laper's single and multiple choices do.
  */
 @utility option-mark {
   @apply flex size-4 shrink-0 items-center justify-center border-2 border-ink-2/50 bg-page text-tick transition-colors duration-(--duration-fast) ease-standard;

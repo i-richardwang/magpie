@@ -22,7 +22,10 @@
   color: var(--color-ink);
 }
 
-/* A name and its value to each column, 12px apart, the rows 6px apart, in the control's 13px type. */
+/*
+ * A name and its value to each column, 12px apart, the rows 6px apart, in the control's 13px
+ * type; side by side, a pair ends 32px before the next.
+ */
 .wren-descriptions-list {
   display: grid;
   gap: 6px 12px;
@@ -35,7 +38,7 @@
   display: contents;
 }
 
-/* A name is read, so it is set in ink-hint, which holds 4.5:1 on the page. */
+/* A name, in the hint's grey. */
 .wren-descriptions-label {
   color: var(--color-ink-hint);
   white-space: nowrap;
@@ -46,6 +49,10 @@
   margin: 0;
   color: var(--color-ink);
   overflow-wrap: anywhere;
+}
+
+.wren-descriptions-columns .wren-descriptions-content {
+  padding-inline-end: 20px;
 }
 
 .wren-descriptions-justified .wren-descriptions-content {

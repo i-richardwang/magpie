@@ -4,13 +4,18 @@
  * (accordion.css).
  */
 
-/* As wide as its words, 4px by 8px in, 8px rounded, lit by the faintest fill under the pointer. */
+/*
+ * As wide as its words, 4px by 8px in, 8px rounded, lit by the faintest fill under the pointer;
+ * drawn 8px out to each side, so its words stand in line with what it opens and the fill
+ * reaches past them.
+ */
 .wren-collapsible-trigger {
   cursor: pointer;
   display: flex;
   gap: 8px;
   align-items: center;
   inline-size: fit-content;
+  margin-inline: -8px;
   padding: 4px 8px;
   border: none;
   border-radius: var(--radius-md);
