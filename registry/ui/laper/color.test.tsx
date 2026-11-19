@@ -21,7 +21,7 @@ function Owner({ colors = COLORS }: { colors?: string[] }) {
   )
 }
 
-const cell = (name: string) => screen.getByRole('button', { name })
+const cell = (name: string) => screen.getByRole('radio', { name })
 
 /** How far a colour's ball sits from the lens's middle, to a tenth of a pixel. */
 const offset = (name: string) =>
@@ -36,10 +36,10 @@ test('the pill names what it sets and the colour chosen, and a press on a ball c
   const user = userEvent.setup()
   render(<Owner />)
   await user.click(screen.getByRole('button', { name: 'Colour: red' }))
-  expect(COLORS.filter((name) => cell(name).getAttribute('aria-pressed') === 'true')).toEqual(['red'])
+  expect(COLORS.filter((name) => cell(name).getAttribute('aria-checked') === 'true')).toEqual(['red'])
 
   await user.click(cell('teal'))
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'teal' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('radio', { name: 'teal' })).toBeNull())
   expect(screen.getByRole('button', { name: 'Colour: teal' })).toBeTruthy()
 })
 
@@ -66,6 +66,18 @@ test('Escape closes the lens and leaves the colour as it was', async () => {
   render(<Owner />)
   await user.click(screen.getByRole('button', { name: 'Colour: red' }))
   await user.keyboard('{Escape}')
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'teal' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('radio', { name: 'teal' })).toBeNull())
   expect(screen.getByRole('button', { name: 'Colour: red' })).toBeTruthy()
+})
+
+test('the arrow keys choose as they move and leave the lens open; Enter closes it on the colour chosen', async () => {
+  const user = userEvent.setup()
+  render(<Owner />)
+  await user.click(screen.getByRole('button', { name: 'Colour: red' }))
+  await waitFor(() => expect(document.activeElement).toBe(cell('red')))
+  await user.keyboard('{ArrowRight}')
+  expect(cell('gold').getAttribute('aria-checked')).toBe('true')
+  await user.keyboard('{Enter}')
+  await waitFor(() => expect(screen.queryByRole('radio', { name: 'gold' })).toBeNull())
+  expect(screen.getByRole('button', { name: 'Colour: gold' })).toBeTruthy()
 })

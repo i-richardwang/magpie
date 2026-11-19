@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-motion",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/motion.ts",
+      "content": "// Reduced motion, as every style keeps to it (docs/contract.md, Conventions): under\n// `prefers-reduced-motion: reduce` what moves ends at once where it was going. A style's sheets\n// see to their transitions and animations; what a component moves from script (a spring, a\n// figure rolling to its value, a drawing's sweep) asks this when the movement starts, so it\n// follows the preference as it is then.\n\n/** Whether the reader asks for less motion. Nobody asks where there is no window, or none that can say (a test's document). */\nexport const prefersReducedMotion = () =>\n  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/motion.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

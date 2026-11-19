@@ -86,6 +86,20 @@ export function keyShortcuts(keys: readonly string[]): string {
   return ['Meta', 'Control'].map((held) => named.map((key) => (key === 'mod' ? held : key)).join('+')).join(' ')
 }
 
+/** The modifiers a key event can carry, by how a shortcut names them. */
+const MODIFIERS = ['Control', 'Meta', 'Alt', 'Shift'] as const
+
+/**
+ * Whether a key pressed is the shortcut `keys`, on an Apple keyboard or another (`mod` held as
+ * Meta or as Control): its last key, with the modifiers it names held and no other.
+ */
+export function pressedKeys(event: KeyboardEvent, keys: readonly string[], apple: boolean): boolean {
+  const named = keys.map(keyOf).map((key) => (key === 'mod' ? (apple ? 'Meta' : 'Control') : key))
+  const last = named.at(-1)
+  if (!last || keyOf(event.key) !== last) return false
+  return MODIFIERS.every((modifier) => event.getModifierState(modifier) === named.includes(modifier))
+}
+
 const unchanging = () => () => {}
 const APPLE = /mac|iphone|ipad|ipod/i
 const appleNow = () => APPLE.test(navigator.userAgent)

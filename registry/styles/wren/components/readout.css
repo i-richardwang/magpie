@@ -1,0 +1,91 @@
+/*
+ * Readout (ui/wren/readout.tsx): a card raised over the drawing, at least 160px wide and as
+ * wide as its rows, edged in the fainter line, 12px rounded, with the dialog's shadow. Its
+ * title in 500 on a band 8px over and 16px in, ruled under; then the rows, 4px apart, 8px over
+ * and 16px in, 4px below the rule: a 10px dot and the name in the secondary ink, 8px apart,
+ * and the figure in 500 at the row's end, at least 32px off. The rows added up stand under
+ * them, ruled over.
+ */
+
+.wren-readout {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  width: max-content;
+  min-width: 160px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+  white-space: nowrap;
+
+  background: var(--color-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.wren-readout-title {
+  overflow: hidden;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--color-line-soft);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.wren-readout-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 8px 16px;
+}
+
+.wren-readout-row,
+.wren-readout-total {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A series not picked out, pushed back as a legend pushes its entry back. */
+.wren-readout-row-dimmed {
+  opacity: 0.4;
+}
+
+.wren-readout-name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.wren-readout-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.wren-readout-label {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  text-overflow: ellipsis;
+}
+
+.wren-readout-value {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.wren-readout-total {
+  padding: 8px 16px;
+  border-top: 1px solid var(--color-line-soft);
+}

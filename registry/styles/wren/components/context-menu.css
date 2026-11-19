@@ -1,0 +1,13 @@
+/*
+ * ContextMenu (ui/wren/context-menu.tsx): the area a right click opens it over, laid out as if
+ * it were not there, and the menu's card (menu.css), which neither unfolds nor folds back: it
+ * stands at the pointer at once and goes at once.
+ */
+
+.wren-context-menu-area {
+  display: contents;
+}
+
+.wren-menu.wren-context-menu {
+  transition: none;
+}

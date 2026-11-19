@@ -1,7 +1,7 @@
 /*
  * Menu (ui/wren/menu.tsx): the positioner Base UI places, the card in it, then its rows: a
  * row, the danger look, the separator, a group's heading, and a row's parts (icon, label,
- * tick, chevron). The card unfolds from its trigger as it opens and folds back as it goes.
+ * tick, submenu arrow). The card unfolds from its trigger as it opens and folds back as it goes.
  */
 
 .wren-menu-positioner {
@@ -139,7 +139,7 @@
 
 /*
  * A group's heading, small and in capitals. It names the group to a screen reader, so it is
- * in ink-2, which is read at 4.5:1 or more.
+ * in ink-hint, which holds 4.5:1 on the raised surface.
  */
 .wren-menu-group-label {
   user-select: none;
@@ -148,7 +148,7 @@
   font-size: 10px;
   font-weight: 600;
   line-height: 14px;
-  color: var(--color-ink-2);
+  color: var(--color-ink-hint);
   text-transform: uppercase;
   letter-spacing: 0.6px;
 
@@ -173,10 +173,9 @@
   }
 }
 
-/* The tick of a checked row is in the row's own ink. */
+/* The tick of a checked row is drawn as an icon is, in the icon's colour. */
 .wren-menu-tick {
   display: flex;
-  color: var(--color-ink);
 }
 
 .wren-menu-label {
@@ -187,7 +186,7 @@
   white-space: nowrap;
 }
 
-.wren-menu-chevron {
+.wren-menu-arrow {
   display: flex;
   flex-shrink: 0;
   align-items: center;

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-color",
+    "@magpie-wren/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/color.tsx",
+      "content": "import { Radio } from '@base-ui/react/radio'\nimport { RadioGroup } from '@base-ui/react/radio-group'\nimport { clsx } from 'clsx'\nimport { Check } from 'lucide-react'\n\nimport type { ColorPickerProps, SwatchProps } from '../contract/color'\nimport { Tooltip } from './tooltip'\n\n// Colours, drawn by styles/wren/components/color.css: a swatch beside a name, and the row of\n// swatches a colour is chosen from, each named in a tooltip.\n\n/** The colour something is drawn in, as a small round dot beside its name. */\nexport function Swatch(props: SwatchProps) {\n  const { color, size = 'sm' } = props\n  return (\n    <span\n      aria-hidden=\"true\"\n      className={clsx('wren-swatch', size === 'md' && 'wren-swatch-md')}\n      style={{ '--wren-swatch': color } as React.CSSProperties}\n    />\n  )\n}\n\n/** One of a palette's colours chosen from a row of swatches, the chosen one ticked. */\nexport function ColorPicker<Value extends string>(props: ColorPickerProps<Value>) {\n  const { 'aria-label': label, options, value, onValueChange } = props\n  return (\n    <RadioGroup<Value> aria-label={label} value={value} onValueChange={onValueChange} className=\"wren-color-picker\">\n      {options.map((option) => (\n        <Tooltip key={option.value} content={option.label}>\n          <Radio.Root<Value>\n            value={option.value}\n            aria-label={option.label}\n            className=\"wren-color-option\"\n            style={{ '--wren-swatch': option.color } as React.CSSProperties}\n          >\n            <Radio.Indicator className=\"wren-color-check\">\n              <Check />\n            </Radio.Indicator>\n          </Radio.Root>\n        </Tooltip>\n      ))}\n    </RadioGroup>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/color.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

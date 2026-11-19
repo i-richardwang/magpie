@@ -6,12 +6,12 @@ import type { ComboboxOption, ComboboxProps as ContractProps } from '../contract
 import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from './icons'
+import { ChevronDownIcon, ChevronRightIcon } from './icons'
 import { FIELD_INPUT } from './input'
 import { Kbd } from './kbd'
 import { PILL_TRIGGER, PillFace } from './pill'
-import { OPTION, OPTION_CHECK, OPTION_LIST, OPTION_OPENS, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
-import { Highlight, SearchClear, SearchField, SearchSkeleton, SearchSpinner } from './search'
+import { OPTION_OPENS, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
+import { SearchClear, SearchSkeleton, SearchSpinner } from './search'
 import { Spinner } from './spinner'
 import type { TreeOption } from './tree'
 import { browsedLevel, hasChildren, pathTo, searchTree, treeOf } from './tree'
@@ -60,6 +60,29 @@ const FIELD_TRIGGER = `group flex cursor-default items-center justify-between ga
  */
 const SELECTOR_OPTION =
   'flex w-full cursor-default flex-col items-start rounded-lg px-2.5 py-2 text-left outline-none select-none transition-colors duration-(--duration-fast) ease-standard not-data-highlighted:hover:bg-hover data-highlighted:bg-brand/10'
+
+/**
+ * The selector's card (Xr, jn): 224px wide, or as wide as its trigger, and at most 240px tall,
+ * the list under the search and the key shrinking to fit so the two stay in view.
+ */
+const SELECTOR_CARD = `${POPUP_CARD} flex max-h-[min(var(--available-height),15rem)] w-56 min-w-(--anchor-width) flex-col`
+/** The search at its head: 36px tall, borderless, over a faint line. */
+const SELECTOR_SEARCH = 'mb-1 flex h-9 shrink-0 items-center border-b border-line/30'
+const SELECTOR_INPUT = 'h-full min-w-0 flex-1 bg-transparent px-3 text-ink outline-none placeholder:text-ink-2'
+/** The list of what was found, 200px tall at most, fading while the next is on its way. */
+const SELECTOR_LIST =
+  'flex max-h-50 min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60'
+
+/** The selector's key hint (kn): what Enter does to the highlighted option. */
+function SelectorKey() {
+  const labels = useLabels()
+  return (
+    <div aria-hidden="true" className="flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-ink-2/60">
+      <Kbd keys={['Enter']} />
+      <span>{labels.choose}</span>
+    </div>
+  )
+}
 
 /**
  * A choice from a search. The trigger shows the chosen option; pressed, it opens Laper's
@@ -118,35 +141,23 @@ export function Combobox(props: ComboboxProps) {
       </span>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align={pill ? 'end' : 'start'} className={POPUP_LAYER}>
-          <BaseCombobox.Popup
-            aria-label={label}
-            aria-busy={searching || undefined}
-            className={`${POPUP_CARD} flex max-h-[min(var(--available-height),15rem)] w-56 min-w-(--anchor-width) flex-col`}
-          >
-            {/* At most 240px tall, as Laper's card is; the list under the search and the key shrinks to fit, the two staying in view. */}
-            <div className="mb-1 flex h-9 shrink-0 items-center border-b border-line/30">
+          <BaseCombobox.Popup aria-label={label} aria-busy={searching || undefined} className={SELECTOR_CARD}>
+            <div className={SELECTOR_SEARCH}>
               <BaseCombobox.Input
                 aria-label={label && labels.searchFor(label)}
                 placeholder={props.searchPlaceholder ?? props.placeholder}
-                className="h-full min-w-0 flex-1 bg-transparent px-3 text-ink outline-none placeholder:text-ink-2"
+                className={SELECTOR_INPUT}
               />
               {searching ? <SearchSpinner /> : canClear && pill && clear}
             </div>
-            {/* The selector's key hint (kn): what Enter does to the highlighted option. */}
-            <div aria-hidden="true" className="flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-ink-2/60">
-              <Kbd keys={['Enter']} />
-              <span>{labels.choose}</span>
-            </div>
+            <SelectorKey />
             <BaseCombobox.Status className="sr-only">
               <SearchStatus searching={searching} found={options.length} />
             </BaseCombobox.Status>
             <BaseCombobox.Empty>
               {searching ? <SearchSkeleton /> : <p className="px-2.5 py-2 text-ink-2">{props.empty}</p>}
             </BaseCombobox.Empty>
-            <BaseCombobox.List
-              aria-busy={searching}
-              className="flex max-h-50 min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
-            >
+            <BaseCombobox.List aria-busy={searching} className={SELECTOR_LIST}>
               {(option: ComboboxOption) => (
                 <BaseCombobox.Item key={option.value} value={option} className={SELECTOR_OPTION}>
                   <span className="max-w-full truncate font-medium text-ink">{option.label}</span>
@@ -163,13 +174,16 @@ export function Combobox(props: ComboboxProps) {
 
 /**
  * A choice among options lying within one another (a country, its states, their cities), as a
- * pill naming the choice by its path (Ontario · Toronto), opening a card with a search at its
- * head. Browsed, the card lists a level: what lies in the choice, or beside it where nothing
- * does, under the path to it, each step of which (`root` the first) chooses what it names. A
- * choice applies at once; one with options in it opens them, and one without closes the card.
- * Typed into, the card lists every level's options holding what is typed, each under its path,
- * the first highlighted so Enter takes it; past `FOUND_SHOWN` of them, the shallowest.
- * Backspace in the empty search chooses what the choice lies in.
+ * pill naming the choice by its path (Ontario · Toronto), opening the Combobox's selector card:
+ * the search at its head, the key that takes the highlighted option under it, and the options.
+ * Browsed, the card lists a level: what lies in the choice, or beside it where nothing does,
+ * under the path to it, each step of which (`root` the first) chooses what it names; an option
+ * with options in it ends in a chevron. A choice applies at once; one with options in it opens
+ * them, and one without closes the card. As Laper's selector, the card marks no chosen row: it
+ * opens with the choice highlighted. Typed into, the card lists every level's options holding
+ * what is typed, each over its path, the first highlighted so Enter takes it; past
+ * `FOUND_SHOWN` of them, the shallowest. Backspace in the empty search chooses what the choice
+ * lies in.
  */
 export function TreeSelect(props: {
   'aria-label': string
@@ -245,26 +259,33 @@ export function TreeSelect(props: {
       <PillTrigger aria-label={props['aria-label']} label={label} />
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align="end" className={POPUP_LAYER}>
-          <BaseCombobox.Popup aria-label={props['aria-label']} className={`${POPUP_CARD} w-80`}>
-            <SearchField
-              look="popup"
-              input={<BaseCombobox.Input />}
-              inputProps={{
-                'aria-label': labels.searchFor(props['aria-label']),
-                placeholder: props.hint,
-                onKeyDown: (event) => {
+          <BaseCombobox.Popup aria-label={props['aria-label']} className={SELECTOR_CARD}>
+            <div className={SELECTOR_SEARCH}>
+              <BaseCombobox.Input
+                aria-label={labels.searchFor(props['aria-label'])}
+                placeholder={props.hint}
+                onKeyDown={(event) => {
                   if (event.key === 'Backspace' && term === '' && chosen) choose(chosen.parent)
-                },
-              }}
-              end={value !== null && <SearchClear render={<BaseCombobox.Clear />} />}
-            />
+                }}
+                className={SELECTOR_INPUT}
+              />
+              {value !== null && <SearchClear render={<BaseCombobox.Clear />} />}
+            </div>
+            <SelectorKey />
             {!typed && level !== null && (
-              <nav aria-label={labels.path} className="flex flex-wrap items-center gap-0.5 px-1 pb-1 text-ink-2">
+              <nav
+                aria-label={labels.path}
+                className="flex min-w-0 shrink-0 items-center gap-0.5 px-1.5 pb-1 text-ink-2"
+              >
+                {/* One line: the steps above the level give way, cut short, before the level's own. */}
                 {steps.map((step, index) => (
-                  <span key={step.value ?? ''} className="flex items-center gap-0.5">
-                    {index > 0 && <ChevronRightIcon className="size-3 text-ink-3" />}
+                  <span
+                    key={step.value ?? ''}
+                    className={`flex min-w-0 items-center gap-0.5 ${step.value === level ? 'shrink-0' : ''}`}
+                  >
+                    {index > 0 && <ChevronRightIcon className="size-3 shrink-0 text-ink-3" />}
                     {step.value === value ? (
-                      <span aria-current="location" className="px-1 py-0.5 text-ink">
+                      <span aria-current="location" className="truncate px-1 py-0.5 font-medium text-ink">
                         {step.label}
                       </span>
                     ) : (
@@ -273,7 +294,7 @@ export function TreeSelect(props: {
                         // The search keeps the focus, as a press on an option leaves it.
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => choose(step.value)}
-                        className="cursor-pointer rounded-md px-1 py-0.5 transition-colors duration-(--duration-fast) ease-standard hover:bg-tray hover:text-ink"
+                        className="min-w-0 cursor-default truncate rounded-md px-1 py-0.5 transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-ink"
                       >
                         {step.label}
                       </button>
@@ -286,33 +307,29 @@ export function TreeSelect(props: {
               {typed && <SearchStatus found={items.length} listed={Math.min(items.length, FOUND_SHOWN)} />}
             </BaseCombobox.Status>
             <BaseCombobox.Empty>
-              {props.pending ? <SearchSkeleton /> : <p className="p-2 text-ink-2">{props.empty}</p>}
+              {props.pending ? <SearchSkeleton /> : <p className="px-2.5 py-2 text-ink-2">{props.empty}</p>}
             </BaseCombobox.Empty>
-            <BaseCombobox.List className={`${OPTION_LIST} empty:hidden`}>
+            <BaseCombobox.List className={SELECTOR_LIST}>
               {(option: TreeOption) => (
-                <BaseCombobox.Item key={option.value} value={option} className={`popup-item ${OPTION}`}>
-                  <span className="flex min-w-0 items-center gap-1">
-                    {typed &&
-                      pathTo(tree, option.parent).map((step) => (
-                        <span key={step.value} className="flex shrink-0 items-center gap-1 text-ink-2">
-                          {step.label}
-                          <ChevronRightIcon className="size-3 text-ink-3" />
-                        </span>
-                      ))}
-                    <span className="truncate">
-                      <Highlight text={option.label} term={term} />
-                    </span>
-                  </span>
-                  {option.value === value ? (
-                    <span className={OPTION_CHECK}>
-                      <CheckIcon className="size-4" />
-                    </span>
-                  ) : (
-                    hasChildren(tree, option.value) && (
-                      <span className={OPTION_OPENS}>
-                        <ChevronRightIcon className="size-4" />
+                <BaseCombobox.Item key={option.value} value={option} className={`relative ${SELECTOR_OPTION} pr-8`}>
+                  {/* Its path read first, as the pill names a choice; drawn under its label, as the selector's line. */}
+                  <span className="flex max-w-full min-w-0 flex-col-reverse items-start">
+                    {typed && option.parent !== null && (
+                      <span className="flex max-w-full min-w-0 items-center gap-0.5 text-ink-2">
+                        {pathTo(tree, option.parent).map((step, index) => (
+                          <span key={step.value} className="flex min-w-0 items-center gap-0.5">
+                            {index > 0 && <ChevronRightIcon className="size-3 shrink-0 text-ink-3" />}
+                            <span className="truncate">{step.label}</span>
+                          </span>
+                        ))}
                       </span>
-                    )
+                    )}
+                    <span className="max-w-full truncate font-medium text-ink">{option.label}</span>
+                  </span>
+                  {hasChildren(tree, option.value) && (
+                    <span className={`${OPTION_OPENS} top-1/2 -translate-y-1/2`}>
+                      <ChevronRightIcon className="size-4" />
+                    </span>
                   )}
                 </BaseCombobox.Item>
               )}

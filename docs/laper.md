@@ -106,9 +106,10 @@ Rules:
 - What a search found last stays, faded, until the next results come (D33); while the first
   are on their way, skeleton rows stand where they will be. What the search matched is marked
   in each result.
-- A search of the server asks once typing has rested for 200ms (`TYPING_MS`), and a request
-  typed past is aborted: `useTypedSearch`. Emptying the field ends the search at once and asks
-  for nothing, so an earlier search's results never show under a new one.
+- A search of the server asks once typing has rested for 200ms (the contract's `TYPING_MS`),
+  and a request typed past is aborted (the contract's `useTypedSearch`). Emptying the field
+  ends the search at once and asks for nothing, so an earlier search's results never show
+  under a new one.
 - Emptying a combobox's search only starts a new search: the choice, saved on change,
   changes on a pick, on Clear, or on Backspace or Delete over its trigger.
 - A choice in a page's header is a pill naming it, opening a card with the search at its head
@@ -204,9 +205,9 @@ app draws its charts: the style itself draws none.
 | D21 | Toast title | Names the kind ("Success" / "Error"), what happened in the line under it | Names what happened ("Copied"), the detail under it | The title alone tells the outcome |
 | D22 | Stacked chart hover | (no precedent: Laper's single-series chart glows the hovered line) | No glow on stacked areas | A glow on one band of a stack reads as a different total |
 | D23 | Form Save | Always pressable | Disabled (faded, D12) until the form has changed and every required field is filled | Saving nothing is never offered |
-| D24 | Paper card | Opens its script; fans its sheets and grows under the pointer | Still: same sheets, no hover | A paper that opens nothing must not move as if it did |
+| D24 | Card | Opens its script; fans its sheets and grows under the pointer | A Card whose title is a CardLink moves as Laper's does; one that opens nothing stays still, the same sheets, no hover | A card that opens nothing must not move as if it did |
 | D25 | Side-panel entry | Rank and avatar, name over a quiet line, 12px in | Name with the quiet line at the end of its row, in the panel's gutter | No rank or avatar to hold the inset; a side entry must stay shorter than the main panel's papers |
-| D26 | Paper size | 180px wide, a dashed binding strip down the left edge | 240px wide, still at least A4 tall, no binding | A paper holding a name and its meters needs the width: the name on one line, bars long enough to read |
+| D26 | Card size | 180px wide, a dashed binding strip down the left edge | 240px wide, still at least A4 tall, no binding | A paper holding a name and its meters needs the width: the name on one line, bars long enough to read |
 | D27 | Page width | Content runs the panel's full width, cards from the start | Header and content one column at most 1024px (`--container-page`), centred in a wider panel | Charts, heatmaps and figure rows lose their shape stretched across a wide screen |
 | D28 | Pagination on a narrow card | The row never wraps: it shares the table's least width (620px) and scrolls sideways with it, so on a phone the controls are off screen | The controls go under the count, and the row stays outside what scrolls | The way to the next page must be in view without scrolling for it |
 | D29 | Colour picker's layout | 37 colours on a honeycomb, three rings round the middle one | One in the middle and the rest in one ring, neighbours Laper's distance apart; with six round the middle it is Laper's first ring | A palette as large as a chart can tell apart at one lightness, nine, fills no honeycomb: on its lattice the lens is lopsided |
@@ -249,7 +250,7 @@ app draws its charts: the style itself draws none.
 | D66 | Palette while searching | Its skeleton rows have no width, so nothing shows | The rows shown at 35–70% | Laper's layout bug: shown as its code intends, as D9 |
 | D67 | List search | None: Laper's only searches are the docs palette and the selector cards | `SearchInput`, the Input's well holding the palette's search row | A list an app filters needs a search of its own |
 | D68 | Save failure | Nothing in the footer when a save fails | Why, in red beside Save | The failure is said where the press was made |
-| D69 | What one card or entry cannot show | None | A grey line saying so and a small way to put it right, in a Paper or a PaneItem | An app must say why a reading is missing, and where to fix it |
+| D69 | What one card or entry cannot show | None | A grey line saying so and a small way to put it right, in a Card or a PaneItem | An app must say why a reading is missing, and where to fix it |
 | D70 | Readout's place | Always above, at least 44px under the plot's top, covering a high point | Under the mark where there is no room above it | The mark stays in view |
 | D71 | Readout total | None | The rows summed under a line, where asked | A stacked chart is read by its sum |
 | D72 | Legend | None: Laper's charts have no legend | A row lit as Laper's rows are under the pointer, held while pressed, 8px corners | A chart of several series names them |
@@ -262,6 +263,23 @@ app draws its charts: the style itself draws none.
 | D79 | Icon button loading | None | Laper's Spinner at the icon's size in its place, as Laper's Button shows work | The contract's IconButton shows work under way |
 | D80 | Save with a field wrong | Laper never checks a field on Save | Save focuses the first field found wrong and says what is wrong under it, saving nothing | The contract's PageForm, a Base UI form; Laper has no required fields |
 | D81 | A table row that opens a page | Not seen: such rows are on project pages, which are not opened | The Table's row lit as under the pointer, the link's hit area over the whole row | The contract's RowLink in a TableRow |
+| D82 | Card focus | The button's browser outline | The ring (D3), drawn just inside the card's edge | The card's sheet clips anything outside it |
+| D83 | The open entry in a side panel | None | Tinted as the sub-page in view is (D18) | The entry open must be visible |
+| D84 | Dashed separator with no words | Drawn solid: the variant sets only the border's style, over a background line | Drawn in dashes | It does what `dashed` asks; Laper's is a quirk |
+| D85 | Colour lens | Buttons: Tab moves between them, a press chooses and closes | Radios: the arrow keys choose and keep the lens open; a press, Space or Enter closes it | The contract's ColorPicker is a radio group |
+| D86 | Tree select's levels | None: Laper's selector lists one flat level | The path to the level under the key hint (each step a button, the current one in ink), and a row holding options ending in Laper's chevron | Picking among options nested in each other, built from the selector's hint row and rows |
+| D87 | Tree select's results | The selector's rows: a label over a grey line | The same rows, the grey line holding the result's path | Results from every level need their place |
+| D88 | Tree select while loading | None: the selector lists what is in memory | The Combobox's search skeletons in the list's place | The options are read from a server |
+| D89 | A figure's change | None: Laper sets no change beside a figure | Laper's Status under the name, the hint after it in grey | The contract's Statistic says how a figure moved, by more than its colour |
+| D90 | Legend entries | None (only a row's hover, D72) | The apps' entry: a swatch, a name, a figure and a word; in a row over a chart as a share's legend | Laper has no legend |
+| D91 | A destructive row in a right-click menu | In ink: its danger class has no rule in Laper's sheet | In the danger ink, as the action menu's | A destructive action reads as one, as `variant="danger"` says |
+| D92 | Toggle width | 66px, fixed | At least 66px | A longer word fits |
+| D93 | The mark under a toggle that is on | Slides on a layout spring | Slides on a CSS `linear()` drawn from that spring (`--ease-layout`) | CSS has no spring; the curve is the spring's own |
+| D94 | Pagination by links on a single page | No foot | The count, as Pagination's single page | One rule for both paginations |
+| D95 | Calendar cells | Collapsed: the cell size its classes name is dropped by its Tailwind | 32px, the size the classes name | The calendar as it was drawn to be |
+| D96 | A date field's error | None: Laper's field has no error | The Field's error, as every other control's | A form says what is wrong |
+| D97 | A date's Clear | Shown once a day is chosen | Shown where `clearable` | A required date is not cleared |
+| D98 | Month steps | Always pressable | Disabled where the whole month is out of bounds | Nothing there can be chosen |
 
 ## Verifying parity
 

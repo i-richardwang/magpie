@@ -1,7 +1,8 @@
 /*
- * Pagination (ui/wren/pagination.tsx): the rows in view out of how many, a row of page buttons
- * 4px apart, then the choice of a page's size. The page in view is filled; a run of pages left
- * out is a button that jumps five pages, its dots turning into chevrons under the pointer.
+ * Pagination and PaginationLinks (ui/wren/pagination.tsx, pagination-links.tsx): the rows in
+ * view out of how many, a row of page steps 4px apart, buttons or links, then the choice of a
+ * page's size. The page in view is filled; a run of pages left out is a step that jumps five
+ * pages, its dots turning into chevrons under the pointer.
  */
 
 .wren-pagination {
@@ -37,6 +38,7 @@
   cursor: pointer;
   display: inline-flex;
   flex: none;
+  text-decoration: none;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -55,13 +57,13 @@
 
   @apply focus-ring;
 
-  &:hover:not([data-disabled], .wren-pagination-current, .wren-pagination-jump) {
+  &:hover:not([data-disabled], [aria-disabled='true'], .wren-pagination-current, .wren-pagination-jump) {
     color: var(--color-ink);
     background: var(--color-fill-tertiary);
   }
 
-  /* With nowhere to go it stays in focus, faint, and takes no press. */
-  &[data-disabled] {
+  /* With nowhere to go it is faint and takes no press: a button, which keeps its focus, or a link that leads nowhere. */
+  &:is([data-disabled], [aria-disabled='true']) {
     cursor: not-allowed;
     color: var(--color-ink-4);
   }

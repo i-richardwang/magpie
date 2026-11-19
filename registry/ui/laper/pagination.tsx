@@ -16,8 +16,8 @@ import { Select } from './select'
 //
 // A list that is all here pages in place (Pagination, the contract's), and offers the choice of
 // how many rows a page holds where the app takes it. A list of one page shows the count alone.
-// A list read a page at a time, its page in the URL, steps by links (PaginationLinks, in
-// pagination-links.tsx, which needs the app's router; this file needs none).
+// A list read a page at a time, its page in its address, steps by links (PaginationLinks, in
+// pagination-links.tsx), drawn by the same steps.
 
 /**
  * One of the controls joined in a row: Laper's, 32px tall on the page's surface, a hairline

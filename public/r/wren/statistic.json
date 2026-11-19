@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "statistic",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-statistic",
+    "@magpie-wren/skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/statistic.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { StatisticProps } from '../contract/statistic'\nimport { Skeleton } from './skeleton'\n\n/**\n * A figure a reader comes for, drawn by styles/wren/components/statistic.css. One of a row has\n * its name small and grey over the figure, set heavy in tabular digits with its unit small\n * after it on its baseline, and under them the change in its tone's colour and the hint in\n * grey, on one line. The one a page leads with is set larger, its name under it with the change\n * and the hint beside the name. While the figure is read, a breathing block holds its place.\n */\nexport function Statistic(props: StatisticProps) {\n  const { label, value, unit, change, changeTone = 'neutral', hint, size = 'md' } = props\n  const shown = value !== null\n  const figure = shown ? (\n    <div className=\"wren-statistic-value\">\n      <span className=\"wren-statistic-number\">{value}</span>\n      {unit && <span className=\"wren-statistic-unit\">{unit}</span>}\n    </div>\n  ) : (\n    <Skeleton className=\"wren-statistic-skeleton\" />\n  )\n  const name = label != null && <span className=\"wren-statistic-label\">{label}</span>\n  const notes = shown && (\n    <>\n      {change && <span className={clsx('wren-statistic-change', `wren-statistic-change-${changeTone}`)}>{change}</span>}\n      {hint != null && <span className=\"wren-statistic-hint\">{hint}</span>}\n    </>\n  )\n  const noted = shown && (change || hint != null)\n  if (size === 'lg')\n    return (\n      <div className=\"wren-statistic wren-statistic-lg\">\n        {figure}\n        {(name || noted) && (\n          <div className=\"wren-statistic-title\">\n            {name}\n            {notes}\n          </div>\n        )}\n      </div>\n    )\n  return (\n    <div className=\"wren-statistic wren-statistic-md\">\n      {name}\n      {figure}\n      {noted && <div className=\"wren-statistic-foot\">{notes}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/statistic.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

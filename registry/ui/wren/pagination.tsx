@@ -12,16 +12,17 @@ import { Select } from './select'
 // first and last pages, the pages around the one in view with a jump of five pages where pages
 // are left out, and the step forward. The page in view is filled. Given `onPageSizeChange`, a
 // choice of how many rows a page holds follows the buttons. A list of one page shows no
-// buttons, only the count, and that choice.
+// buttons, only the count, and that choice. PaginationLinks (pagination-links.tsx) draws the
+// same steps as links.
 
 /** How many pages a jump over a run left out skips. */
-const JUMP = 5
+export const JUMP = 5
 
 /**
  * The pages to show: the ends, and two on each side of `page`. A run left out is `back` before
  * the page in view and `on` after it, for the jump drawn in its place.
  */
-function shownPages(page: number, last: number): (number | 'back' | 'on')[] {
+export function shownPages(page: number, last: number): (number | 'back' | 'on')[] {
   const shown = new Set([1, last])
   for (let near = page - 2; near <= page + 2; near += 1) {
     if (near > 1 && near < last) shown.add(near)

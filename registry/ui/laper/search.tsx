@@ -159,9 +159,6 @@ export function SearchInput(props: SearchInputProps) {
   )
 }
 
-/** How long typing rests before a search asks for what was typed. */
-export const TYPING_MS = 200
-
 /**
  * `text` with what `term` matched in it marked, as Laper's palette marks it (n3): each word of
  * the term, wherever it is, whatever its case, on the brand's light green.

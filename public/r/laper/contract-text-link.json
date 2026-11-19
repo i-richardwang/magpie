@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-text-link",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/text-link.ts",
+      "content": "import type { useRender } from '@base-ui/react/use-render'\n\n/**\n * A link set in what is read, in every style: a name in a table's cell that opens its detail,\n * a line's way to more. It is an `<a>`, or the router's link in its place (`render`), so that\n * going from page to page stays the router's, checked against the app's routes; it keeps the\n * type it is set in, its size and its weight, and each style marks it as a link its own way.\n * What an `<a>` takes reaches it (`tabIndex`, where a row's own link already takes the Tab).\n * `className` places it in a layout (a width, cut short where it does not fit).\n */\nexport interface TextLinkProps extends Omit<useRender.ComponentProps<'a'>, 'style'> {}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/text-link.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

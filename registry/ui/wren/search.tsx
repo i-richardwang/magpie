@@ -1,7 +1,7 @@
 import { Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { keyOf, useAppleKeyboard } from '../contract/kbd'
+import { pressedKeys, useAppleKeyboard } from '../contract/kbd'
 import { useLabels } from '../contract/labels'
 import type { SearchInputProps as ContractSearchInputProps } from '../contract/search'
 import { Input } from './input'
@@ -22,17 +22,6 @@ export interface SearchInputProps extends ContractSearchInputProps {
    * corner while it is empty and the focus is elsewhere. A page has one field with keys.
    */
   keys?: readonly string[] | undefined
-}
-
-/** The modifiers a key event can carry, by how a shortcut names them. */
-const MODIFIERS = ['Control', 'Meta', 'Alt', 'Shift'] as const
-
-/** Whether a key pressed is the shortcut `keys`: its last key, with the modifiers it names held and no other. */
-function pressed(event: KeyboardEvent, keys: readonly string[], apple: boolean) {
-  const named = keys.map(keyOf).map((key) => (key === 'mod' ? (apple ? 'Meta' : 'Control') : key))
-  const last = named.at(-1)
-  if (!last || keyOf(event.key) !== last) return false
-  return MODIFIERS.every((modifier) => event.getModifierState(modifier) === named.includes(modifier))
 }
 
 export function SearchInput(props: SearchInputProps) {
@@ -101,7 +90,7 @@ function useShortcut(keys: readonly string[] | undefined, input: React.RefObject
   useEffect(() => {
     if (!shortcut) return
     const onKey = (event: KeyboardEvent) => {
-      if (!pressed(event, shortcut.split('\n'), apple)) return
+      if (!pressedKeys(event, shortcut.split('\n'), apple)) return
       event.preventDefault()
       input.current?.focus()
     }

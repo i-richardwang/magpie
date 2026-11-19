@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-toggle-group"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/toggle-group.tsx",
+      "content": "import { Toggle as BaseToggle } from '@base-ui/react/toggle'\nimport { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'\nimport { useLayoutEffect, useRef, useState } from 'react'\n\nimport type { ToggleGroupProps, ToggleProps } from '../contract/toggle-group'\n\n// The contract's ToggleGroup, as the toggles on Laper's format bar (FormatBar, OutlineFormatBar):\n// a pill of frosted glass floating over the page (the format-bar recipes), its toggles in a\n// row, each its icon over its words. Where at most one is on, a mark under it slides to the\n// next one turned on, as Laper's under the format chosen; where several may be (Laper's bold\n// and italic), each says so alone.\n\nexport function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {\n  const { 'aria-label': label, value, onValueChange, multiple = false, disabled, children, className = '' } = props\n  const row = useRef<HTMLDivElement>(null)\n  const mark = usePressedBox(row, multiple ? '' : (value[0] ?? ''))\n  return (\n    <BaseToggleGroup<Value>\n      aria-label={label}\n      value={value}\n      onValueChange={(next) => onValueChange(next)}\n      multiple={multiple}\n      disabled={disabled}\n      className={`relative inline-flex max-w-full ${className}`}\n    >\n      <span aria-hidden=\"true\" className=\"format-bar-shadow\" />\n      <div className=\"format-bar-glass\">\n        <span aria-hidden=\"true\" className=\"format-bar-gloss\" />\n        <span aria-hidden=\"true\" className=\"format-bar-depth\" />\n        <span aria-hidden=\"true\" className=\"format-bar-edge\" />\n        <div className=\"relative flex max-w-full px-3 py-1\">\n          <div ref={row} className=\"relative flex max-w-full items-center overflow-x-auto [scrollbar-width:none]\">\n            {children}\n            {mark && <span aria-hidden=\"true\" className=\"format-mark\" style={mark} />}\n          </div>\n        </div>\n      </div>\n    </BaseToggleGroup>\n  )\n}\n\n/** One of the format bar's toggles: its icon over its words. */\nexport function Toggle<Value extends string>(props: ToggleProps<Value>) {\n  const { value, label, icon, disabled } = props\n  return (\n    <BaseToggle<Value> value={value} disabled={disabled} title={label} className=\"format-toggle\">\n      {icon && (\n        <span data-slot=\"icon\" aria-hidden=\"true\">\n          {icon}\n        </span>\n      )}\n      <span data-slot=\"label\">{label}</span>\n    </BaseToggle>\n  )\n}\n\n/**\n * Where the mark under the toggle that is on sits in its row, kept current as the toggles\n * change size: across its middle 80%, under its foot, as Laper's (inset-x-[10%], -bottom-0.5),\n * where the row clips all but the glow it casts upward, as Laper's does.\n * None where no toggle is, or several may be, on.\n */\nfunction usePressedBox(row: React.RefObject<HTMLDivElement | null>, pressed: string) {\n  const [box, setBox] = useState<{ left: number; top: number; width: number } | null>(null)\n  useLayoutEffect(() => {\n    const on = pressed ? row.current?.querySelector<HTMLElement>('[data-pressed]') : null\n    if (!row.current || !on) {\n      setBox(null)\n      return\n    }\n    const place = () => {\n      const within = row.current?.getBoundingClientRect()\n      const at = on.getBoundingClientRect()\n      if (!within || !row.current) return\n      setBox({\n        left: at.left - within.left + row.current.scrollLeft + at.width * 0.1,\n        top: at.bottom - within.top,\n        width: at.width * 0.8,\n      })\n    }\n    place()\n    const observer = new ResizeObserver(place)\n    observer.observe(row.current)\n    observer.observe(on)\n    return () => observer.disconnect()\n  }, [row, pressed])\n  return box\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/toggle-group.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

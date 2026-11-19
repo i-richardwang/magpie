@@ -2,9 +2,9 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import { createContext, use, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { keyShortcuts } from '../contract/kbd'
+import { prefersReducedMotion } from '../contract/motion'
 import type { TooltipProps } from '../contract/tooltip'
 import { Kbd } from './kbd'
-import { prefersLessMotion } from './transitions'
 
 // A short label, drawn by styles/wren/components/tooltip.css: a small card on the raised
 // surface, 6px off what it describes, that rises from that side on a spring as it opens and
@@ -168,7 +168,7 @@ function useRepopOnFarSwitch(trigger: Element | null, popupRef: React.RefObject<
     const far = Boolean(previous && centre && Math.hypot(centre.x - previous.x, centre.y - previous.y) > FAR_SWITCH)
     setRepop(far)
     const popup = popupRef.current
-    if (far && popup && !prefersLessMotion()) {
+    if (far && popup && !prefersReducedMotion()) {
       const style = getComputedStyle(popup)
       popup.animate(REPOP_KEYFRAMES, {
         duration: Number.parseFloat(style.getPropertyValue('--duration-slow')),

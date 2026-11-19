@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pane-list",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-card",
+    "@magpie-wren/contract-pane-list"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/pane-list.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\n\nimport type { Unavailable } from '../contract/card'\nimport type { PaneItemProps, PaneLinkProps, PaneListProps } from '../contract/pane-list'\n\n// The entries of a side panel, drawn by styles/wren/components/pane-list.css as a list's rows:\n// 2px apart, each 6px over and 12px in on an 8px-rounded tile. An entry that opens what it\n// stands for has its name in the secondary ink, lit and inked under the pointer; the one open\n// in the page is filled, its name in the ink and its weight.\n\nexport function PaneList(props: PaneListProps) {\n  return (\n    <ul aria-label={props['aria-label']} className=\"wren-pane-list\">\n      {props.children}\n    </ul>\n  )\n}\n\n/** wren's own beyond the contract: a short note at the entry's end (a count, a date, a key). */\ninterface PaneExtra {\n  extra?: React.ReactNode | undefined\n}\n\n/** Its name over its quiet line, then what it holds; the note at its end. */\nexport function PaneItem(props: PaneItemProps & PaneExtra) {\n  const { title, description, unavailable, extra, children } = props\n  return (\n    <li className=\"wren-pane-item\">\n      <div className=\"wren-pane-body\">\n        <h3 className=\"wren-pane-title\">{title}</h3>\n        {description && <p className=\"wren-pane-description\">{description}</p>}\n        {unavailable ? (\n          <PaneUnavailable {...unavailable} />\n        ) : (\n          children && <div className=\"wren-pane-content\">{children}</div>\n        )}\n      </div>\n      {extra && <div className=\"wren-pane-extra\">{extra}</div>}\n    </li>\n  )\n}\n\n/** The way to what an entry stands for, as its name: its hit area the whole entry, ringed while it has the keyboard. */\nexport function PaneLink(props: PaneLinkProps) {\n  const { current, render, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>(\n      {\n        className: 'wren-pane-link',\n        // A router's link says it is the one open itself; a plain one is told.\n        ...(current ? { 'aria-current': 'page' as const } : {}),\n      },\n      rest,\n    ),\n  })\n}\n\n/** In place of what it cannot show: what is wrong, quietly, and the way to put it right at the line's end, over the entry's link. */\nfunction PaneUnavailable({ reason, action }: Unavailable) {\n  return (\n    <div className=\"wren-pane-unavailable\">\n      <p className=\"wren-pane-reason\">{reason}</p>\n      {action}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/pane-list.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

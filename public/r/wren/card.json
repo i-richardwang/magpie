@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-card",
+    "@magpie-wren/skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/card.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { ArrowRight } from 'lucide-react'\n\nimport type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'\nimport { SkeletonText } from './skeleton'\n\n// Cards, drawn by styles/wren/components/card.css as an outlined block on the page's ground,\n// laid out in columns at least 480px wide: a card's name over its quiet line, what it holds at\n// its foot. A card that opens its page has its edge deepened under the pointer and an arrow at\n// the end of its name, which leans toward the page.\n\n/** The cards side by side, in as many columns at least 480px wide as fit, one on a phone. */\nexport function CardGrid(props: CardGridProps) {\n  return (\n    <ul aria-label={props['aria-label']} className=\"wren-card-grid\">\n      {props.children}\n    </ul>\n  )\n}\n\n/** wren's own beyond the contract: an icon on a tile leading the card, marking what kind of thing it stands for. */\ninterface CardIcon {\n  icon?: React.ReactNode | undefined\n}\n\nexport function Card(props: CardProps & CardIcon) {\n  const { title, description, unavailable, icon, children } = props\n  return (\n    <li className=\"wren-card\">\n      <div className=\"wren-card-identity\">\n        {icon && (\n          <span aria-hidden=\"true\" className=\"wren-card-icon\">\n            {icon}\n          </span>\n        )}\n        <div className=\"wren-card-heading\">\n          <h3 className=\"wren-card-title\">{title}</h3>\n          {description && <p className=\"wren-card-description\">{description}</p>}\n        </div>\n      </div>\n      {unavailable ? (\n        <CardUnavailable {...unavailable} />\n      ) : (\n        children && <div className=\"wren-card-foot\">{children}</div>\n      )}\n    </li>\n  )\n}\n\n/** The way to the page a card stands for, as its name: its hit area the whole card, with the arrow that leans toward the page. */\nexport function CardLink(props: CardLinkProps) {\n  const { render, children, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>(\n      {\n        className: 'wren-card-link',\n        children: (\n          <>\n            {children}\n            <span aria-hidden=\"true\" className=\"wren-card-arrow\">\n              <ArrowRight size={16} />\n            </span>\n          </>\n        ),\n      },\n      rest,\n    ),\n  })\n}\n\n/** A card while it is read: its name held by a line of the heading's height, its quiet line by one of the caption's, over what its caller holds. */\nexport function CardSkeleton(props: CardSkeletonProps) {\n  return (\n    <li aria-hidden=\"true\" className=\"wren-card\">\n      <div className=\"wren-card-heading\">\n        <SkeletonText size=\"heading\" className=\"wren-card-skeleton-title\" />\n        <SkeletonText size=\"caption\" className=\"wren-card-skeleton-description\" />\n      </div>\n      {props.children && <div className=\"wren-card-foot\">{props.children}</div>}\n    </li>\n  )\n}\n\n/** In place of what it cannot show, at its foot: what is wrong, quietly, and the way to put it right at the line's end, over the card's link. */\nfunction CardUnavailable({ reason, action }: Unavailable) {\n  return (\n    <div className=\"wren-card-unavailable\">\n      <p className=\"wren-card-reason\">{reason}</p>\n      {action}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/card.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

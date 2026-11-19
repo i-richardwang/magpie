@@ -1,37 +1,9 @@
-// Marks that stand for something beside the words they go with: a swatch for a colour the
-// data is drawn in, and a keycap for a rank. A state's dot is a Status's (status.tsx), a keycap
-// with a word in it is a Tag (tag.tsx), and the keys to press are a Kbd (kbd.tsx).
+// Marks that stand for something beside the words they go with: a keycap for a rank. A colour's
+// swatch is a Swatch's (color.tsx), a state's dot is a Status's (status.tsx), a keycap with a
+// word in it is a Tag (tag.tsx), and the keys to press are a Kbd (kbd.tsx).
 
 /** Centred on its line, in a flex row or in running text. */
 export const INLINE_MARK = 'inline-block shrink-0 self-center align-middle'
-
-const SWATCH_SIZES = {
-  /** Beside a name or a figure: in a legend, a table, a readout. */
-  sm: 'size-2',
-  /** Beside a dialog's title. */
-  md: 'size-2.5',
-}
-
-/**
- * The colour a series, a segment or a row is drawn in, as a small square by its name (Laper's
- * chart swatch, 1px corners): `color`, or the data's own green. Given a `shade`, the colour as
- * deep as a drawing lays it, from 0 to 1, or hatched, as a drawing marks what it has too
- * little of to shade.
- */
-export function Swatch(props: {
-  color?: string | undefined
-  shade?: number | 'hatch' | undefined
-  size?: keyof typeof SWATCH_SIZES | undefined
-}) {
-  const { color = 'var(--color-data)', shade = 1, size = 'sm' } = props
-  return (
-    <span
-      aria-hidden="true"
-      className={`${INLINE_MARK} rounded-swatch ${SWATCH_SIZES[size]} ${shade === 'hatch' ? 'hatch' : ''}`}
-      style={shade === 'hatch' ? undefined : { backgroundColor: color, opacity: shade }}
-    />
-  )
-}
 
 /** Laper's keycap (t3): 24px tall, at least 48 wide, 8px in, its word in semibold grey, at the size its owner sets. */
 export const KEYCAP =

@@ -1,7 +1,3 @@
-/** Whether the reader asks for less motion (D4). */
-export const prefersReducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /**
  * Two numbers in [0, 1) that are always the same for the same text: a stable stand-in for
  * random ones, where something drawn should vary but never between renders.

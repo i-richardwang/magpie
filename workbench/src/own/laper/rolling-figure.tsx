@@ -2,24 +2,10 @@ import { useState } from 'react'
 
 import { Button } from '../../../../registry/ui/laper/button'
 import { RollingFigure } from '../../../../registry/ui/laper/rolling-figure'
+import { Statistic } from '../../../../registry/ui/laper/statistic'
 import { Case } from '../../demo'
 
 export const title = 'Rolling figure'
-
-/** A figure a page leads with, large and light, its name under it, as a statistics dialog sets four in a row. */
-function Statistic(props: { text: string; from?: string; unit?: string; label: string; end?: boolean }) {
-  return (
-    <div className={`flex min-w-0 flex-col gap-1.5 ${props.end ? 'items-end text-right' : 'items-start'}`}>
-      <span className="flex items-baseline gap-1 whitespace-nowrap">
-        <span className="text-hero leading-none font-light tabular-nums">
-          <RollingFigure text={props.text} from={props.from} />
-        </span>
-        {props.unit && <span className="text-caption font-light text-ink-2">{props.unit}</span>}
-      </span>
-      <span className="text-micro text-ink-2">{props.label}</span>
-    </div>
-  )
-}
 
 const FIGURES = [
   { chats: '1', value: '$0.15', tokens: '152.6K', days: '0' },
@@ -35,14 +21,19 @@ export default function RollingFigureDemo() {
     <>
       <Case
         title="Statistics"
-        note="Each flips up from 0 (a sum of money from $0.00) as it first shows; a change flips only the characters that differ."
+        note="Each flips up from where Laper starts it as it first shows: 0, a sum of money from $0.00 (from, laper's own); a change flips only the characters that differ."
         layout="wide"
       >
         <div key={round} className="grid w-full max-w-3xl grid-cols-4 gap-6">
-          <Statistic text={figures.chats} label="Chats" />
-          <Statistic text={figures.value} from="$0.00" label="Value" />
-          <Statistic text={figures.tokens} label="Total tokens" end />
-          <Statistic text={figures.days} unit="d" label="Days" end />
+          <Statistic size="lg" value={figures.chats} label="Chats" />
+          <Statistic size="lg" value={figures.value} from="$0.00" label="Value" />
+          {/* Laper sets the last two figures of the four to the end of their columns. */}
+          <div className="text-right [&>div]:items-end">
+            <Statistic size="lg" value={figures.tokens} label="Total tokens" />
+          </div>
+          <div className="text-right [&>div]:items-end">
+            <Statistic size="lg" value={figures.days} unit="d" label="Days" />
+          </div>
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={() => setShown((shown + 1) % FIGURES.length)}>

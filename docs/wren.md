@@ -166,3 +166,27 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D28 | A row lit in a list | The row is itself the tile: 12px in, 8px rounded, rows 2px apart and unruled | A tile 4px inside the ruled row, 8px rounded, filled over 150ms, the text 12px in as the source's | A list keeps the rules of a settings group |
 | D29 | A setting's `width` | One control column | `width` changes nothing | The source has one width |
 | D30 | A setting holding a Segmented | None | The Segmented at its own size at the row's end, stacked under its name on a phone as a switch's row is | A small control is laid out as the switch is |
+| D31 | Card | No card of its own: a block's surface, the layout left to the app | The outlined block's surface, 8px rounded; its layout, arrow and icon tile as the apps' summary card has them | The source gives the surface only |
+| D32 | A side panel's entry | Every row acts and leads with an icon | No leading icon; an entry that opens nothing is in full ink and is not lit | No app passes an icon; a row that opens nothing must not look as if it did |
+| D33 | What a card or entry cannot show | None | Its reason and a way to put it right, drawn as a section's failure line (D22) | An app must say why a reading is missing, and where to fix it |
+| D34 | Colour choice by keyboard | Not focusable | Tab reaches the chosen colour, ringed, its name in a tooltip; the arrow keys choose | The contract's ColorPicker is a radio group |
+| D35 | Colour choice at rest | Nothing chosen is possible | One colour is always chosen | The contract's value |
+| D36 | Swatch, middle size | None | 10px | A legend beside a title |
+| D37 | Link in running text | No inline link of its own | Drawn as the apps' text link | The apps are the only source |
+| D38 | Radio rows in a menu | None: the menu has checkbox and switch rows only | Base UI's radio group and radio items, drawn as the checkbox row under a group heading | One choice of a few, in a menu |
+| D39 | Leading figure | No large statistic in 6.16 | The apps' leading figure, the change beside the name in its tone | The source's own is deprecated |
+| D40 | Legend in a column | Names in a row only | Entries one under another, the figure at the line's end, the word under it | A legend beside a chart |
+| D41 | Readout rows | Listed last series first; no row dimmed, no total | In the order given; a row dimmed as its legend entry is, and a total under a rule | One order in every style; picking a series out, and a sum |
+| D42 | A side panel's edge under the pointer | A tab mid-edge to fold it, the line parted round it | The line lit whole, no tab | A SplitPage's side panel does not fold |
+| D43 | A side panel on a narrow window | Opened over the page: a modal below 1280px, or a drawer | Under the main panel, across the card, not resized | The content stays in view; the contract opens no drawer for it |
+| D44 | A one-of toggle group | Keeps one on: pressing it again does nothing | Pressing the one that is on leaves none | The contract's ToggleGroup is things on or off; one always on is a Segmented |
+| D45 | A toggle's resting words | #8a8a8a | `ink-hint` | Contrast |
+| D46 | Command palette's veil | A black mask | wren's scrim | One veil for every layer |
+| D47 | Command palette's foot | "Ask AI" with Tab | Esc | No AI to ask; Esc closes it |
+| D48 | Command palette's results | Unnamed in a search | Each group named | The contract's results come in named groups |
+| D49 | A date panel's keys | None: the panel takes no keys | The arrows, Page Up and Down, Home and End, as the contract's | A keyboard reaches every day |
+| D50 | A date picker's trigger | An input a date is typed into | A button that opens the calendar | Typing needs a parser for every language's dates |
+| D51 | A date picker's placeholder | The field's placeholder ink | `ink-hint`, as wren's other placeholders | One placeholder ink |
+| D52 | Today in a date panel | Only with `showNow` | Always | The contract's Today |
+| D53 | A date panel's caption | Opens a month's and a year's panel | Names the month; « » step a year | Year steps reach as far; fewer panels to learn |
+| D54 | A date picker in dark | Edged on the page | Edged, as the original, where wren's Input and Select are filled | It follows its original |

@@ -1,0 +1,109 @@
+import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
+
+import type { CommandGroup } from '../../../registry/ui/contract/command'
+import { useCommandShortcut } from '../../../registry/ui/contract/command'
+import type { Style } from '../../../styles'
+import { Case, useSlowSearch } from '../demo'
+import { Frame } from '../frame'
+
+export const title = 'Command palette'
+export const group = 'Overlays'
+
+/** What there is to find, of two kinds, as an app's palette would search them. */
+const THINGS = [
+  {
+    kind: 'Guides',
+    id: 'start',
+    title: 'Quick start: a first report',
+    description: 'Make a report from a template and send it.',
+  },
+  {
+    kind: 'Guides',
+    id: 'schedule',
+    title: 'Schedule a report',
+    description: 'Send a report every week, to whom it concerns.',
+  },
+  { kind: 'Guides', id: 'share', title: 'Share a report', description: 'Give someone a link that opens it read-only.' },
+  { kind: 'Reports', id: 'weekly', title: 'Weekly sales', description: 'Sent every Monday to the Sales team.' },
+  { kind: 'Reports', id: 'monthly', title: 'Monthly report card', description: null },
+  { kind: 'Reports', id: 'support', title: 'Support queue', description: 'Open tickets by age.' },
+]
+
+/** What a term finds: a group of each kind that found anything, each result the frame's router's link to its page. */
+const find = (term: string): CommandGroup[] => {
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return []
+  return ['Guides', 'Reports']
+    .map((kind) => ({
+      key: kind,
+      label: kind,
+      items: THINGS.filter(
+        (each) =>
+          each.kind === kind &&
+          words.every((word) => `${each.title} ${each.description ?? ''}`.toLowerCase().includes(word)),
+      ).map((each) => ({
+        key: each.id,
+        title: each.title,
+        description: each.description,
+        render: <Link to={`/${each.id}`} />,
+      })),
+    }))
+    .filter((group) => group.items.length > 0)
+}
+
+/** The palette, opened from the sidebar's search, or by Cmd+K (Ctrl+K) where `shortcut`. */
+function Palette({
+  ui,
+  delay,
+  label,
+  shortcut = false,
+}: {
+  ui: Style
+  delay: number
+  label: string
+  shortcut?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const { term, found, searching, search } = useSlowSearch(find, delay)
+  useCommandShortcut(() => {
+    if (shortcut) setOpen((was) => !was)
+  })
+  return (
+    <div className="w-60">
+      <ui.SidebarSearch label={label} onClick={() => setOpen(true)} />
+      <ui.CommandPalette
+        aria-label={label}
+        open={open}
+        onOpenChange={setOpen}
+        onClosed={() => search('')}
+        term={term}
+        onTermChange={search}
+        groups={[...found]}
+        searching={searching}
+        placeholder="Search guides and reports"
+        hint="Type to search"
+        empty="Nothing matches that"
+      />
+    </div>
+  )
+}
+
+export default function CommandDemo({ ui }: { ui: Style }) {
+  return (
+    <>
+      <Case
+        title="Opened from its button"
+        note="Its results answered at once. Cmd+K (Ctrl+K) opens this one too. A result opens its page; with Cmd or Ctrl, in a new tab."
+      >
+        <Frame initial="/" shell={() => <Palette ui={ui} delay={0} label="Search" shortcut />} />
+      </Case>
+      <Case
+        title="Answered slowly, as a server would"
+        note="Placeholder rows while the answer is on its way, what was found last kept until it comes."
+      >
+        <Frame initial="/" shell={() => <Palette ui={ui} delay={900} label="Search slowly" />} />
+      </Case>
+    </>
+  )
+}

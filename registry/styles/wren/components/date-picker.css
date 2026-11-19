@@ -1,0 +1,326 @@
+/*
+ * DatePicker (ui/wren/date-picker.tsx): the box that holds the trigger and its clear button,
+ * the trigger and its parts; then the card it opens, its head, the month's grid, a day, and
+ * the foot. The trigger is edged on the page's ground in either scheme, the edge darkening
+ * under the pointer; the card is the raised surface, 288px wide on 16px corners, each day a
+ * 32px disc.
+ */
+
+.wren-date-picker {
+  /* The halo round the field while its calendar is open. */
+  --wren-date-picker-halo: light-dark(#f5f5f5, #111111);
+
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.wren-date-picker-trigger {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding-block: 4px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--text-body);
+  line-height: 22px;
+  text-align: start;
+  color: var(--color-ink);
+  background: var(--color-page);
+  outline: none;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not([data-disabled], [data-popup-open], [data-invalid]) {
+    border-color: var(--color-line);
+  }
+
+  /* Open, it is lit as wren's input is while typed in: the brand's edge and the halo. */
+  &[data-popup-open] {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 2px var(--wren-date-picker-halo);
+  }
+
+  &[data-invalid] {
+    border-color: var(--color-danger);
+
+    &[data-popup-open] {
+      box-shadow: 0 0 0 2px var(--color-danger-soft);
+    }
+  }
+
+  /* Disabled, its day is in the faintest ink and the whole field fades, as a disabled input does. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+    opacity: 0.66;
+  }
+}
+
+.wren-date-picker-value {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the field's ground. */
+  &[data-placeholder] {
+    color: var(--color-ink-hint);
+  }
+}
+
+.wren-date-picker-icon {
+  flex: none;
+  color: var(--color-ink-3);
+  transition: opacity var(--duration-base) var(--ease-out);
+
+  /* Where the day may be cleared, the cross takes its place under the pointer. */
+  .wren-date-picker-clearable:hover & {
+    opacity: 0;
+  }
+}
+
+/* A 16px disc in the faintest ink with a cross cut out of it, over the calendar at the field's end. */
+.wren-date-picker-clear {
+  cursor: pointer;
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: var(--color-page);
+  background: var(--color-ink-4);
+  opacity: 0;
+  translate: 0 -50%;
+  transition: opacity var(--duration-base) var(--ease-out);
+
+  .wren-date-picker:hover > & {
+    opacity: 1;
+  }
+}
+
+.wren-date-picker-positioner {
+  z-index: var(--z-index-popup);
+
+  /* Never shown while its field is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+/* The card comes down from 4px nearer its field at 98%, fading in, and goes back faster. */
+.wren-date-picker-popup {
+  --wren-date-picker-enter: 150ms;
+  --wren-date-picker-exit: 75ms;
+
+  transform-origin: var(--transform-origin);
+  box-sizing: border-box;
+  width: 288px;
+  max-width: var(--available-width);
+  border-radius: 16px;
+  font-size: var(--text-body);
+  line-height: 22px;
+  color: var(--color-ink);
+  background: var(--color-raised);
+  outline: none;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 1px var(--color-raised-line);
+  transition-timing-function: var(--ease-out);
+  transition-duration: var(--wren-date-picker-enter);
+  transition-property: opacity, transform;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(-4px) scale(0.98);
+    opacity: 0;
+  }
+
+  &[data-side='top'][data-starting-style],
+  &[data-side='top'][data-ending-style] {
+    transform: translateY(4px) scale(0.98);
+  }
+
+  &[data-ending-style] {
+    transition-timing-function: var(--ease-accelerate);
+    transition-duration: var(--wren-date-picker-exit);
+  }
+}
+
+/* The steps and the month's name between them, 12px in and 4px over the weekdays. */
+.wren-date-picker-head {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 12px 12px 4px;
+}
+
+.wren-date-picker-step {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: var(--color-ink-2);
+  background: transparent;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not(:disabled) {
+    color: var(--color-ink);
+    background: var(--color-fill-tertiary);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+  }
+}
+
+.wren-date-picker-caption {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.wren-date-picker-caption-part {
+  padding: 2px 4px;
+}
+
+.wren-date-picker-body {
+  padding: 4px 12px 12px;
+}
+
+.wren-date-picker-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.wren-date-picker-weekday {
+  height: 28px;
+  padding: 0;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: 1.5714;
+  color: var(--color-ink-3);
+}
+
+.wren-date-picker-cell {
+  padding-block: 2px;
+  padding-inline: 0;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+.wren-date-picker-cell-outside {
+  color: var(--color-ink-4);
+}
+
+/*
+ * A day: a 32px disc, its figure 13px; filled faintly under the pointer, in the ink once
+ * chosen, its figure then bold on the page's colour, as today's is bold on its own. One that
+ * cannot be chosen is in the faintest ink.
+ */
+.wren-date-picker-day {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: var(--text-control);
+  line-height: 1.5714;
+  color: inherit;
+  background: transparent;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not(:disabled, [data-selected]) {
+    background: var(--color-fill-tertiary);
+  }
+
+  &[data-today] {
+    font-weight: 600;
+  }
+
+  &[data-selected] {
+    font-weight: 600;
+    color: var(--color-page);
+    background: var(--color-ink);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+  }
+}
+
+/* Today, centred under a faint line. */
+.wren-date-picker-foot {
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px;
+  border-top: 1px solid light-dark(var(--color-fill-secondary), var(--color-fill-tertiary));
+}
+
+.wren-date-picker-today {
+  cursor: pointer;
+  padding: 2px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--text-control);
+  line-height: 1.5714;
+  color: var(--color-ink);
+  background: transparent;
+  transition: background var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not(:disabled) {
+    background: var(--color-fill-tertiary);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+  }
+}

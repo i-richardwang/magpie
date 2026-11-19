@@ -1,18 +1,52 @@
 import { Popover } from '@base-ui/react/popover'
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
 import { useRef, useState } from 'react'
 
+import type { ColorPickerProps, SwatchProps } from '../contract/color'
 import { useLabels } from '../contract/labels'
 import { EDGED_BUTTON } from './button'
+import { INLINE_MARK } from './indicator'
 import { POPUP_LAYER } from './popup'
 
-// Choosing one of a palette's few colours, as Laper's HoneycombColorPicker does: a pill
-// showing the colour and its name, opening a black lens of glowing balls (recipes/popup.css),
-// the first in the middle and the rest in a ring round it (D29). Pressing one chooses it and
-// closes the lens. Unlike Laper's, Escape closes it and focus comes back to the pill (D6),
-// which is read out as what it sets and the colour chosen, and fades while the form around it
-// is busy (D12).
+// Colours as Laper draws them: the chart's swatch, and its HoneycombColorPicker.
 
-type ColorOption<T> = { value: T; label: string; color: string }
+const SWATCH_SIZES = {
+  /** Beside a name or a figure: in a legend, a table, a readout. */
+  sm: 'size-2',
+  /** Beside a dialog's title. */
+  md: 'size-2.5',
+}
+
+/**
+ * The colour a series, a segment or a row is drawn in, as a small square by its name (Laper's
+ * chart swatch, 1px corners): `color`, or the data's own green. Given a `shade`, the colour as
+ * deep as a drawing lays it, from 0 to 1, or hatched, as a drawing marks what it has too
+ * little of to shade.
+ */
+export function Swatch(
+  props: Omit<SwatchProps, 'color'> & {
+    color?: string | undefined
+    shade?: number | 'hatch' | undefined
+  },
+) {
+  const { color = 'var(--color-data)', shade = 1, size = 'sm' } = props
+  return (
+    <span
+      aria-hidden="true"
+      className={`${INLINE_MARK} rounded-swatch ${SWATCH_SIZES[size]} ${shade === 'hatch' ? 'hatch' : ''}`}
+      style={shade === 'hatch' ? undefined : { backgroundColor: color, opacity: shade }}
+    />
+  )
+}
+
+// Choosing a colour, as the HoneycombColorPicker does: a pill showing the colour and its name,
+// opening a black lens of glowing balls (recipes/popup.css), the first in the middle and the
+// rest in a ring round it (D29), each a Radio of the contract's radio group. Pressing one, or
+// Space or Enter on it, chooses it and closes the lens; the arrow keys choose as they move and
+// leave it open. Unlike Laper's, Escape closes it and focus comes back to the pill (D6), which
+// is read out as what it sets and the colour chosen, and fades while the form around it is
+// busy (D12).
 
 /** Laper's distance between two neighbouring balls' middles: closer than they are wide, so they overlap. */
 const NEIGHBOUR = 18 * Math.sqrt(3)
@@ -42,16 +76,11 @@ function steady(seed: number): number {
   return ((n ^ (n >>> 14)) >>> 0) / 4294967296
 }
 
-export function ColorPicker<T extends string>(props: {
-  'aria-label': string
-  options: Array<ColorOption<T>>
-  value: T
-  onValueChange: (value: T) => void
-}) {
+export function ColorPicker<Value extends string>(props: ColorPickerProps<Value>) {
   const labels = useLabels()
   const { options, value, onValueChange } = props
   const [open, setOpen] = useState(false)
-  const chosenCell = useRef<HTMLButtonElement>(null)
+  const chosenCell = useRef<HTMLSpanElement>(null)
   const chosen = options.find((option) => option.value === value)
   const size = 2 * ringRadius(options.length - 1) + LENS_MARGIN
   const rim = `conic-gradient(${[...options, options[0]!].map((option) => option.color).join(', ')})`
@@ -76,40 +105,46 @@ export function ColorPicker<T extends string>(props: {
             className="color-lens"
             style={{ width: size, height: size, '--lens-rim': rim } as React.CSSProperties}
           >
-            {options.map((option, index) => {
-              const { x, y } = seat(index, options.length)
-              const middle = index === 0
-              return (
-                <button
-                  key={option.value}
-                  ref={option.value === value ? chosenCell : undefined}
-                  type="button"
-                  aria-label={option.label}
-                  aria-pressed={option.value === value}
-                  className="color-cell"
-                  style={
-                    {
-                      left: `calc(50% + ${x}px)`,
-                      top: `calc(50% + ${y}px)`,
-                      '--cell-layer': middle ? 1 : 0,
-                      '--ball': option.color,
-                      '--appear-delay': middle ? '0.5s' : '0.525s',
-                      '--breathe': `${(2.8 + 2.2 * steady(index * 3)).toFixed(3)}s`,
-                      '--breathe-delay': `${(-4 * steady(index * 3 + 1)).toFixed(3)}s`,
-                      '--breathe-min': (0.94 + 0.03 * steady(index * 3 + 2)).toFixed(3),
-                    } as React.CSSProperties
-                  }
-                  onClick={() => {
-                    onValueChange(option.value)
-                    setOpen(false)
-                  }}
-                >
-                  <span>
-                    <span />
-                  </span>
-                </button>
-              )
-            })}
+            <RadioGroup<Value>
+              aria-label={props['aria-label']}
+              value={value}
+              onValueChange={onValueChange}
+              className="absolute inset-0 rounded-[inherit]"
+            >
+              {options.map((option, index) => {
+                const { x, y } = seat(index, options.length)
+                const middle = index === 0
+                return (
+                  <Radio.Root<Value>
+                    key={option.value}
+                    ref={option.value === value ? chosenCell : undefined}
+                    value={option.value}
+                    aria-label={option.label}
+                    className="color-cell"
+                    style={
+                      {
+                        left: `calc(50% + ${x}px)`,
+                        top: `calc(50% + ${y}px)`,
+                        '--cell-layer': middle ? 1 : 0,
+                        '--ball': option.color,
+                        '--appear-delay': middle ? '0.5s' : '0.525s',
+                        '--breathe': `${(2.8 + 2.2 * steady(index * 3)).toFixed(3)}s`,
+                        '--breathe-delay': `${(-4 * steady(index * 3 + 1)).toFixed(3)}s`,
+                        '--breathe-min': (0.94 + 0.03 * steady(index * 3 + 2)).toFixed(3),
+                      } as React.CSSProperties
+                    }
+                    onClick={() => setOpen(false)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') setOpen(false)
+                    }}
+                  >
+                    <span>
+                      <span />
+                    </span>
+                  </Radio.Root>
+                )
+              })}
+            </RadioGroup>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

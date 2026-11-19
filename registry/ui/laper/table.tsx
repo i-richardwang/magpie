@@ -1,9 +1,9 @@
 import { Children, isValidElement } from 'react'
 
+import { useSteadyHeight } from '../contract/steady-height'
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
 import { SKELETON_ROWS } from '../contract/table'
 import { ScrollArea } from './scroll-area'
-import { useSteadyHeight } from './steady-height'
 
 // A table of rows read across several columns, as Laper's data sheets are (the cast table a
 // project's Characters page lists its people in, which its locations, props and scouting

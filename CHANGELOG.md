@@ -7,6 +7,61 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## Unreleased
+
+More of what the apps use is the contract's, drawn by every style, so an app that uses it can
+switch style too.
+
+- `Card`, `CardGrid` and `CardSkeleton` are the contract's, in `card`: `laper`'s `Paper`,
+  `PaperGrid` and `PaperSkeleton`, whose `paper` file is gone. `CardLink` is new: a card's
+  title that opens its page, an `<a>` or the router's link through `render`.
+- `PaneList` and `PaneItem` are the contract's. `PaneLink` is new, an entry's title that opens
+  what it stands for, `current` on the one open.
+- `PaperUnavailable` and `PaneUnavailable` are gone: a Card or a PaneItem takes
+  `unavailable={{ reason, action }}`, where `reason` was `status`. Card, CardSkeleton and
+  PaneItem take no `index`: a grid or a list counts its own. A CardGrid and a PaneList are
+  lists (`<ul>`, taking `aria-label`), and an entry's title is an `h3`.
+- `Swatch` and `ColorPicker` are the contract's, in `color`; `Swatch` is no longer in
+  `indicator`. A ColorPicker's colours are radios: `aria-checked` where it was `aria-pressed`,
+  and the arrow keys choose.
+- `TextLink` and `Separator` are new. `ConfirmButton` is the contract's, and so is
+  `Labels.confirm`.
+- The colour scheme is the contract's, `./contract/theme`: `THEME_SCRIPT` in the document's
+  head, `useColorScheme` and `setColorScheme` for the app's own control, and `useDark` for what
+  no style's sheets draw. It replaces an app's hand-copied `theme.tsx`; its storage key is
+  `ui.theme`, so a choice saved under the app's old key is asked for once more.
+- `SplitPage` and `PanelEmpty` are the contract's, in `split-page`, no longer in `page`; their
+  props are unchanged, and each panel is a region named by its title. A side panel's width,
+  where a style lets it be dragged, is kept (`useSidePanelWidth`, `setSidePanelWidth`).
+- `ContextMenu` is new: a Menu's rows opened by a right click or a long press.
+- `CommandPalette` and `useCommandShortcut` are the contract's, in `command`. A result's `link`
+  is an `href`, or the router's link drawn through `render`. The shortcut is Cmd+K on an Apple
+  keyboard and Ctrl+K elsewhere (`SEARCH_KEYS`); `pressedKeys` comes from `./contract/kbd`.
+- `PaginationLinks` is the contract's: it takes `href(page)` or `render(page)` and no longer
+  steps through the router itself. A step with nowhere to go is a link with `aria-disabled`;
+  a single page shows its count.
+- `ToggleGroup` and `Toggle` are new: toggles on or off as one control, one of them or many.
+- `DatePicker` is new: one day as `YYYY-MM-DD`, between `min` and `max`, picked from a month
+  in a Popover. `Labels` gains `locale`, `weekStart`, `weekdays`, `pickDate`, `today`,
+  `previousMonth`, `nextMonth`, `previousYear` and `nextYear`: an app that writes all of its
+  own words adds them.
+- `Statistic` is new: a figure a reader comes for, with its label, unit, change and hint, in
+  place of the figures an app wrote round `RollingFigure` (`<Statistic label value unit hint
+  size="lg" />`). `RollingFigure` stays `laper`'s own, and draws `laper`'s Statistic.
+- `Legend` and `LegendItem` are the contract's: an entry draws its own swatch, name, figure and
+  word (`color`, `label`, `value`, `detail`) in place of `children`, is its own `<li>` inside a
+  `Legend`, and is a toggle only where given `onPressedChange`.
+- `Readout` is the contract's, and `usePointerReadout`, `ReadoutAnchor` and `ReadoutRow` come
+  from `./contract/readout`; `title` takes any node. `Labels.total` is the contract's.
+- `laper`'s `SplitPage` is laid out as Laper's on a phone: the two panels share the window's
+  height and each scrolls itself. `PanelEmpty` is Laper's empty state, a line in the ink under
+  its drawing's room. `TreeSelect` opens Laper's selector card, 224px wide, its search at its
+  head and no tick on the choice; a search's result shows its path under its name.
+- `wren`'s menu draws a submenu's row ending in a small solid triangle, a group's heading in
+  the lighter grey, and a ticked row's tick in the icons' colour.
+- `useAction`, `useSteadyHeight`, `useTypedSearch` and `TYPING_MS` are the contract's, in
+  `action`, `steady-height` and `typed-search`, and `prefersReducedMotion` in `motion`.
+
 ## 0.4.0 — 2026-11-16
 
 Magpie holds more than one style, and a contract they all keep (`docs/contract.md`): an app
