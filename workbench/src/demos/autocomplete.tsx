@@ -1,5 +1,5 @@
 import type { AutocompleteOption } from '../../../registry/ui/contract/autocomplete'
-import type { Style } from '../../../styles'
+import type { Style } from '../../../registry/ui/contract/components'
 import { Case, Icon, useSlowSearch } from '../demo'
 
 export const title = 'Autocomplete'

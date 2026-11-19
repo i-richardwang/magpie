@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
+import type { Style } from '../../../registry/ui/contract/components'
 import type { DraftState } from '../../../registry/ui/contract/form'
 import { useDraft } from '../../../registry/ui/contract/form'
-import type { Style } from '../../../styles'
 import { Case, wait } from '../demo'
 import { Frame, PAGES, Wordmark } from '../frame'
 

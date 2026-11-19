@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import type { Style } from '../../../styles'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { AutocompleteOption, AutocompleteProps } from './autocomplete'
+import type { Style } from './components'
 
 afterEach(cleanup)
 

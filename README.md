@@ -79,8 +79,9 @@ they are styled with the contract's role tokens.
 
 Every style can also be installed into one app, each registry named in `components.json`, and
 their sheets built together; the root's `data-style` says whose sheets draw the page, and the
-index whose components. `docs/contract.md` says what that gives today, and what is not yet
-(choosing the components as the app runs).
+index whose components. Such an app can let its viewer choose as it runs: it writes its index's
+list for each style (`index.laper.ts`, `index.wren.ts`) and its index loads the one chosen with
+`loadStyle`, as "Choosing as it runs" in `docs/contract.md` shows.
 
 ## Updating an app
 

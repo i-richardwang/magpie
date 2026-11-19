@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
+import type { Style } from '../../../registry/ui/contract/components'
 import type { SelectOption } from '../../../registry/ui/contract/select'
-import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Select'

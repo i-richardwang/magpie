@@ -22,15 +22,8 @@ interface Folder {
   unlocked: (name: string) => boolean
 }
 
-const FOLDERS: Folder[] = [
-  {
-    place: 'components/ui',
-    path: fileURLToPath(new URL('./', import.meta.url)),
-    // The app's list of what it uses, drawn by the style it chose, and each style's lock.
-    unlocked: (name) => name === 'index.ts' || name.endsWith(`/${LOCK_FILE}`),
-  },
-  { place: 'styles', path: fileURLToPath(new URL('../../styles/', import.meta.url)), unlocked: () => false },
-]
+/** Where the components are installed: each style's folder, the contract's, and the app's index. */
+const UI = fileURLToPath(new URL('./', import.meta.url))
 
 /** Each file in the folder, at any depth, named from it. Hidden files are the system's. */
 async function files(path: string) {
@@ -51,9 +44,21 @@ async function hashes({ place, path, unlocked }: Folder) {
 }
 
 /** The styles installed: the folders beside this test that hold a lock. */
-const styles = (await files(FOLDERS[0]!.path))
+const styles = (await files(UI))
   .filter((name) => name.endsWith(`/${LOCK_FILE}`))
   .map((name) => name.slice(0, -LOCK_FILE.length - 1))
+
+/** The app's own files among the components: its index and, where its viewer chooses the style, its list for each. */
+const APP_OWN = new Set(['index.ts', ...styles.map((style) => `index.${style}.ts`)])
+
+const FOLDERS: Folder[] = [
+  {
+    place: 'components/ui',
+    path: UI,
+    unlocked: (name) => APP_OWN.has(name) || name.endsWith(`/${LOCK_FILE}`),
+  },
+  { place: 'styles', path: fileURLToPath(new URL('../../styles/', import.meta.url)), unlocked: () => false },
+]
 
 /** Each installed style's lock: the release it is of, and the SHA-256 of each file it wrote. */
 const locks: { VERSION: string; LOCK: Record<string, string> }[] = await Promise.all(

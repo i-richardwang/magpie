@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
+import type { Style } from '../../../registry/ui/contract/components'
 import type { PageSize } from '../../../registry/ui/contract/pagination'
 import { pageCount } from '../../../registry/ui/contract/pagination'
-import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Pagination'

@@ -1,5 +1,5 @@
+import type { Style } from '../../../registry/ui/contract/components'
 import { useToast } from '../../../registry/ui/contract/toast'
-import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Toast'

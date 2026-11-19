@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
+import type { Style } from '../../../registry/ui/contract/components'
 import type { SheetSide } from '../../../registry/ui/contract/sheet'
-import type { Style } from '../../../styles'
 import { Case, cycled, wait } from '../demo'
 
 export const title = 'Sheet'

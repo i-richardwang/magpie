@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import type { CommandGroup } from '../../../registry/ui/contract/command'
 import { useCommandShortcut } from '../../../registry/ui/contract/command'
-import type { Style } from '../../../styles'
+import type { Style } from '../../../registry/ui/contract/components'
 import { Case, useSlowSearch } from '../demo'
 import { Frame } from '../frame'
 

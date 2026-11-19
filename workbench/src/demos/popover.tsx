@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
+import type { Style } from '../../../registry/ui/contract/components'
 import type { Align, Side } from '../../../registry/ui/contract/placement'
-import type { Style } from '../../../styles'
 import { Case, Icon } from '../demo'
 
 export const title = 'Popover'

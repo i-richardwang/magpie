@@ -1,5 +1,5 @@
+import type { Style } from '../../../registry/ui/contract/components'
 import type { Tone } from '../../../registry/ui/contract/tone'
-import type { Style } from '../../../styles'
 import { Case, Icon } from '../demo'
 
 export const title = 'Tag'

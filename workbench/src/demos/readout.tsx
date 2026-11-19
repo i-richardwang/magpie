@@ -1,5 +1,5 @@
+import type { Style } from '../../../registry/ui/contract/components'
 import { usePointerReadout } from '../../../registry/ui/contract/readout'
-import type { Style } from '../../../styles'
 import { Case } from '../demo'
 
 export const title = 'Readout'

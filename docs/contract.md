@@ -28,8 +28,9 @@ the focus through a press outside (`overlayParts`, `dismissibleParts`, `overlay.
 sides and alignments a popup takes (`Side`, `Align`, `placement.ts`), what keys are called and
 how a shortcut is said to assistive technology (`useKeys`, `keyShortcuts`, `kbd.ts`), the
 colour scheme a viewer chose, kept for the next visit (`THEME_SCRIPT`, `useColorScheme`,
-`setColorScheme`, `useDark`, `theme.ts`), an action under way and what it failed with
-(`useAction`, `action.ts`), a box that keeps its height while what it holds is replaced
+`setColorScheme`, `useDark`, `theme.ts`), the style a viewer chose as the app runs
+(`loadStyle`, `STYLE_SCRIPT`, `setStyle`, `style.ts`), an action under way and what it failed
+with (`useAction`, `action.ts`), a box that keeps its height while what it holds is replaced
 (`useSteadyHeight`, `steady-height.ts`), a search of the server as it is typed (`useTypedSearch`,
 `TYPING_MS`, `typed-search.ts`), whether the viewer asked for less motion
 (`prefersReducedMotion`, `motion.ts`), where the pointer or a finger is over a drawing
@@ -42,7 +43,8 @@ them; what it draws is its own.
 
 Under them is machinery no style owns: the build that turns the sources into registries, the
 lock that holds an app's installed files to what was built, and the fixture that installs each
-style into an app, and every style into one, and checks it there.
+style into an app, and every style into one that chooses between them as it runs, and checks it
+there.
 
 `registry/` is laid out as it lands under an app's `src/`: `ui/` as `components/ui/`, `styles/`
 as `styles/`. So a style's file imports the contract by the same path here and in the app
@@ -105,12 +107,46 @@ Every style can be installed into one app beside the others, and their sheets bu
 
 So the attribute on the root chooses which style's sheets draw the page, and nothing of one
 style's sheets shows under the other. The components drawn are the ones the app's index names
-(`export { Button } from './laper/button'`), chosen when it is built, so the attribute and the
-index name the same style. What an app does not do yet is choose the components as it runs:
-a switch while it runs would load each style's from an index of its own, on demand, and set
-the attribute with them; the contract's types make one style's component stand in for
-another's, and an app's pages, importing from its index alone and styled with role tokens
-every style defines, would not change.
+(`export { Button } from './laper/button'`), so the attribute and the index name the same style.
+
+### Choosing as it runs
+
+An app that installs more than one style may let its viewer choose between them as it runs
+(`style.ts`). It writes, beside its index, the list it would have for each style alone,
+`index.laper.ts` and `index.wren.ts`, and its index takes the components from the one chosen:
+
+```ts
+import { loadStyle } from './contract/style'
+
+export { useDraft } from './contract/form'
+export { chosenStyle, offeredStyles, setStyle } from './contract/style'
+export const { Button, Dialog, Page } = await loadStyle({
+  laper: () => import('./index.laper'),
+  wren: () => import('./index.wren'),
+})
+```
+
+- **One style is fetched.** `loadStyle` takes the style kept for this browser, where the app
+  offers it, or else the first given, which the root names in the app's HTML. It names the
+  style on the root and loads its list alone, before anything is drawn; each list is a chunk of
+  its own. The index's top-level `await` asks for a build target of ES2022 or later.
+- **The pages do not change.** Each list gives the contract's components as the contract types
+  them (`Style`, `components.ts`), and the index has what every list gives, typed as the
+  contract's: a page passing what one style alone takes, or using a component one list lacks,
+  does not type-check. What a style has of its own stays out of the index; a page that imports
+  it from the style's folder takes that style's code under every style.
+- **The choice is the browser's,** kept like the colour scheme. `STYLE_SCRIPT` in the
+  document's head names it on the root before the page paints. The app's own control offers
+  `offeredStyles()`, shows `chosenStyle()` and calls `setStyle(style)`, which keeps the choice
+  and starts the page again, drawn by it; what a page holds only in memory goes with it. It
+  does nothing, and says so, for the style already drawing the page, one the app does not
+  offer, or where the browser keeps nothing. A choice of a style the app no longer offers is
+  forgotten as the index loads, the page's ground drawn by none until then.
+- **It is made in the browser,** once for each page: an app drawn on a server keeps to one
+  style.
+- The lock holds the app's lists as its own (`index.<style>.ts`), as it does its index.
+
+An app that keeps to one style needs none of this, and changes nothing.
 
 ## Role tokens
 
@@ -338,6 +374,6 @@ the mark, the motion) and what names the app stays behind.
    Base UI's parts, a behaviour no look changes) is written there too, as a helper each
    style's component is made of.
 3. Write, beside it, the tests of what it promises, over `EACH_STYLE`.
-4. Bring each style's component to it, and add it to the `Contract` interface in `styles.ts`
-   and to each style's entry in `STYLES` there.
+4. Bring each style's component to it, and add it to the `Contract` interface in
+   `registry/ui/contract/components.ts` and to each style's entry in `STYLES` in `styles.ts`.
 5. Use it in the fixture's page, so every style is installed and built with it.
