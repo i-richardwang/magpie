@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
-import { prefersReducedMotion } from './motion'
+import { prefersReducedMotion } from '../contract/motion'
 
 // RollingFigure is Laper's SlotText (zw), its options as its statistics set them: each
 // character in a slot of its own, counted from the left; a character that changes flips, the

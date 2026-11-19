@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-toggle-group"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/toggle-group.tsx",
+      "content": "import { Toggle as BaseToggle } from '@base-ui/react/toggle'\nimport { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'\nimport { clsx } from 'clsx'\nimport { createContext, use } from 'react'\n\nimport type { ToggleGroupProps as ContractGroupProps, ToggleProps } from '../contract/toggle-group'\n\n// A few toggles side by side, drawn by styles/wren/components/toggle-group.css, in one of three\n// looks: joined in an outlined box, apart with no edge, or on a Segmented's track, the look a\n// group where several may be on takes unless told otherwise. Each toggle shows its icon before\n// its words.\n\nconst VARIANTS = {\n  outlined: 'wren-toggle-group-outlined',\n  borderless: 'wren-toggle-group-borderless',\n  segmented: 'wren-segmented',\n}\n\nconst SIZES = {\n  sm: { toggle: 'wren-toggle-sm', track: 'wren-segmented-sm' },\n  md: { toggle: 'wren-toggle-md', track: 'wren-segmented-md' },\n}\n\ntype Look = { variant: keyof typeof VARIANTS; size: keyof typeof SIZES }\n\n/** How the group's toggles are drawn, which each reads. */\nconst LOOK = createContext<Look>({ variant: 'outlined', size: 'md' })\n\n/** The contract's ToggleGroup, with wren's looks and its smaller size. */\nexport type ToggleGroupProps<Value extends string = string> = ContractGroupProps<Value> & {\n  /** `segmented` where several may be on, `outlined` unless given. */\n  variant?: keyof typeof VARIANTS | undefined\n  /** `md` unless given. */\n  size?: keyof typeof SIZES | undefined\n}\n\nexport function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {\n  const { 'aria-label': label, value, onValueChange, multiple = false, disabled, children, className } = props\n  const variant = props.variant ?? (multiple ? 'segmented' : 'outlined')\n  const size = props.size ?? 'md'\n  return (\n    <LOOK value={{ variant, size }}>\n      <BaseToggleGroup<Value>\n        aria-label={label}\n        value={value}\n        onValueChange={(next) => onValueChange(next)}\n        multiple={multiple}\n        disabled={disabled}\n        className={clsx(\n          'wren-toggle-group',\n          VARIANTS[variant],\n          variant === 'segmented' && SIZES[size].track,\n          className,\n        )}\n      >\n        {children}\n      </BaseToggleGroup>\n    </LOOK>\n  )\n}\n\nexport function Toggle<Value extends string>(props: ToggleProps<Value>) {\n  const { value, label, icon, disabled } = props\n  const { variant, size } = use(LOOK)\n  return (\n    <BaseToggle<Value>\n      value={value}\n      disabled={disabled}\n      className={variant === 'segmented' ? 'wren-segmented-option' : clsx('wren-toggle', SIZES[size].toggle)}\n    >\n      {icon && (\n        <span aria-hidden=\"true\" className=\"wren-toggle-icon\">\n          {icon}\n        </span>\n      )}\n      {label}\n    </BaseToggle>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/toggle-group.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

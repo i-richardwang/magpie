@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-card",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/card.ts",
+      "content": "import type { useRender } from '@base-ui/react/use-render'\n\n// Things a reader looks over side by side, in every style: a grid of cards, one to each thing\n// (a subscription, a model, a project), each titled with its name (an `h3`), a quiet line under\n// it, and what it holds, a few figures or the counts it is summed up by. A card that opens the\n// page it stands for holds the one way there, a CardLink as its title, whose hit area is\n// stretched over the whole card; one that opens nothing stays still under the pointer. A card\n// whose figures cannot be shown says why in their place, with the way to where that is put\n// right. While cards are read, CardSkeletons hold their places. How many stand to a line, how\n// far apart, and how a card is drawn and lit are the style's.\n\n/**\n * Why what a card or an entry would show cannot be shown (it was never read, or not for days),\n * and the way to where that is put right: a small ButtonLink, a small Button.\n */\nexport interface Unavailable {\n  /** What is wrong, in a few words. */\n  reason: React.ReactNode\n  /** The way to where it is put right. */\n  action?: React.ReactNode | undefined\n}\n\n/** The cards side by side, as many to a line as fit: a list to assistive technology. */\nexport interface CardGridProps {\n  /** What the cards are, where nothing beside the grid says so. */\n  'aria-label'?: string | undefined\n  /** Cards and CardSkeletons. */\n  children: React.ReactNode\n}\n\nexport interface CardProps {\n  /** What the card stands for, its heading; a CardLink where it opens that thing's page. */\n  title: React.ReactNode\n  /** A quiet line under the title: on what plan, whose, of what kind. */\n  description?: React.ReactNode | undefined\n  /** What it would show cannot be: why, in place of what it holds, with the way to put it right. */\n  unavailable?: Unavailable | undefined\n  /** What it holds under its title: figures, the counts it is summed up by. */\n  children?: React.ReactNode | undefined\n}\n\n/**\n * The way to the page a card stands for, given as its `title`: an `<a>` (`href`), or the\n * router's link in its place (`render`), its hit area stretched over the whole card, which is\n * lit while the link has the keyboard. `children` is the card's name.\n */\nexport interface CardLinkProps extends Omit<useRender.ComponentProps<'a'>, 'className' | 'style' | 'children'> {\n  children: React.ReactNode\n}\n\n/**\n * A Card while it is read, hidden from assistive technology: its title and line held by the\n * style's bars, and what it holds by the skeletons in `children`.\n */\nexport interface CardSkeletonProps {\n  children?: React.ReactNode | undefined\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/card.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

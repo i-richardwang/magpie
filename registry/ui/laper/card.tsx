@@ -1,0 +1,142 @@
+import { mergeProps } from '@base-ui/react/merge-props'
+import { useRender } from '@base-ui/react/use-render'
+import { isValidElement } from 'react'
+
+import type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'
+import { InTurn, useArrival } from './arrival'
+import { Skeleton } from './skeleton'
+
+/**
+ * Cards side by side, as Laper's script, novel and community lists lay out theirs: a card's
+ * width each, as many to a line as fit, 16px apart and 24px from md, centred on a phone and
+ * from the start beyond it, in the panel's gutter. They arrive one after another.
+ */
+export function CardGrid(props: CardGridProps) {
+  return (
+    <ul
+      aria-label={props['aria-label']}
+      className="page-body grid grid-cols-[repeat(auto-fill,var(--container-paper))] justify-center gap-4 pt-4 pb-(--page-foot) md:justify-start md:gap-6 md:pt-6"
+    >
+      <InTurn>{props.children}</InTurn>
+    </ul>
+  )
+}
+
+/** One of the two sheets a card lies on, tilted as Laper's are; fanned further, and lifted, while a card that opens is under the pointer. */
+const SHEET = 'absolute inset-0 rounded-sm border border-line bg-card shadow-sm transition-all duration-300 ease-out'
+
+/** The sheets under a card that opens nothing, and under one that opens its page (Laper's script card, 300ms ease-out). */
+const SHEETS = {
+  still: ['[transform:rotate(-1.5deg)]', '[transform:rotate(0.8deg)]'],
+  opens: [
+    '[transform:rotate(-1.5deg)] group-hover/card:rotate-[-4deg] group-hover/card:shadow-lg',
+    '[transform:rotate(0.8deg)] group-hover/card:rotate-[3deg] group-hover/card:shadow-md',
+  ],
+}
+
+/**
+ * A card as Laper's script card: a sheet a card's width (--container-paper) and at least as
+ * tall as A4 is to it, on two sheets tilted under it (-1.5° and 0.8°). Its title (14px, two
+ * lines at most), a quiet line 8px under it where Laper's logline stands (one line, cut short
+ * at its end), then what it holds; it grows past A4 when what it holds is longer. It is wider
+ * than Laper's and has no binding down its left edge, as a name and the meters under it need
+ * the width (D26). A card whose title is a CardLink moves as Laper's does under the pointer:
+ * it grows to 1.02 (0.98 while pressed, 200ms ease-out) and its sheets fan out and lift; one
+ * that opens nothing stays still (D24).
+ */
+export function Card(props: CardProps) {
+  const opens = isValidElement(props.title) && props.title.type === CardLink
+  return (
+    <CardSheet
+      opens={opens}
+      title={props.title}
+      description={
+        props.description && (
+          <p className="mt-2 truncate text-caption leading-relaxed text-ink-2">{props.description}</p>
+        )
+      }
+    >
+      {props.unavailable ? <CardUnavailable {...props.unavailable} /> : props.children}
+    </CardSheet>
+  )
+}
+
+function CardSheet(props: {
+  opens: boolean
+  hidden?: boolean | undefined
+  title: React.ReactNode
+  description: React.ReactNode
+  children: React.ReactNode
+}) {
+  const sheets = SHEETS[props.opens ? 'opens' : 'still']
+  return (
+    <li
+      aria-hidden={props.hidden ? true : undefined}
+      style={useArrival()}
+      className={`rise group/card relative flex min-h-[calc(var(--container-paper)*1.41421)] w-paper flex-col ${props.opens ? 'transition-transform duration-(--duration-quick) ease-out hover:scale-[1.02] active:scale-[0.98]' : ''}`}
+    >
+      <div aria-hidden="true" className={`${SHEET} ${sheets[0]}`} />
+      <div aria-hidden="true" className={`${SHEET} ${sheets[1]}`} />
+      <div className="relative flex flex-1 flex-col overflow-hidden rounded-sm border border-line bg-card p-4">
+        <h3 className="line-clamp-2 text-title leading-snug font-semibold">{props.title}</h3>
+        {props.description}
+        <div className="mt-4 flex flex-1 flex-col">{props.children}</div>
+      </div>
+    </li>
+  )
+}
+
+/**
+ * The way to the page a card stands for, as its title: its words as they are, its hit area the
+ * whole card, ringed inside its edge while it has the keyboard (D3), as Laper's card is a
+ * button.
+ */
+export function CardLink(props: CardLinkProps) {
+  const { render, ...rest } = props
+  return useRender({
+    defaultTagName: 'a',
+    render,
+    props: mergeProps<'a'>(
+      {
+        className:
+          'cursor-default outline-none after:absolute after:inset-0 after:rounded-sm focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand/40',
+      },
+      rest,
+    ),
+  })
+}
+
+/**
+ * A card while it is read, as Laper's script card skeleton: its title held by a 16px bar most
+ * of the card's width, its line by a 12px one, and what it holds by its caller's skeletons.
+ */
+export function CardSkeleton(props: CardSkeletonProps) {
+  return (
+    <CardSheet
+      opens={false}
+      hidden
+      title={<Skeleton className="h-4 w-5/6" />}
+      description={
+        <p className="mt-2">
+          <Skeleton className="h-3 w-1/2" />
+        </p>
+      }
+    >
+      {props.children}
+    </CardSheet>
+  )
+}
+
+/**
+ * What a card shows in place of what it cannot: in what is left of the card, centred, a grey
+ * line saying what is wrong, and under it the way to where it is put right, over the card's
+ * link (D69).
+ */
+function CardUnavailable({ reason, action }: Unavailable) {
+  return (
+    <div className="relative flex flex-1 flex-col items-center justify-center gap-3 text-center">
+      <p className="text-caption text-ink-2">{reason}</p>
+      {action}
+    </div>
+  )
+}

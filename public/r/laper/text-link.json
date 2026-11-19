@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-link",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/styles",
+    "@magpie-laper/contract-text-link"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/text-link.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\n\nimport type { TextLinkProps } from '../contract/text-link'\n\n/**\n * A link in what is read, as Laper sets its inline links (a doc's \"Let us know\", \"Back to\n * docs\"): in the brand's colour, underlined under the pointer, in the type around it.\n */\nexport function TextLink(props: TextLinkProps) {\n  const { render, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>({ className: 'cursor-pointer text-brand hover:underline' }, rest),\n  })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/text-link.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -2,10 +2,16 @@ import type { AlertProps } from './registry/ui/contract/alert'
 import type { AutocompleteProps } from './registry/ui/contract/autocomplete'
 import type { AvatarProps } from './registry/ui/contract/avatar'
 import type { ButtonLinkProps, ButtonProps } from './registry/ui/contract/button'
+import type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps } from './registry/ui/contract/card'
 import type { CheckboxGroupProps, CheckboxProps } from './registry/ui/contract/checkbox'
+import type { ColorPickerProps, SwatchProps } from './registry/ui/contract/color'
 import type { ComboboxProps } from './registry/ui/contract/combobox'
+import type { CommandPaletteProps } from './registry/ui/contract/command'
+import type { ConfirmButtonProps } from './registry/ui/contract/confirm-button'
+import type { ContextMenuProps } from './registry/ui/contract/context-menu'
 import type { CopyButtonProps } from './registry/ui/contract/copy-button'
 import type { CopyFieldProps } from './registry/ui/contract/copy-field'
+import type { DatePickerProps } from './registry/ui/contract/date-picker'
 import type { ConfirmDialogProps, DialogBodyProps, DialogFooterProps, DialogProps } from './registry/ui/contract/dialog'
 import type { DrawerBodyProps, DrawerFooterProps, DrawerProps } from './registry/ui/contract/drawer'
 import type { EmptyProps } from './registry/ui/contract/empty'
@@ -19,16 +25,20 @@ import type {
 import type { IconButtonLinkProps, IconButtonProps } from './registry/ui/contract/icon-button'
 import type { InputProps } from './registry/ui/contract/input'
 import type { KbdProps } from './registry/ui/contract/kbd'
+import type { LegendItemProps, LegendProps } from './registry/ui/contract/legend'
 import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from './registry/ui/contract/menu'
 import type { MeterProps } from './registry/ui/contract/meter'
 import type { NumberFieldProps } from './registry/ui/contract/number-field'
 import type { PageLinkProps, PageProps } from './registry/ui/contract/page'
 import type { PageSize, PaginationProps } from './registry/ui/contract/pagination'
+import type { PaginationLinksProps } from './registry/ui/contract/pagination-links'
+import type { PaneItemProps, PaneLinkProps, PaneListProps } from './registry/ui/contract/pane-list'
 import type { PasswordInputProps } from './registry/ui/contract/password-input'
 import type { PopoverProps } from './registry/ui/contract/popover'
 import type { ProgressProps } from './registry/ui/contract/progress'
 import type { UiProviderProps } from './registry/ui/contract/provider'
 import type { RadioGroupProps, RadioProps } from './registry/ui/contract/radio'
+import type { ReadoutProps } from './registry/ui/contract/readout'
 import type {
   RowButtonProps,
   RowLinkProps,
@@ -41,6 +51,7 @@ import type { SearchInputProps } from './registry/ui/contract/search'
 import type { SectionEmptyProps, SectionProps } from './registry/ui/contract/section'
 import type { SegmentedProps } from './registry/ui/contract/segmented'
 import type { SelectProps } from './registry/ui/contract/select'
+import type { SeparatorProps } from './registry/ui/contract/separator'
 import type { FieldGroupProps, SettingRowProps } from './registry/ui/contract/setting-row'
 import type { SheetBodyProps, SheetFooterProps, SheetProps } from './registry/ui/contract/sheet'
 import type {
@@ -53,6 +64,8 @@ import type {
 } from './registry/ui/contract/shell'
 import type { SkeletonProps } from './registry/ui/contract/skeleton'
 import type { SpinnerProps } from './registry/ui/contract/spinner'
+import type { PanelEmptyProps, SplitPageProps } from './registry/ui/contract/split-page'
+import type { StatisticProps } from './registry/ui/contract/statistic'
 import type { StatusProps } from './registry/ui/contract/status'
 import type { SwitchProps } from './registry/ui/contract/switch'
 import type {
@@ -64,17 +77,30 @@ import type {
 } from './registry/ui/contract/table'
 import type { TabLinkProps, TabProps, TabsListProps, TabsPanelProps, TabsProps } from './registry/ui/contract/tabs'
 import type { TagProps } from './registry/ui/contract/tag'
+import type { TextLinkProps } from './registry/ui/contract/text-link'
 import type { TextareaProps } from './registry/ui/contract/textarea'
+import type { ToggleGroupProps, ToggleProps } from './registry/ui/contract/toggle-group'
 import type { ToolbarButtonProps, ToolbarProps } from './registry/ui/contract/toolbar'
 import type { TooltipProps } from './registry/ui/contract/tooltip'
 import { Alert as LaperAlert } from './registry/ui/laper/alert'
 import { Autocomplete as LaperAutocomplete } from './registry/ui/laper/autocomplete'
 import { Avatar as LaperAvatar } from './registry/ui/laper/avatar'
 import { Button as LaperButton, ButtonLink as LaperButtonLink } from './registry/ui/laper/button'
+import {
+  Card as LaperCard,
+  CardGrid as LaperCardGrid,
+  CardLink as LaperCardLink,
+  CardSkeleton as LaperCardSkeleton,
+} from './registry/ui/laper/card'
 import { Checkbox as LaperCheckbox, CheckboxGroup as LaperCheckboxGroup } from './registry/ui/laper/checkbox'
+import { ColorPicker as LaperColorPicker, Swatch as LaperSwatch } from './registry/ui/laper/color'
 import { Combobox as LaperCombobox } from './registry/ui/laper/combobox'
+import { CommandPalette as LaperCommandPalette } from './registry/ui/laper/command'
+import { ConfirmButton as LaperConfirmButton } from './registry/ui/laper/confirm-button'
+import { ContextMenu as LaperContextMenu } from './registry/ui/laper/context-menu'
 import { CopyButton as LaperCopyButton } from './registry/ui/laper/copy-button'
 import { CopyField as LaperCopyField } from './registry/ui/laper/copy-field'
+import { DatePicker as LaperDatePicker } from './registry/ui/laper/date-picker'
 import {
   ConfirmDialog as LaperConfirmDialog,
   Dialog as LaperDialog,
@@ -97,6 +123,7 @@ import {
 import { IconButton as LaperIconButton, IconButtonLink as LaperIconButtonLink } from './registry/ui/laper/icon-button'
 import { Input as LaperInput } from './registry/ui/laper/input'
 import { Kbd as LaperKbd } from './registry/ui/laper/kbd'
+import { Legend as LaperLegend, LegendItem as LaperLegendItem } from './registry/ui/laper/legend'
 import {
   Menu as LaperMenu,
   MenuItem as LaperMenuItem,
@@ -107,11 +134,18 @@ import { Meter as LaperMeter } from './registry/ui/laper/meter'
 import { NumberField as LaperNumberField } from './registry/ui/laper/number-field'
 import { Page as LaperPage, PageLink as LaperPageLink } from './registry/ui/laper/page'
 import { Pagination as LaperPagination } from './registry/ui/laper/pagination'
+import { PaginationLinks as LaperPaginationLinks } from './registry/ui/laper/pagination-links'
+import {
+  PaneItem as LaperPaneItem,
+  PaneLink as LaperPaneLink,
+  PaneList as LaperPaneList,
+} from './registry/ui/laper/pane-list'
 import { PasswordInput as LaperPasswordInput } from './registry/ui/laper/password-input'
 import { Popover as LaperPopover } from './registry/ui/laper/popover'
 import { Progress as LaperProgress } from './registry/ui/laper/progress'
 import { UiProvider as LaperUiProvider } from './registry/ui/laper/provider'
 import { Radio as LaperRadio, RadioGroup as LaperRadioGroup } from './registry/ui/laper/radio'
+import { Readout as LaperReadout } from './registry/ui/laper/readout'
 import {
   Row as LaperRow,
   RowButton as LaperRowButton,
@@ -124,6 +158,7 @@ import { SearchInput as LaperSearchInput } from './registry/ui/laper/search'
 import { Section as LaperSection, SectionEmpty as LaperSectionEmpty } from './registry/ui/laper/section'
 import { Segmented as LaperSegmented } from './registry/ui/laper/segmented'
 import { Select as LaperSelect } from './registry/ui/laper/select'
+import { Separator as LaperSeparator } from './registry/ui/laper/separator'
 import { FieldGroup as LaperFieldGroup, SettingRow as LaperSettingRow } from './registry/ui/laper/setting-row'
 import {
   Sheet as LaperSheet,
@@ -140,6 +175,8 @@ import {
 } from './registry/ui/laper/shell'
 import { Skeleton as LaperSkeleton } from './registry/ui/laper/skeleton'
 import { Spinner as LaperSpinner } from './registry/ui/laper/spinner'
+import { PanelEmpty as LaperPanelEmpty, SplitPage as LaperSplitPage } from './registry/ui/laper/split-page'
+import { Statistic as LaperStatistic } from './registry/ui/laper/statistic'
 import { Status as LaperStatus } from './registry/ui/laper/status'
 import { Switch as LaperSwitch } from './registry/ui/laper/switch'
 import {
@@ -157,17 +194,30 @@ import {
   TabsPanel as LaperTabsPanel,
 } from './registry/ui/laper/tabs'
 import { Tag as LaperTag } from './registry/ui/laper/tag'
+import { TextLink as LaperTextLink } from './registry/ui/laper/text-link'
 import { Textarea as LaperTextarea } from './registry/ui/laper/textarea'
+import { Toggle as LaperToggle, ToggleGroup as LaperToggleGroup } from './registry/ui/laper/toggle-group'
 import { Toolbar as LaperToolbar, ToolbarButton as LaperToolbarButton } from './registry/ui/laper/toolbar'
 import { Tooltip as LaperTooltip } from './registry/ui/laper/tooltip'
 import { Alert as WrenAlert } from './registry/ui/wren/alert'
 import { Autocomplete as WrenAutocomplete } from './registry/ui/wren/autocomplete'
 import { Avatar as WrenAvatar } from './registry/ui/wren/avatar'
 import { Button as WrenButton, ButtonLink as WrenButtonLink } from './registry/ui/wren/button'
+import {
+  Card as WrenCard,
+  CardGrid as WrenCardGrid,
+  CardLink as WrenCardLink,
+  CardSkeleton as WrenCardSkeleton,
+} from './registry/ui/wren/card'
 import { Checkbox as WrenCheckbox, CheckboxGroup as WrenCheckboxGroup } from './registry/ui/wren/checkbox'
+import { ColorPicker as WrenColorPicker, Swatch as WrenSwatch } from './registry/ui/wren/color'
 import { Combobox as WrenCombobox } from './registry/ui/wren/combobox'
+import { CommandPalette as WrenCommandPalette } from './registry/ui/wren/command'
+import { ConfirmButton as WrenConfirmButton } from './registry/ui/wren/confirm-button'
+import { ContextMenu as WrenContextMenu } from './registry/ui/wren/context-menu'
 import { CopyButton as WrenCopyButton } from './registry/ui/wren/copy-button'
 import { CopyField as WrenCopyField } from './registry/ui/wren/copy-field'
+import { DatePicker as WrenDatePicker } from './registry/ui/wren/date-picker'
 import {
   ConfirmDialog as WrenConfirmDialog,
   Dialog as WrenDialog,
@@ -190,6 +240,7 @@ import {
 import { IconButton as WrenIconButton, IconButtonLink as WrenIconButtonLink } from './registry/ui/wren/icon-button'
 import { Input as WrenInput } from './registry/ui/wren/input'
 import { Kbd as WrenKbd } from './registry/ui/wren/kbd'
+import { Legend as WrenLegend, LegendItem as WrenLegendItem } from './registry/ui/wren/legend'
 import {
   Menu as WrenMenu,
   MenuItem as WrenMenuItem,
@@ -200,11 +251,18 @@ import { Meter as WrenMeter } from './registry/ui/wren/meter'
 import { NumberField as WrenNumberField } from './registry/ui/wren/number-field'
 import { Page as WrenPage, PageLink as WrenPageLink } from './registry/ui/wren/page'
 import { Pagination as WrenPagination } from './registry/ui/wren/pagination'
+import { PaginationLinks as WrenPaginationLinks } from './registry/ui/wren/pagination-links'
+import {
+  PaneItem as WrenPaneItem,
+  PaneLink as WrenPaneLink,
+  PaneList as WrenPaneList,
+} from './registry/ui/wren/pane-list'
 import { PasswordInput as WrenPasswordInput } from './registry/ui/wren/password-input'
 import { Popover as WrenPopover } from './registry/ui/wren/popover'
 import { Progress as WrenProgress } from './registry/ui/wren/progress'
 import { UiProvider as WrenUiProvider } from './registry/ui/wren/provider'
 import { Radio as WrenRadio, RadioGroup as WrenRadioGroup } from './registry/ui/wren/radio'
+import { Readout as WrenReadout } from './registry/ui/wren/readout'
 import {
   Row as WrenRow,
   RowButton as WrenRowButton,
@@ -217,6 +275,7 @@ import { SearchInput as WrenSearchInput } from './registry/ui/wren/search'
 import { Section as WrenSection, SectionEmpty as WrenSectionEmpty } from './registry/ui/wren/section'
 import { Segmented as WrenSegmented } from './registry/ui/wren/segmented'
 import { Select as WrenSelect } from './registry/ui/wren/select'
+import { Separator as WrenSeparator } from './registry/ui/wren/separator'
 import { FieldGroup as WrenFieldGroup, SettingRow as WrenSettingRow } from './registry/ui/wren/setting-row'
 import {
   Sheet as WrenSheet,
@@ -233,6 +292,8 @@ import {
 } from './registry/ui/wren/shell'
 import { Skeleton as WrenSkeleton } from './registry/ui/wren/skeleton'
 import { Spinner as WrenSpinner } from './registry/ui/wren/spinner'
+import { PanelEmpty as WrenPanelEmpty, SplitPage as WrenSplitPage } from './registry/ui/wren/split-page'
+import { Statistic as WrenStatistic } from './registry/ui/wren/statistic'
 import { Status as WrenStatus } from './registry/ui/wren/status'
 import { Switch as WrenSwitch } from './registry/ui/wren/switch'
 import {
@@ -250,7 +311,9 @@ import {
   TabsPanel as WrenTabsPanel,
 } from './registry/ui/wren/tabs'
 import { Tag as WrenTag } from './registry/ui/wren/tag'
+import { TextLink as WrenTextLink } from './registry/ui/wren/text-link'
 import { Textarea as WrenTextarea } from './registry/ui/wren/textarea'
+import { Toggle as WrenToggle, ToggleGroup as WrenToggleGroup } from './registry/ui/wren/toggle-group'
 import { Toolbar as WrenToolbar, ToolbarButton as WrenToolbarButton } from './registry/ui/wren/toolbar'
 import { Tooltip as WrenTooltip } from './registry/ui/wren/tooltip'
 
@@ -268,12 +331,21 @@ interface Contract {
   Avatar: AvatarProps
   Button: ButtonProps
   ButtonLink: ButtonLinkProps
+  Card: CardProps
+  CardGrid: CardGridProps
+  CardLink: CardLinkProps
+  CardSkeleton: CardSkeletonProps
   Checkbox: CheckboxProps
   CheckboxGroup: CheckboxGroupProps
+  ColorPicker: ColorPickerProps
   Combobox: ComboboxProps
+  CommandPalette: CommandPaletteProps
+  ConfirmButton: ConfirmButtonProps
   ConfirmDialog: ConfirmDialogProps
+  ContextMenu: ContextMenuProps
   CopyButton: CopyButtonProps
   CopyField: CopyFieldProps
+  DatePicker: DatePickerProps
   Dialog: DialogProps
   DialogBody: DialogBodyProps
   DialogFooter: DialogFooterProps
@@ -292,6 +364,8 @@ interface Contract {
   IconButtonLink: IconButtonLinkProps
   Input: InputProps
   Kbd: KbdProps
+  Legend: LegendProps
+  LegendItem: LegendItemProps
   Menu: MenuProps
   MenuItem: MenuItemProps
   MenuLink: MenuLinkProps
@@ -305,11 +379,17 @@ interface Contract {
   PageForm: PageFormProps
   PageFormSkeleton: PageFormSkeletonProps
   Pagination: PaginationProps
+  PaginationLinks: PaginationLinksProps
+  PaneItem: PaneItemProps
+  PaneLink: PaneLinkProps
+  PaneList: PaneListProps
+  PanelEmpty: PanelEmptyProps
   PasswordInput: PasswordInputProps
   Popover: PopoverProps
   Progress: ProgressProps
   Radio: RadioProps
   RadioGroup: RadioGroupProps
+  Readout: ReadoutProps
   Row: RowProps
   RowButton: RowButtonProps
   RowLink: RowLinkProps
@@ -321,13 +401,17 @@ interface Contract {
   SectionEmpty: SectionEmptyProps
   Segmented: SegmentedProps
   Select: SelectProps
+  Separator: SeparatorProps
   SettingRow: SettingRowProps
   Sidebar: SidebarProps
   SidebarAccount: SidebarAccountProps
   SidebarSearch: SidebarSearchProps
   Skeleton: SkeletonProps
   Spinner: SpinnerProps
+  SplitPage: SplitPageProps
+  Statistic: StatisticProps
   Status: StatusProps
+  Swatch: SwatchProps
   Switch: SwitchProps
   Table: TableProps
   TableCell: TableCellProps
@@ -340,7 +424,10 @@ interface Contract {
   TabsList: TabsListProps
   TabsPanel: TabsPanelProps
   Tag: TagProps
+  TextLink: TextLinkProps
   Textarea: TextareaProps
+  Toggle: ToggleProps
+  ToggleGroup: ToggleGroupProps
   Toolbar: ToolbarProps
   ToolbarButton: ToolbarButtonProps
   Tooltip: TooltipProps
@@ -353,9 +440,12 @@ interface Contract {
  * the contract's type is.
  */
 interface Generic {
+  ColorPicker: <Value extends string>(props: ColorPickerProps<Value>) => React.ReactNode
   Pagination: <Size extends number = PageSize>(props: PaginationProps<Size>) => React.ReactNode
   Segmented: <Value extends string>(props: SegmentedProps<Value>) => React.ReactNode
   Select: <Value extends string | null = string>(props: SelectProps<Value>) => React.ReactNode
+  Toggle: <Value extends string>(props: ToggleProps<Value>) => React.ReactNode
+  ToggleGroup: <Value extends string>(props: ToggleGroupProps<Value>) => React.ReactNode
 }
 
 /** What a style gives: a component to each of the contract's, to which all the contract says can be passed. */
@@ -385,12 +475,21 @@ export const STYLES = {
     Avatar: LaperAvatar,
     Button: LaperButton,
     ButtonLink: LaperButtonLink,
+    Card: LaperCard,
+    CardGrid: LaperCardGrid,
+    CardLink: LaperCardLink,
+    CardSkeleton: LaperCardSkeleton,
     Checkbox: LaperCheckbox,
     CheckboxGroup: LaperCheckboxGroup,
+    ColorPicker: LaperColorPicker,
     Combobox: LaperCombobox,
+    CommandPalette: LaperCommandPalette,
+    ConfirmButton: LaperConfirmButton,
     ConfirmDialog: LaperConfirmDialog,
+    ContextMenu: LaperContextMenu,
     CopyButton: LaperCopyButton,
     CopyField: LaperCopyField,
+    DatePicker: LaperDatePicker,
     Dialog: LaperDialog,
     DialogBody: LaperDialogBody,
     DialogFooter: LaperDialogFooter,
@@ -409,6 +508,8 @@ export const STYLES = {
     IconButtonLink: LaperIconButtonLink,
     Input: LaperInput,
     Kbd: LaperKbd,
+    Legend: LaperLegend,
+    LegendItem: LaperLegendItem,
     Menu: LaperMenu,
     MenuItem: LaperMenuItem,
     MenuLink: LaperMenuLink,
@@ -422,11 +523,17 @@ export const STYLES = {
     PageForm: LaperPageForm,
     PageFormSkeleton: LaperPageFormSkeleton,
     Pagination: LaperPagination,
+    PaginationLinks: LaperPaginationLinks,
+    PaneItem: LaperPaneItem,
+    PaneLink: LaperPaneLink,
+    PaneList: LaperPaneList,
+    PanelEmpty: LaperPanelEmpty,
     PasswordInput: LaperPasswordInput,
     Popover: LaperPopover,
     Progress: LaperProgress,
     Radio: LaperRadio,
     RadioGroup: LaperRadioGroup,
+    Readout: LaperReadout,
     Row: LaperRow,
     RowButton: LaperRowButton,
     RowLink: LaperRowLink,
@@ -438,13 +545,17 @@ export const STYLES = {
     SectionEmpty: LaperSectionEmpty,
     Segmented: LaperSegmented,
     Select: LaperSelect,
+    Separator: LaperSeparator,
     SettingRow: LaperSettingRow,
     Sidebar: LaperSidebar,
     SidebarAccount: LaperSidebarAccount,
     SidebarSearch: LaperSidebarSearch,
     Skeleton: LaperSkeleton,
     Spinner: LaperSpinner,
+    SplitPage: LaperSplitPage,
+    Statistic: LaperStatistic,
     Status: LaperStatus,
+    Swatch: LaperSwatch,
     Switch: LaperSwitch,
     Table: LaperTable,
     TableCell: LaperTableCell,
@@ -457,7 +568,10 @@ export const STYLES = {
     TabsList: LaperTabsList,
     TabsPanel: LaperTabsPanel,
     Tag: LaperTag,
+    TextLink: LaperTextLink,
     Textarea: LaperTextarea,
+    Toggle: LaperToggle,
+    ToggleGroup: LaperToggleGroup,
     Toolbar: LaperToolbar,
     ToolbarButton: LaperToolbarButton,
     Tooltip: LaperTooltip,
@@ -470,12 +584,21 @@ export const STYLES = {
     Avatar: WrenAvatar,
     Button: WrenButton,
     ButtonLink: WrenButtonLink,
+    Card: WrenCard,
+    CardGrid: WrenCardGrid,
+    CardLink: WrenCardLink,
+    CardSkeleton: WrenCardSkeleton,
     Checkbox: WrenCheckbox,
     CheckboxGroup: WrenCheckboxGroup,
+    ColorPicker: WrenColorPicker,
     Combobox: WrenCombobox,
+    CommandPalette: WrenCommandPalette,
+    ConfirmButton: WrenConfirmButton,
     ConfirmDialog: WrenConfirmDialog,
+    ContextMenu: WrenContextMenu,
     CopyButton: WrenCopyButton,
     CopyField: WrenCopyField,
+    DatePicker: WrenDatePicker,
     Dialog: WrenDialog,
     DialogBody: WrenDialogBody,
     DialogFooter: WrenDialogFooter,
@@ -494,6 +617,8 @@ export const STYLES = {
     IconButtonLink: WrenIconButtonLink,
     Input: WrenInput,
     Kbd: WrenKbd,
+    Legend: WrenLegend,
+    LegendItem: WrenLegendItem,
     Menu: WrenMenu,
     MenuItem: WrenMenuItem,
     MenuLink: WrenMenuLink,
@@ -507,11 +632,17 @@ export const STYLES = {
     PageForm: WrenPageForm,
     PageFormSkeleton: WrenPageFormSkeleton,
     Pagination: WrenPagination,
+    PaginationLinks: WrenPaginationLinks,
+    PaneItem: WrenPaneItem,
+    PaneLink: WrenPaneLink,
+    PaneList: WrenPaneList,
+    PanelEmpty: WrenPanelEmpty,
     PasswordInput: WrenPasswordInput,
     Popover: WrenPopover,
     Progress: WrenProgress,
     Radio: WrenRadio,
     RadioGroup: WrenRadioGroup,
+    Readout: WrenReadout,
     Row: WrenRow,
     RowButton: WrenRowButton,
     RowLink: WrenRowLink,
@@ -523,13 +654,17 @@ export const STYLES = {
     SectionEmpty: WrenSectionEmpty,
     Segmented: WrenSegmented,
     Select: WrenSelect,
+    Separator: WrenSeparator,
     SettingRow: WrenSettingRow,
     Sidebar: WrenSidebar,
     SidebarAccount: WrenSidebarAccount,
     SidebarSearch: WrenSidebarSearch,
     Skeleton: WrenSkeleton,
     Spinner: WrenSpinner,
+    SplitPage: WrenSplitPage,
+    Statistic: WrenStatistic,
     Status: WrenStatus,
+    Swatch: WrenSwatch,
     Switch: WrenSwitch,
     Table: WrenTable,
     TableCell: WrenTableCell,
@@ -542,7 +677,10 @@ export const STYLES = {
     TabsList: WrenTabsList,
     TabsPanel: WrenTabsPanel,
     Tag: WrenTag,
+    TextLink: WrenTextLink,
     Textarea: WrenTextarea,
+    Toggle: WrenToggle,
+    ToggleGroup: WrenToggleGroup,
     Toolbar: WrenToolbar,
     ToolbarButton: WrenToolbarButton,
     Tooltip: WrenTooltip,

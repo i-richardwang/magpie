@@ -1,0 +1,246 @@
+/*
+ * CommandPalette (ui/wren/command.tsx): a card on the raised surface, 640px wide at most and
+ * 500px tall, hung 15% down the window over the dialog's veil. It drops into place from 20px
+ * higher and a little smaller as it opens (120ms), and rises back out, fading, as it goes
+ * (150ms); the veil fades in 100ms and out in 150ms.
+ */
+
+.wren-command-backdrop {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  background: color-mix(in srgb, var(--color-page) 60%, transparent);
+  transition: opacity 100ms ease-in-out;
+
+  &[data-ending-style] {
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+/* A press on it, round the card, is a press outside the palette. */
+.wren-command-viewport {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-block-start: 15vh;
+}
+
+.wren-command {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(640px, 90vw);
+  max-height: min(500px, 70vh);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  background: var(--color-raised);
+  outline: none;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 1px var(--color-raised-line);
+  transition:
+    opacity 120ms var(--ease-out),
+    translate 120ms var(--ease-out),
+    scale 120ms var(--ease-out);
+
+  &[data-ending-style] {
+    transition-duration: 150ms;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    translate: 0 -20px;
+    scale: 0.96;
+  }
+}
+
+/* The field, 16px type with nothing round it, and the key that closes it at its end. */
+.wren-command-head {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 16px;
+  border-block-start: 1px solid var(--color-line-soft);
+}
+
+.wren-command-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  font: inherit;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: transparent;
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-ink-hint);
+  }
+}
+
+.wren-command-list {
+  overflow-y: auto;
+  max-height: 400px;
+  padding: 8px;
+}
+
+.wren-command-empty {
+  margin: 0;
+  padding: 32px 16px;
+  font-size: var(--text-body);
+  color: var(--color-ink-hint);
+  text-align: center;
+}
+
+.wren-command-groups:empty {
+  display: none;
+}
+
+.wren-command-heading {
+  user-select: none;
+  padding: 8px 16px;
+  font-size: var(--text-caption);
+  line-height: normal;
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+/* A result: its icon, then its title over the line on it; the highlighted one, and the one under the pointer, on a faint fill. */
+.wren-command-item {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  text-decoration: none;
+  outline: none;
+  transition: background-color 150ms ease;
+
+  &[data-highlighted],
+  &:hover {
+    background: var(--color-fill-secondary);
+  }
+}
+
+.wren-command-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--color-ink-2);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.wren-command-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wren-command-title {
+  overflow: hidden;
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-command-description {
+  overflow: hidden;
+  margin-block-start: 2px;
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--color-ink-hint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A row of placeholder: an icon's square and two bars, a band sweeping across them. */
+.wren-command-placeholder {
+  cursor: default;
+
+  > .wren-command-details {
+    gap: 4px;
+  }
+}
+
+.wren-command-bar {
+  display: block;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-fill-secondary) 25%,
+    var(--color-fill-tertiary) 50%,
+    var(--color-fill-secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: wren-command-sweep 1.5s ease-in-out infinite;
+}
+
+.wren-command-bar-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.wren-command-bar-line {
+  height: 12px;
+}
+
+@keyframes wren-command-sweep {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* The keys that open and move, named in the faint ink, centred under a line. */
+.wren-command-foot {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border-block-start: 1px solid var(--color-line-soft);
+}
+
+.wren-command-key {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: var(--text-caption);
+  color: var(--color-ink-hint);
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}

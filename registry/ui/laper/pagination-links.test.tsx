@@ -1,8 +1,10 @@
+import type { LinkProps } from '@tanstack/react-router'
 import {
   createMemoryHistory,
   createRootRoute,
   createRoute,
   createRouter,
+  Link,
   RouterProvider,
   useSearch,
 } from '@tanstack/react-router'
@@ -11,6 +13,15 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { PaginationLinks } from './pagination-links'
+
+/**
+ * The list's address at `page`: what the address holds, with the page, the first left out,
+ * cast to the router's own type, which only an app's routes spell out.
+ */
+const at = (page: number) =>
+  ((held: Record<string, unknown>) => ({ ...held, page: page === 1 ? undefined : page })) as NonNullable<
+    LinkProps['search']
+  >
 
 // The router restores the scroll on each page it opens, which jsdom, drawing no layout, has none of.
 beforeEach(() => {
@@ -22,7 +33,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** A list of `total` rows, 10 to a page, on a page of its own whose URL holds its page and a term. */
+/** A list of `total` rows, 10 to a page, on a page of its own whose URL holds its page and a term, its steps the router's links. */
 async function renderList(url: string, total = 95) {
   const root = createRootRoute()
   const list = createRoute({
@@ -34,7 +45,9 @@ async function renderList(url: string, total = 95) {
     }),
     component: function List() {
       const { page = 1 }: { page?: number } = useSearch({ strict: false })
-      return <PaginationLinks page={page} pageSize={10} total={total} />
+      return (
+        <PaginationLinks page={page} pageSize={10} total={total} render={(to) => <Link to="." search={at(to)} />} />
+      )
     },
   })
   const router = createRouter({
@@ -91,8 +104,9 @@ describe('a list of several pages', () => {
 })
 
 describe('a list of one page', () => {
-  test('has no foot', async () => {
+  test('shows the count alone', async () => {
     await renderList('/', 10)
+    expect(screen.getByText('1-10 of 10')).toBeTruthy()
     expect(screen.queryByRole('navigation')).toBeNull()
   })
 })

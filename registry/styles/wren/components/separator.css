@@ -1,0 +1,55 @@
+/*
+ * Separator (ui/wren/separator.tsx): a hairline in the fainter line's colour, with no room of
+ * its own round it, which is its owner's to give. Across, it is as wide as what holds it;
+ * upright, as tall as the type around it, centred on the line. Words in it are small and
+ * grey, 12px from the line either side, which runs from both edges to them.
+ */
+
+.wren-separator {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0 solid var(--color-line-soft);
+}
+
+.wren-separator-horizontal {
+  width: 100%;
+  border-top-width: 1px;
+}
+
+.wren-separator-vertical {
+  display: inline-block;
+  height: 1em;
+  border-inline-start-width: 1px;
+  vertical-align: middle;
+}
+
+.wren-separator-dashed {
+  border-style: dashed;
+}
+
+.wren-separator-labelled {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1 1 0;
+    border-top: 1px solid var(--color-line-soft);
+  }
+
+  &.wren-separator-dashed::before,
+  &.wren-separator-dashed::after {
+    border-top-style: dashed;
+  }
+}
+
+/* The words: read, so in ink-hint, which holds 4.5:1 on the page (D1). */
+.wren-separator-text {
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-ink-hint);
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-steady-height",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/steady-height.ts",
+      "content": "import { useEffect, useLayoutEffect, useRef } from 'react'\n\n// A switch that swaps what a part of the page shows, such as a section's table for another\n// view of its rows, or a table's page for a shorter one, can leave the page shorter than it\n// was. Scrolled down to it, the viewer would then be pulled up the page: the scroller cannot\n// stay where it was past its new end. So the part is held at least as tall as it was when the\n// switch was made, and the space it keeps is let go once it is out of view below the\n// scroller's edge, where giving it back moves nothing in sight.\n\n/** Where the nearest ancestor that scrolls down ends in the viewport, or the viewport's own end when it is the page that scrolls. */\nfunction scrollerEdge(element: HTMLElement): number {\n  for (let parent = element.parentElement; parent; parent = parent.parentElement) {\n    const { overflowY } = getComputedStyle(parent)\n    if (overflowY === 'auto' || overflowY === 'scroll') return parent.getBoundingClientRect().bottom\n  }\n  return window.innerHeight\n}\n\n/** Where what an element holds ends, in the viewport, whatever height it is held at. */\nfunction contentBottom(element: HTMLElement): number {\n  const last = element.lastElementChild\n  return last ? last.getBoundingClientRect().bottom : element.getBoundingClientRect().top\n}\n\n/**\n * Holds the element the returned ref is put on at least as tall as it was each time `view`\n * changes, until the space that keeps is out of view. `view` is what the element shows: the\n * switch's value, or a table's page.\n */\nexport function useSteadyHeight<T extends HTMLElement>(view: unknown) {\n  const ref = useRef<T>(null)\n  const shown = useRef(view)\n  const height = useRef(0)\n\n  // Before the switch is painted: `height` is still what the element was.\n  useLayoutEffect(() => {\n    const element = ref.current\n    if (!element || Object.is(shown.current, view)) return\n    shown.current = view\n    element.style.minHeight = `${height.current}px`\n    release(element)\n  }, [view])\n\n  // `height` is kept current as the element grows or shrinks, as when a new range's report comes.\n  useEffect(() => {\n    const element = ref.current\n    if (!element) return\n    const observer = new ResizeObserver(() => {\n      height.current = element.offsetHeight\n    })\n    observer.observe(element)\n    const onScroll = () => release(element)\n    document.addEventListener('scroll', onScroll, { capture: true, passive: true })\n    return () => {\n      observer.disconnect()\n      document.removeEventListener('scroll', onScroll, { capture: true })\n    }\n  }, [])\n\n  return ref\n}\n\n/** Lets go of the space an element is held at once it is all below the scroller's edge. */\nfunction release(element: HTMLElement) {\n  if (!element.style.minHeight) return\n  if (contentBottom(element) >= scrollerEdge(element)) element.style.minHeight = ''\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/steady-height.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

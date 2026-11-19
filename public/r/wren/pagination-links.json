@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination-links",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-labels",
+    "@magpie-wren/contract-pagination",
+    "@magpie-wren/contract-pagination-links",
+    "@magpie-wren/pagination"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/pagination-links.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'\n\nimport { useLabels } from '../contract/labels'\nimport { pageCount, rowsInView } from '../contract/pagination'\nimport type { PaginationLinksProps } from '../contract/pagination-links'\nimport { StepLink } from '../contract/pagination-links'\nimport { JUMP, shownPages } from './pagination'\n\n// The contract's PaginationLinks: wren's Pagination (pagination.tsx, styles/wren/components/\n// pagination.css) with each of its steps a link to its page, the page in view filled.\n\nexport function PaginationLinks(props: PaginationLinksProps) {\n  const { page, total, pageSize, className } = props\n  const labels = useLabels()\n  const last = pageCount(total, pageSize)\n  const { from, to } = rowsInView(page, pageSize, total)\n\n  return (\n    <div className={clsx('wren-pagination', className)}>\n      <span aria-live=\"polite\" aria-atomic=\"true\" className=\"wren-pagination-total\">\n        {labels.rowsShown(from, to, total)}\n      </span>\n      {last > 1 && (\n        <nav aria-label={props['aria-label'] ?? labels.pagination} className=\"wren-pagination-steps\">\n          <StepLink\n            links={props}\n            page={page - 1}\n            disabled={page <= 1}\n            aria-label={labels.previousPage}\n            className=\"wren-pagination-item\"\n          >\n            <ChevronLeft aria-hidden=\"true\" size={16} />\n          </StepLink>\n          {shownPages(page, last).map((at) => {\n            if (at === 'back' || at === 'on') {\n              const Chevrons = at === 'back' ? ChevronsLeft : ChevronsRight\n              return (\n                <StepLink\n                  key={at}\n                  links={props}\n                  page={at === 'back' ? Math.max(1, page - JUMP) : Math.min(last, page + JUMP)}\n                  aria-label={at === 'back' ? labels.previousPages(JUMP) : labels.nextPages(JUMP)}\n                  className=\"wren-pagination-item wren-pagination-jump\"\n                >\n                  <span aria-hidden=\"true\" className=\"wren-pagination-dots\">\n                    •••\n                  </span>\n                  <Chevrons aria-hidden=\"true\" size={14} />\n                </StepLink>\n              )\n            }\n            return (\n              <StepLink\n                key={at}\n                links={props}\n                page={at}\n                current={at === page}\n                aria-label={labels.page(at)}\n                className={clsx('wren-pagination-item', at === page && 'wren-pagination-current')}\n              >\n                {at}\n              </StepLink>\n            )\n          })}\n          <StepLink\n            links={props}\n            page={page + 1}\n            disabled={page >= last}\n            aria-label={labels.nextPage}\n            className=\"wren-pagination-item\"\n          >\n            <ChevronRight aria-hidden=\"true\" size={16} />\n          </StepLink>\n        </nav>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/pagination-links.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

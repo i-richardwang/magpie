@@ -1,0 +1,74 @@
+import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+
+import { EACH_STYLE } from '../../../testing/styles'
+import { setSidePanelWidth, useSidePanelWidth } from './split-page'
+
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  vi.restoreAllMocks()
+})
+
+describe.each(EACH_STYLE)('a SplitPage drawn by %s', (_, { SplitPage, PanelEmpty, Button }) => {
+  const renderPage = () =>
+    render(
+      <SplitPage
+        main={{ title: 'Library', actions: <Button size="sm">Newest</Button>, children: <p>Five drafts</p> }}
+        side={{ title: 'Readers', children: <PanelEmpty>No one has read anything yet.</PanelEmpty> }}
+      />,
+    )
+
+  test('is headed by the main panel’s title as the page’s one h1, and the side one’s as an h2', () => {
+    renderPage()
+    expect(screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)).toEqual(['Library'])
+    expect(screen.getByRole('heading', { level: 2, name: 'Readers' })).toBeTruthy()
+  })
+
+  test('sets each panel apart as a region named by its title, holding its controls and what it holds', () => {
+    renderPage()
+    const main = within(screen.getByRole('region', { name: 'Library' }))
+    expect(main.getByRole('button', { name: 'Newest' })).toBeTruthy()
+    expect(main.getByText('Five drafts')).toBeTruthy()
+    const side = within(screen.getByRole('region', { name: 'Readers' }))
+    expect(side.getByText('No one has read anything yet.')).toBeTruthy()
+    expect(side.queryByText('Five drafts')).toBeNull()
+  })
+
+  test('lists the main panel before the side one', () => {
+    renderPage()
+    const [first, second] = screen.getAllByRole('region')
+    expect(first?.getAttribute('aria-labelledby')).toBeTruthy()
+    expect(within(first as HTMLElement).queryByText('Five drafts')).toBeTruthy()
+    expect(within(second as HTMLElement).queryByText('No one has read anything yet.')).toBeTruthy()
+  })
+})
+
+describe('the side panel’s width as it was made', () => {
+  test('is the style’s own on a first visit', () => {
+    const { result } = renderHook(() => useSidePanelWidth())
+    expect(result.current).toBeNull()
+  })
+
+  test('is kept as it is made and given back its own, and read by whoever draws it', () => {
+    const { result } = renderHook(() => useSidePanelWidth())
+    act(() => setSidePanelWidth(401.6))
+    expect(result.current).toBe(402)
+    expect(localStorage.getItem('ui.side-panel-width')).toBe('402')
+    act(() => setSidePanelWidth(null))
+    expect(result.current).toBeNull()
+    expect(localStorage.getItem('ui.side-panel-width')).toBeNull()
+  })
+
+  test('still holds for this visit where storage is refused', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('Refused')
+    })
+    const { result } = renderHook(() => useSidePanelWidth())
+    act(() => setSidePanelWidth(420))
+    expect(result.current).toBe(420)
+    vi.restoreAllMocks()
+    act(() => setSidePanelWidth(null))
+    expect(result.current).toBeNull()
+  })
+})

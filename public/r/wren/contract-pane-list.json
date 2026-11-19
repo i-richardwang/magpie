@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-pane-list",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-card"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/pane-list.ts",
+      "content": "import type { useRender } from '@base-ui/react/use-render'\n\nimport type { Unavailable } from './card'\n\n// The entries of a side panel, in every style: one under another, each a thing beside the\n// page's main content (an account, a member, a term), named by its title (an `h3`), with a\n// quiet line on it and what it holds, a small figure. An entry that opens what it stands for\n// holds the one way there, a PaneLink as its title, whose hit area is stretched over the whole\n// entry, and the one open in the page says so with `aria-current=\"page\"`, as a PageLink does.\n// An entry whose figure cannot be shown says why in its place, with the way to where that is\n// put right, as a Card does. While they are read, the caller lays Skeletons in an entry's\n// title, line and figure. How entries are set apart and lit is the style's.\n\n/** The entries: a list to assistive technology. */\nexport interface PaneListProps {\n  /** What the entries are, where nothing beside the list says so. */\n  'aria-label'?: string | undefined\n  /** PaneItems. */\n  children: React.ReactNode\n}\n\nexport interface PaneItemProps {\n  /** What the entry stands for, its heading; a PaneLink where it opens that thing; a Skeleton while it is read. */\n  title: React.ReactNode\n  /** A quiet line on it: whose it is, of what kind. */\n  description?: React.ReactNode | undefined\n  /** What it would show cannot be: why, in place of what it holds, with the way to put it right. */\n  unavailable?: Unavailable | undefined\n  /** What it holds under its title: a small figure. */\n  children?: React.ReactNode | undefined\n}\n\n/**\n * The way to what an entry stands for, given as its `title`: an `<a>` (`href`), or the\n * router's link in its place (`render`), its hit area stretched over the whole entry. The one\n * open in the page says so with `aria-current=\"page\"`, which a router's link sets itself, and\n * `current` sets on a plain `<a>`.\n */\nexport interface PaneLinkProps extends Omit<useRender.ComponentProps<'a'>, 'className' | 'style' | 'children'> {\n  children: React.ReactNode\n  /** It is the entry open in the page, for a plain `<a>`; a router's link given as `render` says so itself. */\n  current?: boolean | undefined\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/pane-list.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

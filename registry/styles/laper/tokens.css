@@ -67,6 +67,7 @@
   --ease-glide: var(--ease-glide);
   --ease-settle: var(--ease-settle);
   --ease-spring: var(--ease-spring);
+  --ease-layout: var(--ease-layout);
 }
 
 @layer theme {
@@ -238,7 +239,8 @@
      * framer's easeOut, a menu popping up, a scrim. drawer: a panel sliding over the screen.
      * glide: the sidebar's chevron drawing itself, a progress bar's fill moving to its width.
      * spring: Laper's panel spring (420/35/0.7) drawn over --duration-spring, the chosen segment
-     * sliding.
+     * sliding. layout: Laper's layout spring (300/35), over the same, a format bar's mark moving
+     * to the format chosen.
      */
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
@@ -272,6 +274,33 @@
       0.997,
       0.998,
       0.999,
+      1
+    );
+    --ease-layout: linear(
+      0,
+      0.034,
+      0.114,
+      0.214,
+      0.319,
+      0.421,
+      0.513,
+      0.596,
+      0.667,
+      0.728,
+      0.779,
+      0.821,
+      0.856,
+      0.884,
+      0.907,
+      0.926,
+      0.941,
+      0.953,
+      0.963,
+      0.971,
+      0.977,
+      0.982,
+      0.986,
+      0.989,
       1
     );
 

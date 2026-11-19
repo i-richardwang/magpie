@@ -1,0 +1,121 @@
+/*
+ * Statistic (ui/wren/statistic.tsx): a name over a figure, 4px apart. The name is 14px and
+ * grey, the figure heavy in tabular digits on its own line, its unit 14px in the secondary ink
+ * after it on its baseline, 4px off. Under them, 13px, the change in its tone's words and the
+ * hint in the secondary ink, 8px apart.
+ */
+
+.wren-statistic {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The name: read, so in ink-hint, which holds 4.5:1 on the page (D1). */
+.wren-statistic-label {
+  display: block;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--color-ink-hint);
+}
+
+.wren-statistic-value {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+
+  font-size: var(--text-figure);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.wren-statistic-unit {
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--color-ink-2);
+}
+
+.wren-statistic-skeleton {
+  width: 96px;
+  height: calc(var(--text-figure) * 1.25);
+}
+
+.wren-statistic-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+
+  font-size: var(--text-control);
+  line-height: 1.4;
+}
+
+.wren-statistic-change {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A change in its tone's words, each held to 4.5:1 (D1); one that means neither in the hint's grey. */
+.wren-statistic-change-neutral {
+  color: var(--color-ink-hint);
+}
+
+.wren-statistic-change-success {
+  color: var(--color-ink-success);
+}
+
+.wren-statistic-change-danger {
+  color: var(--color-ink-danger);
+}
+
+.wren-statistic-hint {
+  color: var(--color-ink-2);
+}
+
+/*
+ * The one a page leads with: the figure at the hero step, 30px tall, and under it, 8px off,
+ * its name in the secondary ink with the change and the hint beside it, 12px and 8px apart.
+ */
+.wren-statistic-lg {
+  gap: 8px;
+
+  .wren-statistic-value {
+    font-size: var(--text-hero);
+    line-height: 1;
+  }
+
+  .wren-statistic-skeleton {
+    width: 120px;
+    height: var(--text-hero);
+  }
+}
+
+.wren-statistic-title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  align-items: center;
+
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+
+  .wren-statistic-label {
+    display: block;
+    line-height: inherit;
+    color: var(--color-ink-2);
+  }
+
+  .wren-statistic-change,
+  .wren-statistic-hint {
+    font-size: var(--text-caption);
+  }
+
+  /* A word beside the name: read, so in ink-hint rather than the faint ink-3 (D1). */
+  .wren-statistic-hint {
+    color: var(--color-ink-hint);
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-separator"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/separator.tsx",
+      "content": "import { Separator as BaseSeparator } from '@base-ui/react/separator'\nimport { clsx } from 'clsx'\n\nimport type { SeparatorProps } from '../contract/separator'\n\n/**\n * A line between content, drawn by styles/wren/components/separator.css: a hairline across or\n * upright, solid or dashed; words in a line across sit in its middle.\n */\nexport function Separator(props: SeparatorProps) {\n  const { orientation = 'horizontal', dashed = false, children, className } = props\n  if (orientation === 'horizontal' && children != null) {\n    // The lines either side are drawn by the root's ::before and ::after: the words alone are read.\n    return (\n      <div className={clsx('wren-separator-labelled', dashed && 'wren-separator-dashed', className)}>\n        <span className=\"wren-separator-text\">{children}</span>\n      </div>\n    )\n  }\n  return (\n    <BaseSeparator\n      orientation={orientation}\n      className={clsx('wren-separator', `wren-separator-${orientation}`, dashed && 'wren-separator-dashed', className)}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/separator.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

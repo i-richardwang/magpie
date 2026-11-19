@@ -9,13 +9,23 @@ import {
   Avatar,
   Button,
   ButtonLink,
+  Card,
+  CardGrid,
+  CardLink,
+  CardSkeleton,
   CHINESE,
   Checkbox,
   CheckboxGroup,
+  COLOR_SCHEMES,
+  ColorPicker,
   Combobox,
+  CommandPalette,
+  ConfirmButton,
   ConfirmDialog,
+  ContextMenu,
   CopyButton,
   CopyField,
+  DatePicker,
   Dialog,
   DialogBody,
   DialogFooter,
@@ -31,6 +41,8 @@ import {
   IconButtonLink,
   Input,
   Kbd,
+  Legend,
+  LegendItem,
   Menu,
   MenuItem,
   MenuLink,
@@ -44,6 +56,11 @@ import {
   PageFormSkeleton,
   PageLink,
   Pagination,
+  PaginationLinks,
+  PaneItem,
+  PaneLink,
+  PaneList,
+  PanelEmpty,
   PasswordInput,
   Popover,
   Progress,
@@ -60,6 +77,7 @@ import {
   SectionEmpty,
   Segmented,
   Select,
+  Separator,
   SettingRow,
   Sheet,
   SheetBody,
@@ -70,8 +88,12 @@ import {
   SidebarSearch,
   Skeleton,
   Spinner,
+  SplitPage,
+  Statistic,
   Status,
+  Swatch,
   Switch,
+  setColorScheme,
   Tab,
   TabLink,
   Table,
@@ -84,10 +106,16 @@ import {
   TabsPanel,
   Tag,
   Textarea,
+  TextLink,
+  THEME_SCRIPT,
+  Toggle,
+  ToggleGroup,
   Toolbar,
   ToolbarButton,
   Tooltip,
   UiProvider,
+  useColorScheme,
+  useCommandShortcut,
   useDraft,
   useToast,
 } from './components/ui'
@@ -98,20 +126,33 @@ import './styles.css'
 // router registered, so that a link drawn as a button is checked against routes whose search
 // is typed, as an app's is.
 
-// Restores the sidebar as it was left before anything is drawn, as an app's document head does.
-document.head.append(Object.assign(document.createElement('script'), { textContent: SIDEBAR_SCRIPT }))
+// Restores the sidebar and the colour scheme as they were left before anything is drawn, as an
+// app's document head does.
+for (const textContent of [SIDEBAR_SCRIPT, THEME_SCRIPT])
+  document.head.append(Object.assign(document.createElement('script'), { textContent }))
 
 const Glyph = () => <span aria-hidden="true">•</span>
 
 /** The app's frame round every route: its places, a row that acts, its search and who is signed in. */
-const root = createRootRoute({
-  component: () => (
+const root = createRootRoute({ component: Frame })
+
+const FOUND = [
+  { key: 'weekly', title: 'Weekly numbers', description: 'Sent on Monday', render: <Link to="/" /> },
+  { key: 'review', title: 'Monthly review', href: '/projects' },
+]
+
+function Frame() {
+  const [searching, setSearching] = useState(false)
+  const [term, setTerm] = useState('')
+  useCommandShortcut(() => setSearching((open) => !open))
+  const found = FOUND.filter((item) => item.title.toLowerCase().includes(term.toLowerCase()))
+  return (
     <UiProvider labels={CHINESE}>
       <AppShell
         sidebar={
           <Sidebar
             logo={<Link to="/">Reports</Link>}
-            search={<SidebarSearch label="Search" onClick={() => {}} />}
+            search={<SidebarSearch label="Search" onClick={() => setSearching(true)} />}
             foot={
               <NavLink icon={<Glyph />} render={<Link to="/" search={{ page: 2 }} />}>
                 Archive
@@ -127,6 +168,9 @@ const root = createRootRoute({
             <NavLink icon={<Glyph />} render={<Link to="/" activeOptions={{ exact: true }} />}>
               Reports
             </NavLink>
+            <NavLink icon={<Glyph />} render={<Link to="/projects" />}>
+              Projects
+            </NavLink>
             <NavLink icon={<Glyph />} render={<Link to="/settings" />}>
               Settings
             </NavLink>
@@ -138,9 +182,22 @@ const root = createRootRoute({
       >
         <Outlet />
       </AppShell>
+      <CommandPalette
+        aria-label="Search reports"
+        open={searching}
+        onOpenChange={setSearching}
+        onClosed={() => setTerm('')}
+        term={term}
+        onTermChange={setTerm}
+        groups={found.length > 0 ? [{ key: 'reports', label: 'Reports', items: found }] : []}
+        searching={false}
+        placeholder="Search reports"
+        hint="Type a report's name."
+        empty="No report by that name."
+      />
     </UiProvider>
-  ),
-})
+  )
+}
 
 const reports = createRoute({
   getParentRoute: () => root,
@@ -170,12 +227,14 @@ function Reports() {
   const [listed, setListed] = useState(1)
   const [copies, setCopies] = useState<number | null>(1)
   const [note, setNote] = useState('')
+  const [sendOn, setSendOn] = useState<string | null>(null)
   const [owner, setOwner] = useState<{ value: string; label: string } | null>(null)
   const [found, setFound] = useState(OWNERS)
   const [subject, setSubject] = useState('')
   const [reading, setReading] = useState(false)
   const [ordering, setOrdering] = useState(false)
   const [reader, setReader] = useState('')
+  const [shown, setShown] = useState<Array<'sent' | 'drafts'>>(['sent'])
   const toast = useToast()
   return (
     // Styled with the contract's role tokens alone, as an app's own pages are.
@@ -190,6 +249,13 @@ function Reports() {
         </>
       }
     >
+      <Section title="This week" content="figure">
+        <Statistic label="Reports sent" value="128" change="+12%" changeTone="success" hint="Since Monday" />
+        <Legend aria-label="Reports by team">
+          <LegendItem color="var(--color-primary)" label="Design" value="64" />
+          <LegendItem color="var(--color-success)" label="Sales" value="64" />
+        </Legend>
+      </Section>
       <Section title="Unread" description="What no one has opened" actions={<Button size="sm">Mark read</Button>}>
         <SectionEmpty>Nothing unread.</SectionEmpty>
       </Section>
@@ -231,7 +297,10 @@ function Reports() {
         </RowListSkeleton>
       </Section>
       <div className="flex flex-col gap-4 font-sans text-body text-ink">
-        <p className="text-caption text-ink-2">What was sent this week.</p>
+        <p className="text-caption text-ink-2">
+          What was sent this week. <TextLink render={<Link to="/settings" />}>Change who gets it</TextLink>
+        </p>
+        <Separator>Older</Separator>
         <section className="rounded-lg border border-line bg-page p-4 text-danger">Nothing was sent.</section>
         <Avatar name="Ada Lin" />
         <Segmented
@@ -261,6 +330,11 @@ function Reports() {
           />
         </Field>
         <Switch aria-label="Weekly" checked={weekly} onCheckedChange={setWeekly} />
+        <Pagination page={listed} onPageChange={setListed} total={40} pageSize={10} />
+        <ToggleGroup aria-label="Show" multiple value={shown} onValueChange={setShown}>
+          <Toggle value="sent" label="Sent" />
+          <Toggle value="drafts" label="Drafts" />
+        </ToggleGroup>
         <Popover aria-label="How often" trigger={<Button>How often</Button>}>
           <Switch aria-label="Weekly" checked={weekly} onCheckedChange={setWeekly} />
         </Popover>
@@ -320,7 +394,14 @@ function Reports() {
             <Table
               aria-label="Reports sent"
               empty={<Empty title="No reports yet" description="A report shows here once it is sent." />}
-              foot={<Pagination page={listed} onPageChange={setListed} total={40} pageSize={10} />}
+              foot={
+                <PaginationLinks
+                  page={page}
+                  total={40}
+                  pageSize={10}
+                  render={(to) => <Link to="/" search={{ page: to }} />}
+                />
+              }
               head={
                 <>
                   <TableHead>Report</TableHead>
@@ -386,6 +467,9 @@ function Reports() {
         </ScrollArea>
         <Field label="Copies">
           <NumberField className="max-w-64" value={copies} onValueChange={setCopies} min={1} max={9} />
+        </Field>
+        <Field label="Send on">
+          <DatePicker className="max-w-64" value={sendOn} onValueChange={setSendOn} min="2026-01-01" clearable />
         </Field>
         <Field label="Note">
           <Textarea className="max-w-64" rows={3} value={note} onValueChange={setNote} />
@@ -464,12 +548,21 @@ const settings = createRoute({
 /** Waits a moment, as a request to a server does. */
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+const COLOURS = [
+  { value: 'blue', label: 'Blue', color: 'var(--color-primary)' },
+  { value: 'green', label: 'Green', color: 'var(--color-success)' },
+  { value: 'red', label: 'Red', color: 'var(--color-danger)' },
+]
+
+const SCHEME_NAMES = { system: 'System', light: 'Light', dark: 'Dark' } as const
+
 /** The team's settings, saved together, and its name changed in a dialog of its own. */
 function Settings() {
   const [read, setRead] = useState(false)
   const [renaming, setRenaming] = useState(false)
+  const scheme = useColorScheme()
   const form = useDraft(
-    { name: 'Reports', language: 'en', digest: true },
+    { name: 'Reports', language: 'en', color: 'blue', digest: true },
     { filled: (draft) => draft.name.trim() !== '' },
   )
   if (!read)
@@ -508,12 +601,38 @@ function Settings() {
                 ]}
               />
             </SettingRow>
+            <SettingRow label="Colour">
+              <ColorPicker
+                aria-label="Colour"
+                value={form.draft.color}
+                onValueChange={(color) => form.patch({ color })}
+                options={COLOURS}
+              />
+            </SettingRow>
             <SettingRow label="Weekly digest" inline>
               <Switch checked={form.draft.digest} onCheckedChange={(digest) => form.patch({ digest })} />
             </SettingRow>
           </FieldGroup>
         </Section>
       </PageForm>
+      <Section title="Appearance" content="rows">
+        <SettingRow label="Theme" inline>
+          <Segmented
+            aria-label="Theme"
+            value={scheme}
+            onValueChange={setColorScheme}
+            options={COLOR_SCHEMES.map((value) => ({ value, label: SCHEME_NAMES[value] }))}
+          />
+        </SettingRow>
+      </Section>
+      <Section title="Danger zone" tone="danger">
+        <ConfirmButton
+          label="Delete the team"
+          confirmLabel="Delete"
+          description="Its reports go with it."
+          onConfirm={() => setRead(false)}
+        />
+      </Section>
       <Dialog title="Rename the team" open={renaming} onOpenChange={setRenaming}>
         {renaming && <Rename name={form.draft.name} onClose={() => setRenaming(false)} />}
       </Dialog>
@@ -541,7 +660,79 @@ function Rename(props: { name: string; onClose: () => void }) {
   )
 }
 
-const router = createRouter({ routeTree: root.addChildren([reports, settings]) })
+const projects = createRoute({
+  getParentRoute: () => root,
+  path: '/projects',
+  validateSearch: (search: Record<string, unknown>): { open?: string } =>
+    typeof search.open === 'string' ? { open: search.open } : {},
+  component: Projects,
+})
+
+const PROJECTS = [
+  { id: 'weekly', name: 'Weekly numbers', color: 'var(--color-primary)', note: 'Sent every Monday' },
+  { id: 'review', name: 'Monthly review', color: 'var(--color-success)', note: 'Sent on the first' },
+]
+
+/** Projects as cards, the one opened read in a side panel, each with a menu on right click. */
+function Projects() {
+  const { open } = projects.useSearch()
+  const opened = PROJECTS.find((project) => project.id === open)
+  return (
+    <SplitPage
+      main={{
+        title: 'Projects',
+        actions: <Button size="sm">New project</Button>,
+        children: (
+          <CardGrid aria-label="Projects">
+            {PROJECTS.map((project) => (
+              <ContextMenu
+                key={project.id}
+                menu={
+                  <>
+                    <MenuLink render={<Link to="/projects" search={{ open: project.id }} />}>Open</MenuLink>
+                    <MenuSeparator />
+                    <MenuItem variant="danger" onClick={() => {}}>
+                      Delete
+                    </MenuItem>
+                  </>
+                }
+              >
+                <Card
+                  title={
+                    <CardLink render={<Link to="/projects" search={{ open: project.id }} />}>{project.name}</CardLink>
+                  }
+                  description={project.note}
+                >
+                  <Swatch color={project.color} />
+                </Card>
+              </ContextMenu>
+            ))}
+            <Card
+              title="Archive"
+              unavailable={{ reason: 'Could not be read.', action: <Button size="sm">Retry</Button> }}
+            />
+            <CardSkeleton />
+          </CardGrid>
+        ),
+      }}
+      side={{
+        title: 'Opened',
+        children: opened ? (
+          <PaneList aria-label="Opened">
+            <PaneItem
+              title={<PaneLink render={<Link to="/projects" search={{ open: opened.id }} />}>{opened.name}</PaneLink>}
+              description={opened.note}
+            />
+          </PaneList>
+        ) : (
+          <PanelEmpty>Open a project to read it here.</PanelEmpty>
+        ),
+      }}
+    />
+  )
+}
+
+const router = createRouter({ routeTree: root.addChildren([reports, settings, projects]) })
 
 declare module '@tanstack/react-router' {
   interface Register {

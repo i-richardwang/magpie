@@ -1,0 +1,17 @@
+/*
+ * TextLink (ui/wren/text-link.tsx): a link in what is read, in the colour and weight of the
+ * words around it, underlined under the pointer to say it can be followed.
+ */
+
+.wren-text-link {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 4px;
+
+  @apply focus-ring;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

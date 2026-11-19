@@ -1,19 +1,31 @@
-import { getRouteApi } from '@tanstack/react-router'
+import { useState } from 'react'
 
 import { Page, Section } from '../components/ui'
-import { PaginationLinks } from '../components/ui/laper/pagination-links'
+import { TreeSelect } from '../components/ui/laper/combobox'
 
-// What only laper has, and links: its pages' links are checked against the app's routes too.
-// Nothing shows it; it is here to be type-checked.
+// What only laper has. Nothing shows it; it is here to be type-checked and built with laper.
 
-const reports = getRouteApi('/')
+const TEAMS = [
+  { value: 'design', label: 'Design', parent: null },
+  { value: 'brand', label: 'Brand', parent: 'design' },
+  { value: 'sales', label: 'Sales', parent: null },
+]
 
-export function Archive() {
-  const { page = 1 } = reports.useSearch()
+export function Teams() {
+  const [team, setTeam] = useState<string | null>(null)
   return (
-    <Page title="Archive">
-      <Section title="This week">
-        <PaginationLinks page={page} pageSize={10} total={95} />
+    <Page title="Teams">
+      <Section title="Reports by team">
+        <TreeSelect
+          aria-label="Team"
+          options={TEAMS}
+          value={team}
+          onValueChange={setTeam}
+          placeholder="Every team"
+          root="Every team"
+          hint="Search teams"
+          empty="No team by that name."
+        />
       </Section>
     </Page>
   )

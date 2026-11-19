@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-action",
+  "registryDependencies": [
+    "@magpie-laper/lock",
+    "@magpie-laper/contract-explain",
+    "@magpie-laper/contract-toast"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/action.ts",
+      "content": "import { useState } from 'react'\n\nimport { useExplain } from './explain'\nimport { useToast } from './toast'\n\n// A press outside any form, whatever style draws it, as a page's refresh or a list's inline\n// choice: what is under way, as whatever the caller shows it by (a name, or the choice being\n// saved), and on failure a toast in the style's stack saying what failed and, when the app can\n// explain it, why, while the page keeps what it showed. A form says its failure in place\n// instead, through useDraft.\n\n/**\n * `pending` is what is under way (`null` while nothing is); `run(what, action, failed)` marks\n * `what` under way while `action` runs, and raises `failed` as a toast if it fails.\n */\nexport function useAction<P>() {\n  const [pending, setPending] = useState<P | null>(null)\n  const toast = useToast()\n  const explain = useExplain()\n  const run = async (what: P, action: () => Promise<unknown>, failed: string) => {\n    setPending(what)\n    try {\n      await action()\n    } catch (cause) {\n      toast({ tone: 'danger', title: failed, description: explain(cause) })\n    } finally {\n      setPending(null)\n    }\n  }\n  return { pending, run }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/action.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

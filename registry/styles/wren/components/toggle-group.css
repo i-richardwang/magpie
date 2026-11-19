@@ -1,0 +1,122 @@
+/*
+ * ToggleGroup (ui/wren/toggle-group.tsx), in its three looks. `outlined`: the toggles joined in
+ * one box, edged by the soft line and parted by it. `borderless`: the toggles apart, 2px
+ * between, each rounded. `segmented`: the toggles on the faint track a Segmented is drawn on,
+ * each one that is on lifted on its own ground (segmented.css draws the track). A toggle that
+ * is on is in the ink on a faint fill; one that is off in the hint's ink, deepened from the
+ * source's fainter grey so that its words are read at 4.5:1.
+ */
+
+.wren-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-self: start;
+}
+
+.wren-toggle-group-outlined {
+  overflow: hidden;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+}
+
+.wren-toggle-group-borderless {
+  gap: 2px;
+}
+
+.wren-toggle-sm {
+  --wren-toggle-height: 24px;
+  --wren-toggle-padding: 6px;
+}
+
+.wren-toggle-md {
+  --wren-toggle-height: 28px;
+  --wren-toggle-padding: 8px;
+}
+
+.wren-toggle {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--wren-toggle-height);
+  padding: 1px var(--wren-toggle-padding);
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--text-caption);
+  line-height: calc(22 / 14);
+  color: var(--color-ink-hint);
+  white-space: nowrap;
+  background: transparent;
+  outline: none;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+
+  @apply focus-ring;
+
+  &[data-pressed] {
+    color: var(--color-ink);
+    background: var(--color-fill-secondary);
+  }
+
+  &:hover:not([data-disabled]) {
+    color: var(--color-ink-2);
+    background: var(--color-fill-secondary);
+  }
+
+  &[data-pressed]:hover:not([data-disabled]) {
+    background: var(--color-fill);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+  }
+
+  .wren-toggle-group-outlined > & {
+    border-radius: 0;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .wren-toggle-group-outlined > & + & {
+    border-inline-start: 1px solid var(--color-line-soft);
+  }
+}
+
+/* What it shows before its words, 14px. */
+.wren-toggle-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* On the segmented track: a Segmented's option, the one that is on lifted on the raised ground, which takes the pointer too. */
+.wren-segmented > .wren-segmented-option {
+  &[data-pressed] {
+    color: var(--color-ink);
+    background: var(--color-raised);
+  }
+
+  &:hover:not([data-disabled]) {
+    background: var(--color-raised);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+  }
+}

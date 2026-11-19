@@ -12,6 +12,7 @@ import { createContext, StrictMode, use, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { CHINESE } from '../../registry/ui/contract/labels-zh'
+import { COLOR_SCHEMES, setColorScheme, THEME_SCRIPT, useColorScheme } from '../../registry/ui/contract/theme'
 import type { Style } from '../../styles'
 import { STYLES } from '../../styles'
 import type { Demo, OwnDemo } from './demo'
@@ -45,23 +46,16 @@ for (const own of OWN) {
     throw new Error(`own/${own.style}/${own.id} takes a contract page's address.`)
 }
 
-const THEMES = ['system', 'light', 'dark'] as const
 const LANGUAGES = ['en', 'zh'] as const
-type Theme = (typeof THEMES)[number]
 
-const THEME_KEY = 'workbench-theme'
+const SCHEME_NAMES = { system: 'System', light: 'Light', dark: 'Dark' } as const
+
 const LANGUAGE_KEY = 'workbench-language'
 const STYLE_KEY = 'workbench-style'
 
 /** What was chosen last time, if it is still one of the choices, or the first. */
 const kept = <Choice extends string>(key: string, choices: readonly [Choice, ...Choice[]]): Choice =>
   choices.find((choice) => choice === localStorage.getItem(key)) ?? choices[0]
-
-/** The scheme the root is held to (docs/contract.md): the system's unless one is chosen. */
-function applyTheme(theme: Theme) {
-  if (theme === 'system') delete document.documentElement.dataset.theme
-  else document.documentElement.dataset.theme = theme
-}
 
 type StyleName = keyof typeof STYLES
 const STYLE_NAMES = Object.keys(STYLES) as [StyleName, ...StyleName[]]
@@ -87,7 +81,7 @@ const CHOICE =
 
 function Shell() {
   const { name, ui, choose } = useStyle()
-  const [theme, setTheme] = useState(() => kept(THEME_KEY, THEMES))
+  const scheme = useColorScheme()
   const [language, setLanguage] = useState(() => kept(LANGUAGE_KEY, LANGUAGES))
   const shown = page.useParams({ shouldThrow: false })?.demo
   return (
@@ -138,17 +132,9 @@ function Shell() {
             </nav>
             <ui.Segmented
               aria-label="Colour scheme"
-              value={theme}
-              onValueChange={(chosen) => {
-                localStorage.setItem(THEME_KEY, chosen)
-                applyTheme(chosen)
-                setTheme(chosen)
-              }}
-              options={[
-                { value: 'system', label: 'System' },
-                { value: 'light', label: 'Light' },
-                { value: 'dark', label: 'Dark' },
-              ]}
+              value={scheme}
+              onValueChange={setColorScheme}
+              options={COLOR_SCHEMES.map((value) => ({ value, label: SCHEME_NAMES[value] }))}
             />
             <ui.Segmented
               aria-label="The components' own words"
@@ -230,7 +216,8 @@ function Workbench({ initial }: { initial: StyleName }) {
 
 if (named) {
   applyStyle(named)
-  applyTheme(kept(THEME_KEY, THEMES))
+  // The scheme chosen last time, restored as an app's document head restores it.
+  document.head.append(Object.assign(document.createElement('script'), { textContent: THEME_SCRIPT }))
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <Workbench initial={named} />

@@ -1,0 +1,184 @@
+/*
+ * Card and its parts (ui/wren/card.tsx): the grid, the card, its name and quiet line beside an
+ * icon's tile, the way to its page and its arrow, what it holds at its foot, what it says in
+ * place of what it cannot show, and its skeleton.
+ */
+
+/* Columns at least 480px wide (all of a narrower frame), 20px apart; 12px on a phone. */
+.wren-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (width <= 575.98px) {
+    gap: 12px;
+  }
+}
+
+/*
+ * An outlined block on the page's ground, 8px rounded, 20px in (16px on a phone): its name, then
+ * 16px under it what it holds. It casts no shadow; a card that opens its page has its edge
+ * deepened under the pointer, at once.
+ */
+.wren-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+  background: var(--color-page);
+
+  &:has(.wren-card-link):hover {
+    border-color: var(--color-line);
+  }
+
+  @media (width <= 575.98px) {
+    padding: 16px;
+  }
+}
+
+.wren-card-identity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* A 40px tile in the news hue's faint fill (the app copy's info fill), its glyph 22px in the hue. */
+.wren-card-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--color-info);
+  background: light-dark(rgb(22 88 255 / 0.06), rgb(0 88 246 / 0.26));
+
+  > svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* The name (16px, 600) over its quiet line (12px), 2px apart, each on one line; room kept at the end for the arrow. */
+.wren-card-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  .wren-card:has(.wren-card-link) & {
+    padding-inline-end: 40px;
+  }
+}
+
+.wren-card-title {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading--line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-card-description {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-hint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The way to its page: its words as they are, its hit area the whole card, ringed round the card while it has the keyboard. */
+.wren-card-link {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--radius-md);
+  }
+
+  &:focus-visible::after {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    animation: var(--focus-ring-animation);
+  }
+}
+
+/* A 28px square at the end of the name's row, in the faint ink; it leans 2px toward the page, in the ink, while the card is under the pointer. */
+.wren-card-arrow {
+  position: absolute;
+  inset-block-start: 20px;
+  inset-inline-end: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-3);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+
+  .wren-card:hover & {
+    transform: translateX(2px);
+    color: var(--color-ink);
+  }
+
+  @media (width <= 575.98px) {
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+  }
+}
+
+.wren-card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* What is wrong, in the hint's ink, and the way to put it right at the line's end, over the card's link. */
+.wren-card-unavailable {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.wren-card-reason {
+  margin: 0;
+  color: var(--color-ink-hint);
+}
+
+/* A skeleton's name and quiet line, as long as a name and a line usually run (a skeleton's text is otherwise as wide as what holds it). */
+.wren-card-heading > .wren-card-skeleton-title {
+  width: 10em;
+}
+
+.wren-card-heading > .wren-card-skeleton-description {
+  width: 14em;
+}

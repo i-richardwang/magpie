@@ -288,3 +288,99 @@
     @apply cursor-not-allowed opacity-35;
   }
 }
+
+/*
+ * Laper's format bar (its FormatBar over a script, and the outline's): a pill of frosted glass
+ * floating over the page, holding a row of toggles. Under it a soft shadow; in it a gloss over
+ * its top half, an inner highlight along the top edge and a shade along the bottom (depth), and
+ * a faint edge. The glass is the card at 38% (black at 30% in the dark scheme), blurring and
+ * saturating what is behind it. A ToggleGroup is drawn with it.
+ */
+@utility format-bar-shadow {
+  @apply pointer-events-none absolute inset-0;
+  border-radius: 9999px;
+  box-shadow:
+    0 6px 16px rgb(0 0 0 / 0.1),
+    0 2px 4px rgb(0 0 0 / 0.06);
+}
+
+@utility format-bar-glass {
+  @apply relative overflow-hidden;
+  border-radius: 9999px;
+  background: light-dark(color-mix(in srgb, var(--color-card) 38%, transparent), rgb(0 0 0 / 0.3));
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+@utility format-bar-gloss {
+  @apply pointer-events-none absolute inset-x-0 top-0 h-1/2;
+  background-image: linear-gradient(
+    to bottom,
+    light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.02)),
+    transparent
+  );
+}
+
+@utility format-bar-depth {
+  @apply pointer-events-none absolute inset-0;
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 1px 1px light-dark(rgb(255 255 255 / 0.72), transparent),
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.05)),
+    inset 0 -1px 1px light-dark(rgb(0 0 0 / 0.035), rgb(0 0 0 / 0.3));
+}
+
+@utility format-bar-edge {
+  @apply pointer-events-none absolute inset-0 border;
+  border-radius: 9999px;
+  border-color: light-dark(color-mix(in srgb, var(--color-line) 60%, transparent), rgb(255 255 255 / 0.08));
+}
+
+/*
+ * One of the format bar's toggles, as Laper's (w6): at least 66px wide, its 16px icon over its
+ * words (10px), 2px apart, inset 6px by 2px, round. Off, the words in the ink at 60%, a faint
+ * shade under the pointer; on, the words in the ink and medium. The icon stays in the ink, as
+ * Laper's inherits it. Its colours answer over 150ms; its ring is the brand at 65%, 2px out; a
+ * disabled one is faded to 40%.
+ */
+@utility format-toggle {
+  @apply relative flex min-w-[66px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-ink transition-colors duration-(--duration-fast) ease-standard select-none;
+  border-radius: 9999px;
+
+  & > [data-slot='label'] {
+    @apply max-w-full truncate whitespace-nowrap;
+    font-size: 0.625rem;
+    line-height: calc(1 / 0.75);
+    color: color-mix(in oklab, var(--color-ink) 60%, transparent);
+  }
+
+  & > [data-slot='icon'] {
+    @apply flex size-4 shrink-0 [&>svg]:size-full;
+  }
+
+  &:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-brand) 65%, transparent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    &:not([data-pressed], [data-disabled]):hover {
+      background-color: rgb(0 0 0 / 0.05);
+    }
+  }
+
+  &[data-pressed] > [data-slot='label'] {
+    @apply font-medium text-ink;
+  }
+
+  &[data-disabled] {
+    @apply cursor-not-allowed opacity-40;
+  }
+}
+
+/* The mark under the format chosen: a 2px line of the brand fading out to each end, blurred, sliding on Laper's layout spring. */
+@utility format-mark {
+  @apply pointer-events-none absolute h-0.5 transition-[left,top,width] duration-(--duration-spring) ease-layout;
+  border-radius: 9999px;
+  background-image: linear-gradient(to right in oklab, transparent, var(--color-brand), transparent);
+  filter: blur(1px);
+}

@@ -1,6 +1,6 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { clsx } from 'clsx'
-import { Check, ChevronRight } from 'lucide-react'
+import { Check } from 'lucide-react'
 
 import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from '../contract/menu'
 
@@ -138,9 +138,23 @@ export function MenuRadioItem(
   )
 }
 
+/** The mark at a submenu's row's end: a small solid triangle pointing to where its menu opens. */
+const SUBMENU_ARROW = (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 16 16"
+    fill="currentColor"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinejoin="round"
+  >
+    <path d="M6 5l4 3-4 3z" />
+  </svg>
+)
+
 /**
  * A row that opens a menu of its own beside it, Base UI's Menu.SubmenuRoot: on a rest of the
- * pointer, a press, or the arrow key toward it, and closed by the one away. It shows a chevron
+ * pointer, a press, or the arrow key toward it, and closed by the one away. It shows a triangle
  * at its end and stays lit while its menu is open, which lines up with it and appears at once.
  */
 export function Submenu(props: {
@@ -155,9 +169,7 @@ export function Submenu(props: {
     <BaseMenu.SubmenuRoot>
       <BaseMenu.SubmenuTrigger disabled={props.disabled} className="wren-menu-item">
         <RowContent icon={props.icon}>{props.label}</RowContent>
-        <span className="wren-menu-chevron">
-          <ChevronRight aria-hidden="true" />
-        </span>
+        <span className="wren-menu-arrow">{SUBMENU_ARROW}</span>
       </BaseMenu.SubmenuTrigger>
       <BaseMenu.Portal>
         <BaseMenu.Positioner alignOffset={-4} sideOffset={-1} className="wren-menu-positioner">

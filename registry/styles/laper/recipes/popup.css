@@ -119,7 +119,7 @@
 }
 
 /*
- * One colour on the lens, a button holding a breathing ball: 40px, glowing in its own colour
+ * One colour on the lens, a radio holding a breathing ball: 40px, glowing in its own colour
  * (--ball), each on a beat of its own (--breathe, --breathe-delay, --breathe-min); it arrives
  * after the lens has opened (--appear-delay), and under the pointer or the keys it stops
  * breathing, grows to 52px and comes over its neighbours. The chosen one is ringed in the
@@ -160,7 +160,7 @@
     transition-timing-function: ease-out;
   }
 
-  &[aria-pressed='true'] > span > span::after {
+  &[data-checked] > span > span::after {
     content: '';
     position: absolute;
     inset: 0;

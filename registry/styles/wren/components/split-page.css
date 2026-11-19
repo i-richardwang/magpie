@@ -1,0 +1,192 @@
+/*
+ * SplitPage and PanelEmpty (ui/wren/split-page.tsx): the two panels on the page's card, each
+ * with a page's header (page.css) over what it holds, scrolling; the hairline the side one is
+ * resized by; and what a panel says while it has nothing.
+ */
+
+/* The main panel takes what the side one leaves; the side one stands at the card's end. */
+.wren-split-page {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+
+  /* While its edge is dragged, the pointer is the edge's everywhere and nothing is selected. */
+  &[data-resizing] {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  /* Too narrow for both: the side one under the main one, the two sharing the card's height as rows do. */
+  @media (width < 992px) {
+    display: grid;
+  }
+}
+
+.wren-split-panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  /*
+   * The side one at the width it was made (300px to 600px, 360px until made otherwise), never
+   * so wide that the main one is left narrower than 320px.
+   */
+  &[data-pane='side'] {
+    flex: none;
+    width: var(--wren-split-side-width);
+    max-width: calc(100% - 320px);
+  }
+
+  @media (width < 992px) {
+    &[data-pane='side'] {
+      width: auto;
+      max-width: none;
+      border-block-start: 1px solid var(--color-line-soft);
+    }
+  }
+}
+
+/*
+ * The side panel's header has the card's own inset at its start: the button that opens a
+ * folded sidebar stands at the main one's (page.css).
+ */
+:root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page [data-pane='side'] > .wren-split-header {
+  padding-inline-start: 8px;
+}
+
+.wren-split-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wren-split-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+/*
+ * What the main panel holds, in a column at most 736px wide, centred, 24px in from its sides
+ * and 20px from its top and foot, as the apps' list column. What the side one holds runs to its
+ * edges and keeps its own inset (a PaneList's tiles).
+ */
+.wren-split-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 736px;
+  margin-inline: auto;
+  padding: 20px 24px;
+
+  [data-pane='side'] & {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+/* The side panel's title one step farther in than the header's inset, as the apps' side panes set theirs. */
+[data-pane='side'] > .wren-split-header .wren-page-title {
+  padding-inline-start: 6px;
+}
+
+/*
+ * The edge between the panels, 16px wide over the side one's start, drawn as the 1px hairline
+ * down its middle: lit in the fill under the pointer and in the brand while it is dragged.
+ */
+.wren-split-handle {
+  --focus-ring-offset: -2px;
+
+  touch-action: none;
+  cursor: col-resize;
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  inset-inline-start: -8px;
+  width: 16px;
+  height: auto;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: none;
+
+  @apply focus-ring;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    width: 1px;
+    margin-inline-start: -0.5px;
+    background: var(--color-line-soft);
+    transition: background-color 160ms var(--ease-out);
+  }
+
+  &:hover::before {
+    background: var(--color-fill);
+  }
+
+  &[data-resizing]::before {
+    background: var(--color-brand);
+  }
+
+  @media (pointer: coarse) {
+    inset-inline-start: -10px;
+    width: 20px;
+  }
+
+  @media (width < 992px) {
+    display: none;
+  }
+}
+
+/*
+ * What a panel says while it has nothing: the drawing, then the words in the heading size, in a
+ * centred column. In the main panel 16px apart with 64px over and under, the words at 600; in
+ * the side one 8px apart inside 16px, the words in bold.
+ */
+.wren-panel-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  padding-block: 64px;
+  text-align: center;
+
+  [data-pane='side'] & {
+    gap: 8px;
+    padding: 16px;
+  }
+}
+
+.wren-panel-empty-drawing {
+  flex: none;
+}
+
+.wren-panel-empty-ground {
+  fill: var(--color-fill-tertiary);
+}
+
+.wren-panel-empty-card {
+  fill: var(--color-page);
+  stroke: var(--color-line);
+}
+
+.wren-panel-empty-bar {
+  fill: var(--color-fill-secondary);
+}
+
+.wren-panel-empty-title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading--line-height);
+  color: var(--color-ink);
+
+  [data-pane='side'] & {
+    font-weight: 700;
+  }
+}

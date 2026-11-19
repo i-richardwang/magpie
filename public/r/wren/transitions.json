@@ -5,12 +5,13 @@
     "motion@^14"
   ],
   "registryDependencies": [
-    "@magpie-wren/lock"
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-motion"
   ],
   "files": [
     {
       "path": "registry/ui/wren/transitions.ts",
-      "content": "import type { SpringOptions, Transition } from 'motion'\n\n// What wren moves with a spring rather than a stylesheet's transition comes here for it, so\n// that all of it ends at once for a reader who prefers less motion, as the stylesheet's does\n// (styles/wren/base.css).\n\nconst INSTANT: Transition = { duration: 0 }\n\n/**\n * Asked when a movement starts, so it follows the preference as it is then. Nobody prefers\n * anything where there is no window, or none that can say (a test's document).\n */\nexport const prefersLessMotion = () =>\n  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true\n\n/** A component's own spring: a press, a switch's thumb. */\nexport const springTransition = (spring: Pick<SpringOptions, 'damping' | 'mass' | 'stiffness'>): Transition =>\n  prefersLessMotion() ? INSTANT : { ...spring, type: 'spring' }\n",
+      "content": "import type { SpringOptions, Transition } from 'motion'\n\nimport { prefersReducedMotion } from '../contract/motion'\n\n// What wren moves with a spring rather than a stylesheet's transition comes here for it, so\n// that all of it ends at once for a reader who prefers less motion, as the stylesheet's does\n// (styles/wren/base.css).\n\nconst INSTANT: Transition = { duration: 0 }\n\n/** A component's own spring: a press, a switch's thumb. */\nexport const springTransition = (spring: Pick<SpringOptions, 'damping' | 'mass' | 'stiffness'>): Transition =>\n  prefersReducedMotion() ? INSTANT : { ...spring, type: 'spring' }\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/transitions.ts"
     }

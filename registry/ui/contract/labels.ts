@@ -58,20 +58,33 @@ export interface Labels {
   retry: string
   /** A form's one Save. */
   save: string
-
-  // Said by laper alone.
   /** A confirm's title, given the action it asks about. */
   confirm: (action: string) => string
+  /** How the command palette's keys are used, read with its field. */
+  paletteKeys: string
+  /** The row summing the others in a drawing's readout. */
+  total: string
+  /** The language these words are in, as `Intl` names it ("en-US"): a calendar writes its months and days in it. */
+  locale: string
+  /** The day a calendar's week begins on, 0 for Sunday to 6 for Saturday, as the language's calendars lay it out. */
+  weekStart: number
+  /** A calendar's columns, Sunday first, as short as a column is narrow. */
+  weekdays: readonly [string, string, string, string, string, string, string]
+  /** What a date picker shows while no day is chosen, and what its calendar is called. */
+  pickDate: string
+  /** The calendar's button that chooses today. */
+  today: string
+  /** The calendar's steps to the month before and the month after. */
+  previousMonth: string
+  nextMonth: string
+
+  // Said by laper alone.
   /** How a control showing its choice is read out: what it sets, then the choice. */
   named: (what: string, choice: string) => string
   /** Beside the key that takes the option a search has highlighted, where a list shows its keys. */
   choose: string
   /** The steps down to the level a tree's options are browsed at. */
   path: string
-  /** How the command palette's keys are used. */
-  paletteKeys: string
-  /** The row summing the others in a drawing's readout. */
-  total: string
   /** The steps to the first page and the last. */
   firstPage: string
   lastPage: string
@@ -100,6 +113,14 @@ export interface Labels {
   /** Beside a form's Save while what is typed differs from what was saved, and the way back to what was saved. */
   unsavedChanges: string
   reset: string
+  /** In the command palette's foot, beside the key that opens the highlighted result, and the keys that move the highlight. */
+  paletteOpen: string
+  paletteMove: string
+  /** The edge a side panel is made wider or narrower by, given the panel's title. */
+  resizePanel: (panel: string) => string
+  /** The calendar's steps to the year before and the year after. */
+  previousYear: string
+  nextYear: string
 }
 
 /** A count as English writes it, its thousands set apart (12,345). */
@@ -136,11 +157,18 @@ export const ENGLISH: Labels = {
   retry: 'Try again',
   save: 'Save',
   confirm: (action) => `${action}?`,
+  paletteKeys: 'Arrow keys to choose, Enter to open, Cmd or Ctrl with Enter to open in a new tab',
+  total: 'Total',
+  locale: 'en-US',
+  weekStart: 0,
+  weekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+  pickDate: 'Pick a date',
+  today: 'Today',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
   named: (what, choice) => `${what}: ${choice}`,
   choose: 'Select',
   path: 'Path',
-  paletteKeys: 'Arrow keys to choose, Enter to open, Cmd or Ctrl with Enter to open in a new tab',
-  total: 'Total',
   firstPage: 'First page',
   lastPage: 'Last page',
   pageNumber: 'Page',
@@ -156,6 +184,11 @@ export const ENGLISH: Labels = {
   breadcrumb: 'Breadcrumb',
   unsavedChanges: 'Unsaved changes',
   reset: 'Reset',
+  paletteOpen: 'Open',
+  paletteMove: 'Select',
+  resizePanel: (panel) => `Resize ${panel}`,
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
 }
 
 /** The words in use, set by UiProvider. */

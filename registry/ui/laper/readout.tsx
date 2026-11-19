@@ -1,72 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { useLabels } from '../contract/labels'
-import { Swatch } from './indicator'
-import { prefersReducedMotion } from './motion'
+import { prefersReducedMotion } from '../contract/motion'
+import type { ReadoutProps } from '../contract/readout'
+import { Swatch } from './color'
 
-// What a drawing reads out under the pointer: a chart's or a grid's readout, as Laper's
-// dither chart's tooltip (Fe) is written. Laper's never shows (its opacity stays 0); ours
+// The contract's Readout, what a drawing reads out under the pointer, as Laper's dither
+// chart's tooltip (Fe) is written. Laper's never shows (its opacity stays 0); ours
 // does, as its code intends (D9).
-
-/** A point in a drawing, in pixels from its top left corner. */
-export interface ReadoutAnchor {
-  x: number
-  y: number
-  /**
-   * How far down the mark reaches below y, for a readout that may pass under it where there
-   * is no room above. Without it, the readout stays above, kept inside the drawing.
-   */
-  below?: number | undefined
-}
-
-/**
- * What a drawing reads out, and the handlers to spread on it. A mouse reads out what is under
- * it while it is over the drawing. A finger reads out what it taps or drags across, and leaves
- * it up after it lifts, until it taps outside the drawing or turns to scrolling the page.
- * `read` says what the pointer is on, null for nothing. `last` is the last thing read, kept
- * after the pointer leaves, so a readout can fade out still saying it.
- */
-export function usePointerReadout<T>(read: (event: React.PointerEvent<Element>) => T | null) {
-  const [shown, setShown] = useState<T | null>(null)
-  const last = useRef<T | null>(null)
-  const drawing = useRef<Element | null>(null)
-  const up = shown !== null
-  if (shown !== null) last.current = shown
-
-  useEffect(() => {
-    if (!up) return
-    const away = (event: PointerEvent) => {
-      if (!drawing.current?.contains(event.target as Node)) setShown(null)
-    }
-    document.addEventListener('pointerdown', away)
-    return () => document.removeEventListener('pointerdown', away)
-  }, [up])
-
-  const point = (event: React.PointerEvent<Element>) => {
-    drawing.current = event.currentTarget
-    setShown(read(event))
-  }
-  return {
-    shown,
-    last: shown ?? last.current,
-    handlers: {
-      onPointerMove: point,
-      onPointerDown: point,
-      onPointerLeave: (event: React.PointerEvent<Element>) => event.pointerType !== 'touch' && setShown(null),
-      onPointerCancel: () => setShown(null),
-    },
-  }
-}
-
-interface ReadoutRow {
-  id: string
-  label: string
-  /** A CSS colour for the swatch before the label; none for a row without one. */
-  color?: string | undefined
-  value: string
-  /** Pushed back, as Laper dims a series that is not the one picked out. */
-  dimmed?: boolean | undefined
-}
 
 /** Laper's tooltip spring (framer: stiffness 520, damping 38, mass 0.6). */
 const SPRING = { stiffness: 520, damping: 38, mass: 0.6 }
@@ -101,13 +42,7 @@ interface Motion {
  * or stays at the top. It fades in where it is, then follows on a spring, and fades out
  * still saying what it said. `total`, the rows added up, is ours.
  */
-export function Readout(props: {
-  open: boolean
-  anchor: ReadoutAnchor
-  title: string
-  rows: ReadoutRow[]
-  total?: string | undefined
-}) {
+export function Readout(props: ReadoutProps) {
   const labels = useLabels()
   const { open, anchor, title, rows, total } = props
   const card = useRef<HTMLDivElement>(null)
@@ -125,7 +60,12 @@ export function Readout(props: {
   useLayoutEffect(() => {
     const element = card.current
     const box = element?.offsetParent
-    if (!present || !element || !(box instanceof HTMLElement)) return
+    if (!present || !element) return
+    // Laid out of the page (no positioned frame to move in), it cannot move, so it goes at once.
+    if (!(box instanceof HTMLElement)) {
+      if (!open) setPresent(false)
+      return
+    }
     const w = element.offsetWidth
     const h = element.offsetHeight
     const half = Math.max(EDGE, w / 2)
