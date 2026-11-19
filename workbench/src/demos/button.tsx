@@ -1,4 +1,4 @@
-import type { Style } from '../../../styles'
+import type { Style } from '../../../registry/ui/contract/components'
 import { Case, Icon, Trash } from '../demo'
 
 export const title = 'Button'

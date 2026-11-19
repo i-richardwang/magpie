@@ -10,8 +10,16 @@ MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ## Unreleased
 
 More of what the apps use is the contract's, drawn by every style, so an app that uses it can
-switch style too.
+switch style too, and let its viewer choose the style as it runs.
 
+- An app that installs more than one style can let its viewer choose between them as it runs,
+  in `./contract/style`: it writes its index's list for each style (`index.laper.ts`,
+  `index.wren.ts`), and its index takes the components from `await loadStyle({ laper: () =>
+  import('./index.laper'), wren: () => import('./index.wren') })`, so only the chosen style's
+  are fetched and its pages do not change. `STYLE_SCRIPT` goes in the document's head beside
+  `THEME_SCRIPT`; `offeredStyles`, `chosenStyle` and `setStyle` are for the app's own control,
+  and choosing starts the page again. The contract's types as a whole, `Style` and `Contract`,
+  come in `./contract/components`. An app that keeps to one style changes nothing.
 - `Card`, `CardGrid` and `CardSkeleton` are the contract's, in `card`: `laper`'s `Paper`,
   `PaperGrid` and `PaperSkeleton`, whose `paper` file is gone. `CardLink` is new: a card's
   title that opens its page, an `<a>` or the router's link through `render`.

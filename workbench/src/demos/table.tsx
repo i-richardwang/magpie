@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
+import type { Style } from '../../../registry/ui/contract/components'
 import type { PageSize } from '../../../registry/ui/contract/pagination'
 import { PAGE_SIZES, usePagedRows } from '../../../registry/ui/contract/pagination'
 import type { TableSort } from '../../../registry/ui/contract/table'
 import type { Tone } from '../../../registry/ui/contract/tone'
-import type { Style } from '../../../styles'
 import { Case, cycled } from '../demo'
 
 export const title = 'Table'

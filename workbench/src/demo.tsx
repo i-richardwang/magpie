@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { Style } from '../../styles'
+import type { Style } from '../../registry/ui/contract/components'
 
 /** The order the workbench lists its groups in. */
 export const GROUPS = ['Layout', 'Actions', 'Forms', 'Choices', 'Data', 'Status', 'Overlays'] as const

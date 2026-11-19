@@ -11,9 +11,9 @@ import {
 import { createContext, StrictMode, use, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import type { Style } from '../../registry/ui/contract/components'
 import { CHINESE } from '../../registry/ui/contract/labels-zh'
 import { COLOR_SCHEMES, setColorScheme, THEME_SCRIPT, useColorScheme } from '../../registry/ui/contract/theme'
-import type { Style } from '../../styles'
 import { STYLES } from '../../styles'
 import type { Demo, OwnDemo } from './demo'
 import { GROUPS } from './demo'

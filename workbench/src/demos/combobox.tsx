@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import type { ComboboxOption } from '../../../registry/ui/contract/combobox'
-import type { Style } from '../../../styles'
+import type { Style } from '../../../registry/ui/contract/components'
 import { Case, useSlowSearch } from '../demo'
 
 export const title = 'Combobox'

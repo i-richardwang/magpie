@@ -1,6 +1,6 @@
 import { Link, useSearch } from '@tanstack/react-router'
 
-import type { Style } from '../../../styles'
+import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 import { Frame } from '../frame'
 

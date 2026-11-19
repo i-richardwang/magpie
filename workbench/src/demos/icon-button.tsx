@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
+import type { Style } from '../../../registry/ui/contract/components'
 import type { Side } from '../../../registry/ui/contract/placement'
-import type { Style } from '../../../styles'
 import { Case, Icon, Send, Trash, wait } from '../demo'
 
 export const title = 'Icon button'
