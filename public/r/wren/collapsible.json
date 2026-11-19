@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "collapsible",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/collapsible.tsx",
+      "content": "import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible'\nimport { clsx } from 'clsx'\n\n// A section that opens and closes under the button that names it, drawn by\n// styles/wren/components/collapsible.css: the button a row as wide as its words, a small solid\n// triangle after them in the grey of an icon that turns to point down while the section is\n// open, lit by the faintest fill under the pointer; the section grows from nothing as it opens,\n// its content rising into place as it fades in, and shrinks back as it closes. It is Base UI's\n// Collapsible, so the button says whether it is open and which section it opens.\n\nexport interface CollapsibleProps\n  extends Omit<BaseCollapsible.Root.Props, 'className' | 'style' | 'render' | 'children'> {\n  /** What the button that opens and closes it says: words, an icon before them. */\n  summary: React.ReactNode\n  /** What it holds while open; it is not drawn while closed. */\n  children: React.ReactNode\n  /** Where it sits in a layout (a margin), never how it looks. */\n  className?: string | undefined\n}\n\nexport function Collapsible(props: CollapsibleProps) {\n  const { summary, children, className, ...rest } = props\n  return (\n    <BaseCollapsible.Root {...rest} className={clsx('wren-collapsible', className)}>\n      <BaseCollapsible.Trigger className=\"wren-collapsible-trigger\">\n        {summary}\n        <svg aria-hidden=\"true\" className=\"wren-collapsible-arrow\" fill=\"currentColor\" viewBox=\"0 0 16 16\">\n          <path d=\"M7.002 10.624a.5.5 0 01-.752-.432V5.808a.5.5 0 01.752-.432l3.758 2.192a.5.5 0 010 .864l-3.758 2.192z\" />\n        </svg>\n      </BaseCollapsible.Trigger>\n      <BaseCollapsible.Panel className=\"wren-collapsible-panel\">\n        <div className=\"wren-collapsible-content\">{children}</div>\n      </BaseCollapsible.Panel>\n    </BaseCollapsible.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/collapsible.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

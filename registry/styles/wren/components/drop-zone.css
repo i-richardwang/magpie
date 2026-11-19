@@ -1,0 +1,167 @@
+/*
+ * DropZone (ui/wren/drop-zone.tsx): the place and the box files are dropped on, its icon, its
+ * words and what limits them, then the list of files taken and a file's row: its kind, its
+ * name, its size and how it stands, its bar and what acts on it.
+ */
+
+/* The box, then the files under it, 12px apart. */
+.wren-drop-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  inline-size: 100%;
+}
+
+/*
+ * On the faintest fill, edged by a dashed line, 12px rounded, its words centred 28px from the
+ * top and 20px from the sides; a step deeper in its fill and in its line under the pointer and
+ * while files are held over it, easing there over 150ms. Disabled, it is greyed and lit by
+ * nothing.
+ */
+.wren-drop-zone-area {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-lg);
+  font: inherit;
+  line-height: calc(22 / 14);
+  color: var(--color-ink);
+  text-align: center;
+  background-color: var(--color-fill-quaternary);
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+
+  @apply focus-ring;
+
+  &:hover:not([data-disabled]),
+  &[data-dragging] {
+    border-color: var(--color-ink-3);
+    background-color: var(--color-fill-tertiary);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.wren-drop-zone-icon {
+  display: flex;
+  color: var(--color-ink-3);
+
+  > svg {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+}
+
+.wren-drop-zone-title {
+  font-weight: 500;
+}
+
+/* What limits the files is read, so it is in ink-hint, which holds 4.5:1 on the fill. */
+.wren-drop-zone-description {
+  font-size: var(--text-caption);
+  color: var(--color-ink-hint);
+}
+
+.wren-drop-zone-files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A file's row: edged by the soft line on the page, 8px rounded, 8px by 12px in. */
+.wren-drop-zone-file {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+}
+
+/* Its kind, the extension in capitals on a 36px tile of the faint fill. */
+.wren-drop-zone-file-kind {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink-2);
+  background: var(--color-fill-tertiary);
+}
+
+.wren-drop-zone-file-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+/* Its name in the control's type, cut short with an ellipsis where it does not fit. */
+.wren-drop-zone-file-name {
+  overflow: hidden;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Its size, then how it stands, in small grey type, the note cut short before the size is. */
+.wren-drop-zone-file-meta {
+  display: flex;
+  gap: 8px;
+  font-size: var(--text-caption);
+  line-height: 18px;
+  color: var(--color-ink-hint);
+  white-space: nowrap;
+
+  > span {
+    flex: none;
+  }
+
+  > .wren-drop-zone-file-note {
+    overflow: hidden;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+}
+
+/* A file there says so in success's words, one turned back says why in danger's. */
+.wren-drop-zone-file[data-status='done'] .wren-drop-zone-file-note {
+  color: var(--color-ink-success);
+}
+
+.wren-drop-zone-file[data-status='error'] .wren-drop-zone-file-note {
+  color: var(--color-ink-danger);
+}
+
+.wren-drop-zone-file-progress {
+  margin-block-start: 4px;
+}
+
+.wren-drop-zone-file-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+}

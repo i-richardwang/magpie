@@ -124,7 +124,7 @@ export function DatePicker(props: DatePickerProps) {
 function Card(props: { picker: ReturnType<typeof useDatePicker>; min?: string | undefined; max?: string | undefined }) {
   const { picker, min, max } = props
   const labels = useLabels()
-  const calendar = useCalendar({ value: picker.chosen, min, max, onChoose: picker.choose })
+  const calendar = useCalendar({ open: picker.open, value: picker.chosen, min, max, onChoose: picker.choose })
   return (
     <BasePopover.Popup
       aria-label={labels.pickDate}

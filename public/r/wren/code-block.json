@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/copy-button",
+    "@magpie-wren/tag"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/code-block.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport { CopyButton } from './copy-button'\nimport { Tag } from './tag'\n\n// Code or a command shown as it is written, drawn by styles/wren/components/code-block.css: the\n// text in the code face at the small size, line under line, on the faintest fill 8px rounded,\n// with no colouring of its words. While the pointer or the focus is in it, the button that\n// copies it shows in its top corner and the name of its language in its bottom corner, each\n// on a blur of what is under it. A line too long for the block scrolls it sideways unless it\n// wraps. What it copies is what it shows: the code without the blank lines round it.\n\nconst VARIANTS = {\n  filled: 'wren-code-block-filled',\n  outlined: 'wren-code-block-outlined',\n  borderless: 'wren-code-block-borderless',\n}\n\nexport interface CodeBlockProps {\n  /** The code; blank lines at its start and end are neither shown nor copied. */\n  children: string\n  /** What it is, which its copy button is named by and the toast says was copied (\"Install command\"). */\n  label: string\n  /** The name of its language as a reader knows it (\"TypeScript\", \"Log\"), shown in its corner. */\n  language?: string | undefined\n  /** On the faintest fill (unless given), edged on the page, or with neither. */\n  variant?: keyof typeof VARIANTS | undefined\n  /** A line too long for the block goes on under itself, rather than the block scrolling sideways. */\n  wrap?: boolean | undefined\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string | undefined\n}\n\n/** The code's lines, each with where it starts in the code, which tells it apart from a line written the same. */\nfunction lines(code: string) {\n  let at = 0\n  return code.split('\\n').map((line) => {\n    const start = at\n    at += line.length + 1\n    return { at: start, line }\n  })\n}\n\nexport function CodeBlock(props: CodeBlockProps) {\n  const { children, label, language, variant = 'filled', wrap = false, className } = props\n  const code = children.replace(/^\\s*\\n|\\n\\s*$/g, '')\n  return (\n    <div className={clsx('wren-code-block', VARIANTS[variant], wrap && 'wren-code-block-wrap', className)}>\n      <div className=\"wren-code-block-actions\">\n        <CopyButton value={code} label={label} className=\"wren-code-block-copy\" />\n      </div>\n      {language && <Tag className=\"wren-code-block-language\">{language}</Tag>}\n      <pre className=\"wren-code-block-body\">\n        <code className=\"wren-code-block-code\">\n          {lines(code).map(({ at, line }) => (\n            <span key={at} className=\"wren-code-block-line\">\n              {line}\n            </span>\n          ))}\n        </code>\n      </pre>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/code-block.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

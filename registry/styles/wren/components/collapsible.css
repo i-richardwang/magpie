@@ -1,0 +1,77 @@
+/*
+ * Collapsible (ui/wren/collapsible.tsx): the button that opens it and its triangle, then the
+ * section that opens and the content in it, which an Accordion's sections wear too
+ * (accordion.css).
+ */
+
+/* As wide as its words, 4px by 8px in, 8px rounded, lit by the faintest fill under the pointer. */
+.wren-collapsible-trigger {
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  inline-size: fit-content;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  font: inherit;
+  color: inherit;
+  background: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover {
+    background: var(--color-fill-tertiary);
+  }
+}
+
+/* A solid triangle in an 18px box, pointing at the words while closed and down while open. */
+.wren-collapsible-arrow {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--color-ink-3);
+  transition: rotate var(--duration-slow);
+
+  [data-panel-open] > & {
+    rotate: 90deg;
+  }
+}
+
+/*
+ * The section grows from nothing to its height as it opens and shrinks back as it closes, over
+ * 200ms, its height eased to and from `auto`; one open from the first, which Base UI marks with
+ * no animation, does not grow. Where a browser cannot ease to `auto`, it opens at once.
+ */
+.wren-collapsible-panel {
+  overflow: hidden;
+  block-size: auto;
+  transition: block-size var(--duration-slow) var(--ease-out);
+
+  interpolate-size: allow-keywords;
+
+  &[data-starting-style]:not([style*='animation-name: none']),
+  &[data-ending-style] {
+    block-size: 0;
+  }
+}
+
+/* Its content rises 6px into place as it fades in, and goes on up as it fades out. */
+.wren-collapsible-content {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+
+  [data-ending-style] > & {
+    translate: 0 -6px;
+    opacity: 0;
+  }
+
+  [data-starting-style]:not([style*='animation-name: none']) > & {
+    translate: 0 6px;
+    opacity: 0;
+  }
+}
