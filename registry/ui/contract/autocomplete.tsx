@@ -7,10 +7,12 @@ import { useState } from 'react'
 // field it is in or by `aria-label`. What is typed is reported as it is typed, and the owner
 // answers with the suggestions for it (Base UI's async search): nothing is filtered here. The
 // list opens as one types, on a press on the field, or on the down arrow, while there is
-// something in it; the arrow keys move through it, Enter or a press puts a suggestion's text in
-// the field and closes it, and Escape closes it with the text as it was. While the suggestions are on their way it says
-// it is searching, and where there are none it says `empty`, if given, both politely to
-// assistive technology. Inside a Base UI field it takes part in it.
+// something in it, its first suggestion lit; the arrow keys move the light, and Enter or a
+// press puts the lit suggestion's text in the field and closes it. Escape closes it with the
+// text as it was, and the text typed is what Enter keeps once the list is shut. While the
+// suggestions are on their way it says it is searching, and where there are none it says
+// `empty`, if given, both politely to assistive technology. Inside a Base UI field it takes
+// part in it.
 
 /** One suggestion: what it fills in, and how it is listed. */
 export interface AutocompleteOption {
@@ -18,6 +20,10 @@ export interface AutocompleteOption {
   value: string
   /** What the list shows for it, where that is not the text itself. */
   label?: string | undefined
+  /** A line on it, under what the list shows: where it is from, what kind it is. */
+  detail?: string | undefined
+  /** What stands for it before what the list shows (its kind's icon), which the style sizes; drawn only. */
+  icon?: React.ReactNode | undefined
 }
 
 export interface AutocompleteProps {
@@ -33,6 +39,8 @@ export interface AutocompleteProps {
   searching?: boolean | undefined
   /** What the list says where there are no suggestions; unless given, the list stays shut. */
   empty?: string | undefined
+  /** What heads the list, naming what its suggestions are ("Knowledge files"), which names the list to a screen reader too. */
+  heading?: string | undefined
   /** What the field shows while it is empty: what to type. */
   placeholder?: string | undefined
   /** What the text is, for an autocomplete with no field's label to name it. */
@@ -48,9 +56,10 @@ export interface AutocompleteProps {
 /**
  * Base UI's Autocomplete root as the contract has it, which a style draws its Autocomplete's
  * parts inside: the owner's `options` as they come, nothing filtered here, each filling in its
- * `value`; the list opened by typing, a press on the field or the down arrow, and kept shut
- * while it would show nothing (no suggestions, no search under way, no `empty` to say), where
- * Base UI's own would open on an empty one.
+ * `value`; the list opened by typing, a press on the field or the down arrow, its first
+ * suggestion lit as it opens and as the suggestions change, the light kept where the pointer
+ * left it; and kept shut while it would show nothing (no suggestions, no search under way, no
+ * `empty` to say), where Base UI's own would open on an empty one.
  */
 export function AutocompleteRoot(
   props: Pick<
@@ -72,6 +81,8 @@ export function AutocompleteRoot(
       open={wanted && showing}
       onOpenChange={setWanted}
       openOnInputClick
+      autoHighlight="always"
+      keepHighlight
       disabled={disabled}
       name={name}
     >

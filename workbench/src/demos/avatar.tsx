@@ -14,7 +14,7 @@ const PEOPLE = [
 export default function AvatarDemo({ ui }: { ui: Style }) {
   return (
     <>
-      <Case title="Initials" note="The first letter of each of the first two words, in capitals.">
+      <Case title="From the name" note="Drawn from the name alone, so the same name is always drawn the same.">
         <ui.Avatar name="Ada Lin" />
         <ui.Avatar name="Sam Reyes" />
         <ui.Avatar name="kim osei" />

@@ -1,7 +1,7 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 
 import { useBusyName } from '../contract/busy'
 import type {
@@ -18,8 +18,8 @@ import { Spinner } from './spinner'
 // danger) grow under the pointer and give under a press (press); the edged, the ghost and the
 // header pill stay still, as Laper's do.
 
-/** The contract's looks, and one of Laper's own: the pill of a page's header. */
-type Variant = ButtonVariant | 'pill'
+/** The contract's looks, and two of Laper's own: the pill of a page's header, and a notice's link. */
+type Variant = ButtonVariant | 'pill' | 'link'
 
 const VARIANTS: Record<Variant, string> = {
   /** In the brand's green. */
@@ -32,6 +32,20 @@ const VARIANTS: Record<Variant, string> = {
   danger: 'emphasis emphasis-danger press cursor-pointer',
   /** In a page's header, as Laper's are: the pill recipe, and the arrow kept over it. */
   pill: 'pill',
+  /** A notice's way forward as words (Laper's hint link): semibold, underlined, in the notice's ink, fading a little under the pointer. */
+  link: 'cursor-pointer font-semibold text-(--notice-ink) underline underline-offset-2 transition-opacity not-data-disabled:hover:opacity-80',
+}
+
+/**
+ * How a notice draws an action of its own, as Laper's hints draw their way forward: `fill`, a
+ * filled button in the notice's colour (the --emphasis the notice sets), or `link`, its
+ * underlined words. A danger button stays the destructive red.
+ */
+export const NoticeAction = createContext<'fill' | 'link' | null>(null)
+
+function inNotice(variant: ButtonVariant | undefined, drawn: 'fill' | 'link'): Variant {
+  if (variant === 'danger') return 'danger'
+  return drawn === 'fill' ? 'primary' : 'link'
 }
 
 interface Geometry {
@@ -96,16 +110,21 @@ export const PILL_BUTTON = `${PILL.box} ${PILL.pad} rounded-full font-medium but
 /** The contract's looks in their sizes, or Laper's header pill, which has one size of its own. */
 type Look = { variant?: ButtonVariant | undefined; size?: ButtonSize | undefined } | { variant: 'pill'; size?: never }
 
+/** A look as it is drawn, a notice's link among them. */
+type Drawn = { variant?: Variant | undefined; size?: ButtonSize | undefined }
+
 /** What a button holds, which sets its padding: words alone, an icon before them, or an icon alone. */
 type Content = 'words' | 'icon' | 'alone'
 
 /** A look's geometry, and the classes that draw it, padded for what it holds. */
-function drawLook(look: Look, content: Content) {
+function drawLook(look: Drawn, content: Content) {
   const variant = look.variant ?? 'secondary'
   const geometry = look.variant === 'pill' ? PILL : SIZES[look.size ?? 'md']
-  const pad = { words: geometry.pad, icon: geometry.padIcon, alone: geometry.padAlone }[content]
+  const pad =
+    variant === 'link' ? 'px-1' : { words: geometry.pad, icon: geometry.padIcon, alone: geometry.padAlone }[content]
   const shape = variant === 'pill' ? 'rounded-full' : 'squircle'
-  const className = `relative inline-flex shrink-0 items-center justify-center ${shape} font-medium whitespace-nowrap button-motion select-none ${geometry.box} ${pad} ${VARIANTS[variant]}`
+  const weight = variant === 'link' ? '' : 'font-medium'
+  const className = `relative inline-flex shrink-0 items-center justify-center ${shape} ${weight} whitespace-nowrap button-motion select-none ${geometry.box} ${pad} ${VARIANTS[variant]}`
   return { geometry, className }
 }
 
@@ -131,7 +150,9 @@ export function Button(props: ButtonProps) {
   } = props
   const words = hasContent(children)
   const content: Content = icon ? (words ? 'icon' : 'alone') : 'words'
-  const { geometry, className: looks } = drawLook(props, content)
+  const notice = useContext(NoticeAction)
+  const look: Drawn = notice && variant !== 'pill' ? { variant: inNotice(variant, notice), size } : props
+  const { geometry, className: looks } = drawLook(look, content)
   const shaking = useShake()
   const busy = useBusyName(loading, rest)
   const looksDisabled = disabled && !loading

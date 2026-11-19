@@ -105,9 +105,10 @@
     color: var(--color-ink);
   }
 
-  /* In a track as wide as what holds it, the options share it equally. */
+  /* In a track as wide as what holds it, the options share it equally, cutting a label too long for its share. */
   .wren-segmented-block > & {
     flex: 1 1 0;
+    min-width: 0;
   }
 
   /* Before the thumb is in place, the chosen option is drawn on its ground. */
@@ -119,6 +120,13 @@
     cursor: not-allowed;
     color: var(--color-ink-4);
   }
+}
+
+/* An option's words, cut short with an ellipsis where its share of a block track is too narrow for them. */
+.wren-segmented-label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 /* An option's icon, drawn at one size whatever the option's. */

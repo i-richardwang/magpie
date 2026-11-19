@@ -21,7 +21,7 @@ import { SEARCH_KEYS } from './shell'
 // it did (`empty`), both read out. It opens and closes on the keys the sidebar's search names,
 // Cmd+K or Ctrl+K (`SEARCH_KEYS`), wherever the focus is, through `useCommandShortcut`.
 
-/** A result: what it is called, a line on it, and the page it opens. */
+/** A result: what it is called, a line on it, what stands for it, and the page it opens. */
 export type CommandItem = {
   /** Tells it from the others in its group. */
   key: string
@@ -29,6 +29,8 @@ export type CommandItem = {
   title: string
   /** A line on it, shown beside the title. */
   description?: string | null | undefined
+  /** What stands for it before its title (a page's, a kind's icon), which the style sizes; drawn only. */
+  icon?: React.ReactNode | undefined
 } & (
   | {
       /** The address of the page it opens. */

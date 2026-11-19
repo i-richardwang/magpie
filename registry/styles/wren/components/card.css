@@ -1,13 +1,13 @@
 /*
  * Card and its parts (ui/wren/card.tsx): the grid, the card, its name and quiet line beside an
- * icon's tile, the way to its page and its arrow, what it holds at its foot, what it says in
- * place of what it cannot show, and its skeleton.
+ * icon's tile, the way to its page, what it holds at its foot, what it says in place of what it
+ * cannot show, and its skeleton.
  */
 
-/* Columns at least 480px wide (all of a narrower frame), 20px apart; 12px on a phone. */
+/* Columns at least 280px wide (all of a narrower frame), 20px apart; 12px on a phone. */
 .wren-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 20px;
   margin: 0;
   padding: 0;
@@ -19,7 +19,7 @@
 }
 
 /*
- * An outlined block on the page's ground, 8px rounded, 20px in (16px on a phone): its name, then
+ * An outlined block on the page's ground, 12px rounded, 20px in (16px on a phone): its name, then
  * 16px under it what it holds. It casts no shadow; a card that opens its page has its edge
  * deepened under the pointer, at once.
  */
@@ -32,7 +32,7 @@
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
@@ -54,7 +54,7 @@
   min-width: 0;
 }
 
-/* A 40px tile in the news hue's faint fill (the app copy's info fill), its glyph 22px in the hue. */
+/* A 40px square avatar's tile in the faint fill, its glyph 22px in the secondary ink. */
 .wren-card-icon {
   display: flex;
   flex: none;
@@ -63,8 +63,8 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  color: var(--color-info);
-  background: light-dark(rgb(22 88 255 / 0.06), rgb(0 88 246 / 0.26));
+  color: var(--color-ink-2);
+  background: var(--color-fill-tertiary);
 
   > svg {
     width: 22px;
@@ -72,17 +72,13 @@
   }
 }
 
-/* The name (16px, 600) over its quiet line (12px), 2px apart, each on one line; room kept at the end for the arrow. */
+/* The name (16px, 600) over its quiet line (12px), 2px apart, each on one line. */
 .wren-card-heading {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-
-  .wren-card:has(.wren-card-link) & {
-    padding-inline-end: 40px;
-  }
 }
 
 .wren-card-title {
@@ -115,40 +111,13 @@
     content: '';
     position: absolute;
     inset: -1px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
   }
 
   &:focus-visible::after {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     animation: var(--focus-ring-animation);
-  }
-}
-
-/* A 28px square at the end of the name's row, in the faint ink; it leans 2px toward the page, in the ink, while the card is under the pointer. */
-.wren-card-arrow {
-  position: absolute;
-  inset-block-start: 20px;
-  inset-inline-end: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  color: var(--color-ink-3);
-  transition:
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
-
-  .wren-card:hover & {
-    transform: translateX(2px);
-    color: var(--color-ink);
-  }
-
-  @media (width <= 575.98px) {
-    inset-block-start: 16px;
-    inset-inline-end: 16px;
   }
 }
 

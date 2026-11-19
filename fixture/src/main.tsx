@@ -137,7 +137,7 @@ const Glyph = () => <span aria-hidden="true">•</span>
 const root = createRootRoute({ component: Frame })
 
 const FOUND = [
-  { key: 'weekly', title: 'Weekly numbers', description: 'Sent on Monday', render: <Link to="/" /> },
+  { key: 'weekly', title: 'Weekly numbers', description: 'Sent on Monday', icon: <Glyph />, render: <Link to="/" /> },
   { key: 'review', title: 'Monthly review', href: '/projects' },
 ]
 
@@ -235,6 +235,7 @@ function Reports() {
   const [ordering, setOrdering] = useState(false)
   const [reader, setReader] = useState('')
   const [shown, setShown] = useState<Array<'sent' | 'drafts'>>(['sent'])
+  const [readersFirst, setReadersFirst] = useState(true)
   const toast = useToast()
   return (
     // Styled with the contract's role tokens alone, as an app's own pages are.
@@ -288,6 +289,16 @@ function Reports() {
             }
           >
             <RowButton onClick={() => setReading(true)}>Weekly numbers</RowButton>
+          </Row>
+          <Row
+            inline
+            control={
+              <Button size="sm" variant="danger" onClick={() => setDeleting(true)}>
+                Stop
+              </Button>
+            }
+          >
+            Stop sending it
           </Row>
         </RowList>
       </Section>
@@ -404,9 +415,13 @@ function Reports() {
               }
               head={
                 <>
-                  <TableHead>Report</TableHead>
+                  <TableHead sort={readersFirst ? 'none' : 'ascending'} onSort={() => setReadersFirst(false)}>
+                    Report
+                  </TableHead>
                   <TableHead>State</TableHead>
-                  <TableHead numeric>Readers</TableHead>
+                  <TableHead numeric sort={readersFirst ? 'descending' : 'none'} onSort={() => setReadersFirst(true)}>
+                    Readers
+                  </TableHead>
                 </>
               }
             >
@@ -496,7 +511,7 @@ function Reports() {
           className="max-w-64"
           value={subject}
           onValueChange={setSubject}
-          options={[{ value: 'Weekly report' }, { value: 'Monthly report' }]}
+          options={[{ value: 'Weekly report', detail: 'Sent on Monday', icon: <Glyph /> }, { value: 'Monthly report' }]}
         />
         <CopyField label="Link to this report" value="https://example.com/reports/1" />
         <CopyButton label="Report number" value="R-0001" />
@@ -720,6 +735,7 @@ function Projects() {
         children: opened ? (
           <PaneList aria-label="Opened">
             <PaneItem
+              avatar={<Glyph />}
               title={<PaneLink render={<Link to="/projects" search={{ open: opened.id }} />}>{opened.name}</PaneLink>}
               description={opened.note}
             />

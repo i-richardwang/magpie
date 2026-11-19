@@ -59,10 +59,13 @@ export const GiftGlyph = () => (
   <Icon d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-4-5-1.5S10 7 12 7zm0 0c1-3 5-4 5-1.5S14 7 12 7z" />
 )
 
-/** A wordmark of the kind an app passes as its logo: a mark and a name, 22px tall as Laper's. */
+/**
+ * A wordmark of the kind an app passes as its logo: an 18px mark and the name at 14px, 22px tall,
+ * the same under every style as an app's logo is.
+ */
 export function Wordmark() {
   return (
-    <span className="flex h-5.5 items-center gap-1.5 text-title font-semibold text-ink">
+    <span className="flex h-5.5 items-center gap-1.5 text-[0.875rem] font-semibold text-ink">
       <span className="size-4.5 rounded-sm bg-brand" />
       Notebook
     </span>

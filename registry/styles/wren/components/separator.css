@@ -47,7 +47,7 @@
   }
 }
 
-/* The words: read, so in ink-hint, which holds 4.5:1 on the page (D1). */
+/* The words, in the hint's grey. */
 .wren-separator-text {
   font-size: var(--text-caption);
   line-height: 1.5;

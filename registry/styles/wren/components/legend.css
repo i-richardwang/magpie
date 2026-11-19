@@ -1,8 +1,8 @@
 /*
  * Legend (ui/wren/legend.tsx): a chart's series, each a 10px dot and its name, 12px and grey,
- * 6px apart, on a tile 2px over and 8px in. Over or under a chart they run in a row that wraps;
- * beside one they stand one under another, each figure at the line's end and its word under
- * the name.
+ * 6px apart, on a tile 2px over and 8px in, 8px rounded. Over or under a chart they run in a
+ * row that wraps, each figure after its name; beside one they stand one under another, 4px
+ * over and 2px apart, each word and figure at the line's end, as a readout's rows have them.
  */
 
 .wren-legend {
@@ -18,16 +18,17 @@
 
 .wren-legend-vertical {
   flex-direction: column;
+  gap: 2px;
 }
 
 .wren-legend-entry {
   min-width: 0;
 }
 
-/* The words: read, so in ink-hint, which holds 4.5:1 on the page (D1). */
 .wren-legend-item {
   display: flex;
-  flex-direction: column;
+  gap: 6px;
+  align-items: center;
   min-width: 0;
   padding: 2px 8px;
   border-radius: var(--radius-md);
@@ -41,6 +42,7 @@
 
 .wren-legend-vertical .wren-legend-item {
   width: 100%;
+  padding-block: 4px;
 }
 
 /* One that picks its series out: inked a step and lit in the faintest fill under the pointer, eased over 250ms. */
@@ -67,13 +69,6 @@
   opacity: 0.4;
 }
 
-.wren-legend-line {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  min-width: 0;
-}
-
 .wren-legend-dot {
   flex: none;
   width: 10px;
@@ -86,20 +81,21 @@
   text-overflow: ellipsis;
 }
 
-.wren-legend-value {
+/* The word and the figure, in figures of one width; in a column, at the line's end, at least 16px off the name. */
+.wren-legend-figures {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.wren-legend-vertical .wren-legend-figures {
   margin-inline-start: auto;
   padding-inline-start: 16px;
+}
+
+.wren-legend-value {
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
-}
-
-.wren-legend-horizontal .wren-legend-value {
-  padding-inline-start: 0;
-}
-
-/* The word under it, set in from the dot by the dot and its gap. */
-.wren-legend-detail {
-  padding-inline-start: 16px;
-  font-variant-numeric: tabular-nums;
 }

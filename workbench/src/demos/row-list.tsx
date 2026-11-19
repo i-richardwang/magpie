@@ -28,12 +28,21 @@ function Entry({ name, when }: { name: string; when: string }) {
   )
 }
 
-/** A row's words and its figure at its end. */
+/** A change: what was gained in the brand's colour and bolder, what was lost quieter. */
+function Change({ figure }: { figure: string }) {
+  return (
+    <span className={`tabular-nums ${figure.startsWith('+') ? 'font-semibold text-brand' : 'text-ink-2'}`}>
+      {figure}
+    </span>
+  )
+}
+
+/** A row's words and its change at its end. */
 function Spread({ children, figure }: { children: React.ReactNode; figure: string }) {
   return (
     <span className="flex items-center justify-between gap-6">
       {children}
-      <span className="font-medium tabular-nums">{figure}</span>
+      <Change figure={figure} />
     </span>
   )
 }
@@ -87,14 +96,7 @@ export default function RowListDemo({ ui }: { ui: Style }) {
             <ui.Row label="Point">
               <ui.RowLink href="#/row-list">North lake, east shore</ui.RowLink>
             </ui.Row>
-            <ui.Row
-              label="Serial"
-              control={
-                <ui.Button size="sm" variant="ghost">
-                  Copy
-                </ui.Button>
-              }
-            >
+            <ui.Row label="Serial" control={<ui.CopyButton label="Serial" value="R-20260302-0042" />}>
               R-20260302-0042
             </ui.Row>
           </ui.RowList>
@@ -125,6 +127,26 @@ export default function RowListDemo({ ui }: { ui: Style }) {
           </ui.RowList>
         </ui.Section>
       </Case>
+      <Case
+        title="A small control at its own size"
+        note="A button at the row's end, as wide as its words."
+        layout="stack"
+      >
+        <ui.Section title="Sessions">
+          <ui.RowList>
+            <ui.Row
+              inline
+              control={
+                <ui.Button size="sm" variant="secondary">
+                  Sign out
+                </ui.Button>
+              }
+            >
+              <Entry name="Every other device" when="3 signed in this month" />
+            </ui.Row>
+          </ui.RowList>
+        </ui.Section>
+      </Case>
       <Case title="Rows of a table, each opening its page" layout="wide">
         <ui.Section title="Reports" content="table">
           <ui.Table
@@ -142,7 +164,9 @@ export default function RowListDemo({ ui }: { ui: Style }) {
                 <ui.TableCell>
                   <ui.RowLink href="#/row-list">{entry.name}</ui.RowLink>
                 </ui.TableCell>
-                <ui.TableCell numeric>{entry.change}</ui.TableCell>
+                <ui.TableCell numeric>
+                  <Change figure={entry.change} />
+                </ui.TableCell>
               </ui.TableRow>
             ))}
           </ui.Table>

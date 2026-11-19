@@ -76,9 +76,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the field's ground. */
+  /* A placeholder stands in for a date until one is chosen, so it is in the faintest ink. */
   &[data-placeholder] {
-    color: var(--color-ink-hint);
+    color: var(--color-ink-4);
   }
 }
 

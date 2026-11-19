@@ -3,8 +3,7 @@
  * one box, edged by the soft line and parted by it. `borderless`: the toggles apart, 2px
  * between, each rounded. `segmented`: the toggles on the faint track a Segmented is drawn on,
  * each one that is on lifted on its own ground (segmented.css draws the track). A toggle that
- * is on is in the ink on a faint fill; one that is off in the hint's ink, deepened from the
- * source's fainter grey so that its words are read at 4.5:1.
+ * is on is in the ink on a faint fill; one that is off in the hint's grey.
  */
 
 .wren-toggle-group {

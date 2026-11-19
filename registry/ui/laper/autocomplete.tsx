@@ -1,4 +1,5 @@
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
+import { useId } from 'react'
 
 import type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'
 import { AutocompleteRoot } from '../contract/autocomplete'
@@ -9,11 +10,16 @@ import { SearchSkeleton, SearchSpinner } from './search'
 
 // A line of text with suggestions under it: Base UI's Autocomplete. The field is Laper's input
 // (hu); the list is the one its chat opens as an @ is typed (MentionMenu): the card its selects
-// open, rows 8px in all round lit in the accent's grey under the pointer's hand or the keys, at
-// most 208px of them, and its line for nothing found a step taller. Its value is the text; a
-// suggestion fills it in.
+// open, 288px wide from the field's start, its heading in small grey capitals, rows 8px in all
+// round lit in the accent's grey under the pointer's hand or the keys, at most 208px of them,
+// the first lit as it opens, and its line for nothing found a step taller. Its value is the
+// text; a suggestion fills it in.
 
-/** A suggestion's row, as the chat's (MentionMenu): a popup's row lit in the hover grey, 8px in all round, in the ink, under the hand. */
+/**
+ * A suggestion's row, as the chat's (MentionMenu): a popup's row lit in the hover grey, 8px in
+ * all round, in the ink, under the hand; its icon 16px in the ink 8px before its words, and
+ * its line under them in Laper's 11px grey.
+ */
 const SUGGESTION = 'popup-item-hover flex w-full cursor-pointer items-center gap-2 p-2 text-left text-ink'
 
 /**
@@ -22,7 +28,17 @@ const SUGGESTION = 'popup-item-hover flex w-full cursor-pointer items-center gap
  * list opens as one types, or on a press, while it has something to show.
  */
 export function Autocomplete(props: AutocompleteProps) {
-  const { options, searching = false, empty, placeholder, 'aria-label': label, className = '', ...root } = props
+  const {
+    options,
+    searching = false,
+    empty,
+    heading,
+    placeholder,
+    'aria-label': label,
+    className = '',
+    ...root
+  } = props
+  const headingId = useId()
   return (
     <AutocompleteRoot options={options} searching={searching} empty={empty} {...root}>
       <BaseAutocomplete.InputGroup className={`relative ${className}`}>
@@ -38,21 +54,35 @@ export function Autocomplete(props: AutocompleteProps) {
         )}
       </BaseAutocomplete.InputGroup>
       <BaseAutocomplete.Portal>
-        <BaseAutocomplete.Positioner sideOffset={POPUP_OFFSET} className={POPUP_LAYER}>
-          <BaseAutocomplete.Popup aria-busy={searching} className={`${POPUP_CARD} w-(--anchor-width)`}>
+        <BaseAutocomplete.Positioner sideOffset={POPUP_OFFSET} align="start" className={POPUP_LAYER}>
+          <BaseAutocomplete.Popup aria-busy={searching} className={`${POPUP_CARD} w-72`}>
             <BaseAutocomplete.Status className="sr-only">
               <SearchStatus searching={searching} found={options.length} />
             </BaseAutocomplete.Status>
+            {heading && (
+              <p id={headingId} className="px-2 pt-0.5 pb-1 text-caption font-medium text-ink-2 uppercase">
+                {heading}
+              </p>
+            )}
             <BaseAutocomplete.Empty>
               {searching ? <SearchSkeleton /> : empty && <p className="px-2 py-3 text-ink-2">{empty}</p>}
             </BaseAutocomplete.Empty>
             <BaseAutocomplete.List
+              aria-labelledby={heading && headingId}
               aria-busy={searching}
               className="max-h-[min(var(--available-height),13rem)] scroll-py-1.5 overflow-y-auto scroll-hidden transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
             >
               {(option: AutocompleteOption) => (
                 <BaseAutocomplete.Item key={option.value} value={option} className={SUGGESTION}>
-                  <span className="min-w-0 flex-1 truncate">{option.label ?? option.value}</span>
+                  {option.icon && (
+                    <span aria-hidden="true" className="flex shrink-0 [&>svg]:size-4">
+                      {option.icon}
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{option.label ?? option.value}</span>
+                    {option.detail && <span className="block truncate text-[11px] text-ink-2">{option.detail}</span>}
+                  </span>
                 </BaseAutocomplete.Item>
               )}
             </BaseAutocomplete.List>

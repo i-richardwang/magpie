@@ -1,7 +1,7 @@
 /*
- * Avatar (ui/wren/avatar.tsx): a name's initials on a small rounded square, its corners a
- * sixth of its side, set in black on a light page and white on a dark one, the most that
- * reads on the line's grey.
+ * Avatar (ui/wren/avatar.tsx): a small square, the avatar's size unless what holds it sets
+ * `--wren-avatar-size`, its corners a sixth of its side, filled by the pattern drawn from the
+ * name, or by the picture given in its place, on the line's grey while a picture loads.
  */
 
 .wren-avatar {
@@ -9,19 +9,13 @@
   overflow: hidden;
   display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
-  border-radius: calc(var(--size-avatar) / 6);
-  font-size: var(--text-body);
-  font-weight: bolder;
-  line-height: 1;
-  color: light-dark(#000000, #ffffff);
+  width: var(--wren-avatar-size, var(--size-avatar));
+  height: var(--wren-avatar-size, var(--size-avatar));
+  border-radius: calc(var(--wren-avatar-size, var(--size-avatar)) / 6);
   background: var(--color-line);
 }
 
-/* What it is given in the initials' place fills the square. */
+/* The pattern, or what is given in its place, fills the square. */
 .wren-avatar > :is(img, svg) {
   width: 100%;
   height: 100%;

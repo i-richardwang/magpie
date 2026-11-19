@@ -51,6 +51,24 @@ export function ChevronDownIcon(props: IconProps) {
   )
 }
 
+/** A column sorted rising. Laper: chevron-big-up. */
+export function SortUpIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 15a30.6 30.6 0 0 1 5.49-5.817.8.8 0 0 1 1.02 0A30.6 30.6 0 0 1 18 15" />
+    </Icon>
+  )
+}
+
+/** A column sorted falling. Laper: chevron-big-down. */
+export function SortDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 9a30.6 30.6 0 0 0 5.49 5.817c.3.244.72.244 1.02 0A30.6 30.6 0 0 0 18 9" />
+    </Icon>
+  )
+}
+
 /** Laper: chevron-left. */
 export function ChevronLeftIcon(props: IconProps) {
   return (
@@ -65,6 +83,24 @@ export function ChevronRightIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M10 8.14a20.4 20.4 0 0 1 3.894 3.701.47.47 0 0 1 0 .596A20.4 20.4 0 0 1 10 16.139" />
+    </Icon>
+  )
+}
+
+/** A number stepper's step down: the long chevron Laper's NumberStepper draws. */
+export function StepDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M15 19l-7-7 7-7" />
+    </Icon>
+  )
+}
+
+/** A number stepper's step up: the long chevron Laper's NumberStepper draws. */
+export function StepUpIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9 5l7 7-7 7" />
     </Icon>
   )
 }

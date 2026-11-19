@@ -75,9 +75,10 @@ export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
           value={option.value}
           disabled={option.disabled}
           className="wren-segmented-option"
+          title={block && typeof option.label === 'string' ? option.label : undefined}
         >
           {option.icon && <span className="wren-segmented-icon">{option.icon}</span>}
-          {option.label}
+          <span className="wren-segmented-label">{option.label}</span>
         </Radio.Root>
       ))}
     </RadioGroup>

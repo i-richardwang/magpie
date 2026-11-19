@@ -1,8 +1,10 @@
+import { Button as BaseButton } from '@base-ui/react/button'
 import { Children, isValidElement } from 'react'
 
 import { useSteadyHeight } from '../contract/steady-height'
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
-import { SKELETON_ROWS } from '../contract/table'
+import { isSortable, SKELETON_ROWS } from '../contract/table'
+import { SortDownIcon, SortUpIcon } from './icons'
 import { ScrollArea } from './scroll-area'
 
 // A table of rows read across several columns, as Laper's data sheets are (the cast table a
@@ -86,15 +88,45 @@ export function TableRow({ children }: TableRowProps) {
   return <tr className={`${ROW_LINE} row-light relative`}>{children}</tr>
 }
 
-/** A column's name, in the table's first row: Laper's 13px medium grey, 32px tall. */
-export function TableHead({ numeric = false, className = '', children }: TableHeadProps) {
+/**
+ * A column's name, in the table's first row: Laper's 13px medium grey, 32px tall. A column
+ * sorted by, or to sort by, says so (`aria-sort`), its name a button inking under the pointer
+ * with Laper's two chevrons 2px after it, stacked, 10px: the one of the order in force in the
+ * brand, the other in the grey at half.
+ */
+export function TableHead({ numeric = false, className = '', children, sort, onSort }: TableHeadProps) {
+  const sortable = isSortable({ sort, onSort })
   return (
     <th
       scope="col"
+      aria-sort={sortable ? (sort ?? 'none') : undefined}
       className={`h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
     >
-      {children}
+      {sortable && onSort ? (
+        <BaseButton
+          onClick={onSort}
+          className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard outline-none select-none hover:text-ink focus-visible:outline-2 focus-visible:outline-brand/40 ${numeric ? 'justify-end' : ''}`}
+        >
+          <span className="truncate">{children}</span>
+          <SortMarks sort={sort ?? 'none'} />
+        </BaseButton>
+      ) : (
+        <span className={`flex min-w-0 items-center gap-0.5 ${numeric ? 'justify-end' : ''}`}>
+          <span className="truncate">{children}</span>
+          {sortable && <SortMarks sort={sort ?? 'none'} />}
+        </span>
+      )}
     </th>
+  )
+}
+
+/** Laper's sort marks: chevron-big-up over chevron-big-down, 10px, the one in force in the brand. */
+function SortMarks({ sort }: { sort: NonNullable<TableHeadProps['sort']> }) {
+  return (
+    <span aria-hidden="true" className="-my-1 inline-flex shrink-0 flex-col">
+      <SortUpIcon className={`size-2.5 ${sort === 'ascending' ? 'text-brand' : 'text-ink-2/50'}`} />
+      <SortDownIcon className={`-mt-1 size-2.5 ${sort === 'descending' ? 'text-brand' : 'text-ink-2/50'}`} />
+    </span>
   )
 }
 

@@ -63,7 +63,7 @@
   min-width: 0;
 }
 
-/* A control stands in a SettingRow's column at the row's end; a fact's command keeps its own size. */
+/* A control stands in a SettingRow's column at the row's end; a fact's command, and an inline control, keep their own size. */
 .wren-row-end {
   display: flex;
   flex: none;
@@ -72,7 +72,8 @@
   width: max(34%, 240px);
   max-width: 100%;
 
-  .wren-row-fact > & {
+  .wren-row-fact > &,
+  .wren-row-inline > & {
     align-items: flex-end;
     width: auto;
   }
@@ -91,7 +92,7 @@
 }
 
 @media (width <= 575.98px) {
-  .wren-row-control:not(.wren-row-fact) {
+  .wren-row-control:not(.wren-row-fact, .wren-row-inline) {
     flex-direction: column;
     gap: 8px;
     align-items: stretch;

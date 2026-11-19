@@ -22,20 +22,23 @@ function Dot({ color }: { color: string }) {
 }
 
 /**
- * An entry of the legend: the series' dot and name, small and grey, its figure after the name
- * and its word under them. One that picks its series out is Base UI's Toggle round it, lit
- * under the pointer; while it is pressed its name is inked and the others are pushed back.
+ * An entry of the legend: the series' dot and name, small and grey, then its word and its
+ * figure, which in a column stand at the line's end. One that picks its series out is Base
+ * UI's Toggle round it, lit under the pointer; while it is pressed its name is inked a step
+ * and the others are pushed back.
  */
 export function LegendItem(props: LegendItemProps) {
   const { color, label, value, detail, pressed = false, onPressedChange } = props
   const entry = (
     <>
-      <span className="wren-legend-line">
-        <Dot color={color} />
-        <span className="wren-legend-label">{label}</span>
-        {value != null && <span className="wren-legend-value">{value}</span>}
-      </span>
-      {detail != null && <span className="wren-legend-detail">{detail}</span>}
+      <Dot color={color} />
+      <span className="wren-legend-label">{label}</span>
+      {(value != null || detail != null) && (
+        <span className="wren-legend-figures">
+          {detail != null && <span className="wren-legend-detail">{detail}</span>}
+          {value != null && <span className="wren-legend-value">{value}</span>}
+        </span>
+      )}
     </>
   )
   return (

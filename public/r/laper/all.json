@@ -102,6 +102,7 @@
     "@magpie-laper/date-picker",
     "@magpie-laper/dialog",
     "@magpie-laper/drawer",
+    "@magpie-laper/empty-drawing",
     "@magpie-laper/empty",
     "@magpie-laper/field",
     "@magpie-laper/form",

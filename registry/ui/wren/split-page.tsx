@@ -7,8 +7,9 @@ import { ScrollArea } from './scroll-area'
 
 // A page in two panels, drawn by styles/wren/components/split-page.css: the main one, then the
 // side one at the card's end, parted by a hairline, each with a page's header (page.css) and
-// its own scroll. The side one is made wider or narrower by dragging the hairline, as the
-// sidebar's edge is, and keeps the width it was made for the next visit (setSidePanelWidth).
+// its own scroll. The side one stands narrower than the main one until it is made wider or
+// narrower by dragging the hairline, as the sidebar's edge is, and keeps the width it was made
+// for the next visit (setSidePanelWidth).
 // Where the window is too narrow for both (below 992px), the side one sits under the main
 // one, across the card, and is not resized.
 
@@ -21,7 +22,8 @@ const STEP = { key: 10, fast: 50 }
 const clampWidth = (px: number) => Math.min(WIDTH.max, Math.max(WIDTH.min, px))
 
 export function SplitPage(props: SplitPageProps) {
-  const width = clampWidth(useSidePanelWidth() ?? WIDTH.initial)
+  const made = useSidePanelWidth()
+  const width = clampWidth(made ?? WIDTH.initial)
   const [resizing, setResizing] = useState(false)
   return (
     <div className="wren-split-page" data-resizing={resizing || undefined}>
@@ -29,6 +31,7 @@ export function SplitPage(props: SplitPageProps) {
       <SplitPanel
         pane={props.side}
         place="side"
+        made={made !== null}
         style={{ '--wren-split-side-width': `${width}px` } as React.CSSProperties}
         edge={(controls) => (
           <ResizeHandle panel={props.side.title} controls={controls} width={width} onResizing={setResizing} />
@@ -42,15 +45,23 @@ export function SplitPage(props: SplitPageProps) {
 function SplitPanel(props: {
   pane: SplitPane
   place: 'main' | 'side'
+  /** The side one has been made a width, which only the main one's least width holds back. */
+  made?: boolean | undefined
   style?: React.CSSProperties | undefined
   edge?: ((controls: string) => React.ReactNode) | undefined
 }) {
-  const { pane, place, style, edge } = props
+  const { pane, place, made, style, edge } = props
   const titleId = useId()
   const bodyId = useId()
   const Title = place === 'main' ? 'h1' : 'h2'
   return (
-    <section aria-labelledby={titleId} data-pane={place} className="wren-split-panel" style={style}>
+    <section
+      aria-labelledby={titleId}
+      data-pane={place}
+      data-made={made || undefined}
+      className="wren-split-panel"
+      style={style}
+    >
       {edge?.(bodyId)}
       <header className="wren-page-header wren-split-header">
         <div className="wren-page-heading">
@@ -103,6 +114,9 @@ function ResizeHandle(props: {
     return () => document.removeEventListener('keydown', cancel, true)
   })
 
+  /** How wide the panel stands, which a narrow card can hold under the width it was given. */
+  const shown = (edge: HTMLElement) => edge.parentElement?.offsetWidth || width
+
   /** The panel stands at the card's end, so it grows as its edge moves toward the start. */
   const grow = () => (document.dir === 'rtl' ? 1 : -1)
 
@@ -121,7 +135,7 @@ function ResizeHandle(props: {
         if (event.button !== 0) return
         event.preventDefault()
         event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current = { x: event.clientX, from: width, moved: false }
+        drag.current = { x: event.clientX, from: shown(event.currentTarget), moved: false }
       }}
       onPointerMove={(event) => {
         const session = drag.current
@@ -141,11 +155,12 @@ function ResizeHandle(props: {
       onDoubleClick={() => setSidePanelWidth(null)}
       onKeyDown={(event) => {
         const step = event.shiftKey || event.key.startsWith('Page') ? STEP.fast : STEP.key
+        const from = shown(event.currentTarget)
         const next: Record<string, number> = {
-          ArrowLeft: width - step * grow(),
-          ArrowRight: width + step * grow(),
-          PageUp: width + step,
-          PageDown: width - step,
+          ArrowLeft: from - step * grow(),
+          ArrowRight: from + step * grow(),
+          PageUp: from + step,
+          PageDown: from - step,
           Home: WIDTH.min,
           End: WIDTH.max,
         }
@@ -171,8 +186,8 @@ const EMPTY_DRAWING = (
 
 /**
  * What a panel says while it has nothing, as the apps' empty list says it: the drawing of a
- * blank card over the words, centred; in the main panel set as a whole column's, farther apart
- * and with room over and under, in the side one closer, as in a box.
+ * blank card over the words, centred, with room over and under, at the same height in either
+ * panel.
  */
 export function PanelEmpty({ children }: PanelEmptyProps) {
   return (

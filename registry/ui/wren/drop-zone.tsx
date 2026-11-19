@@ -12,7 +12,7 @@ import { Progress } from './progress'
 // box on the faintest fill edged by a dashed line, an icon, its words and what limits them in
 // grey under them, a step deeper in its fill and its line under the pointer and while files are
 // held over it. The whole box is a button that opens the file chooser. The files taken so far
-// are rows under it, each the file's kind on a tile, its name, its size and how it stands,
+// are rows under it, each the file's kind on a folded sheet, its name, its size and how it stands,
 // a bar while it is on its way, and a button that takes it away.
 
 /** Whether a file is of a kind `accept` names: an extension (`.pdf`), a family of types (`image/*`) or a type (`application/zip`). */
@@ -135,7 +135,7 @@ export function DropZone(props: DropZoneProps) {
 export type DropZoneFileStatus = 'uploading' | 'done' | 'error'
 
 export interface DropZoneFileProps {
-  /** The file's name, its extension shown on its tile. */
+  /** The file's name, its extension shown on its sheet. */
   name: string
   /** How large it is, in bytes. */
   size: number
@@ -164,10 +164,41 @@ function fileSize(bytes: number, locale: string) {
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / base)} ${unit}`
 }
 
-/** The extension of a file's name, as its tile shows it: in capitals, four letters at the most. */
+/** The extension of a file's name, as its sheet shows it: in capitals, four letters at the most. */
 function extension(name: string) {
   const dot = name.lastIndexOf('.')
   return dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : ''
+}
+
+/** The colour a sheet is filled with for the kinds of file a reader knows by theirs; any other is blue. */
+const KIND_COLOURS: Record<string, string> = {
+  CSV: '#43aa55',
+  DOC: '#2b56b1',
+  DOCX: '#2b56b1',
+  PDF: '#de2429',
+  PPT: '#c43e1b',
+  PPTX: '#c43e1b',
+  TXT: '#607180',
+  XLS: '#2f6d3f',
+  XLSX: '#2f6d3f',
+}
+
+/** A sheet with its corner folded, filled in its kind's colour, its extension in white across its foot. */
+function FileKind({ name }: { name: string }) {
+  const kind = extension(name)
+  const sheet = 'M6 2a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6H6z'
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="wren-drop-zone-file-kind">
+      <path d={sheet} fill={KIND_COLOURS[kind] ?? '#0072f5'} />
+      <path d="M14 2l6 6h-4a2 2 0 01-2-2V2z" fill="#fff" fillOpacity=".5" />
+      {kind && (
+        <text x="50%" y="70%" textAnchor="middle" fontSize={kind.length > 3 ? 24 / (kind.length + 1) : 6} fill="#fff">
+          {kind}
+        </text>
+      )}
+      <path d={sheet} fill="none" className="wren-drop-zone-file-kind-edge" />
+    </svg>
+  )
 }
 
 /** One file taken: a row of a DropZone's list. */
@@ -176,9 +207,7 @@ export function DropZoneFile(props: DropZoneFileProps) {
   const labels = useLabels()
   return (
     <li className="wren-drop-zone-file" data-status={status}>
-      <span aria-hidden="true" className="wren-drop-zone-file-kind">
-        {extension(name)}
-      </span>
+      <FileKind name={name} />
       <div className="wren-drop-zone-file-info">
         <div className="wren-drop-zone-file-name" title={name}>
           {name}

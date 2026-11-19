@@ -1,4 +1,4 @@
-import { Network } from 'lucide-react'
+import { FlaskConical, Network, PenTool } from 'lucide-react'
 
 import { Card, CardGrid, CardLink } from '../../../../registry/ui/wren/card'
 import { PaneItem, PaneLink, PaneList } from '../../../../registry/ui/wren/pane-list'
@@ -19,15 +19,23 @@ export default function CardExtrasDemo() {
           <Card icon={<Network />} title="Sorter" description="Parcels by size" />
         </CardGrid>
       </Case>
-      <Case title="Entries with a note at their end" layout="stack">
-        <div className="w-80 rounded-lg border border-line bg-page p-1">
+      <Case title="Entries led by an icon" layout="stack">
+        <div className="w-80 rounded-lg border border-line bg-page">
           <PaneList aria-label="Terms">
             <PaneItem
-              title={<PaneLink href="#/card-extras">Design</PaneLink>}
+              avatar={<PenTool />}
+              title={
+                <PaneLink href="#/card-extras" current>
+                  Design
+                </PaneLink>
+              }
               description="Studio and product"
-              extra="214"
-            />
-            <PaneItem title={<PaneLink href="#/card-extras">Research</PaneLink>} extra="96" />
+            >
+              214
+            </PaneItem>
+            <PaneItem avatar={<FlaskConical />} title={<PaneLink href="#/card-extras">Research</PaneLink>}>
+              96
+            </PaneItem>
           </PaneList>
         </div>
       </Case>

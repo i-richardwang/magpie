@@ -28,32 +28,47 @@ const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justi
 
 /**
  * A fact, as Laper's Account › Joined row: its name leading in the row's medium weight, what it
- * is at the end, both level with the top, 24px above and below as a settings row.
+ * is at the end, both level with the top, 24px above and below as a settings row; with a
+ * control (a small icon, such as a copy button), the control just before what it is, so that
+ * what it is still ends where every fact's does, all three on the row's middle. A row with a
+ * control is Laper's Account › Logout row, as tall; a row of data alone, its credit
+ * history's, 16px.
  */
-const FACT_ROW = 'flex items-start justify-between gap-20 py-6'
+const FACT_ROW = 'flex justify-between gap-20 py-6'
+
+/** A Row's name and a small control at its own size (`inline`): side by side at every width, centred, as Laper's settings rows set a button. */
+const INLINE_ROW = 'flex items-center justify-between gap-6'
 
 /**
  * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, lit as
  * a row of data is. It is there at once, as Laper's list rows are; only cards arrive in turn.
  * A fact sets its name and value apart on one line; with a `control`, what the row holds is
- * its name, the control beside it at a SettingRow's width; a fact's control follows what it
- * is, at its own width.
+ * its name, the control beside it at a SettingRow's width, or at its own (`inline`, a danger
+ * zone's button); a fact's control comes just before what it is, at its own width.
  */
 export function Row(props: RowProps & RowLayout) {
-  const { className = '', label, control, width = 'input', children } = props
-  const layout = label !== undefined ? FACT_ROW : `py-4 ${control ? CONTROL_ROW : ''}`
+  const { className = '', label, control, width = 'input', inline = false, children } = props
+  const layout =
+    label !== undefined
+      ? `${FACT_ROW} ${control ? 'items-center' : 'items-start'}`
+      : control
+        ? `py-6 ${inline ? INLINE_ROW : CONTROL_ROW}`
+        : 'py-4'
   return (
     <li className={`row-light relative px-6 text-caption ${layout} ${className}`}>
       {label !== undefined ? (
         <>
           <span className="max-w-60 font-medium">{label}</span>
-          <span className="min-w-0 flex-1 text-right">{children}</span>
+          <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+            {control && <span className="flex shrink-0">{control}</span>}
+            <span className="min-w-0">{children}</span>
+          </span>
         </>
       ) : (
-        children
-      )}
-      {control && (
-        <div className={label !== undefined ? 'shrink-0' : `min-w-0 ${CONTROL_WIDTH[width].beside}`}>{control}</div>
+        <>
+          {children}
+          {control && <div className={inline ? 'shrink-0' : `min-w-0 ${CONTROL_WIDTH[width].beside}`}>{control}</div>}
+        </>
       )}
     </li>
   )
@@ -61,16 +76,16 @@ export function Row(props: RowProps & RowLayout) {
 
 /**
  * A list while its rows load: `rows` of them, each laid out as a Row is (`rowClassName`, a
- * fact's name, a control) and holding the skeletons in `children`, hidden from assistive
- * technology.
+ * fact's name, a control, inline or not) and holding the skeletons in `children`, hidden from
+ * assistive technology.
  */
 export function RowListSkeleton(props: RowListSkeletonProps & { rowClassName?: string | undefined }) {
-  const { rows, rowClassName, label, control, width, children } = props
+  const { rows, rowClassName, label, control, width, inline, children } = props
   return (
     <ul aria-hidden="true" className="divide-y divide-line">
       {Array.from({ length: rows }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-        <Row key={index} className={rowClassName} label={label} control={control} width={width}>
+        <Row key={index} className={rowClassName} label={label} control={control} width={width} inline={inline}>
           {children}
         </Row>
       ))}

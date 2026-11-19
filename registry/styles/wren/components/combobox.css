@@ -39,9 +39,9 @@
   background: transparent;
   outline: none;
 
-  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the raised surface. */
+  /* A placeholder stands in for a value until one is typed, so it is in the faintest ink. */
   &::placeholder {
-    color: var(--color-ink-hint);
+    color: var(--color-ink-4);
   }
 }
 
@@ -72,7 +72,7 @@
   white-space: nowrap;
 }
 
-/* The line on an option, under its label, set close beneath it, in the secondary ink, which is read at 4.5:1. */
+/* The line on an option, under its label, set close beneath it, in the secondary ink. */
 .wren-combobox-item-detail {
   font-size: var(--text-caption);
   line-height: 16px;

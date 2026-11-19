@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import type { PageSize } from '../../../registry/ui/contract/pagination'
 import { PAGE_SIZES, usePagedRows } from '../../../registry/ui/contract/pagination'
+import type { TableSort } from '../../../registry/ui/contract/table'
 import type { Tone } from '../../../registry/ui/contract/tone'
 import type { Style } from '../../../styles'
 import { Case, cycled } from '../demo'
@@ -136,6 +137,55 @@ function Paged({ ui }: { ui: Style }) {
   )
 }
 
+/** A column the reports can be sorted by, and how each compares two. */
+const SORTS = {
+  name: (a: Report, b: Report) => a.name.localeCompare(b.name),
+  readers: (a: Report, b: Report) => a.readers - b.readers,
+  size: (a: Report, b: Report) => a.sizeMb - b.sizeMb,
+}
+
+/** The next order a column asks for, as an app might keep it: rising, falling, then none. */
+const NEXT: Record<TableSort, TableSort> = { none: 'ascending', ascending: 'descending', descending: 'none' }
+
+function Sorted({ ui }: { ui: Style }) {
+  const [by, setBy] = useState<{ column: keyof typeof SORTS; sort: TableSort }>({
+    column: 'readers',
+    sort: 'descending',
+  })
+  const sortOf = (column: keyof typeof SORTS) => (by.column === column ? by.sort : 'none')
+  const ask = (column: keyof typeof SORTS) => () => setBy({ column, sort: NEXT[sortOf(column)] })
+  const rows = REPORTS.slice(0, 6)
+  if (by.sort !== 'none') {
+    rows.sort(SORTS[by.column])
+    if (by.sort === 'descending') rows.reverse()
+  }
+  return (
+    <ui.Table
+      aria-label="Reports"
+      head={
+        <>
+          <ui.TableHead sort={sortOf('name')} onSort={ask('name')}>
+            Report
+          </ui.TableHead>
+          <ui.TableHead>Owner</ui.TableHead>
+          <ui.TableHead>State</ui.TableHead>
+          <ui.TableHead numeric sort={sortOf('readers')} onSort={ask('readers')}>
+            Readers
+          </ui.TableHead>
+          <ui.TableHead numeric sort={sortOf('size')} onSort={ask('size')}>
+            Size
+          </ui.TableHead>
+        </>
+      }
+      empty={<NoReports ui={ui} />}
+    >
+      {rows.map((report) => (
+        <ReportRow key={report.id} ui={ui} report={report} />
+      ))}
+    </ui.Table>
+  )
+}
+
 type Load = 'loading' | 'empty' | 'rows'
 
 function Loads({ ui }: { ui: Style }) {
@@ -206,6 +256,13 @@ export default function TableDemo({ ui }: { ui: Style }) {
         note="A long list paged by its owner (usePagedRows): the rows of the page in view, and a Pagination with the choice of page size as the foot. A larger page keeps the row that led it in view. Numeric columns sit at their far end in digits of one width."
       >
         <Paged ui={ui} />
+      </Case>
+      <Case
+        layout="wide"
+        title="Sorted by a column"
+        note="A press on a sortable column’s name asks for its next order, rising, falling, then none; its owner sorts the rows."
+      >
+        <Sorted ui={ui} />
       </Case>
       <Case
         layout="wide"

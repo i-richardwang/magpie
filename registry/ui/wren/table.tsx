@@ -1,8 +1,10 @@
+import { Button as BaseButton } from '@base-ui/react/button'
 import { clsx } from 'clsx'
+import { ArrowDownFromLine, ArrowUpDown, ArrowUpToLine } from 'lucide-react'
 import { Children } from 'react'
 
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
-import { SKELETON_ROWS } from '../contract/table'
+import { isSortable, SKELETON_ROWS } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 
 // The contract's table, drawn by styles/wren/components/table.css: laid straight on what holds
@@ -11,11 +13,25 @@ import { ScrollArea } from './scroll-area'
 // sideways in wren's ScrollArea, which the keyboard reaches while it does; the foot stands
 // under the rows, at the end.
 
-/** The contract's Table. With no rows it is `empty`, centred in the table's stead. */
+/**
+ * The contract's Table. With no rows it is `empty`, centred under the column names, which are
+ * drawn only: with nothing under them there is no table to read, and nothing to sort.
+ */
 export function Table(props: TableProps) {
   const { head, empty, foot, className, children, ...name } = props
   if (Children.toArray(children).length === 0) {
-    return <div className="wren-table-empty">{empty}</div>
+    return (
+      <div className="wren-table">
+        <div aria-hidden="true" inert className="wren-table-names">
+          <table className={clsx('wren-table-grid', className)}>
+            <thead>
+              <tr>{head}</tr>
+            </thead>
+          </table>
+        </div>
+        <div className="wren-table-empty">{empty}</div>
+      </div>
+    )
   }
   return (
     <div className="wren-table">
@@ -51,12 +67,50 @@ export function TableRow({ children }: TableRowProps) {
   return <tr className="wren-table-row">{children}</tr>
 }
 
-/** The contract's TableHead: the header's secondary ink, medium weight, on one line. */
-export function TableHead({ numeric = false, className, children }: TableHeadProps) {
+/**
+ * The contract's TableHead: the header's secondary ink, medium weight, on one line. A column
+ * sorted by, or to sort by, says so (`aria-sort`) and has its name followed by the sorter, a
+ * small square round an icon of the order: both ways while unsorted, an arrow to a line once
+ * sorted. The square is filled while the rows are sorted by the column and under the pointer,
+ * and the whole name is the button that asks for the next order.
+ */
+export function TableHead({ numeric = false, className, children, sort, onSort }: TableHeadProps) {
+  const sortable = isSortable({ sort, onSort })
+  const order = sort ?? 'none'
+  const name = (
+    <>
+      <span className="wren-table-sort-title">{children}</span>
+      <Sorter sort={order} />
+    </>
+  )
   return (
-    <th scope="col" className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}>
-      {children}
+    <th
+      scope="col"
+      aria-sort={sortable ? order : undefined}
+      className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}
+    >
+      {!sortable ? (
+        children
+      ) : onSort ? (
+        <BaseButton onClick={onSort} className="wren-table-sort">
+          {name}
+        </BaseButton>
+      ) : (
+        <span className="wren-table-sort">{name}</span>
+      )}
     </th>
+  )
+}
+
+const SORT_ICON = { none: ArrowUpDown, ascending: ArrowUpToLine, descending: ArrowDownFromLine }
+
+/** The sorter: a 24px square round a 14px icon of the order in force. */
+function Sorter({ sort }: { sort: NonNullable<TableHeadProps['sort']> }) {
+  const Icon = SORT_ICON[sort]
+  return (
+    <span aria-hidden="true" className="wren-table-sorter" data-sorted={sort === 'none' ? undefined : ''}>
+      <Icon />
+    </span>
   )
 }
 

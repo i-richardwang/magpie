@@ -51,6 +51,8 @@ export const CHINESE: Labels = {
   perPage: '每页',
   showing: '',
   noneChosen: '未选择',
+  paletteSelect: '选择',
+  paletteClose: '关闭',
   page: (page) => `第 ${count(page)} 页`,
   previousPages: (pages) => `向前 ${count(pages)} 页`,
   nextPages: (pages) => `向后 ${count(pages)} 页`,

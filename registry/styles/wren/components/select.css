@@ -112,9 +112,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  /* A placeholder is read, so it is set in ink-hint, which holds 4.5:1 on the trigger's ground. */
+  /* A placeholder stands in for a choice until one is made, so it is in the faintest ink. */
   &[data-placeholder] {
-    color: var(--color-ink-hint);
+    color: var(--color-ink-4);
   }
 
   /* Room after it for the clear button, which stands before the chevron. */

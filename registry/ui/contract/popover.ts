@@ -18,12 +18,12 @@ export interface PopoverProps extends Pick<Popover.Root.Props, 'open' | 'default
    * props and the ref it is handed to the `<button>` it draws.
    */
   trigger: React.ReactElement
-  /** What it holds, which sets its own width. */
+  /** What it holds, which sets its own width: each element a part of it, which the style sets apart from the next (a line, a gap). */
   children: React.ReactNode
   /** What it is, said by a screen reader as it opens: the dialog's name. */
   'aria-label': string
   /** `bottom` unless given. */
   side?: Side | undefined
-  /** `center` unless given. */
+  /** Where the style's original lines a popover up with its trigger, unless given. */
   align?: Align | undefined
 }

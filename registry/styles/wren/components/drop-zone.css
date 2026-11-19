@@ -65,7 +65,7 @@
   font-weight: 500;
 }
 
-/* What limits the files is read, so it is in ink-hint, which holds 4.5:1 on the fill. */
+/* What limits the files, in the hint's grey. */
 .wren-drop-zone-description {
   font-size: var(--text-caption);
   color: var(--color-ink-hint);
@@ -91,20 +91,19 @@
   background: var(--color-page);
 }
 
-/* Its kind, the extension in capitals on a 36px tile of the faint fill. */
+/* Its kind, the extension in bold capitals across the foot of a 36px folded sheet. */
 .wren-drop-zone-file-kind {
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
   inline-size: 36px;
   block-size: 36px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--color-ink-2);
-  background: var(--color-fill-tertiary);
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+/* A hairline round the sheet, in a fill's grey, so a pale sheet keeps its edge. */
+.wren-drop-zone-file-kind-edge {
+  stroke: var(--color-fill-secondary);
+  stroke-width: 0.5;
 }
 
 .wren-drop-zone-file-info {

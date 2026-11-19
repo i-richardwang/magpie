@@ -35,14 +35,14 @@ const SHEETS = {
 }
 
 /**
- * A card as Laper's script card: a sheet a card's width (--container-paper) and at least as
- * tall as A4 is to it, on two sheets tilted under it (-1.5° and 0.8°). Its title (14px, two
- * lines at most), a quiet line 8px under it where Laper's logline stands (one line, cut short
- * at its end), then what it holds; it grows past A4 when what it holds is longer. It is wider
- * than Laper's and has no binding down its left edge, as a name and the meters under it need
- * the width (D26). A card whose title is a CardLink moves as Laper's does under the pointer:
- * it grows to 1.02 (0.98 while pressed, 200ms ease-out) and its sheets fan out and lift; one
- * that opens nothing stays still (D24).
+ * A card as Laper's script card: a sheet 180px wide (--container-paper) and at least as tall as
+ * A4 is to it, on two sheets tilted under it (-1.5° and 0.8°), its binding a dashed rule 24px in
+ * from its left edge. Its title (14px semibold, two lines at most), 8px under it the quiet line
+ * where Laper's logline stands (12px, four lines at most), and at its foot what it holds, in
+ * the quiet 12px of Laper's "Edited" line; it grows past A4 when what it holds is longer. A card
+ * whose title is a CardLink moves as Laper's does under the pointer: it grows to 1.02 (0.98
+ * while pressed, 200ms ease-out) and its sheets fan out and lift; one that opens nothing stays
+ * still (D24).
  */
 export function Card(props: CardProps) {
   const opens = isValidElement(props.title) && props.title.type === CardLink
@@ -52,11 +52,15 @@ export function Card(props: CardProps) {
       title={props.title}
       description={
         props.description && (
-          <p className="mt-2 truncate text-caption leading-relaxed text-ink-2">{props.description}</p>
+          <p className="mt-2 line-clamp-4 text-caption leading-relaxed text-ink-2">{props.description}</p>
         )
       }
     >
-      {props.unavailable ? <CardUnavailable {...props.unavailable} /> : props.children}
+      {props.unavailable ? (
+        <CardUnavailable {...props.unavailable} />
+      ) : (
+        props.children && <div className="mt-auto pt-5 text-caption text-ink-2">{props.children}</div>
+      )}
     </CardSheet>
   )
 }
@@ -77,10 +81,11 @@ function CardSheet(props: {
     >
       <div aria-hidden="true" className={`${SHEET} ${sheets[0]}`} />
       <div aria-hidden="true" className={`${SHEET} ${sheets[1]}`} />
-      <div className="relative flex flex-1 flex-col overflow-hidden rounded-sm border border-line bg-card p-4">
+      <div className="relative flex flex-1 flex-col overflow-hidden rounded-sm border border-line bg-card p-4 pl-8">
+        <div aria-hidden="true" className="absolute inset-y-0 left-0 w-6 border-r border-dashed border-line" />
         <h3 className="line-clamp-2 text-title leading-snug font-semibold">{props.title}</h3>
         {props.description}
-        <div className="mt-4 flex flex-1 flex-col">{props.children}</div>
+        <div className="flex flex-1 flex-col">{props.children}</div>
       </div>
     </li>
   )
@@ -107,22 +112,30 @@ export function CardLink(props: CardLinkProps) {
 }
 
 /**
- * A card while it is read, as Laper's script card skeleton: its title held by a 16px bar most
- * of the card's width, its line by a 12px one, and what it holds by its caller's skeletons.
+ * A card while it is read, as Laper's script card skeleton: its title held by two 16px bars,
+ * its quiet line by three 12px ones, and at its foot, over a faint rule, what it holds by its
+ * caller's skeletons.
  */
 export function CardSkeleton(props: CardSkeletonProps) {
   return (
     <CardSheet
       opens={false}
       hidden
-      title={<Skeleton className="h-4 w-5/6" />}
+      title={
+        <span className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-1/2" />
+        </span>
+      }
       description={
-        <p className="mt-2">
-          <Skeleton className="h-3 w-1/2" />
-        </p>
+        <span className="mt-4 flex flex-col gap-2">
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-11/12" />
+          <Skeleton className="h-3 w-3/4" />
+        </span>
       }
     >
-      {props.children}
+      {props.children && <div className="mt-auto border-t border-line-faint pt-3">{props.children}</div>}
     </CardSheet>
   )
 }

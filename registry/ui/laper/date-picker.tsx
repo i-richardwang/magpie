@@ -16,12 +16,13 @@ import { POPUP_LAYER } from './popup'
 
 /**
  * The field: Laper's date trigger, 36px on 12px corners, edged and lightly lifted on the page,
- * lit in the hover grey under the pointer, its edge the brand's while the calendar is open or
- * the keyboard is on it, and the danger's once its field finds it wrong. The day is in
- * medium weight and tabular figures, the placeholder in the secondary ink at regular weight.
+ * lit in the hover grey under the pointer while shut and kept on the page's colour while the
+ * calendar is open, its edge the brand's then or while the keyboard is on it, and the danger's
+ * once its field finds it wrong. The day is in medium weight and tabular figures, the
+ * placeholder in the secondary ink at regular weight.
  */
 const TRIGGER =
-  'flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-line bg-page px-3 text-caption shadow-sm transition-[background-color,border-color,box-shadow] duration-(--duration-quick) ease-standard not-data-disabled:hover:bg-hover focus-visible:border-brand data-popup-open:border-brand data-invalid:border-danger data-disabled:cursor-not-allowed data-disabled:opacity-50'
+  'flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-line bg-page px-3 text-caption shadow-sm transition-[background-color,border-color,box-shadow] duration-(--duration-quick) ease-standard not-data-disabled:not-data-popup-open:hover:bg-hover focus-visible:border-brand data-popup-open:border-brand data-invalid:border-danger data-disabled:cursor-not-allowed data-disabled:opacity-50'
 
 /** A step to another month: 32px, its chevron 16px, lit in the hover grey; faded where it leads nowhere. */
 const STEP =
@@ -30,13 +31,14 @@ const STEP =
 /**
  * A day: a 32px square on 6px corners, its figure 12px at regular weight, lit in the hover
  * grey under the pointer; the brand under the chosen one; the secondary ink for a day of the
- * months either side; faded to half where it cannot be chosen; ringed 1px in the brand where
- * the keyboard is on it.
+ * months either side; faded to half where it cannot be chosen; the day the calendar's focus is
+ * on, from the pointer or the keys, ringed 3px in the brand at half strength over its
+ * neighbours, as Laper's calendar rings it (today, as it opens with nothing chosen).
  */
 const DAY =
-  'flex size-8 items-center justify-center rounded-md text-caption leading-none font-normal transition-colors duration-(--duration-fast) ease-standard select-none not-data-selected:hover:bg-hover disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand data-selected:bg-brand data-selected:text-brand-ink'
+  'flex size-8 items-center justify-center rounded-md text-caption leading-none font-normal transition-colors duration-(--duration-fast) ease-standard select-none not-data-selected:hover:bg-hover disabled:pointer-events-none disabled:opacity-50 focus:relative focus:z-10 focus:outline-none focus:ring-3 focus:ring-brand/50 data-selected:bg-brand data-selected:text-brand-ink'
 
-/** The day picker's month: its caption between its steps, the weekdays, and the weeks, 12px in. */
+/** The day picker's month: its caption between its steps, the weekdays, and the weeks 4px apart, 12px in. */
 function Calendar({ calendar }: { calendar: ReturnType<typeof useCalendar> }) {
   return (
     <div className="relative p-3">
@@ -66,7 +68,7 @@ function Calendar({ calendar }: { calendar: ReturnType<typeof useCalendar> }) {
         </thead>
         <tbody>
           {calendar.weeks.map((week) => (
-            <tr key={week[0]?.date} className="mt-2 flex">
+            <tr key={week[0]?.date} className="mt-1 flex">
               {week.map((day) => (
                 <td key={day.date} {...calendar.cell(day)} className={cellClass(day)}>
                   <button {...calendar.day(day)} data-selected={day.selected || undefined} className={DAY}>

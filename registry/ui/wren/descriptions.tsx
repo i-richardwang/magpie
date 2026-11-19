@@ -3,8 +3,8 @@ import { clsx } from 'clsx'
 import { Skeleton } from './skeleton'
 
 // What one thing is, property by property, drawn by styles/wren/components/descriptions.css: a
-// list of terms and their values, each name in the hint's grey before its value, in as many
-// columns as asked, under a title where it has one. A list of numbers sets its values at the
+// list of terms and their values as wide as they are, each name in the hint's grey before its
+// value, in as many columns as asked, under a title where it has one. A list of numbers sets its values at the
 // end; a boxed list draws each pair in a cell of a table, its names on a faint ground.
 
 /** One property: what it is called, and its value. */
@@ -53,7 +53,11 @@ export function Descriptions(props: DescriptionsProps) {
   const { items, column = 1, bordered = false, colon = true, title, extra, labelWidth, justified, className } = props
   const list = (
     <dl
-      className={clsx('wren-descriptions-list', justified && 'wren-descriptions-justified')}
+      className={clsx(
+        'wren-descriptions-list',
+        column > 1 && 'wren-descriptions-columns',
+        justified && 'wren-descriptions-justified',
+      )}
       style={{ gridTemplateColumns: `repeat(${column}, auto minmax(0, 1fr))` }}
     >
       {placed(items, column).map(({ item, label, value }) => (

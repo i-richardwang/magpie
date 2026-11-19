@@ -22,9 +22,9 @@ not designed here.
    documentation asks; where it has none, it is built with `useRender` and `mergeProps`.
 4. **Nothing waits for a use.** A token, a class or a helper arrives with the component that
    reads it.
-5. **What is read holds 4.5:1, and a mark that stands alone 3:1**, in both schemes. Where the
-   source falls short, the value is deepened here, the token's comment says so, and the
-   register records it.
+5. **Its colours are the source's**, as its current release draws them in both schemes: the
+   status hues, the greys a hint and a placeholder are set in, a link's blue, danger's ground
+   and its steps under the pointer. None is deepened, though the faintest read below 4.5:1.
 6. **It names nothing of its sources.** Its files land in apps, so they say what a thing is,
    never where it came from.
 
@@ -136,28 +136,24 @@ owner's approval; a new one waits for it before the code that needs it lands.
 
 | # | Where | Source | Ours | Why |
 |---|---|---|---|---|
-| D1 | Words in grey, in a hue, and on danger | A hint, a placeholder or a total in #8a8a8a; words in a hue at their text step; a destructive button's label on #f35837 | `ink-hint` #727272, the `ink-` steps and `danger-solid` deepened on a light page as little as reaches 4.5:1 | What is read holds 4.5:1 |
-| D2 | Warning standing alone | Amber #feb400, 1.8:1 on a light page | `warning-mark` #bd8600 on a light page (3.2:1) for a dot with no words, a notice's glyph and a meter's bar | A mark that stands alone holds 3:1 |
-| D3 | A neutral dot standing alone | #b0b0b0, 2.2:1 on a light page | `ink-3` | The same |
 | D4 | Status at work | A pulsing dot for work under way | No pulse; work under way is the Status's `icon`, a turning ring in the dot's place | No tone of the contract's means work under way |
-| D5 | Meter | None | The progress line, in success, warning (D2) and danger for its tones | The contract's Meter, drawn from the library's nearest part |
+| D5 | Meter | None | The progress line, in success, warning and danger for its tones | The contract's Meter, drawn from the library's nearest part |
 | D6 | Spinner and reduced motion | Stops | Keeps turning | Still, it would read as stuck (the contract) |
 | D7 | Scroll area focus | Takes focus and shows nothing | The focus ring on its viewport | A keyboard sees where it is |
 | D8 | Password show/hide | Passed over by Tab | A toggle reached after the field, named, pressed while the password shows | The contract's toggle |
 | D9 | Confirm dialog | A close button in its corner | Cancel and the action only | The contract settles a confirmation's two buttons |
 | D10 | Drawer height | Fixed at 378px | As tall as what it holds | The contract's Drawer |
 | D11 | Group folding | Only a boxed group folds | A group under its rule folds too | The contract's `collapsible` |
-| D12 | An empty table | Keeps its column names over the empty line | The empty line alone | The contract's Table with no rows |
 | D13 | Tabs that do not fit | The tabs past the edge are gathered in a menu at the track's end | The track scrolls sideways | One way for every style's Tabs to outgrow its row |
 | D14 | Copy field, long value | Cut off at the box's edge | Scrolls sideways, its scrollbar hidden | All of what is copied can be read |
-| D15 | Combobox while typing | No option lit | The first match lit | The contract's Combobox: Enter takes the match one has typed toward |
+| D15 | Combobox's light | The searching select lights the chosen option as it opens, and none where nothing is chosen | The chosen option lit as it opens, or the first where none is, and the first match as one types | The contract's Combobox: Enter always takes an option |
 | D16 | Pagination with one page | Disabled steps round a lone "1" | The count alone | The contract's: on a single page there is nothing to step |
 | D17 | Account in the sidebar | The name alone, its row 48px | The name over a line on the account (12/16, grey), its row 58px where it has one | The contract's SidebarAccount `detail` |
 | D18 | Account menu | A 300px card pinned over the trigger: who is signed in, figures on their use, then the menu | A Menu under the trigger holding the app's rows | The contract's SidebarAccount: what the menu holds is the app's |
 | D19 | Narrow window | One 44px header holding the menu button, the page's title and its actions | A 44px bar (the menu button and the logo) over the page's own header | The contract's one list of places: the bar is the sidebar's, the header the page's |
 | D20 | The sidebar's fold button | Shown while the pointer is over the sidebar | Shown while the pointer or the focus is in it | A keyboard sees what has the focus |
 | D21 | Page header | 44px, a taller control spilling out of it | At least 44px, growing to hold a taller control | A control is never cut off |
-| D22 | Skip link, retry, danger | None in the app's frame or its settings groups | A skip link drawn as the docs site's, shown only while it has the focus; a section that could not be read says so on its empty line with a small Button to read it again; a danger section titled in `ink-danger` (D1) | The contract's AppShell and Section, from the source's own pieces |
+| D22 | Skip link, retry, danger | None in the app's frame or its settings groups | A skip link drawn as the docs site's, shown only while it has the focus; a section that could not be read says so on its empty line with a small Button to read it again; a danger section titled in `ink-danger` | The contract's AppShell and Section, from the source's own pieces |
 | D23 | Icon button disabled | Disabled natively: out of the Tab order, no tooltip | Said to be unavailable: focusable, its tooltip shows | The contract's Button |
 | D24 | Descriptions of figures | None | `justified`: each value at its row's end in figures of one width | A list of numbers reads down its column |
 | D25 | Descriptions loading | None | DescriptionsSkeleton: Skeleton bars in the list's own grid, hidden from assistive technology | A list keeps its place while it loads |
@@ -166,27 +162,24 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D28 | A row lit in a list | The row is itself the tile: 12px in, 8px rounded, rows 2px apart and unruled | A tile 4px inside the ruled row, 8px rounded, filled over 150ms, the text 12px in as the source's | A list keeps the rules of a settings group |
 | D29 | A setting's `width` | One control column | `width` changes nothing | The source has one width |
 | D30 | A setting holding a Segmented | None | The Segmented at its own size at the row's end, stacked under its name on a phone as a switch's row is | A small control is laid out as the switch is |
-| D31 | Card | No card of its own: a block's surface, the layout left to the app | The outlined block's surface, 8px rounded; its layout, arrow and icon tile as the apps' summary card has them | The source gives the surface only |
-| D32 | A side panel's entry | Every row acts and leads with an icon | No leading icon; an entry that opens nothing is in full ink and is not lit | No app passes an icon; a row that opens nothing must not look as if it did |
-| D33 | What a card or entry cannot show | None | Its reason and a way to put it right, drawn as a section's failure line (D22) | An app must say why a reading is missing, and where to fix it |
+| D31 | Card | No card of its own: a block's surface, the layout left to the app | The outlined block's surface, 12px rounded as the app's summary card, its edge deepened under the pointer where it opens a page; an icon on a square avatar's tile where the app gives one | The source gives the surface only |
+| D32 | A side panel's entry | Every row acts and leads with an icon, a chat's icon where it is given none | An icon or an Avatar only where the app gives one (the contract's `avatar`); an entry that opens nothing is not lit | A row that opens nothing must not look as if it did; an entry with no mark of its own is not given another's |
+| D33 | What a card or entry cannot show | None | Its reason and a way to put it right: on a card, drawn as a section's failure line (D22); on an entry, in its figure's place at the row's end, the reason quiet before a small Button | An app must say why a reading is missing, and where to fix it |
 | D34 | Colour choice by keyboard | Not focusable | Tab reaches the chosen colour, ringed, its name in a tooltip; the arrow keys choose | The contract's ColorPicker is a radio group |
 | D35 | Colour choice at rest | Nothing chosen is possible | One colour is always chosen | The contract's value |
 | D36 | Swatch, middle size | None | 10px | A legend beside a title |
-| D37 | Link in running text | No inline link of its own | Drawn as the apps' text link | The apps are the only source |
+| D37 | A link that is a name in a table | Links in the link colour, as in running text | In the cell's ink, underlined under the pointer | A column of names reads as a list, not as a page of links |
 | D38 | Radio rows in a menu | None: the menu has checkbox and switch rows only | Base UI's radio group and radio items, drawn as the checkbox row under a group heading | One choice of a few, in a menu |
 | D39 | Leading figure | No large statistic in 6.16 | The apps' leading figure, the change beside the name in its tone | The source's own is deprecated |
-| D40 | Legend in a column | Names in a row only | Entries one under another, the figure at the line's end, the word under it | A legend beside a chart |
+| D40 | Legend in a column | Names in a row only | Entries one under another, each the row legend's entry stretched to the column, its word and figure at the line's end as a readout's row has them | A legend beside a chart |
 | D41 | Readout rows | Listed last series first; no row dimmed, no total | In the order given; a row dimmed as its legend entry is, and a total under a rule | One order in every style; picking a series out, and a sum |
 | D42 | A side panel's edge under the pointer | A tab mid-edge to fold it, the line parted round it | The line lit whole, no tab | A SplitPage's side panel does not fold |
 | D43 | A side panel on a narrow window | Opened over the page: a modal below 1280px, or a drawer | Under the main panel, across the card, not resized | The content stays in view; the contract opens no drawer for it |
 | D44 | A one-of toggle group | Keeps one on: pressing it again does nothing | Pressing the one that is on leaves none | The contract's ToggleGroup is things on or off; one always on is a Segmented |
-| D45 | A toggle's resting words | #8a8a8a | `ink-hint` | Contrast |
-| D46 | Command palette's veil | A black mask | wren's scrim | One veil for every layer |
 | D47 | Command palette's foot | "Ask AI" with Tab | Esc | No AI to ask; Esc closes it |
 | D48 | Command palette's results | Unnamed in a search | Each group named | The contract's results come in named groups |
 | D49 | A date panel's keys | None: the panel takes no keys | The arrows, Page Up and Down, Home and End, as the contract's | A keyboard reaches every day |
 | D50 | A date picker's trigger | An input a date is typed into | A button that opens the calendar | Typing needs a parser for every language's dates |
-| D51 | A date picker's placeholder | The field's placeholder ink | `ink-hint`, as wren's other placeholders | One placeholder ink |
 | D52 | Today in a date panel | Only with `showNow` | Always | The contract's Today |
 | D53 | A date panel's caption | Opens a month's and a year's panel | Names the month; « » step a year | Year steps reach as far; fewer panels to learn |
 | D54 | A date picker in dark | Edged on the page | Edged, as the original, where wren's Input and Select are filled | It follows its original |
@@ -195,3 +188,4 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D57 | A file's bar in a drop zone | An 8px bar of its own | wren's Progress, 4px | One Progress in the style |
 | D58 | A filter only on or off | None: every filter opens a menu | FilterToggle, the filter's button without its arrow, saying whether it is pressed | A filter with no values to pick |
 | D59 | Clearing every filter | Clear in each filter's own menu | A Clear all at the row's end, where the app gives `onClear` | One press to start over |
+| D60 | A sortable column's header | Only the sorter is pressed, and it names the next order in a tooltip | The column's name and the sorter are one button, named by the name, with no tooltip | The contract's TableHead: a press on its name asks for the next order |

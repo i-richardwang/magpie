@@ -3,7 +3,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { createContext, use, useId, useRef, useState } from 'react'
 
-import { keyShortcuts } from '../contract/kbd'
+import { keyName, keyOf, keyShortcuts, useAppleKeyboard } from '../contract/kbd'
 import { useLabels } from '../contract/labels'
 import type {
   AppShellProps,
@@ -25,7 +25,6 @@ import {
 import { Avatar } from './avatar'
 import { ButtonLink } from './button'
 import { CloseIcon, Icon, SearchIcon } from './icons'
-import { Kbd } from './kbd'
 import { Menu, MenuHeader } from './menu'
 
 // The frame of an app, Laper's: the page in its panel beside the sidebar. The sidebar, on a
@@ -306,15 +305,16 @@ export function NavButton(props: NavButtonProps) {
 }
 
 /**
- * The way into the app's search, drawn as the field it opens to, as Laper's search button: a
- * rounded well (py-2.5 round its keys, so 46px tall) with the magnifying glass, what it
- * searches for in grey, and its keys at the end, left out on a narrow screen. Folded into the
- * column's 40px, the glass alone. Pressed in the menu, it closes it before the search opens.
+ * The way into the app's search, as Laper's docs search button: a muted pill (36px here, a
+ * sidebar row's height less its gap) with the magnifying glass, what it searches for in grey,
+ * and at its end the keys on one small flat cap ("⌘K"), left out on a narrow screen. Folded into
+ * the column's 40px, the glass alone. Pressed in the menu, it closes it before the search opens.
  */
 export function SidebarSearch(props: SidebarSearchProps) {
   const { label, onClick, ...rest } = props
   const { place } = useSidebarPlace()
   const closing = useSidebarPress(onClick)
+  const apple = useAppleKeyboard()
   const folds = place === 'column'
   return (
     <button
@@ -323,13 +323,15 @@ export function SidebarSearch(props: SidebarSearchProps) {
       aria-keyshortcuts={keyShortcuts(SEARCH_KEYS)}
       {...rest}
       onClick={closing}
-      className={`flex w-full shrink-0 cursor-default items-center gap-3 rounded-xl border border-line bg-page px-4 py-2.5 text-left text-body text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-hover ${folds ? 'collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:p-0' : ''}`}
+      className={`flex h-9 w-full shrink-0 cursor-default items-center gap-2 rounded-lg bg-tray px-3 text-left text-caption text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-selected-soft ${folds ? 'collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:p-0' : ''}`}
     >
-      <SearchIcon className="size-4" />
+      <SearchIcon className="size-4 shrink-0" />
       <span className={`min-w-0 flex-1 truncate ${folds ? 'collapsed:hidden' : ''}`}>{label}</span>
-      <span className={`max-sm:hidden ${folds ? 'collapsed:hidden' : ''}`}>
-        <Kbd keys={SEARCH_KEYS} />
-      </span>
+      <kbd
+        className={`shrink-0 rounded-sm border border-line bg-page px-1.5 py-0.5 font-sans text-micro max-sm:hidden ${folds ? 'collapsed:hidden' : ''}`}
+      >
+        {SEARCH_KEYS.map((key) => (keyOf(key) === 'mod' ? (apple ? '⌘' : 'Ctrl ') : keyName(key, apple))).join('')}
+      </kbd>
     </button>
   )
 }

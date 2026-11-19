@@ -80,13 +80,23 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     expect(onValueChange.mock.lastCall?.[0]).toBe('xy')
   })
 
+  test('opens with its first suggestion lit, which Enter fills in', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Owner Autocomplete={Autocomplete} onValueChange={onValueChange} />)
+    await user.type(field(), 'des')
+    await highlighted('design')
+    await user.keyboard('{Enter}')
+    expect(onValueChange.mock.lastCall?.[0]).toBe('design')
+    expect(field().value).toBe('design')
+    await closed()
+  })
+
   test('fills in the suggestion chosen by the arrow keys and Enter, reporting its text, and closes', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(<Owner Autocomplete={Autocomplete} onValueChange={onValueChange} />)
     await user.type(field(), 'des')
-    await screen.findByRole('option', { name: 'designer' })
-    await user.keyboard('{ArrowDown}')
     await highlighted('design')
     await user.keyboard('{ArrowDown}')
     await highlighted('designer')
@@ -101,9 +111,9 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     const onValueChange = vi.fn()
     render(<Owner Autocomplete={Autocomplete} onValueChange={onValueChange} />)
     await user.type(field(), 'des')
-    await screen.findByRole('option', { name: 'designer' })
-    await user.keyboard('{ArrowDown}')
     await highlighted('design')
+    await user.keyboard('{ArrowDown}')
+    await highlighted('designer')
     onValueChange.mockClear()
     await user.keyboard('{Escape}')
     await closed()
@@ -135,6 +145,35 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     await user.type(field(), 'u')
     await user.click(await screen.findByRole('option', { name: 'User experience' }))
     expect(onValueChange.mock.lastCall?.[0]).toBe('ux')
+  })
+
+  test('keeps the text typed once Escape has shut the list', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Owner Autocomplete={Autocomplete} onValueChange={onValueChange} />)
+    await user.type(field(), 'des')
+    await highlighted('design')
+    await user.keyboard('{Escape}')
+    await closed()
+    await user.keyboard('{Enter}')
+    expect(field().value).toBe('des')
+    expect(onValueChange.mock.lastCall?.[0]).toBe('des')
+  })
+
+  test('lists a suggestion’s line under it, and its icon before it, drawn only', async () => {
+    const user = userEvent.setup()
+    render(
+      <Owner
+        Autocomplete={Autocomplete}
+        given={{
+          options: [{ value: 'ux', label: 'User experience', detail: 'A field', icon: <svg data-testid="icon" /> }],
+        }}
+      />,
+    )
+    await user.type(field(), 'u')
+    const option = await screen.findByRole('option', { name: /User experience/ })
+    expect(option.textContent).toBe('User experience' + 'A field')
+    expect(screen.getByTestId('icon').closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
   test('stays shut while it has nothing to show', async () => {

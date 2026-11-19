@@ -4,8 +4,8 @@ import type { PopoverProps as ContractProps } from '../contract/popover'
 
 // What a press opens beside its trigger, drawn by styles/wren/components/popover.css: a card
 // on the raised surface, 10px off the trigger with an arrow pointing at it, holding what it is
-// given inset 12px. It comes in from the side it is on as it opens, a little smaller, and goes
-// back faster.
+// given inset 12px, centred on its trigger unless told otherwise. It comes in from the side it
+// is on as it opens, a little smaller, and goes back faster.
 
 /** How long the pointer rests on the trigger before it opens, and lingers after leaving before it goes, where it opens on hover. */
 const HOVER_DELAY = 100

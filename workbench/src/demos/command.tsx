@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { BookOpen, FileText } from 'lucide-react'
 import { useState } from 'react'
 
 import type { CommandGroup } from '../../../registry/ui/contract/command'
@@ -30,27 +31,39 @@ const THINGS = [
   { kind: 'Reports', id: 'support', title: 'Support queue', description: 'Open tickets by age.' },
 ]
 
-/** What a term finds: a group of each kind that found anything, each result the frame's router's link to its page. */
-const find = (term: string): CommandGroup[] => {
-  const words = term.toLowerCase().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return []
-  return ['Guides', 'Reports']
-    .map((kind) => ({
-      key: kind,
-      label: kind,
-      items: THINGS.filter(
-        (each) =>
-          each.kind === kind &&
-          words.every((word) => `${each.title} ${each.description ?? ''}`.toLowerCase().includes(word)),
-      ).map((each) => ({
-        key: each.id,
-        title: each.title,
-        description: each.description,
-        render: <Link to={`/${each.id}`} />,
-      })),
-    }))
-    .filter((group) => group.items.length > 0)
-}
+/** What stands for each kind of result, where the palette shows it. */
+const ICONS: Record<string, React.ReactNode> = { Guides: <BookOpen />, Reports: <FileText /> }
+
+/**
+ * What a term finds: a group of each kind that found anything, each result the frame's
+ * router's link to its page, led by its kind's icon where `icons`.
+ */
+const finder =
+  (icons: boolean) =>
+  (term: string): CommandGroup[] => {
+    const words = term.toLowerCase().split(/\s+/).filter(Boolean)
+    if (words.length === 0) return []
+    return ['Guides', 'Reports']
+      .map((kind) => ({
+        key: kind,
+        label: kind,
+        items: THINGS.filter(
+          (each) =>
+            each.kind === kind &&
+            words.every((word) => `${each.title} ${each.description ?? ''}`.toLowerCase().includes(word)),
+        ).map((each) => ({
+          key: each.id,
+          title: each.title,
+          description: each.description,
+          render: <Link to={`/${each.id}`} />,
+          icon: icons ? ICONS[kind] : undefined,
+        })),
+      }))
+      .filter((group) => group.items.length > 0)
+  }
+
+const FIND = finder(false)
+const FIND_WITH_ICONS = finder(true)
 
 /** The palette, opened from the sidebar's search, or by Cmd+K (Ctrl+K) where `shortcut`. */
 function Palette({
@@ -58,14 +71,16 @@ function Palette({
   delay,
   label,
   shortcut = false,
+  icons = false,
 }: {
   ui: Style
   delay: number
   label: string
   shortcut?: boolean
+  icons?: boolean
 }) {
   const [open, setOpen] = useState(false)
-  const { term, found, searching, search } = useSlowSearch(find, delay)
+  const { term, found, searching, search } = useSlowSearch(icons ? FIND_WITH_ICONS : FIND, delay)
   useCommandShortcut(() => {
     if (shortcut) setOpen((was) => !was)
   })
@@ -103,6 +118,9 @@ export default function CommandDemo({ ui }: { ui: Style }) {
         note="Placeholder rows while the answer is on its way, what was found last kept until it comes."
       >
         <Frame initial="/" shell={() => <Palette ui={ui} delay={900} label="Search slowly" />} />
+      </Case>
+      <Case title="Each result led by an icon" note="The icon says what kind of thing the result is.">
+        <Frame initial="/" shell={() => <Palette ui={ui} delay={0} label="Search with icons" icons />} />
       </Case>
     </>
   )

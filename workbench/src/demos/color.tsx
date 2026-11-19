@@ -7,6 +7,47 @@ import { Case } from '../demo'
 export const title = 'Colour'
 export const group = 'Choices'
 
+/** A full palette, thirty-seven from deep red round the spectrum, as a style with a honeycomb fills its rings. */
+const FULL: ColorOption[] = [
+  { value: 'crimson-blood', label: 'Crimson Blood', color: '#B71C1C' },
+  { value: 'ferrari-red', label: 'Ferrari Red', color: '#C62828' },
+  { value: 'signal-red', label: 'Signal Red', color: '#D32F2F' },
+  { value: 'scarlet', label: 'Scarlet', color: '#E53935' },
+  { value: 'burnt-orange', label: 'Burnt Orange', color: '#E65100' },
+  { value: 'copper-rust', label: 'Copper Rust', color: '#BF6A00' },
+  { value: 'amber-gold', label: 'Amber Gold', color: '#F4A300' },
+  { value: 'oscar-gold', label: 'Oscar Gold', color: '#FFD700' },
+  { value: 'military-olive', label: 'Military Olive', color: '#4B5320' },
+  { value: 'olive-drab', label: 'Olive Drab', color: '#6B8E23' },
+  { value: 'grass-green', label: 'Grass Green', color: '#2E7D32' },
+  { value: 'spring-green', label: 'Spring Green', color: '#388E3C' },
+  { value: 'slate-forest', label: 'Slate Forest', color: '#2C3E35' },
+  { value: 'british-green', label: 'British Green', color: '#0D3D2A' },
+  { value: 'racing-green', label: 'Racing Green', color: '#1A4A35' },
+  { value: 'emerald-forest', label: 'Emerald Forest', color: '#2D6B4F' },
+  { value: 'jade-green', label: 'Jade Green', color: '#3D8B68' },
+  { value: 'charcoal-green', label: 'Charcoal Green', color: '#3E524A' },
+  { value: 'lichen-gray', label: 'Lichen Gray', color: '#78948A' },
+  { value: 'deep-teal', label: 'Deep Teal', color: '#006B5A' },
+  { value: 'tiffany-cyan', label: 'Tiffany Cyan', color: '#00A78E' },
+  { value: 'midnight-teal', label: 'Midnight Teal', color: '#004D40' },
+  { value: 'persian-green', label: 'Persian Green', color: '#00897B' },
+  { value: 'cerulean', label: 'Cerulean', color: '#0277BD' },
+  { value: 'ocean-blue', label: 'Ocean Blue', color: '#1976D2' },
+  { value: 'cobalt-blue', label: 'Cobalt Blue', color: '#1565C0' },
+  { value: 'sapphire-blue', label: 'Sapphire Blue', color: '#0D47A1' },
+  { value: 'indigo-blue', label: 'Indigo Blue', color: '#3F51B5' },
+  { value: 'deep-violet', label: 'Deep Violet', color: '#4527A0' },
+  { value: 'royal-purple', label: 'Royal Purple', color: '#5E35B1' },
+  { value: 'orchid-purple', label: 'Orchid Purple', color: '#6A1B9A' },
+  { value: 'magic-purple', label: 'Magic Purple', color: '#7B1FA2' },
+  { value: 'burgundy-rose', label: 'Burgundy Rose', color: '#880E4F' },
+  { value: 'cerise', label: 'Cerise', color: '#AD1457' },
+  { value: 'rose-red', label: 'Rose Red', color: '#C2185B' },
+  { value: 'fuchsia-pink', label: 'Fuchsia Pink', color: '#D81B60' },
+  { value: 'sage-gray', label: 'Sage Gray', color: '#566E62' },
+]
+
 /** A palette of nine, as a chart can tell apart at one lightness. */
 const NINE: ColorOption[] = [
   { value: 'teal', label: 'Teal', color: '#00897B' },
@@ -20,7 +61,7 @@ const NINE: ColorOption[] = [
   { value: 'sky', label: 'Sky', color: '#0277BD' },
 ]
 
-/** Seven, light and dark ones among them: one in the middle and six round it, where a style rings them. */
+/** Seven, light and dark ones among them: one in the middle and six round it, where a style lays them on a honeycomb. */
 const SEVEN: ColorOption[] = [
   { value: 'brick', label: 'Brick', color: '#B71C1C' },
   { value: 'red', label: 'Red', color: '#C62828' },
@@ -71,7 +112,10 @@ export default function ColorDemo({ ui }: { ui: Style }) {
           year.
         </p>
       </Case>
-      <Case title="Colour picker, nine colours" note="Pressing a colour chooses it; the arrow keys move and choose.">
+      <Case title="Colour picker, a full palette" note="Pressing a colour chooses it; the arrow keys move and choose.">
+        <Picker ui={ui} options={FULL} initial="burgundy-rose" />
+      </Case>
+      <Case title="Colour picker, nine colours">
         <Picker ui={ui} options={NINE} initial="teal" />
       </Case>
       <Case title="Colour picker, seven colours" note="Pale and dark colours, each ticked so the tick reads on it.">

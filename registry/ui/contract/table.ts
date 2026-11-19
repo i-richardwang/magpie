@@ -6,8 +6,10 @@
 // is paged by its owner, through `foot` (`usePagedRows` holds the page). A cell's text stays on
 // one line, and a table wider than its frame scrolls sideways inside it, so its columns keep
 // their shape at any width; as every scroll body is, it is reached by the keyboard while it
-// does, so a reader with no pointer scrolls it with the arrow keys. How it is framed, ruled
-// and spaced is the style's.
+// does, so a reader with no pointer scrolls it with the arrow keys. A column its owner can
+// sort by says how it is sorted on its header (`aria-sort`), and its name is a button that
+// asks for another order; the owner sorts the rows. How it is framed, ruled and spaced, and
+// how a sort is drawn, are the style's.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
@@ -65,10 +67,24 @@ interface TableColumn {
   className?: string | undefined
 }
 
+/** How the rows stand by a column: the values rising, falling, or in no order of its. */
+export type TableSort = 'ascending' | 'descending' | 'none'
+
 /** A column's name, in the table's first row: a column header to a screen reader. */
 export interface TableHeadProps extends TableColumn {
   children?: React.ReactNode | undefined
+  /** How the rows are sorted by this column, said on its header; `none` where they are sorted by another. */
+  sort?: TableSort | undefined
+  /**
+   * The rows are asked for in another order by this column: given, its name is a button that
+   * asks. Which order comes next (rising, falling, back to none) is the owner's.
+   */
+  onSort?: (() => void) | undefined
 }
+
+/** Whether a column header says how it is sorted: where its owner sorts by it, or can. */
+export const isSortable = ({ sort, onSort }: Pick<TableHeadProps, 'sort' | 'onSort'>) =>
+  sort !== undefined || onSort !== undefined
 
 /** A cell of a row, read with its column's name. */
 export interface TableCellProps extends TableColumn {
