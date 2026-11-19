@@ -159,21 +159,29 @@ export interface CalendarDay {
  * chosen, or today, within the bounds), the page it is in, and what the keys and the steps do
  * to it. A style draws `weeks` in `grid`'s `<table>`, each day a `cell` holding the `day`
  * button, its `caption` naming the grid, and the steps as buttons; it may ask for six weeks
- * always (`fixed`). The focus follows the keyboard to the day it moves to, and lands on it as
- * the calendar opens (`focusRef`, the Popover's `initialFocus`).
+ * always (`fixed`). Each time the calendar opens, the keyboard is put back on the day chosen, or
+ * today; the focus follows it to the day it moves to, and lands on it as the calendar opens
+ * (`focusRef`, the Popover's `initialFocus`).
  */
 export function useCalendar(options: {
+  /** Whether the calendar is open: it stays drawn while it closes, and may be opened again then. */
+  open: boolean
   value: CalendarDate | null
   min?: CalendarDate | undefined
   max?: CalendarDate | undefined
   onChoose: (date: CalendarDate) => void
   fixed?: boolean | undefined
 }) {
-  const { value, min, max, onChoose, fixed = false } = options
+  const { open, value, min, max, onChoose, fixed = false } = options
   const labels = useLabels()
   const words = dateWords(labels.locale)
   const today = todayDate()
   const [focused, setFocused] = useState(() => clampDate(value ?? today, min, max))
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setFocused(clampDate(value ?? today, min, max))
+  }
   const focusRef = useRef<HTMLButtonElement>(null)
   const moved = useRef(false)
   const captionId = useId()
