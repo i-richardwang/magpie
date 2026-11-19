@@ -1,0 +1,112 @@
+/*
+ * CodeBlock (ui/wren/code-block.tsx): the block, its looks, the button that copies it and the
+ * name of its language in its corners, then the code, line under line.
+ */
+
+.wren-code-block {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  border-radius: var(--radius-md);
+  transition: background-color 100ms var(--ease-out);
+}
+
+.wren-code-block-filled {
+  background: var(--color-fill-quaternary);
+}
+
+.wren-code-block-outlined {
+  border: 1px solid var(--color-line-soft);
+  background: var(--color-page);
+}
+
+/* The copy button 8px in from the top corner, shown at once while the pointer or the focus is in the block; the language's name, coming after, lies over it where the block is too low for both. */
+.wren-code-block-actions {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  opacity: 0;
+}
+
+/* A 28px square round a 16px icon, on a blur of the code under it. */
+.wren-code-block-copy {
+  height: 28px;
+  border-radius: var(--radius-sm);
+  backdrop-filter: saturate(150%) blur(10px);
+
+  .wren-button-icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * The language's name, a Tag in the code face 8px in from the bottom corner, on the faintest fill
+ * over a blur; it fades in over 100ms. It is no code element, so it keeps the face's proportions
+ * itself.
+ */
+.wren-code-block-language {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 8px;
+  font-family: var(--font-mono);
+  font-size-adjust: none;
+  color: var(--color-ink-2);
+  opacity: 0;
+  background: var(--color-fill-quaternary);
+  backdrop-filter: saturate(150%) blur(10px);
+  transition: opacity 100ms;
+}
+
+.wren-code-block:is(:hover, :focus-within) :is(.wren-code-block-actions, .wren-code-block-language) {
+  opacity: 1;
+}
+
+/* Where nothing hovers, the pointer never comes in to show them, so they always show. */
+@media (hover: none) {
+  .wren-code-block :is(.wren-code-block-actions, .wren-code-block-language) {
+    opacity: 1;
+  }
+}
+
+/* The code 16px in, in the code face at 12px, its lines 4px apart; a long line scrolls the block sideways. */
+.wren-code-block-body {
+  overflow: auto;
+  margin: 0;
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: calc(22 / 14);
+  color: var(--color-ink);
+  text-align: start;
+  white-space: pre;
+  direction: ltr;
+}
+
+/* Bare, the code stands where the block does, with nothing round it. */
+.wren-code-block-borderless .wren-code-block-body {
+  padding: 0;
+}
+
+.wren-code-block-wrap .wren-code-block-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wren-code-block-code {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: inherit;
+}
+
+/* An empty line keeps a line's height. */
+.wren-code-block-line {
+  display: block;
+  min-block-size: 1lh;
+}

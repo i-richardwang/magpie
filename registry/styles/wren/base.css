@@ -42,11 +42,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* The code face keeps its own proportions: not scaled to the body's x-height, as the body's other text is. */
     code,
     kbd,
     samp,
     pre {
       font-family: var(--font-mono);
+      font-size-adjust: none;
       font-feature-settings:
         'liga' 0,
         'calt' 0;

@@ -190,3 +190,8 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D52 | Today in a date panel | Only with `showNow` | Always | The contract's Today |
 | D53 | A date panel's caption | Opens a month's and a year's panel | Names the month; « » step a year | Year steps reach as far; fewer panels to learn |
 | D54 | A date picker in dark | Edged on the page | Edged, as the original, where wren's Input and Select are filled | It follows its original |
+| D55 | A code block under the keyboard | Its copy button and language stay hidden; only the button's ring shows | Shown while the focus is in the block, as under the pointer | One sees what Tab reached |
+| D56 | A disabled drop zone under the pointer | Its edge lit | Not lit | Nothing that cannot be used looks as if it could |
+| D57 | A file's bar in a drop zone | An 8px bar of its own | wren's Progress, 4px | One Progress in the style |
+| D58 | A filter only on or off | None: every filter opens a menu | FilterToggle, the filter's button without its arrow, saying whether it is pressed | A filter with no values to pick |
+| D59 | Clearing every filter | Clear in each filter's own menu | A Clear all at the row's end, where the app gives `onClear` | One press to start over |

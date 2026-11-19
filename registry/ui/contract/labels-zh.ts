@@ -65,4 +65,10 @@ export const CHINESE: Labels = {
   resizePanel: (panel) => `调整${panel}的宽度`,
   previousYear: '上一年',
   nextYear: '下一年',
+  dropFiles: '点击或拖拽文件到此区域上传',
+  remove: (what) => `移除${what}`,
+  uploading: (file) => `正在上传${file}`,
+  filterOff: '已停用',
+  chosen: (values) => `${count(values)} 项`,
+  clearFilters: '全部清除',
 }

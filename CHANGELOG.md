@@ -59,6 +59,11 @@ switch style too.
   head and no tick on the choice; a search's result shows its path under its name.
 - `wren`'s menu draws a submenu's row ending in a small solid triangle, a group's heading in
   the lighter grey, and a ticked row's tick in the icons' colour.
+- `wren` has parts of its own: `Accordion` and `Collapsible`, sections opened by what names
+  them; `DropZone` and `DropZoneFile`, files dropped or chosen and a row for each; `CodeBlock`,
+  code as written, copied by its button; and `FilterChips` with `FilterButton`, `FilterToggle`,
+  `FilterChip` and `FilterChipTrigger`, the filters over a list. `Labels` gains the words they
+  say: `dropFiles`, `remove`, `uploading`, `filterOff`, `chosen` and `clearFilters`.
 - `useAction`, `useSteadyHeight`, `useTypedSearch` and `TYPING_MS` are the contract's, in
   `action`, `steady-height` and `typed-search`, and `prefersReducedMotion` in `motion`.
 

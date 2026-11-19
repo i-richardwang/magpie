@@ -25,13 +25,17 @@
 @import './components/tabs.css' layer(components);
 @import './components/select.css' layer(components);
 @import './components/table.css' layer(components);
+@import './components/collapsible.css' layer(components);
+@import './components/tag.css' layer(components);
 
+@import './components/accordion.css' layer(components);
 @import './components/alert.css' layer(components);
 @import './components/autocomplete.css' layer(components);
 @import './components/avatar.css' layer(components);
 @import './components/breadcrumb.css' layer(components);
 @import './components/card.css' layer(components);
 @import './components/checkbox.css' layer(components);
+@import './components/code-block.css' layer(components);
 @import './components/color.css' layer(components);
 @import './components/combobox.css' layer(components);
 @import './components/context-menu.css' layer(components);
@@ -42,7 +46,9 @@
 @import './components/descriptions.css' layer(components);
 @import './components/dialog.css' layer(components);
 @import './components/drawer.css' layer(components);
+@import './components/drop-zone.css' layer(components);
 @import './components/empty.css' layer(components);
+@import './components/filter-chips.css' layer(components);
 @import './components/form.css' layer(components);
 @import './components/icon-button.css' layer(components);
 @import './components/kbd.css' layer(components);
@@ -70,7 +76,6 @@
 @import './components/statistic.css' layer(components);
 @import './components/status.css' layer(components);
 @import './components/switch.css' layer(components);
-@import './components/tag.css' layer(components);
 @import './components/text-link.css' layer(components);
 @import './components/textarea.css' layer(components);
 @import './components/toast.css' layer(components);

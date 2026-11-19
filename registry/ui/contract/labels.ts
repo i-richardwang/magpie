@@ -121,6 +121,18 @@ export interface Labels {
   /** The calendar's steps to the year before and the year after. */
   previousYear: string
   nextYear: string
+  /** What a place files are dropped on or chosen from says, where the app gives it no words of its own. */
+  dropFiles: string
+  /** What the button taking a file or a filter away is called, given what it takes away. */
+  remove: (what: string) => string
+  /** What a file's bar says is under way, given the file's name. */
+  uploading: (file: string) => string
+  /** Said after a filter that is kept but not applied. */
+  filterOff: string
+  /** How many of a filter's values are chosen, said after its name. */
+  chosen: (values: number) => string
+  /** The button that takes every filter off a list at once. */
+  clearFilters: string
 }
 
 /** A count as English writes it, its thousands set apart (12,345). */
@@ -189,6 +201,12 @@ export const ENGLISH: Labels = {
   resizePanel: (panel) => `Resize ${panel}`,
   previousYear: 'Previous year',
   nextYear: 'Next year',
+  dropFiles: 'Click or drag file to this area to upload',
+  remove: (what) => `Remove ${what}`,
+  uploading: (file) => `Uploading ${file}`,
+  filterOff: 'off',
+  chosen: (values) => `${count(values)} chosen`,
+  clearFilters: 'Clear all',
 }
 
 /** The words in use, set by UiProvider. */
