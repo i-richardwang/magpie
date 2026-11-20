@@ -4,7 +4,7 @@ import { TreeSelect } from '../../../../registry/ui/laper/combobox'
 import type { TreeOption } from '../../../../registry/ui/laper/tree'
 import { Case } from '../../demo'
 
-export const title = 'Tree select'
+export const title = 'TreeSelect'
 
 /** Places lying within one another: countries, their provinces and states, and their cities. */
 const PLACES: TreeOption[] = [

@@ -1,7 +1,7 @@
 import { Meter, MeterSkeleton } from '../../../../registry/ui/laper/meter'
 import { Case } from '../../demo'
 
-export const title = 'Meter skeleton'
+export const title = 'MeterSkeleton'
 
 export default function MeterSkeletonDemo() {
   return (

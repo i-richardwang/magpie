@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { SearchInput } from '../../../../registry/ui/wren/search'
 import { Case } from '../../demo'
 
-export const title = 'Search input, searched on Enter'
+export const title = 'SearchInput on Enter'
 
 function Plain({ initial, keys }: { initial: string; keys: readonly string[] }) {
   const [value, setValue] = useState(initial)

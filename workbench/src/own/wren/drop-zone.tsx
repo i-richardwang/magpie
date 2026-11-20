@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { DropZone, DropZoneFile } from '../../../../registry/ui/wren/drop-zone'
 import { Case } from '../../demo'
 
-export const title = 'Drop zone'
+export const title = 'DropZone'
 
 interface Taken {
   id: number

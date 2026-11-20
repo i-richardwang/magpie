@@ -2,7 +2,7 @@ import { CaretLayer } from '../../../../registry/ui/laper/caret'
 import { Input } from '../../../../registry/ui/laper/input'
 import { Case } from '../../demo'
 
-export const title = 'Caret'
+export const title = 'CaretLayer'
 
 export default function CaretDemo() {
   return (

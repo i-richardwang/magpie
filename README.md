@@ -151,13 +151,17 @@ it. A new style is a folder in `registry/ui/` and one in `registry/styles/`, and
 `styles.ts`; the build, the tests and the fixture find it from there, and the workbench once
 its sheet imports the style's.
 
-The workbench reads the sources as they are, so a change shows as it is saved. A component's
-page is a file in `workbench/src/demos/`, written against the contract alone and found by its
-name: a component brought into the contract comes with one. The address names the style and
-the component, `/laper.html#/button`. Its sheet holds every style's, as an app that installed
-them all does, and choosing another style switches in place, by the root's `data-style`. A new
-style adds its line to that sheet, `workbench/src/styles.css`, and the workbench finds its
-components with its entry in `styles.ts`.
+The workbench reads the sources as they are, so a change shows as it is saved. It is itself
+an app of the contract, drawn by the style it shows: that style's AppShell, a Sidebar of the
+component groups with a search over every page (Cmd+K or Ctrl+K), and a Page for each
+component, the others of its group as its sub-pages. As in any app, the sidebar's fold and
+width are the document's, so folding an example's sidebar folds the workbench's too. A
+component's page is a file in `workbench/src/demos/`, written against the contract alone and
+found by its name: a component brought into the contract comes with one. The address names the
+style and the component, `/laper.html#/button`. Its sheet holds every style's, as an app that
+installed them all does, and choosing another style switches in place, by the root's
+`data-style`. A new style adds its line to that sheet, `workbench/src/styles.css`, and the
+workbench finds its components with its entry in `styles.ts`.
 
 ## Releasing
 

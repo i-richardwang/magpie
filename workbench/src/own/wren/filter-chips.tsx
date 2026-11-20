@@ -17,7 +17,7 @@ import {
 } from '../../../../registry/ui/wren/menu'
 import { Case } from '../../demo'
 
-export const title = 'Filter chips'
+export const title = 'FilterChips'
 
 const CITIES = ['Berlin', 'Lisbon', 'Osaka']
 

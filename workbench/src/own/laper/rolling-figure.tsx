@@ -5,7 +5,7 @@ import { RollingFigure } from '../../../../registry/ui/laper/rolling-figure'
 import { Statistic } from '../../../../registry/ui/laper/statistic'
 import { Case } from '../../demo'
 
-export const title = 'Rolling figure'
+export const title = 'RollingFigure'
 
 const FIGURES = [
   { chats: '1', value: '$0.15', tokens: '152.6K', days: '0' },

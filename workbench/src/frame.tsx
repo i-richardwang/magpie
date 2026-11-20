@@ -98,13 +98,13 @@ export function AppFrame({
 
 /**
  * A wordmark of the kind an app passes as its logo: an 18px mark and the name at 14px, 22px tall,
- * the same under every style as an app's logo is.
+ * the same under every style as an app's logo is; the app of the examples is a notebook.
  */
-export function Wordmark() {
+export function Wordmark({ name = 'Notebook' }: { name?: string }) {
   return (
     <span className="flex h-5.5 items-center gap-1.5 text-[0.875rem] font-semibold text-ink">
       <span className="size-4.5 rounded-sm bg-brand" />
-      Notebook
+      {name}
     </span>
   )
 }

@@ -2,7 +2,7 @@ import { CodeBlock } from '../../../../registry/ui/wren/code-block'
 import { CopyField } from '../../../../registry/ui/wren/copy-field'
 import { Case } from '../../demo'
 
-export const title = 'Code block'
+export const title = 'CodeBlock'
 
 const CONFIG = `
 // Read once at start, from the environment

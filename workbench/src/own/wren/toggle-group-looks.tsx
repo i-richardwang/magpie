@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Toggle, ToggleGroup } from '../../../../registry/ui/wren/toggle-group'
 import { Case } from '../../demo'
 
-export const title = 'Toggle group looks'
+export const title = 'ToggleGroup looks'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 
