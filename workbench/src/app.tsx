@@ -11,22 +11,27 @@ import {
 import { createContext, StrictMode, use, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import type { CommandGroup } from '../../registry/ui/contract/command'
+import { useCommandShortcut } from '../../registry/ui/contract/command'
 import type { Style } from '../../registry/ui/contract/components'
 import { CHINESE } from '../../registry/ui/contract/labels-zh'
+import { SIDEBAR_SCRIPT } from '../../registry/ui/contract/sidebar'
 import { COLOR_SCHEMES, setColorScheme, THEME_SCRIPT, useColorScheme } from '../../registry/ui/contract/theme'
 import { STYLES } from '../../styles'
 import type { Demo, OwnDemo } from './demo'
-import { GROUPS } from './demo'
+import { GROUPS, Icon } from './demo'
+import { Wordmark } from './frame'
 import './styles.css'
 
 // The workbench: every component of the contract on a page of its own, drawn by the style the
 // address names, `/<style>.html#/<component>`. Every address is this one document (the dev
 // server answers a page it does not have with index.html), which holds every style's sheets,
 // as an app that installed them all does (styles.css), and takes each style's components from
-// STYLES. Choosing another style switches as such an app would, while it runs: the root's
-// `data-style` and the components it draws with. Its own chrome is styled with the contract's
-// role tokens alone, as an app's pages are, so it is drawn by any style too. What a style
-// alone draws has a page of its own too (`own/<style>/`), listed while that style draws.
+// STYLES. It is itself an app of the contract, drawn by the style it shows: its AppShell, a
+// Sidebar of the groups, a search over every page, and each component's Page, whose sub-pages
+// are the others of its group. Choosing another style switches as such an app would, while it
+// runs: the root's `data-style` and the components it draws with. What a style alone draws has
+// pages of its own too (`own/<style>/`), listed while that style draws.
 
 /** Every file in `demos/`, by its name, which is its address. */
 const DEMOS = Object.entries(import.meta.glob<Demo>('./demos/*.tsx', { eager: true }))
@@ -47,6 +52,7 @@ for (const own of OWN) {
 }
 
 const LANGUAGES = ['en', 'zh'] as const
+type Language = (typeof LANGUAGES)[number]
 
 const SCHEME_NAMES = { system: 'System', light: 'Light', dark: 'Dark' } as const
 
@@ -67,122 +73,212 @@ function applyStyle(style: StyleName) {
   document.title = `Magpie workbench: ${style}`
 }
 
-/** The style drawing the workbench: its name, its components, and how another is chosen. */
-const DRAWN_BY = createContext<{ name: StyleName; ui: Style; choose: (style: StyleName) => void } | null>(null)
-
-function useStyle() {
-  const style = use(DRAWN_BY)
-  if (!style) throw new Error('The workbench is drawn inside DRAWN_BY.')
-  return style
+/**
+ * The workbench's choices: the style drawing it, with the pages that style lists, and the
+ * language of the components' own words, each with how another is chosen.
+ */
+interface Choices {
+  style: StyleName
+  ui: Style
+  pages: Listed[]
+  chooseStyle: (style: StyleName) => void
+  language: Language
+  chooseLanguage: (language: Language) => void
 }
 
-const CHOICE =
-  'rounded-md border border-transparent px-2 py-1 text-ink-2 hover:text-ink aria-[current=page]:border-line aria-[current=page]:bg-page aria-[current=page]:text-ink'
+const CHOICES = createContext<Choices | null>(null)
 
+function useChoices() {
+  const choices = use(CHOICES)
+  if (!choices) throw new Error('The workbench is drawn inside CHOICES.')
+  return choices
+}
+
+/** A group of pages: one of the contract's, or what the style drawing the workbench alone draws. */
+type Group = (typeof GROUPS)[number] | 'own'
+
+/** A page the workbench lists: one component, the group it is listed in, and what shows it. */
+interface Listed {
+  id: string
+  title: string
+  group: Group
+  /** Draws the page with the style's components. */
+  draw: (ui: Style) => React.ReactNode
+}
+
+/** The pages each style lists: the contract's, then what it alone draws. */
+const LISTED = Object.fromEntries(
+  STYLE_NAMES.map((style) => [
+    style,
+    [
+      ...DEMOS.map(
+        ({ id, title, group, default: Demo }): Listed => ({ id, title, group, draw: (ui) => <Demo ui={ui} /> }),
+      ),
+      ...OWN.filter((each) => each.style === style).map(
+        ({ id, title, default: Own }): Listed => ({ id, title, group: 'own', draw: () => <Own /> }),
+      ),
+    ],
+  ]),
+) as Record<StyleName, Listed[]>
+
+/** The groups that list any of `pages`, in order: the contract's, then the style's own. */
+const groupsOf = (pages: Listed[]) =>
+  ([...GROUPS, 'own'] as const).filter((group) => pages.some((each) => each.group === group))
+
+/** What a group is called, in the sidebar and over its results in the search. */
+const groupName = (group: Group, style: StyleName) => (group === 'own' ? `Of ${style} alone` : group)
+
+/** What stands for each group in the sidebar. */
+const GROUP_ICONS: Record<Group, React.ReactNode> = {
+  Layout: <Icon d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" />,
+  Actions: <Icon d="M9 9l5 12 1.8-5.2L21 14zM7.2 2.2 8 5.1M5.1 8l-2.9-.8M14 4.1 12 6M6 12l-1.9 2" />,
+  Forms: <Icon d="M3 5h18v6H3zM3 15h12M3 19h8" />,
+  Choices: <Icon d="M4 4h16v16H4zM8 12l3 3 5-6" />,
+  Data: <Icon d="M3 4h18v16H3zM3 10h18M3 15h18M9 4v16" />,
+  Status: <Icon d="M3 12h4l3-8 4 16 3-8h4" />,
+  Overlays: <Icon d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" />,
+  own: <Icon d="M12 3l2.6 5.6 5.4.9-4 4 1 5.5-5-2.7-5 2.7 1-5.5-4-4 5.4-.9z" />,
+}
+
+/** The router's link to a page. */
+const linkTo = (page: Listed) => <Link to="/$demo" params={{ demo: page.id }} />
+
+/** The pages whose names hold every word typed, in a group each, each a link to its page. */
+function find(term: string, pages: Listed[], style: StyleName): CommandGroup[] {
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return []
+  return groupsOf(pages)
+    .map((group) => ({
+      key: group,
+      label: groupName(group, style),
+      items: pages
+        .filter((each) => each.group === group && words.every((word) => each.title.toLowerCase().includes(word)))
+        .map((each) => ({ key: each.id, title: each.title, render: linkTo(each) })),
+    }))
+    .filter((group) => group.items.length > 0)
+}
+
+/** The search over every page, opened from the sidebar's button (`open`) or by Cmd+K (Ctrl+K). */
+function Search({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { style, ui, pages } = useChoices()
+  const [term, setTerm] = useState('')
+  useCommandShortcut(() => onOpenChange(!open))
+  return (
+    <ui.CommandPalette
+      aria-label="Find a component"
+      open={open}
+      onOpenChange={onOpenChange}
+      onClosed={() => setTerm('')}
+      term={term}
+      onTermChange={setTerm}
+      groups={find(term, pages, style)}
+      searching={false}
+      placeholder="Find a component"
+      hint="Type a component's name"
+      empty="No component is called that"
+    />
+  )
+}
+
+/**
+ * The frame round every page: the sidebar lists the groups, each row going to its group's page
+ * in view or else its first, so the router marks the group in view as current.
+ */
 function Shell() {
-  const { name, ui, choose } = useStyle()
-  const scheme = useColorScheme()
-  const [language, setLanguage] = useState(() => kept(LANGUAGE_KEY, LANGUAGES))
-  const shown = page.useParams({ shouldThrow: false })?.demo
+  const { style, ui, pages, language } = useChoices()
+  const [searching, setSearching] = useState(false)
+  const shownId = page.useParams({ shouldThrow: false })?.demo
   return (
     <ui.UiProvider labels={language === 'zh' ? CHINESE : undefined}>
-      <div className="grid min-h-screen grid-cols-[14rem_1fr] bg-canvas font-sans text-body text-ink">
-        <nav aria-label="Components" className="sticky top-0 h-screen overflow-y-auto border-r border-line p-4">
-          <p className="px-2 pb-3 text-caption font-medium">Magpie workbench</p>
-          {GROUPS.map((group) => (
-            <div key={group} className="pb-3">
-              <p className="px-2 py-1 text-caption text-ink-2">{group}</p>
-              {DEMOS.filter((demo) => demo.group === group).map((demo) => (
-                <Link key={demo.id} to="/$demo" params={{ demo: demo.id }} className={`block ${CHOICE}`}>
-                  {demo.title}
-                </Link>
-              ))}
-            </div>
-          ))}
-          {OWN.some((own) => own.style === name) && (
-            <div className="pb-3">
-              <p className="px-2 py-1 text-caption text-ink-2">Of {name} alone</p>
-              {OWN.filter((own) => own.style === name).map((own) => (
-                <Link key={own.id} to="/$demo" params={{ demo: own.id }} className={`block ${CHOICE}`}>
-                  {own.title}
-                </Link>
-              ))}
-            </div>
-          )}
-        </nav>
-        <div className="min-w-0">
-          <header className="flex flex-wrap items-center gap-4 border-b border-line px-8 py-3">
-            <nav aria-label="Style" className="flex gap-1">
-              {STYLE_NAMES.map((style) => (
-                <a
-                  key={style}
-                  href={`/${style}.html#/${shown ?? ''}`}
-                  aria-current={style === name ? 'page' : undefined}
-                  onClick={(event) => {
-                    // A plain press switches in place; one asking for a new tab or window gets it.
-                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
-                    event.preventDefault()
-                    choose(style)
-                  }}
-                  className={CHOICE}
-                >
-                  {style}
-                </a>
-              ))}
-            </nav>
-            <ui.Segmented
-              aria-label="Colour scheme"
-              value={scheme}
-              onValueChange={setColorScheme}
-              options={COLOR_SCHEMES.map((value) => ({ value, label: SCHEME_NAMES[value] }))}
-            />
-            <ui.Segmented
-              aria-label="The components' own words"
-              value={language}
-              onValueChange={(chosen) => {
-                localStorage.setItem(LANGUAGE_KEY, chosen)
-                setLanguage(chosen)
-              }}
-              options={[
-                { value: 'en', label: 'English' },
-                { value: 'zh', label: '中文' },
-              ]}
-            />
-          </header>
-          <Outlet />
-        </div>
-      </div>
+      <ui.AppShell
+        sidebar={
+          <ui.Sidebar
+            logo={<Wordmark name="Magpie" />}
+            search={<ui.SidebarSearch label="Find a component" onClick={() => setSearching(true)} />}
+          >
+            {groupsOf(pages).map((group) => {
+              const listed = pages.filter((each) => each.group === group)
+              const target = listed.find((each) => each.id === shownId) ?? listed[0]!
+              return (
+                <ui.NavLink key={group} icon={GROUP_ICONS[group]} render={linkTo(target)}>
+                  {groupName(group, style)}
+                </ui.NavLink>
+              )
+            })}
+          </ui.Sidebar>
+        }
+      >
+        <Outlet />
+      </ui.AppShell>
+      <Search open={searching} onOpenChange={setSearching} />
     </ui.UiProvider>
   )
 }
 
-function Page() {
-  const { name, ui } = useStyle()
-  const { demo: id } = page.useParams()
-  const demo = DEMOS.find((each) => each.id === id)
-  if (demo) {
-    return (
-      <main className="grid grid-cols-[minmax(0,1fr)] gap-8 p-8">
-        <h1 className="text-title">{demo.title}</h1>
-        <demo.default ui={ui} />
-      </main>
-    )
-  }
-  const owns = OWN.filter((each) => each.id === id)
-  const own = owns.find((each) => each.style === name)
-  if (own) {
-    return (
-      <main className="grid grid-cols-[minmax(0,1fr)] gap-8 p-8">
-        <h1 className="text-title">{own.title}</h1>
-        <own.default />
-      </main>
-    )
-  }
-  const others = owns.map((each) => each.style).join(', ')
+/** The switches at each page's head: the style, the colour scheme, the components' own language. */
+function Settings() {
+  const { style, ui, chooseStyle, language, chooseLanguage } = useChoices()
+  const scheme = useColorScheme()
   return (
-    <p className="p-8 text-ink-2">
-      {others ? `${owns[0]?.title} is drawn by ${others} alone.` : 'No component is shown at this address.'}
-    </p>
+    <>
+      <ui.Segmented
+        aria-label="Style"
+        value={style}
+        onValueChange={chooseStyle}
+        options={STYLE_NAMES.map((value) => ({ value, label: value }))}
+      />
+      <ui.Segmented
+        aria-label="Colour scheme"
+        value={scheme}
+        onValueChange={setColorScheme}
+        options={COLOR_SCHEMES.map((value) => ({ value, label: SCHEME_NAMES[value] }))}
+      />
+      <ui.Segmented
+        aria-label="The components' own words"
+        value={language}
+        onValueChange={chooseLanguage}
+        options={[
+          { value: 'en', label: 'English' },
+          { value: 'zh', label: '中文' },
+        ]}
+      />
+    </>
+  )
+}
+
+/** A component's page, the others of its group as its sub-pages. */
+function Page() {
+  const { ui, pages } = useChoices()
+  const { demo: id } = page.useParams()
+  const shown = pages.find((each) => each.id === id)
+  if (!shown) {
+    const drawers = OWN.filter((each) => each.id === id)
+    return (
+      <ui.Page title="Not shown here" actions={<Settings />}>
+        <ui.Empty
+          title={
+            drawers[0]
+              ? `${drawers[0].title} is drawn by ${drawers.map((each) => each.style).join(', ')} alone.`
+              : 'No component is shown at this address.'
+          }
+        />
+      </ui.Page>
+    )
+  }
+  return (
+    <ui.Page
+      title={shown.title}
+      actions={<Settings />}
+      subpages={pages
+        .filter((each) => each.group === shown.group)
+        .map((each) => (
+          <ui.PageLink key={each.id} render={linkTo(each)}>
+            {each.title}
+          </ui.PageLink>
+        ))}
+    >
+      {shown.draw(ui)}
+    </ui.Page>
   )
 }
 
@@ -201,23 +297,29 @@ const router = createRouter({ routeTree: root.addChildren([first, page]), histor
 const named = STYLE_NAMES.find((style) => location.pathname === `/${style}.html`)
 
 function Workbench({ initial }: { initial: StyleName }) {
-  const [name, setName] = useState(initial)
-  const choose = (style: StyleName) => {
-    applyStyle(style)
-    history.replaceState(history.state, '', `/${style}.html${location.hash}`)
-    setName(style)
+  const [style, setStyle] = useState(initial)
+  const [language, setLanguage] = useState(() => kept(LANGUAGE_KEY, LANGUAGES))
+  const chooseStyle = (chosen: StyleName) => {
+    applyStyle(chosen)
+    history.replaceState(history.state, '', `/${chosen}.html${location.hash}`)
+    setStyle(chosen)
+  }
+  const chooseLanguage = (chosen: Language) => {
+    localStorage.setItem(LANGUAGE_KEY, chosen)
+    setLanguage(chosen)
   }
   return (
-    <DRAWN_BY value={{ name, ui: STYLES[name], choose }}>
+    <CHOICES value={{ style, ui: STYLES[style], pages: LISTED[style], chooseStyle, language, chooseLanguage }}>
       <RouterProvider router={router} />
-    </DRAWN_BY>
+    </CHOICES>
   )
 }
 
 if (named) {
   applyStyle(named)
-  // The scheme chosen last time, restored as an app's document head restores it.
-  document.head.append(Object.assign(document.createElement('script'), { textContent: THEME_SCRIPT }))
+  // The scheme and the sidebar as they were left, restored as an app's document head restores them.
+  for (const script of [THEME_SCRIPT, SIDEBAR_SCRIPT])
+    document.head.append(Object.assign(document.createElement('script'), { textContent: script }))
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <Workbench initial={named} />

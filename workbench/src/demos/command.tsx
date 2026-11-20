@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import type { CommandGroup } from '../../../registry/ui/contract/command'
-import { useCommandShortcut } from '../../../registry/ui/contract/command'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case, Icon, useSlowSearch } from '../demo'
 import { Frame } from '../frame'
@@ -76,25 +75,10 @@ const finder =
 const FIND = finder(false)
 const FIND_WITH_ICONS = finder(true)
 
-/** The palette, opened from the sidebar's search, or by Cmd+K (Ctrl+K) where `shortcut`. */
-function Palette({
-  ui,
-  delay,
-  label,
-  shortcut = false,
-  icons = false,
-}: {
-  ui: Style
-  delay: number
-  label: string
-  shortcut?: boolean
-  icons?: boolean
-}) {
+/** The palette, opened from the sidebar's search. */
+function Palette({ ui, delay, label, icons = false }: { ui: Style; delay: number; label: string; icons?: boolean }) {
   const [open, setOpen] = useState(false)
   const { term, found, searching, search } = useSlowSearch(icons ? FIND_WITH_ICONS : FIND, delay)
-  useCommandShortcut(() => {
-    if (shortcut) setOpen((was) => !was)
-  })
   return (
     <div className="w-60">
       <ui.SidebarSearch label={label} onClick={() => setOpen(true)} />
@@ -119,10 +103,10 @@ export default function CommandDemo({ ui }: { ui: Style }) {
   return (
     <>
       <Case
-        title="Opened from its button"
-        note="Its results answered at once. Cmd+K (Ctrl+K) opens this one too. A result opens its page; with Cmd or Ctrl, in a new tab."
+        title="Answered at once"
+        note="Opened from its button. A result opens its page; with Cmd or Ctrl, in a new tab."
       >
-        <Frame initial="/" shell={() => <Palette ui={ui} delay={0} label="Search" shortcut />} />
+        <Frame initial="/" shell={() => <Palette ui={ui} delay={0} label="Search" />} />
       </Case>
       <Case
         title="Answered slowly, as a server would"

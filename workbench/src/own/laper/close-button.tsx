@@ -1,7 +1,7 @@
 import { CloseButton } from '../../../../registry/ui/laper/close-button'
 import { Case } from '../../demo'
 
-export const title = 'Close button'
+export const title = 'CloseButton'
 
 export default function CloseButtonDemo() {
   return (

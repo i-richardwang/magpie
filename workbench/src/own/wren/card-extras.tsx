@@ -4,7 +4,7 @@ import { Card, CardGrid, CardLink } from '../../../../registry/ui/wren/card'
 import { PaneItem, PaneLink, PaneList } from '../../../../registry/ui/wren/pane-list'
 import { Case } from '../../demo'
 
-export const title = 'Card and entry extras'
+export const title = 'Card and PaneList extras'
 
 export default function CardExtrasDemo() {
   return (
