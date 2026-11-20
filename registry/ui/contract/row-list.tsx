@@ -1,7 +1,8 @@
 import type { Button } from '@base-ui/react/button'
 import type { useRender } from '@base-ui/react/use-render'
-import { Children } from 'react'
 
+import { hasContent, hasNoChildren } from './content'
+import type { SectionEmptyProps } from './section'
 import type { SettingWidth } from './setting-row'
 
 // The rows of a list in a Section's card, in every style: a list to assistive technology, its
@@ -59,12 +60,24 @@ export interface RowLinkProps extends Omit<useRender.ComponentProps<'a'>, 'class
 }
 
 /**
- * A RowList while its rows are read, hidden from assistive technology: `rows` rows, each
- * laid out as a Row is (`label`, `control`, `width`, `inline`) and holding the skeletons in `children`.
+ * A RowList while its rows are read, hidden from assistive technology: `rows` rows, each laid
+ * out as a Row is (`label`, `control`, `width`, `inline`) and holding the skeletons in
+ * `children`.
  */
 export interface RowListSkeletonProps extends RowProps {
   rows: number
 }
 
-/** Whether a list has no rows to show, where it says `empty` instead. */
-export const hasNoRows = (children: React.ReactNode) => Children.toArray(children).length === 0
+/**
+ * A style's RowList is made of this: the rows in a list with the style's `className`, an `<ol>`
+ * where `ordered`; with none, `empty` in the style's SectionEmpty (`Empty`), or nothing where
+ * there is nothing to say.
+ */
+export function RowListRoot(
+  props: RowListProps & { className: string; Empty: React.ComponentType<SectionEmptyProps> },
+) {
+  const { ordered = false, empty, className, Empty, children } = props
+  if (hasNoChildren(children)) return hasContent(empty) ? <Empty>{empty}</Empty> : null
+  const List = ordered ? 'ol' : 'ul'
+  return <List className={className}>{children}</List>
+}

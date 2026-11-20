@@ -1,19 +1,23 @@
 /*
  * CommandPalette (ui/wren/command.tsx): a card on the raised surface, 640px wide at most and
- * 500px tall, hung 15% down the window over a black mask. It drops into place from 20px higher
- * and a little smaller as it opens (120ms), and rises back out, fading, as it goes (150ms); the
- * mask fades in 100ms and out in 150ms.
+ * 500px tall, hung 15% down the window over the scrim. It drops into place from 20px higher
+ * and a little smaller as it opens, and rises back out, fading, as it goes; the scrim fades in
+ * faster than it fades out.
  */
 
 .wren-command-backdrop {
+  --wren-command-scrim-enter: 100ms;
+  --wren-command-scrim-enter-ease: ease-in-out;
+  --wren-command-scrim-exit: 150ms;
+
   position: fixed;
   z-index: var(--z-index-popup);
   inset: 0;
-  background: rgb(0 0 0 / 0.44);
-  transition: opacity 100ms ease-in-out;
+  background: var(--color-scrim);
+  transition: opacity var(--wren-command-scrim-enter) var(--wren-command-scrim-enter-ease);
 
   &[data-ending-style] {
-    transition-duration: 150ms;
+    transition-duration: var(--wren-command-scrim-exit);
     transition-timing-function: var(--ease-out);
   }
 
@@ -35,6 +39,9 @@
 }
 
 .wren-command {
+  --wren-command-enter: 120ms;
+  --wren-command-exit: 150ms;
+
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -48,12 +55,12 @@
     var(--shadow-lg),
     0 0 0 1px var(--color-raised-line);
   transition:
-    opacity 120ms var(--ease-out),
-    translate 120ms var(--ease-out),
-    scale 120ms var(--ease-out);
+    opacity var(--wren-command-enter) var(--ease-out),
+    translate var(--wren-command-enter) var(--ease-out),
+    scale var(--wren-command-enter) var(--ease-out);
 
   &[data-ending-style] {
-    transition-duration: 150ms;
+    transition-duration: var(--wren-command-exit);
   }
 
   &[data-starting-style],
@@ -119,6 +126,8 @@
 
 /* A result: its icon, then its title over the line on it; the highlighted one, and the one under the pointer, on a faint fill. */
 .wren-command-item {
+  --wren-command-item-fill: 150ms;
+
   cursor: pointer;
   user-select: none;
   display: flex;
@@ -129,7 +138,7 @@
   color: var(--color-ink);
   text-decoration: none;
   outline: none;
-  transition: background-color 150ms ease;
+  transition: background-color var(--wren-command-item-fill) var(--ease-standard);
 
   &[data-highlighted],
   &:hover {
@@ -188,6 +197,9 @@
 }
 
 .wren-command-bar {
+  --wren-command-sweep-period: 1.5s;
+  --wren-command-sweep-ease: ease-in-out;
+
   display: block;
   height: 16px;
   border-radius: var(--radius-sm);
@@ -198,7 +210,7 @@
     var(--color-fill-secondary) 75%
   );
   background-size: 200% 100%;
-  animation: wren-command-sweep 1.5s ease-in-out infinite;
+  animation: wren-command-sweep var(--wren-command-sweep-period) var(--wren-command-sweep-ease) infinite;
 }
 
 .wren-command-bar-icon {

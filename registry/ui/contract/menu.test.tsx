@@ -1,10 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { pressOverWindow } from '../../../testing/modal'
+import { gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, MenuSeparator, Button }) => {
   /** A menu of three actions, one of them disabled, opened from a plain button. */
@@ -33,8 +33,6 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     await user.click(screen.getByRole('button', { name }))
     return screen.findByRole('menu')
   }
-
-  const gone = () => waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 
   test('keeps its trigger’s role and name, which says it opens a menu and whether it is open', async () => {
     const user = userEvent.setup()
@@ -65,12 +63,12 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     await press(user, 'More')
     await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
     expect(rename).toHaveBeenCalledOnce()
-    await gone()
+    await gone('menu')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
   test('does nothing for a disabled item, and stays open', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const archive = vi.fn()
     renderMenu({ archive })
     await press(user, 'More')
@@ -98,7 +96,7 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Delete' }))
     await user.keyboard('{Enter}')
     expect(remove).toHaveBeenCalledOnce()
-    await gone()
+    await gone('menu')
     await waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 
@@ -110,7 +108,7 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     await press(user, 'More')
     await waitFor(() => expect(screen.getByRole('menu').contains(document.activeElement)).toBe(true))
     await user.keyboard('{Escape}')
-    await gone()
+    await gone('menu')
     expect(document.activeElement).toBe(trigger)
     expect(rename).not.toHaveBeenCalled()
   })
@@ -120,14 +118,8 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     const rename = vi.fn()
     renderMenu({ rename })
     await press(user, 'More')
-    // While it is open Base UI lays a layer over the whole window, so a press outside lands on
-    // that, never on what is under it.
-    const [layer] = screen.getAllByRole('presentation', { hidden: true })
-    if (!layer) throw new Error('No layer over the page to press')
-    expect(layer.style.position, 'a layer over the whole window').toBe('fixed')
-    expect(layer.style.inset, 'a layer over the whole window').toBe('0px')
-    await user.click(layer)
-    await gone()
+    await pressOverWindow(user)
+    await gone('menu')
     expect(rename).not.toHaveBeenCalled()
   })
 
@@ -146,7 +138,7 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
     expect(rename).toHaveBeenCalledOnce()
-    await gone()
+    await gone('menu')
   })
 
   test('shows what the app holds, and only asks to open or close', async () => {
@@ -185,7 +177,7 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     expect(link.getAttribute('href')).toBe('/settings')
     await user.click(link)
     expect(onClick).toHaveBeenCalledOnce()
-    await gone()
+    await gone('menu')
   })
 
   test("is the router's link where one is given, in its place and with what it was given", async () => {

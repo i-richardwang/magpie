@@ -1,7 +1,9 @@
 // Installs what Magpie builds into an app that has none of it yet (fixture/), as an app does:
 // with the shadcn CLI Magpie is built with, from public/r served where the fixture's
 // components.json looks for it. Then the app is checked with it: it type-checks under an app's
-// settings and its registered router, Magpie's lock holds what was written, and it builds.
+// settings and its registered router, Magpie's lock holds what was written, and it builds. Its
+// document's head gains the scripts that restore the sidebar and the colour scheme as the viewer
+// left them before the page paints, as an app's own markup holds them.
 //
 // This is done once for each style. The fixture is written on one of them (WRITTEN_ON), and
 // for another is switched as an app switches: the registry it installs from, the style its root
@@ -9,7 +11,8 @@
 // contract. What it has for one style alone (src/own/<style>.tsx) goes only with that style.
 // Then once more with every style installed side by side, as an app that lets its viewer choose
 // holds them: their files land apart, the contract's once, and their sheets build together; its
-// index becomes a list for each style, loading the one chosen, and its pages are as they were.
+// index becomes a list for each style, loading the one chosen, its head names the style chosen
+// too, and its pages are as they were.
 //
 // Each app is a copy in a temporary folder, removed afterwards.
 
@@ -18,7 +21,11 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { $ } from 'bun'
 
+import { SIDEBAR_SCRIPT } from '../registry/ui/contract/sidebar'
 import { STYLE_SCRIPT } from '../registry/ui/contract/style'
+import { THEME_SCRIPT } from '../registry/ui/contract/theme'
+import { STYLES } from '../styles'
+import { entryOf, importOf, ROLES, registryOf } from './places'
 
 /** Where the fixture's components.json looks for the registry. */
 const PORT = 4873
@@ -28,17 +35,23 @@ const SHADCN = resolve('node_modules/.bin/shadcn')
 /** The style the fixture names, in the files that name one. */
 const WRITTEN_ON = 'laper'
 const NAMES_STYLE = [
-  { file: 'components.json', names: (style: string) => `magpie-${style}` },
+  { file: 'components.json', names: registryOf },
   { file: 'components.json', names: (style: string) => `/r/${style}/` },
   { file: 'index.html', names: (style: string) => `data-style="${style}"` },
   { file: 'src/components/ui/index.ts', names: (style: string) => `'./${style}/` },
 ]
 
-/** The line an install adds to the app's stylesheet for the contract's role names. */
-const ROLES_IMPORT = './styles/contract/roles.css'
-
 /** Where a style's registry is served, as components.json names it. */
-const registryOf = (style: string) => `http://localhost:${PORT}/r/${style}/{name}.json`
+const servedAt = (style: string) => `http://localhost:${PORT}/r/${style}/{name}.json`
+
+/** Puts `scripts` in the head of the app's document, to run before the page paints. */
+async function headScripts(app: string, scripts: string[]) {
+  const html = join(app, 'index.html')
+  const page = await Bun.file(html).text()
+  if (!page.includes('</head>')) throw new Error(`${html} has no </head> for its scripts`)
+  const tags = scripts.map((script) => `  <script>${script}</script>\n  `).join('')
+  await Bun.write(html, page.replace('</head>', `${tags}</head>`))
+}
 
 /** A copy of the fixture, keeping what it has for `style` alone. */
 async function copyFor(style: string, label: string) {
@@ -57,6 +70,7 @@ async function appOn(style: string) {
     const path = join(app, file)
     await Bun.write(path, (await Bun.file(path).text()).replaceAll(names(WRITTEN_ON), names(style)))
   }
+  await headScripts(app, [SIDEBAR_SCRIPT, THEME_SCRIPT])
   return app
 }
 
@@ -65,28 +79,38 @@ async function appWith(styles: string[]) {
   const app = await copyFor(WRITTEN_ON, 'all')
   const path = join(app, 'components.json')
   const config: { registries: Record<string, string> } = await Bun.file(path).json()
-  for (const style of styles) config.registries[`@magpie-${style}`] = registryOf(style)
+  for (const style of styles) config.registries[`@${registryOf(style)}`] = servedAt(style)
   await Bun.write(path, JSON.stringify(config, null, 2))
   await choosesAsItRuns(app, styles)
+  await headScripts(app, [STYLE_SCRIPT, SIDEBAR_SCRIPT, THEME_SCRIPT])
   return app
 }
 
 /** What an index exports from one of its modules: the names, and the module. */
-const EXPORT = /^export \{([^}]+)\} from '([^']+)'$/gm
+const EXPORT = /^export \{([^}]+)\} from '([^']+)'$/
+
+/** The exports of an app's index, which holds nothing else but comments. */
+async function exportsOf(index: string) {
+  const lines = (await Bun.file(index).text()).split('\n').filter((line) => line !== '' && !line.startsWith('//'))
+  return lines.map((statement) => {
+    const [, names, from] = EXPORT.exec(statement) ?? []
+    if (!names || !from) throw new Error(`${index}: \`${statement}\` is not an export of named items`)
+    return {
+      statement,
+      names: names.split(',').map((name) => name.trim()),
+      drawn: from.startsWith(`./${WRITTEN_ON}/`),
+    }
+  })
+}
 
 /**
  * Turns the app into one that lets its viewer choose its style: what its index takes from a
- * style's folder becomes a list for each style (`index.<style>.ts`), the index loads the one
- * chosen under the names its pages import, and its document's head names the choice on the root
- * before the page paints, as the app's own markup would.
+ * style's folder becomes a list for each style (`index.<style>.ts`), and the index loads the one
+ * chosen under the names its pages import.
  */
 async function choosesAsItRuns(app: string, styles: string[]) {
   const index = join(app, 'src/components/ui/index.ts')
-  const exports = [...(await Bun.file(index).text()).matchAll(EXPORT)].map(([statement, names, from]) => ({
-    statement,
-    names: names!.split(',').map((name) => name.trim()),
-    drawn: from!.startsWith(`./${WRITTEN_ON}/`),
-  }))
+  const exports = await exportsOf(index)
   const drawn = exports.filter((each) => each.drawn)
   if (drawn.length === 0) throw new Error(`${index} exports nothing from ./${WRITTEN_ON}/`)
   for (const style of styles) {
@@ -108,10 +132,6 @@ async function choosesAsItRuns(app: string, styles: string[]) {
       '',
     ].join('\n'),
   )
-  const html = join(app, 'index.html')
-  const page = await Bun.file(html).text()
-  if (!page.includes('</head>')) throw new Error(`${html} has no </head> for the style's script`)
-  await Bun.write(html, page.replace('</head>', `<script>${STYLE_SCRIPT}</script></head>`))
 }
 
 /**
@@ -121,16 +141,16 @@ async function choosesAsItRuns(app: string, styles: string[]) {
 async function importsRolesFirst(app: string, styles: string[]) {
   const sheet = await Bun.file(join(app, 'src/styles.css')).text()
   const imports = [...sheet.matchAll(/^@import\s+['"]([^'"]+)['"]/gm)].map((match) => match[1]!)
-  const roles = imports.indexOf(ROLES_IMPORT)
-  const once = imports.lastIndexOf(ROLES_IMPORT) === roles
-  if (roles === -1 || !once || styles.some((style) => imports.indexOf(`./styles/${style}/index.css`) < roles))
+  const roles = imports.indexOf(importOf(ROLES))
+  const once = imports.lastIndexOf(importOf(ROLES)) === roles
+  if (roles === -1 || !once || styles.some((style) => imports.indexOf(importOf(entryOf(style))) < roles))
     throw new Error(`src/styles.css imports ${imports.join(', ')}: the roles come once, before every style's sheet`)
 }
 
 /** Installs each of `styles` into `app` and checks it: its stylesheet's imports, the types, the locks and the build. */
 async function install(app: string, styles: string[]) {
   await $`bun install --silent`.cwd(app)
-  for (const style of styles) await $`${SHADCN} add @magpie-${style}/all --yes`.cwd(app)
+  for (const style of styles) await $`${SHADCN} add @${registryOf(style)}/all --yes`.cwd(app)
   await importsRolesFirst(app, styles)
   await $`bun run typecheck`.cwd(app)
   await $`bun run test`.cwd(app)
@@ -146,7 +166,7 @@ const registry = Bun.serve({
 })
 
 try {
-  const styles = (await readdir(join(PUBLIC, 'r'))).sort()
+  const styles = Object.keys(STYLES).sort()
   for (const style of styles) {
     const app = await appOn(style)
     try {

@@ -1,9 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Separator drawn by %s', (_, { Separator }) => {
   test('is a separator, running across unless told otherwise', () => {

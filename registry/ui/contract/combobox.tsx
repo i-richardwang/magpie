@@ -76,8 +76,9 @@ const LIT_AS_IT_OPENS = { autoHighlight: 'always' } as unknown as Pick<
  * Base UI's Combobox root as the contract has it, which a style draws its Combobox's parts
  * inside: the owner's `options` as they come, nothing filtered here; an option told from the
  * others by its value and shown by its label; the chosen one highlighted as it opens, or the
- * first, and the first found as the search changes, so Enter takes it; and the owner asked to search as each key is typed, and with `''` as the search is emptied,
- * by Clear or as the popup closes.
+ * first, and the first found as the search changes, so Enter takes it; and the owner asked to
+ * search as each key is typed, and with `''` as the search is emptied, by Clear or as the popup
+ * closes.
  */
 export function ComboboxRoot(
   props: Pick<ComboboxProps, 'options' | 'value' | 'onValueChange' | 'onSearch' | 'disabled' | 'name'> & {

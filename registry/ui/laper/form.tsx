@@ -1,6 +1,7 @@
 import { Form as BaseForm } from '@base-ui/react/form'
 
 import type { DialogFormFooterProps, DraftState, PageFormProps, PageFormSkeletonProps } from '../contract/form'
+import { saveButtonProps } from '../contract/form'
 import { useLabels } from '../contract/labels'
 import { Button } from './button'
 
@@ -26,7 +27,7 @@ function FormError({ children }: { children: React.ReactNode }) {
 function Footer({ form, label, className }: { form: DraftState; label: React.ReactNode; className: string }) {
   return (
     <div className={`flex flex-wrap items-center gap-3 border-t border-line px-6 py-4 ${className}`}>
-      <Button type="submit" variant="primary" size="md" loading={form.saving} disabled={!form.saving && !form.ready}>
+      <Button {...saveButtonProps(form)} variant="primary" size="md">
         {label}
       </Button>
       {form.error && <FormError>{form.error}</FormError>}

@@ -1,12 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
-
-afterEach(cleanup)
 
 /** A list's search as a page holds it, drawn by `Search`, reporting each change to `onChange`. */
 function People(props: { Search: Style['SearchInput']; initial?: string; onChange?: (value: string) => void }) {

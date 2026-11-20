@@ -3,7 +3,8 @@
 // open while the app says so, only asks to close, and asks nothing while work it started is
 // under way. The props here are theirs alike, and `overlayParts` and `dismissibleParts` turn
 // them into what Base UI's parts take, so every style refuses a close, reports one and keeps the
-// focus through a press outside the same way.
+// focus through a press outside the same way. The command palette is controlled as they are,
+// with no work of its own to wait on.
 
 /** Whether it is open, and what it says when it asks to close. */
 export interface OverlayControl {

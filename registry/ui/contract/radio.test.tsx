@@ -1,10 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 const stateOf = (name: string) => screen.getByRole('radio', { name }).getAttribute('aria-checked')
 
@@ -71,7 +69,7 @@ describe.each(EACH_STYLE)('a RadioGroup drawn by %s', (_, { Field, Radio, RadioG
   })
 
   test('chooses nothing while disabled', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(
       <RadioGroup aria-label="Delivery" disabled defaultValue="standard" onValueChange={onValueChange}>
@@ -98,7 +96,7 @@ describe.each(EACH_STYLE)('a RadioGroup drawn by %s', (_, { Field, Radio, RadioG
     expect(screen.getByRole('radio', { name: 'Express' })).toBeTruthy()
   })
 
-  test('a Radio alone is a circle named by aria-label', async () => {
+  test('holds Radios without words, each named by its aria-label and chosen by a press', async () => {
     const user = userEvent.setup()
     render(
       <RadioGroup aria-label="Plan">

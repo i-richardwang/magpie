@@ -1,10 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { usageTone } from './meter'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Meter drawn by %s', (_, { Meter }) => {
   test('is a meter, named for what it measures, with its value in its range', () => {

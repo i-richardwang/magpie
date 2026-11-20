@@ -1,7 +1,7 @@
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 
-export const title = 'Copy'
+export const title = 'CopyButton'
 export const group = 'Actions'
 
 export default function CopyDemo({ ui }: { ui: Style }) {

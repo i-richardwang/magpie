@@ -158,10 +158,11 @@ export interface CalendarDay {
  * A month's calendar, as every style's picker builds it: the day the keyboard is on (the day
  * chosen, or today, within the bounds), the page it is in, and what the keys and the steps do
  * to it. A style draws `weeks` in `grid`'s `<table>`, each day a `cell` holding the `day`
- * button, its `caption` naming the grid, and the steps as buttons; it may ask for six weeks
- * always (`fixed`). Each time the calendar opens, the keyboard is put back on the day chosen, or
- * today; the focus follows it to the day it moves to, and lands on it as the calendar opens
- * (`focusRef`, the Popover's `initialFocus`).
+ * button (`data-selected` on the day chosen, for the style's sheets), its `caption` naming the
+ * grid, and the steps as buttons; it may ask for six weeks always (`fixed`). Each time the
+ * calendar opens, the keyboard is put back on the day chosen, or today; the focus follows it to
+ * the day it moves to, and lands on it as the calendar opens (`focusRef`, the Popover's
+ * `initialFocus`).
  */
 export function useCalendar(options: {
   /** Whether the calendar is open: it stays drawn while it closes, and may be opened again then. */
@@ -259,6 +260,7 @@ export function useCalendar(options: {
       disabled: day.disabled,
       'aria-label': words.day(day.date),
       'aria-current': day.today ? ('date' as const) : undefined,
+      'data-selected': day.selected || undefined,
       onClick: () => onChoose(day.date),
       onFocus: () => {
         if (!day.focused) setFocused(day.date)

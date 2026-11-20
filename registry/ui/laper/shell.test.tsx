@@ -1,15 +1,10 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
+import { gone } from '../../../testing/queries'
 import { MenuItem } from './menu'
 import { AppShell, NavLink, Sidebar, SidebarAccount } from './shell'
-
-afterEach(() => {
-  cleanup()
-  delete document.documentElement.dataset.sidebar
-  localStorage.clear()
-})
 
 const Glyph = () => <svg aria-hidden="true" />
 
@@ -36,7 +31,7 @@ function Shell() {
   )
 }
 
-describe('the laper sidebar', () => {
+describe('a laper Sidebar', () => {
   test('keeps each place named by its word while it is folded to its icons', () => {
     document.documentElement.dataset.sidebar = 'collapsed'
     render(<Shell />)
@@ -62,6 +57,6 @@ describe('the laper sidebar', () => {
     const panel = await screen.findByRole('dialog', { name: 'Navigation' })
     await user.click(within(panel).getByRole('button', { name: /Jordan Lee/ }))
     await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await gone('dialog')
   })
 })

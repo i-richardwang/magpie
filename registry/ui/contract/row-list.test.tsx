@@ -1,14 +1,12 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 
-afterEach(cleanup)
-
-describe.each(EACH_STYLE)('a RowList drawn by %s', (_, style) => {
+describe.each(EACH_STYLE)('a RowList drawn by %s', (_, ui) => {
   const { RowList, Row, RowButton, RowLink, RowListSkeleton, Select, Button, Table, TableRow, TableCell, TableHead } =
-    style
+    ui
 
   test('is a list of its rows, in order where the order means something', () => {
     const { rerender } = render(

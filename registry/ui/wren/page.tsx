@@ -2,16 +2,15 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { useEffect, useRef } from 'react'
 
+import { currentPageProps } from '../contract/current'
 import type { PageLinkProps, PageProps } from '../contract/page'
 import { placeThumb } from './segmented'
+import { TAB, TABS_LIST } from './tabs'
 
 // A page, drawn by styles/wren/components/page.css: a low header with the title at its start
 // and the controls at its end, on the card with no line under it, and under it what the page
 // holds in one centred column that scrolls. Its sub-pages are listed at the head of the column
 // as Tabs are drawn, the one in view lifted on a thumb that slides to the next.
-
-/** The track the sub-pages are listed on, a Segmented's at its default size as Tabs wear it. */
-const TRACK = 'wren-segmented wren-segmented-md wren-tabs-list'
 
 /**
  * Keeps the thumb under the sub-page in view: as the track changes size, and as the link that
@@ -41,7 +40,7 @@ function Subpages({ title, children }: { title: string; children: React.ReactNod
   const track = useSubpageThumb()
   return (
     <nav aria-label={title} className="wren-page-subpages">
-      <div ref={track} className={TRACK}>
+      <div ref={track} className={TABS_LIST}>
         <span aria-hidden="true" className="wren-segmented-thumb wren-page-thumb" />
         {children}
       </div>
@@ -80,13 +79,6 @@ export function PageLink(props: PageLinkProps) {
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>(
-      {
-        className: 'wren-segmented-option wren-tabs-tab wren-page-link',
-        // A router's link says it is the one in view itself; a plain one is told.
-        ...(current ? { 'aria-current': 'page' as const } : {}),
-      },
-      rest,
-    ),
+    props: mergeProps<'a'>({ className: `${TAB} wren-page-link` }, currentPageProps(current), rest),
   })
 }

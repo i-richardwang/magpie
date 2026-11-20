@@ -7,10 +7,11 @@ import type { TabLinkProps, TabProps, TabsListProps, TabsPanelProps, TabsProps }
 // with what differs in tabs.css): the tabs on a faint track, the selected one in the brand
 // colour on a raised thumb that slides to the next one selected.
 
-/** The track, the thumb and an option of a Segmented, at its default size, which the tabs wear. */
-const TRACK = 'wren-segmented wren-segmented-md'
-const THUMB = 'wren-segmented-thumb'
-const OPTION = 'wren-segmented-option'
+/** The list: a Segmented's track at its default size, which a Page's sub-pages are listed on too. */
+export const TABS_LIST = 'wren-segmented wren-segmented-md wren-tabs-list'
+
+/** A tab: a Segmented's option, which a Page's sub-page is drawn as too. */
+export const TAB = 'wren-segmented-option wren-tabs-tab'
 
 export function Tabs(props: TabsProps) {
   const { className, ...rest } = props
@@ -24,15 +25,15 @@ export function Tabs(props: TabsProps) {
 export function TabsList(props: TabsListProps) {
   const { children, ...rest } = props
   return (
-    <BaseTabs.List {...rest} className={clsx(TRACK, 'wren-tabs-list')}>
-      <BaseTabs.Indicator renderBeforeHydration className={clsx(THUMB, 'wren-tabs-indicator')} />
+    <BaseTabs.List {...rest} className={TABS_LIST}>
+      <BaseTabs.Indicator renderBeforeHydration className="wren-segmented-thumb wren-tabs-indicator" />
       {children}
     </BaseTabs.List>
   )
 }
 
 export function Tab(props: TabProps) {
-  return <BaseTabs.Tab {...props} className={clsx(OPTION, 'wren-tabs-tab')} />
+  return <BaseTabs.Tab {...props} className={TAB} />
 }
 
 /** A tab that is a link: an `<a>`, or the router's link given as `render`. */
@@ -43,7 +44,7 @@ export function TabLink(props: TabLinkProps) {
       {...rest}
       nativeButton={false}
       render={render ?? ((anchor) => <a {...anchor} href={href} />)}
-      className={clsx(OPTION, 'wren-tabs-tab')}
+      className={TAB}
     />
   )
 }

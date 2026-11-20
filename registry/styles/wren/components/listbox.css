@@ -25,6 +25,8 @@
   --wren-listbox-enter: var(--duration-base);
   --wren-listbox-exit: 140ms;
   --wren-listbox-scale: 0.92;
+  /* The ink of the line under an option's label. */
+  --wren-listbox-detail: var(--color-ink-2);
 
   transform-origin: var(--transform-origin);
   display: flex;
@@ -131,6 +133,23 @@
   overflow: hidden;
   flex: 1;
   min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An option in two lines: its label over the line on it, set close beneath it, each kept to one line. */
+.wren-listbox-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wren-listbox-item-detail {
+  overflow: hidden;
+  font-size: var(--text-caption);
+  line-height: 16px;
+  color: var(--wren-listbox-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

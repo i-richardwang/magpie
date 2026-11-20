@@ -1,9 +1,7 @@
-import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { render } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 /** What assistive technology reads in a node: its text, less what is hidden from it, each piece once. */
 function readable(node: Node): string[] {

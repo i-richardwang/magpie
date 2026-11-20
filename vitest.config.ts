@@ -10,5 +10,7 @@ export default defineConfig({
     include: ['registry/ui/*/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./testing/dom.ts'],
+    restoreMocks: true,
+    unstubGlobals: true,
   },
 })

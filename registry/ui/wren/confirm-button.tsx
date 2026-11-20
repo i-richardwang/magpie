@@ -1,7 +1,5 @@
-import { useState } from 'react'
-
 import type { ConfirmButtonProps } from '../contract/confirm-button'
-import { useLabels } from '../contract/labels'
+import { useConfirmButton } from '../contract/confirm-button'
 import { Button } from './button'
 import { ConfirmDialog } from './dialog'
 
@@ -11,26 +9,11 @@ import { ConfirmDialog } from './dialog'
  * `confirmLabel`. While the action runs (`loading`) the button shows its spinner.
  */
 export function ConfirmButton(props: ConfirmButtonProps) {
-  const labels = useLabels()
-  const { label, confirmLabel, description, onConfirm, ...rest } = props
-  const [open, setOpen] = useState(false)
+  const { button, dialog } = useConfirmButton(props)
   return (
     <>
-      <Button {...rest} variant="danger" onClick={() => setOpen(true)}>
-        {label}
-      </Button>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={labels.confirm(label)}
-        description={description}
-        confirmLabel={confirmLabel}
-        variant="danger"
-        onConfirm={() => {
-          setOpen(false)
-          onConfirm()
-        }}
-      />
+      <Button {...button} />
+      <ConfirmDialog {...dialog} />
     </>
   )
 }

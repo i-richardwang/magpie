@@ -27,6 +27,10 @@ const KINDS: Record<MenuKind, { card: string; offset: number; row: string }> = {
   account: { card: 'w-64 leading-normal', offset: 8, row: 'popup-item cursor-pointer' },
 }
 
+/** A kind's card, scrolling where the window leaves it too little room: a Menu's, or a ContextMenu's (an action menu's). */
+export const menuCard = (kind: MenuKind) =>
+  `${POPUP_CARD} max-h-(--available-height) overflow-y-auto ${KINDS[kind].card}`
+
 /** Opens `children` (MenuItem, MenuLink, MenuHeader, MenuSeparator) from `trigger`, lined up with its start unless told otherwise. */
 export function Menu(
   props: MenuProps & {
@@ -40,7 +44,7 @@ export function Menu(
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner side={side} align={align} sideOffset={KINDS[kind].offset} className={POPUP_LAYER}>
-          <BaseMenu.Popup className={`${POPUP_CARD} max-h-(--available-height) overflow-y-auto ${KINDS[kind].card}`}>
+          <BaseMenu.Popup className={menuCard(kind)}>
             <KIND value={kind}>{children}</KIND>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>

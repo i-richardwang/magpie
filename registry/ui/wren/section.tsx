@@ -9,8 +9,9 @@ import { Button } from './button'
 // under it and its controls at its head, holding a card on the page's ground, inset 3px from
 // the tray's sides and foot, with what the section holds.
 
-const CONTENT: Record<SectionContent, string> = {
-  rows: 'wren-section-rows',
+/** How the card holds what it holds; rows need nothing of it. */
+const CONTENT: Record<SectionContent, string | undefined> = {
+  rows: undefined,
   figure: 'wren-section-figure',
   table: 'wren-section-table',
 }

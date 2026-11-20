@@ -1,5 +1,4 @@
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible'
-import { clsx } from 'clsx'
 
 // A section that opens and closes under the button that names it, drawn by
 // styles/wren/components/collapsible.css: the button a row as wide as its words, a small solid
@@ -19,9 +18,9 @@ export interface CollapsibleProps
 }
 
 export function Collapsible(props: CollapsibleProps) {
-  const { summary, children, className, ...rest } = props
+  const { summary, children, ...rest } = props
   return (
-    <BaseCollapsible.Root {...rest} className={clsx('wren-collapsible', className)}>
+    <BaseCollapsible.Root {...rest}>
       <BaseCollapsible.Trigger className="wren-collapsible-trigger">
         {summary}
         <svg aria-hidden="true" className="wren-collapsible-arrow" fill="currentColor" viewBox="0 0 16 16">

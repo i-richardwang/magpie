@@ -1,7 +1,6 @@
 import { useId } from 'react'
 
 import type { SkeletonProps } from '../contract/skeleton'
-import { hashUnits } from './motion'
 
 const SKELETON_SHAPES = {
   /**
@@ -16,6 +15,20 @@ const SKELETON_SHAPES = {
   plot: 'block rounded-md',
   /** A control, a segmented one or a pill, or a meter's bar, as large as its owner makes it. */
   control: 'block rounded-full',
+}
+
+/**
+ * Two numbers in [0, 1) that are always the same for the same text: a stable stand-in for
+ * random ones, where something drawn should vary but never between renders.
+ */
+function hashUnits(text: string): [number, number] {
+  let hash = 2166136261
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619)
+  // Mixed once more, so texts a character apart, like consecutive days, land far apart.
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b)
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35)
+  hash = (hash ^ (hash >>> 16)) >>> 0
+  return [(hash & 0xffff) / 0x10000, (hash >>> 16) / 0x10000]
 }
 
 /**

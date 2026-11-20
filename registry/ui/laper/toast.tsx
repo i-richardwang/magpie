@@ -1,7 +1,7 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
 
 import { useLabels } from '../contract/labels'
-import { TOAST_LIMIT, TOAST_MS, ToastRaise } from '../contract/toast'
+import { TOAST_LIMIT, TOAST_MS, ToastScope } from '../contract/toast'
 import { CloseButton } from './close-button'
 import { CheckIcon, CrossCircleIcon } from './icons'
 
@@ -13,7 +13,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const labels = useLabels()
   return (
     <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT}>
-      <ToastRaise>{children}</ToastRaise>
+      <ToastScope>{children}</ToastScope>
       <BaseToast.Portal>
         <BaseToast.Viewport
           aria-label={labels.notifications}

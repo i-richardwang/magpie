@@ -26,6 +26,8 @@
  * words in ink on the secondary fill, easing there over 150ms.
  */
 .wren-filter-button {
+  --wren-filter-button-fade: 150ms;
+
   cursor: pointer;
   display: inline-flex;
   flex: none;
@@ -43,8 +45,8 @@
   white-space: nowrap;
   background: transparent;
   transition:
-    color 150ms,
-    background-color 150ms;
+    color var(--wren-filter-button-fade) var(--ease-standard),
+    background-color var(--wren-filter-button-fade) var(--ease-standard);
 
   @apply focus-ring;
 
@@ -71,13 +73,15 @@
 
 /* A 28px tag, 6px rounded, on the faint fill, edged by the soft line, the line a step deeper under the pointer. */
 .wren-filter-chip {
+  --wren-filter-chip-fade: 150ms;
+
   display: inline-flex;
   align-items: stretch;
   height: 28px;
   border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-sm);
   background: var(--color-fill-tertiary);
-  transition: border-color 150ms;
+  transition: border-color var(--wren-filter-chip-fade) var(--ease-standard);
 
   &:hover {
     border-color: var(--color-line);

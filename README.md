@@ -17,10 +17,9 @@ written against the contract, so its pages are drawn by whichever style it insta
 ## Installing into an app
 
 The app needs React 19, Tailwind CSS v4, Vitest with Node's types, and a `components.json`
-(`fixture/components.json` is a whole one, reading the registry served locally). `laper`'s own
-links are TanStack Router's, so an app drawn by it has that too. Name the registry in the
-`components.json`, by the style that draws the app and the release it takes, `vX.Y.Z` for the
-newest heading in `CHANGELOG.md`:
+(`fixture/components.json` is a whole one, reading the registry served locally). Name the
+registry in the `components.json`, by the style that draws the app and the release it takes,
+`vX.Y.Z` for the newest heading in `CHANGELOG.md`:
 
 ```json
 {
@@ -93,7 +92,8 @@ What an app needs that a primitive lacks is added here, then installed. Every in
 the style's lock, `src/components/ui/<style>/magpie-lock.ts`, the SHA-256 of each file Magpie
 wrote, and `src/components/ui/magpie.test.ts`, which the app's Vitest runs in Node: it fails on
 an installed file that was edited and on any other file in `src/components/ui/` or
-`src/styles/` but the app's `index.ts`.
+`src/styles/` but the app's `index.ts`, and its list for each style (`index.<style>.ts`) where
+it lets its viewer choose.
 
 ```sh
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --dry-run     # which files would change
@@ -116,12 +116,14 @@ registry/styles/contract/  the role tokens' names, which the app imports once be
 registry/styles/<style>/   a style's stylesheets, from index.css, the one an app imports
 registry/lock/             the test an app runs against the locks
 styles.ts                  the style table: every style by what it gives for the contract, which the build,
-                           the tests and the workbench read
-testing/                   what the tests share: each style as a test's case, and the document jsdom draws
+                           the tests, the fixture and the workbench read
+testing/                   what the tests share: each style as a test's case, the document jsdom draws,
+                           the test's clock, and what a dialog, a sheet and a drawer each promise
 scripts/registry.ts        writes each style's lock and builds its registry from the sources
 public/r/<style>/          what the CLI reads
 fixture/                   an app before it installs Magpie, written against the contract alone
 scripts/fixture.ts         installs each style into a copy of the fixture, then every style into one, and checks it there
+scripts/places.ts          where what is built lands in an app, which both scripts read
 workbench/                 every component of the contract on a page of its own, drawn by either style
 ```
 

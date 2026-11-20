@@ -4,7 +4,7 @@
   --color-command-scrim: var(--color-command-scrim);
   --color-alert-scrim: var(--color-alert-scrim);
   --color-command-foot: var(--color-command-foot);
-  --ease-layout: var(--ease-layout);
+  --ease-toast: var(--ease-toast);
   --shadow-toast: var(--shadow-toast);
   --color-toast-ok: var(--color-toast-ok);
   --color-toast-danger: var(--color-toast-danger);
@@ -26,8 +26,10 @@
     --color-alert-scrim: rgb(0 0 0 / 0.4);
     /* The command palette's foot, where its keys are named: Laper's bg-muted/50. */
     --color-command-foot: color-mix(in oklab, var(--color-tray) 50%, transparent);
-    /* What travels far and lands soft: a toast moving in its stack (Laper's layout curve). */
-    --ease-layout: cubic-bezier(0.22, 1, 0.36, 1);
+    /* What travels far and lands soft: a toast moving in its stack, on the curve Laper's toasts move on. */
+    --ease-toast: cubic-bezier(0.22, 1, 0.36, 1);
+    /* The cross on a toast's close button turning to the toast's tone (Laper's toast-icon-color, 3.33s). */
+    --duration-close-tint: 3.33s;
     /* A toast at the foot of the screen: ringed in the surface, as Laper's are, then a soft drop, the same in either scheme. */
     --shadow-toast: 0 0 0 2px var(--color-page), 0 8px 24px rgb(0 0 0 / 0.08);
     /*
@@ -244,8 +246,8 @@
   scale: var(--scale);
   transition-property: translate, scale, opacity, height;
   transition-duration: var(--duration-figure), var(--duration-figure), var(--duration-figure), var(--duration-fast);
-  /* It travels on the glide; it fades and fits its height on the plain ease, as Laper's do. */
-  transition-timing-function: var(--ease-layout), var(--ease-layout), ease, ease;
+  /* It travels on the toast's curve; it fades and fits its height on the plain ease, as Laper's do. */
+  transition-timing-function: var(--ease-toast), var(--ease-toast), ease, ease;
 
   &[data-type='danger'] {
     --tone: var(--color-toast-danger);
@@ -330,7 +332,7 @@
 /* The cross on a toast's close button, turning from ink to the toast's tone as it comes up (Laper's .toast-close-btn svg: toast-icon-color 3.33s ease-out). */
 @utility toast-close {
   & svg {
-    animation: toast-close-icon 3.33s var(--ease-appear) forwards;
+    animation: toast-close-icon var(--duration-close-tint) var(--ease-appear) forwards;
   }
 }
 

@@ -2,6 +2,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
 import type { Unavailable } from '../contract/card'
+import { currentPageProps } from '../contract/current'
 import type { PaneItemProps, PaneLinkProps, PaneListProps } from '../contract/pane-list'
 
 // The entries of a side panel, drawn by styles/wren/components/pane-list.css as a list's rows:
@@ -47,14 +48,7 @@ export function PaneLink(props: PaneLinkProps) {
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>(
-      {
-        className: 'wren-pane-link',
-        // A router's link says it is the one open itself; a plain one is told.
-        ...(current ? { 'aria-current': 'page' as const } : {}),
-      },
-      rest,
-    ),
+    props: mergeProps<'a'>({ className: 'wren-pane-link' }, currentPageProps(current), rest),
   })
 }
 

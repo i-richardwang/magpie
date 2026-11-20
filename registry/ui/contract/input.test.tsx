@@ -1,11 +1,9 @@
 import { Field } from '@base-ui/react/field'
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('an Input drawn by %s', (_, { Input }) => {
   test('reports what is typed into it, as it is typed', async () => {
@@ -27,7 +25,7 @@ describe.each(EACH_STYLE)('an Input drawn by %s', (_, { Input }) => {
   })
 
   test('takes nothing while disabled', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(<Input aria-label="Name" disabled onValueChange={onValueChange} />)
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Wren')

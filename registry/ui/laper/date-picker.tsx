@@ -37,7 +37,7 @@ const STEP =
  * brand itself where the keys brought it there.
  */
 const DAY =
-  'flex size-8 items-center justify-center rounded-md text-caption leading-none font-normal transition-colors duration-(--duration-fast) ease-standard select-none not-data-selected:hover:bg-hover disabled:pointer-events-none disabled:opacity-50 focus:relative focus:z-10 focus:outline-none focus:ring-3 focus:ring-brand/50 focus-visible:ring-1 focus-visible:ring-brand data-selected:bg-brand data-selected:text-brand-ink'
+  'flex size-8 items-center justify-center rounded-md text-caption leading-none font-normal transition-colors duration-(--duration-fast) ease-standard select-none not-data-selected:hover:bg-hover disabled:pointer-events-none disabled:opacity-50 focus:relative focus:z-(--layer-raised) focus:outline-none focus:ring-3 focus:ring-brand/50 focus-visible:ring-1 focus-visible:ring-brand data-selected:bg-brand data-selected:text-brand-ink'
 
 /** The day picker's month: its caption between its steps, the weekdays, and the weeks 4px apart, 12px in. */
 function Calendar({ calendar }: { calendar: ReturnType<typeof useCalendar> }) {
@@ -72,7 +72,7 @@ function Calendar({ calendar }: { calendar: ReturnType<typeof useCalendar> }) {
             <tr key={week[0]?.date} className="mt-1 flex">
               {week.map((day) => (
                 <td key={day.date} {...calendar.cell(day)} className={cellClass(day)}>
-                  <button {...calendar.day(day)} data-selected={day.selected || undefined} className={DAY}>
+                  <button {...calendar.day(day)} className={DAY}>
                     {day.number}
                   </button>
                 </td>
@@ -147,7 +147,7 @@ function Card(props: { picker: ReturnType<typeof useDatePicker>; min?: string | 
           <button
             type="button"
             onClick={() => picker.choose(null)}
-            className="text-micro font-medium text-ink-2 transition-colors hover:text-danger"
+            className="text-micro font-medium text-ink-2 transition-colors hover:text-ink-danger"
           >
             {labels.clear}
           </button>

@@ -1,13 +1,12 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { gone, highlighted } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { AutocompleteOption, AutocompleteProps } from './autocomplete'
 import type { Style } from './components'
-
-afterEach(cleanup)
 
 /** Made-up words a search answers with: those that start with what was typed. */
 const WORDS = ['design', 'designer', 'research']
@@ -42,10 +41,6 @@ const listed = async () => {
   await screen.findByRole('listbox')
   return screen.queryAllByRole('option').map((each) => each.textContent)
 }
-const highlighted = (label: string) =>
-  waitFor(() => expect(screen.getByRole('option', { name: label }).hasAttribute('data-highlighted'), label).toBe(true))
-const closed = () => waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
-
 describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Field }) => {
   test('is found by its name, as a combobox', () => {
     render(<Owner Autocomplete={Autocomplete} />)
@@ -89,7 +84,7 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     await user.keyboard('{Enter}')
     expect(onValueChange.mock.lastCall?.[0]).toBe('design')
     expect(field().value).toBe('design')
-    await closed()
+    await gone('listbox')
   })
 
   test('fills in the suggestion chosen by the arrow keys and Enter, reporting its text, and closes', async () => {
@@ -103,7 +98,7 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     await user.keyboard('{Enter}')
     expect(onValueChange.mock.lastCall?.[0]).toBe('designer')
     expect(field().value).toBe('designer')
-    await closed()
+    await gone('listbox')
   })
 
   test('closes on Escape with the text as it was', async () => {
@@ -116,7 +111,7 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     await highlighted('designer')
     onValueChange.mockClear()
     await user.keyboard('{Escape}')
-    await closed()
+    await gone('listbox')
     expect(field().value).toBe('des')
     expect(onValueChange).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(field())
@@ -154,7 +149,7 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     await user.type(field(), 'des')
     await highlighted('design')
     await user.keyboard('{Escape}')
-    await closed()
+    await gone('listbox')
     await user.keyboard('{Enter}')
     expect(field().value).toBe('des')
     expect(onValueChange.mock.lastCall?.[0]).toBe('des')
@@ -213,7 +208,7 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
   })
 
   test('takes nothing typed while disabled, and is passed over by Tab', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(
       <>

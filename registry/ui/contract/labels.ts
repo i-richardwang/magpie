@@ -42,6 +42,9 @@ export interface Labels {
   inProgress: string
   /** What a number field is said to be: a text box a number is typed in, or stepped with the arrow keys. */
   numberField: string
+  /** The steps beside a number field, up by one step and down by one. */
+  increase: string
+  decrease: string
   /** The button in a password field that shows what is typed while it is on. */
   showPassword: string
   /** The app's navigation, as a landmark, and as the panel a narrow window opens it in. */
@@ -60,6 +63,8 @@ export interface Labels {
   save: string
   /** A confirm's title, given the action it asks about. */
   confirm: (action: string) => string
+  /** How a control showing its choice is read out: what it sets, then the choice. */
+  named: (what: string, choice: string) => string
   /** How the command palette's keys are used, read with its field. */
   paletteKeys: string
   /** The row summing the others in a drawing's readout. */
@@ -79,8 +84,6 @@ export interface Labels {
   nextMonth: string
 
   // Said by laper alone.
-  /** How a control showing its choice is read out: what it sets, then the choice. */
-  named: (what: string, choice: string) => string
   /** Beside the key that takes the option a search has highlighted, where a list shows its keys. */
   choose: string
   /** The steps down to the level a tree's options are browsed at. */
@@ -108,9 +111,6 @@ export interface Labels {
   nextPages: (pages: number) => string
   /** One size in the choice of how many rows a page holds, where nothing beside it says what the number counts. */
   pageSizeOption: (size: number) => string
-  /** The steps beside a number field, up by one step and down by one. */
-  increase: string
-  decrease: string
   /** The trail of places that leads to the page one is on, as a landmark. */
   breadcrumb: string
   /** Beside a form's Save while what is typed differs from what was saved, and the way back to what was saved. */
@@ -162,6 +162,8 @@ export const ENGLISH: Labels = {
   rowsShown: (from, to, total) => `${count(from)}-${count(to)} of ${count(total)}`,
   inProgress: 'in progress',
   numberField: 'Number field',
+  increase: 'Increase',
+  decrease: 'Decrease',
   showPassword: 'Show password',
   navigation: 'Navigation',
   menu: 'Menu',
@@ -172,6 +174,7 @@ export const ENGLISH: Labels = {
   retry: 'Try again',
   save: 'Save',
   confirm: (action) => `${action}?`,
+  named: (what, choice) => `${what}: ${choice}`,
   paletteKeys: 'Arrow keys to choose, Enter to open, Cmd or Ctrl with Enter to open in a new tab',
   total: 'Total',
   locale: 'en-US',
@@ -181,7 +184,6 @@ export const ENGLISH: Labels = {
   today: 'Today',
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
-  named: (what, choice) => `${what}: ${choice}`,
   choose: 'Select',
   path: 'Path',
   firstPage: 'First page',
@@ -196,8 +198,6 @@ export const ENGLISH: Labels = {
   previousPages: (pages) => `Previous ${count(pages)} pages`,
   nextPages: (pages) => `Next ${count(pages)} pages`,
   pageSizeOption: (size) => `${count(size)} / page`,
-  increase: 'Increase',
-  decrease: 'Decrease',
   breadcrumb: 'Breadcrumb',
   unsavedChanges: 'Unsaved changes',
   reset: 'Reset',

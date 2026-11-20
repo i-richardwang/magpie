@@ -1,29 +1,21 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { announced } from '../../../testing/queries'
+import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { CommandGroup } from './command'
 import { useCommandShortcut } from './command'
 import type { Style } from './components'
 
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-})
-
 /** Made-up things to find, two kinds of them. */
 const THINGS = [
   { kind: 'Fruit', id: 1, name: 'Apple', detail: 'red' },
-  { kind: 'Fruit', id: 2, name: 'Apricot', detail: null },
+  { kind: 'Fruit', id: 2, name: 'Apricot', detail: undefined },
   { kind: 'Tool', id: 3, name: 'Axe', detail: 'sharp' },
 ]
-
-/** A router's link, as palette is handed one: an `<a>`, which a press on here follows through its `onClick`. */
-function RouterLink(props: React.ComponentProps<'a'>) {
-  return <a {...props} data-router="" />
-}
 
 /**
  * What a search for `term` finds, a group for each kind. Fruit opens by its address; a tool by
@@ -89,12 +81,6 @@ function Palette(props: { ui: Style; searching?: boolean; followed?: (id: number
 
 const isOpen = () => screen.getByTestId('open').textContent === 'true'
 const field = () => screen.findByRole('combobox', { name: 'Find' })
-/** What the palette says to assistive technology: its status line and, with nothing listed, its Empty (Base UI ends it with a word joiner). */
-const announced = () =>
-  screen
-    .getAllByRole('status')
-    .map((each) => each.textContent?.replace('⁠', ''))
-    .filter(Boolean)
 const highlighted = () =>
   screen.getAllByRole('option').find((each) => each.hasAttribute('data-highlighted'))?.textContent
 

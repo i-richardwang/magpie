@@ -61,7 +61,7 @@ export function Combobox(props: ComboboxProps) {
         {canClear && (
           // Beside the trigger, not in it, as a button may not hold another; the keyboard
           // clears from the trigger, so this is for a pointer and no stop for Tab.
-          <BaseCombobox.Clear aria-label={labels.clear} className="wren-select-clear">
+          <BaseCombobox.Clear aria-label={labels.clear} className="wren-clear-button wren-select-clear">
             <X aria-hidden="true" size={14} />
           </BaseCombobox.Clear>
         )}
@@ -92,9 +92,9 @@ export function Combobox(props: ComboboxProps) {
             <BaseCombobox.List className="wren-listbox-list wren-combobox-list">
               {(option: ComboboxOption) => (
                 <BaseCombobox.Item key={option.value} value={option} className="wren-listbox-item">
-                  <span className="wren-combobox-item-text">
-                    <span className="wren-combobox-item-label">{option.label}</span>
-                    {option.detail && <span className="wren-combobox-item-detail">{option.detail}</span>}
+                  <span className="wren-listbox-item-text">
+                    <span className="wren-listbox-item-label">{option.label}</span>
+                    {option.detail && <span className="wren-listbox-item-detail">{option.detail}</span>}
                   </span>
                   <BaseCombobox.ItemIndicator className="wren-listbox-item-tick">
                     <Check aria-hidden="true" size={14} />

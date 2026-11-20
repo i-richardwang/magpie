@@ -1,6 +1,8 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
+import { currentPageProps } from './current'
+
 // The way between the pages of a list read a page at a time, its page kept in the address, in
 // every style: the contract's Pagination with its steps as links. Each step is a link to its
 // page, an `<a>` to the address the owner gives (`href`), or the router's link in its place
@@ -13,7 +15,7 @@ import { useRender } from '@base-ui/react/use-render'
 // says so (`aria-current="page"`). What else a style shows is its own, as a Pagination's is.
 
 /** Where each page's link goes: an address, or the router's link. */
-type PageLinks =
+type StepLinks =
   | {
       /** The address of the list at `page`, counted from 1. */
       href: (page: number) => string
@@ -28,7 +30,7 @@ type PageLinks =
       render: (page: number) => React.ReactElement
     }
 
-export type PaginationLinksProps = PageLinks & {
+export type PaginationLinksProps = StepLinks & {
   /** The page in view, counted from 1, as the address says it. */
   page: number
   /** How many rows the list holds in all. */
@@ -49,7 +51,7 @@ export type PaginationLinksProps = PageLinks & {
  */
 export function StepLink(
   props: Omit<React.ComponentProps<'a'>, 'href'> & {
-    links: PageLinks
+    links: StepLinks
     page: number
     disabled?: boolean | undefined
     current?: boolean | undefined
@@ -62,7 +64,7 @@ export function StepLink(
     render: disabled ? undefined : links.render?.(page),
     props: mergeProps<'a'>(
       disabled ? { role: 'link', 'aria-disabled': true } : links.render ? {} : { href: links.href?.(page) },
-      current ? { 'aria-current': 'page' } : {},
+      currentPageProps(current),
       rest,
     ),
   })

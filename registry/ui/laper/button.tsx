@@ -1,7 +1,7 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, use, useState } from 'react'
 
 import { useBusyName } from '../contract/busy'
 import type {
@@ -104,8 +104,8 @@ const PILL: Geometry = {
   spinner: 16,
 }
 
-/** A header pill's box, look and motion, for a control drawn as one: the pill select. */
-export const PILL_BUTTON = `${PILL.box} ${PILL.pad} rounded-full font-medium button-motion ${VARIANTS.pill}`
+/** A header pill's box, look and motion, held darker while its popup is open: the pill select's, a pill trigger's. */
+export const PILL_BUTTON = `${PILL.box} ${PILL.pad} rounded-full font-medium button-motion ${VARIANTS.pill} data-popup-open:bg-selected`
 
 /** The contract's looks in their sizes, or Laper's header pill, which has one size of its own. */
 type Look = { variant?: ButtonVariant | undefined; size?: ButtonSize | undefined } | { variant: 'pill'; size?: never }
@@ -123,8 +123,9 @@ function drawLook(look: Drawn, content: Content) {
   const pad =
     variant === 'link' ? 'px-1' : { words: geometry.pad, icon: geometry.padIcon, alone: geometry.padAlone }[content]
   const shape = variant === 'pill' ? 'rounded-full' : 'squircle'
-  const weight = variant === 'link' ? '' : 'font-medium'
-  const className = `relative inline-flex shrink-0 items-center justify-center ${shape} ${weight} whitespace-nowrap button-motion select-none ${geometry.box} ${pad} ${VARIANTS[variant]}`
+  // A link's words fade under the pointer by their own transition (VARIANTS.link).
+  const [weight, motion] = variant === 'link' ? ['', ''] : ['font-medium', 'button-motion']
+  const className = `relative inline-flex shrink-0 items-center justify-center ${shape} ${weight} whitespace-nowrap ${motion} select-none ${geometry.box} ${pad} ${VARIANTS[variant]}`
   return { geometry, className }
 }
 
@@ -146,14 +147,16 @@ export function Button(props: ButtonProps) {
     className = '',
     children,
     onClickCapture,
+    onAnimationEnd,
     ...rest
   } = props
   const words = hasContent(children)
   const content: Content = icon ? (words ? 'icon' : 'alone') : 'words'
-  const notice = useContext(NoticeAction)
+  const notice = use(NoticeAction)
   const look: Drawn = notice && variant !== 'pill' ? { variant: inNotice(variant, notice), size } : props
   const { geometry, className: looks } = drawLook(look, content)
-  const shaking = useShake()
+  // Laper's shake for a disabled button clicked (its SHAKE_DURATION), held until it has run.
+  const [shaking, setShaking] = useState(false)
   const busy = useBusyName(loading, rest)
   const looksDisabled = disabled && !loading
   return (
@@ -161,16 +164,19 @@ export function Button(props: ButtonProps) {
     // never sets `disabled`): it does nothing, shows the not-allowed cursor, and shakes when
     // clicked. It fades to 60% too (D12); a loading one keeps its colours.
     <BaseButton
-      type="button"
       {...rest}
       {...busy.button}
       disabled={disabled || loading}
       focusableWhenDisabled
       onClickCapture={(event) => {
-        if (looksDisabled) shaking.start()
+        if (looksDisabled) setShaking(true)
         onClickCapture?.(event)
       }}
-      className={`${looks} data-disabled:cursor-not-allowed ${looksDisabled ? 'opacity-60' : ''} ${shaking.on ? 'animate-shake' : ''} ${className}`}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setShaking(false)
+        onAnimationEnd?.(event)
+      }}
+      className={`${looks} data-disabled:cursor-not-allowed ${looksDisabled ? 'opacity-60' : ''} ${shaking ? 'animate-shake' : ''} ${className}`}
     >
       {loading && (
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -211,19 +217,4 @@ export function ButtonLink(props: ButtonLinkProps) {
     render,
     props: mergeProps<'a'>({ className: drawLook(props, 'words').className }, rest),
   })
-}
-
-/** A disabled click's shake, for Laper's SHAKE_DURATION. */
-function useShake() {
-  const [on, setOn] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  return {
-    on,
-    start() {
-      clearTimeout(timer.current)
-      setOn(true)
-      timer.current = setTimeout(() => setOn(false), 500)
-    },
-  }
 }

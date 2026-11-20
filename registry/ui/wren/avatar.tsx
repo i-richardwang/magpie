@@ -1,13 +1,7 @@
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar'
 import { clsx } from 'clsx'
 
-import type { AvatarProps as ContractProps } from '../contract/avatar'
-
-/** The contract's Avatar, and what wren's draws in place of its pattern. */
-export interface AvatarProps extends ContractProps {
-  /** Drawn in the pattern's place, filling the square: their picture, the mark of their workspace. */
-  children?: React.ReactNode | undefined
-}
+import type { AvatarProps } from '../contract/avatar'
 
 /**
  * The five colours a pattern is drawn in: charcoal, violet, cream, yellow and orange. They are

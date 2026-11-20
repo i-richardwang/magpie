@@ -50,19 +50,22 @@ import, and leaves the installed files as they are.
 Rules:
 
 - **Tokens.** One meaning per token. Components read role tokens only, never `--ref-*`. A
-  token's name is declared to Tailwind in an `@theme inline reference` block (`--color-tray:
-  var(--color-tray);`), with each sub-token of a type step (`--text-figure--letter-spacing`);
-  the contract's role names are declared in contract/roles.css and never again. Its value is
-  set in `@layer theme { :root[data-style='laper'] { … } }` in the same file, and a keyframe an
-  animation token names stands at the top level beside it. A token only one recipe needs is
-  declared and set in that recipe's file, unless it is drawn from `--ref-*`, which only
-  tokens.css reads. A new value notes its Laper source (variable name, JS key, or the element
-  it was measured on).
+  token in one of Tailwind's namespaces (a colour, a type step, a radius, a shadow, a curve, an
+  animation) has its name declared to Tailwind in an `@theme inline reference` block
+  (`--color-tray: var(--color-tray);`), with each sub-token of a type step
+  (`--text-figure--letter-spacing`); the contract's role names are declared in
+  contract/roles.css and never again. Durations and layers have no namespace and are plain
+  variables. A token's value is set in `@layer theme { :root[data-style='laper'] { … } }` in
+  the same file, and a keyframe an animation token names stands at the top level beside it. A
+  token only one recipe needs is declared and set in that recipe's file, unless it is drawn
+  from `--ref-*`, which only tokens.css reads. A new value notes its Laper source (variable
+  name, JS key, or the element it was measured on).
 - **No loose styling outside the primitives.** An app's components and pages carry no hover or
   transition classes, no arbitrary values (`w-[...]`), no opacity modifiers (`/60`), no `z-`
   numbers, and no raw `<button>`, `<input>`, `<select>` or `<textarea>`.
 - **Layers.** z-index goes through `z-(--layer-*)`.
-- **Durations** are written `duration-(--duration-fast)` (Tailwind has no duration namespace).
+- **Durations.** Every time a transition or an animation takes, or waits between items, is a
+  token (`--duration-*`), written `duration-(--duration-fast)` in a class.
 - **Breakpoints.** Viewport breakpoints are for the frame (shell, page, dialog chrome). Inside
   a card or a dialog's body, use container queries (`@md`, `@lg` …): a Section's card and a
   DialogBody are containers.
@@ -168,7 +171,8 @@ Rules:
   A table whose rows change in number opens on its first page again, and a list of one page
   shows only its count.
 - A **list read a page at a time** keeps its page in the URL (PaginationLinks, as a Table's
-  `foot`): each step is a link, a list of one page has no foot, and the page size is fixed.
+  `foot`): each step is a link, a list of one page shows only its count (D94), and the page
+  size is fixed.
 - A **log read from its newest end** (each page what came before the last entry shown) grows
   downwards instead: a button under its last entry brings the next older ones, kept with those
   shown. A new entry would move every page's numbers along, so it has none to link to.

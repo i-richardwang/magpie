@@ -1,12 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
-
-afterEach(cleanup)
 
 const PALETTE = ['red', 'gold', 'green', 'teal', 'blue'].map((name) => ({ value: name, label: name, color: name }))
 

@@ -51,7 +51,6 @@ export function IconButton(props: IconButtonProps) {
     loading = false,
     pressed,
     disabled = false,
-    type = 'button',
     className = '',
     ...rest
   } = props
@@ -59,7 +58,6 @@ export function IconButton(props: IconButtonProps) {
   return (
     <Tooltip content={label} side={side} keys={keys}>
       <BaseButton
-        type={type}
         {...rest}
         {...busy.button}
         aria-label={label}

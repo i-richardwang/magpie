@@ -1,14 +1,12 @@
 import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
-import { Case, Icon, Trash } from '../demo'
+import { Case, Copy, Icon, Pencil, Trash } from '../demo'
 
 export const title = 'ContextMenu'
 export const group = 'Overlays'
 
 const Folder = () => <Icon d="M3 7h6l2 2h10v10H3z" />
-const Copy = () => <Icon d="M8 8h12v12H8zM4 16V4h12" />
-const Pencil = () => <Icon d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
 
 /** An area to right-click, standing for what a page lists: a panel of its own. */
 function Area({ children }: { children: React.ReactNode }) {

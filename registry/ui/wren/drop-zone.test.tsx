@@ -1,10 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { DropZone, DropZoneFile } from './drop-zone'
-
-afterEach(cleanup)
 
 const pdf = new File(['%PDF'], 'weekly-sales.pdf', { type: 'application/pdf' })
 const png = new File(['png'], 'cover.png', { type: 'image/png' })

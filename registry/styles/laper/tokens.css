@@ -29,13 +29,12 @@
   --color-card: var(--color-card);
   --color-input: var(--color-input);
   --color-hover: var(--color-hover);
-  --color-hover-soft: var(--color-hover-soft);
   --color-selected: var(--color-selected);
   --color-thumb: var(--color-thumb);
   --color-thumb-hover: var(--color-thumb-hover);
   --color-thumb-active: var(--color-thumb-active);
   --color-selection: var(--color-selection);
-  --color-notice-warning: var(--color-notice-warning);
+  --color-ring: var(--color-ring);
   --color-ink-success: var(--color-ink-success);
   --color-ink-info: var(--color-ink-info);
   --color-ink-warning: var(--color-ink-warning);
@@ -67,10 +66,7 @@
   --ease-out: var(--ease-out);
   --ease-appear: var(--ease-appear);
   --ease-drawer: var(--ease-drawer);
-  --ease-glide: var(--ease-glide);
   --ease-settle: var(--ease-settle);
-  --ease-spring: var(--ease-spring);
-  --ease-layout: var(--ease-layout);
 }
 
 @layer theme {
@@ -114,9 +110,8 @@
     --color-tray: light-dark(var(--ref-grey-75), var(--ref-zinc-800));
     --color-card: light-dark(var(--ref-grey-0), var(--ref-zinc-800));
     --color-input: light-dark(var(--ref-grey-0), var(--ref-zinc-800));
-    /* Laid under what answers the pointer: Laper's bg-accent (a full step in the dark scheme), and its muted/50 where a row lights in a card. */
+    /* Laid under what answers the pointer: Laper's bg-accent (a full step in the dark scheme). */
     --color-hover: light-dark(var(--ref-grey-75), var(--ref-zinc-700));
-    --color-hover-soft: color-mix(in oklab, var(--color-tray) 50%, transparent);
     /* The current item in a list of places: the page in the sidebar, the chosen segment (Laper's sidebar-accent). */
     --color-selected: light-dark(var(--ref-grey-150), var(--ref-zinc-700));
     --color-line: light-dark(var(--ref-grey-150), var(--ref-zinc-700));
@@ -138,6 +133,8 @@
     --color-brand-ink: light-dark(var(--ref-grey-0), var(--ref-zinc-900));
     /* Text being selected: the brand at 15%, as Laper's ::selection; the bright green in the dark scheme, where the deep one would vanish (D15). */
     --color-selection: color-mix(in srgb, var(--color-brand) 15%, transparent);
+    /* The focus ring round every control: the brand at 40%, Laper's component ring (D3). */
+    --color-ring: color-mix(in oklab, var(--color-brand) 40%, transparent);
     /*
      * Status, in fills only: a dot, a bar, in Laper's own colours, its warning amber the same in
      * both schemes as Laper's is. Healthy is Laper's tech-green, and news its info blue, which
@@ -148,8 +145,6 @@
     --color-info: var(--ref-blue-500);
     --color-success: var(--ref-green-600);
     --color-warning: var(--ref-amber-500);
-    /* The amber a warning notice is edged and washed in: a chat's warning capsule's, the same in both schemes. */
-    --color-notice-warning: var(--ref-amber-500);
     --color-danger: light-dark(var(--ref-red-600), var(--ref-red-500));
     /* A chart's series, deepest first: Laper's chart-1, chart-3 and chart-4, its primary and two greys. */
     --color-chart-1: var(--color-brand);
@@ -246,72 +241,13 @@
      * Curves, under the names of Laper's motion config (Wt) where it has one. standard: a control
      * answering, a tooltip, a dialog. out: Tailwind's ease-out, the sidebar and a switch. appear:
      * framer's easeOut, a menu popping up, a scrim. drawer: a panel sliding over the screen.
-     * glide: the sidebar's chevron drawing itself, a progress bar's fill moving to its width.
-     * spring: Laper's panel spring (420/35/0.7) drawn over --duration-spring, the chosen segment
-     * sliding. layout: Laper's layout spring (300/35), over the same, a format bar's mark moving
-     * to the format chosen.
      */
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-appear: cubic-bezier(0, 0, 0.58, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
     /* Content arriving (Laper's settle): rows rising into a list, a sidebar chevron sliding in, the colours of a picker. */
     --ease-settle: cubic-bezier(0.22, 0.8, 0.36, 1);
-    --ease-spring: linear(
-      0,
-      0.063,
-      0.196,
-      0.343,
-      0.48,
-      0.598,
-      0.694,
-      0.769,
-      0.828,
-      0.873,
-      0.906,
-      0.931,
-      0.95,
-      0.964,
-      0.974,
-      0.981,
-      0.986,
-      0.99,
-      0.993,
-      0.995,
-      0.996,
-      0.997,
-      0.998,
-      0.999,
-      1
-    );
-    --ease-layout: linear(
-      0,
-      0.034,
-      0.114,
-      0.214,
-      0.319,
-      0.421,
-      0.513,
-      0.596,
-      0.667,
-      0.728,
-      0.779,
-      0.821,
-      0.856,
-      0.884,
-      0.907,
-      0.926,
-      0.941,
-      0.953,
-      0.963,
-      0.971,
-      0.977,
-      0.982,
-      0.986,
-      0.989,
-      1
-    );
 
     /*
      * Durations. Tailwind has no duration namespace, so they are plain variables, written
@@ -321,10 +257,8 @@
     --duration-quick: 200ms;
     /* A panel sliding over the screen: a drawer, a phone's menu. */
     --duration-drawer: 250ms;
-    /* Moving between places: the sidebar's pages (Laper's duration-300). */
-    --duration-nav: 300ms;
-    /* The chosen segment sliding, the length of --ease-spring. */
-    --duration-spring: 400ms;
+    /* Something moving to where it goes: the sidebar folding, its pages lighting, a progress bar's fill, a card's sheets fanning (Laper's duration-300). */
+    --duration-move: 300ms;
     /* A figure changing: a meter growing, digits rolling; a toast coming and going (Laper's toast .5s). */
     --duration-figure: 500ms;
 

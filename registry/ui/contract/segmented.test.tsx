@@ -1,13 +1,11 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
 import type { SegmentedProps } from './segmented'
-
-afterEach(cleanup)
 
 const PERIODS = [
   { value: 'day', label: 'Day' },
@@ -74,7 +72,7 @@ describe.each(EACH_STYLE)('a Segmented drawn by %s', (_, { Segmented }) => {
   })
 
   test('takes no press on a disabled option', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(<Segmented aria-label="Period" value="day" onValueChange={onValueChange} options={PERIODS} />)
     await user.click(screen.getByRole('radio', { name: 'Month' }))

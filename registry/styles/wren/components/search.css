@@ -14,21 +14,12 @@
 
   /* Filled faintly with no edge, deeper under the pointer; with the focus, filled as at rest, the caret alone showing it. */
   .wren-input {
-    border-color: transparent;
-    background: var(--color-fill-tertiary);
-
-    &:hover:not(:focus-within, :has(> .wren-input-control[data-disabled])) {
-      background: var(--color-fill-secondary);
-
-      &:not(:has([data-invalid])) {
-        border-color: transparent;
-      }
-    }
-
-    &:focus-within {
-      border-color: transparent;
-      box-shadow: none;
-    }
+    --wren-input-edge: transparent;
+    --wren-input-edge-hover: transparent;
+    --wren-input-edge-focus: transparent;
+    --wren-input-ground: var(--color-fill-tertiary);
+    --wren-input-ground-hover: var(--color-fill-secondary);
+    --wren-input-halo: transparent;
   }
 
   /* The field empties by its own button. */
@@ -55,25 +46,9 @@
   }
 }
 
-/* A 16px disc in the faintest ink, a 10px cross on it in the page's colour, shown while the pointer is over the field or it has the focus. */
+/* Its clear button's disc (clear-button.css), shown while the pointer is over the field or it has the focus. */
 .wren-search-clear {
-  cursor: pointer;
   visibility: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  color: var(--color-page);
-  background: var(--color-ink-4);
-
-  > svg {
-    width: 10px;
-    height: 10px;
-  }
 
   .wren-input:is(:hover, :focus-within) & {
     visibility: visible;

@@ -16,6 +16,9 @@ const EDGE = 48
 /** It stands this share of its own height above the point (translate -115%). */
 const LIFT = 1.15
 
+/** A row of the readout, Laper's (Fe): monospaced, its swatch, its name in grey and its figure in ink; a Legend's entries are drawn as its rows. */
+export const READOUT_ROW = 'flex items-center gap-1.5 font-mono text-readout tabular-nums'
+
 /** A value on the spring: where it is, how fast it moves, where it goes, and how near that counts as there. */
 interface Sprung {
   at: number
@@ -151,18 +154,14 @@ export function Readout(props: ReadoutProps) {
       <p className="mb-0.5 font-mono text-micro leading-normal text-ink-2">{title}</p>
       <div className="flex flex-col gap-0.5">
         {rows.map((row) => (
-          <p
-            key={row.id}
-            className="flex items-center gap-1.5 font-mono text-readout tabular-nums"
-            style={{ opacity: row.dimmed ? 0.4 : 1 }}
-          >
+          <p key={row.id} className={READOUT_ROW} style={{ opacity: row.dimmed ? 0.4 : 1 }}>
             {row.color && <Swatch color={row.color} />}
             <span className="text-ink-2">{row.label}</span>
             <span className="ml-auto pl-2 text-ink">{row.value}</span>
           </p>
         ))}
         {total !== undefined && (
-          <p className="mt-0.5 flex items-center gap-1.5 border-t border-line pt-1 font-mono text-readout tabular-nums">
+          <p className={`${READOUT_ROW} mt-0.5 border-t border-line pt-1`}>
             <span className="text-ink-2">{labels.total}</span>
             <span className="ml-auto pl-2 text-ink">{total}</span>
           </p>

@@ -1,15 +1,14 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { pressOutside } from '../../../testing/modal'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
 import type { DraftState } from './form'
 import { useDraft } from './form'
 import { CHINESE } from './labels-zh'
-
-afterEach(cleanup)
 
 /** A draft held in one state, to look at what a footer makes of it. */
 const held = (state: Partial<DraftState> = {}): DraftState => ({
@@ -21,17 +20,9 @@ const held = (state: Partial<DraftState> = {}): DraftState => ({
   ...state,
 })
 
-// A press outside lands on what Base UI lays under the dialog, which a screen reader is not
-// meant to meet, so it is found as the document's presentation layer and not by a name.
-const pressOutside = (user: ReturnType<typeof userEvent.setup>) => {
-  const [backdrop] = screen.getAllByRole('presentation', { hidden: true })
-  if (!backdrop) throw new Error('No layer under the dialog to press')
-  return user.click(backdrop)
-}
-
 /** A workspace's name, saved by `action`, which may fail, under the UiProvider whose toast confirms a save. */
-function Workspace({ style, action }: { style: Style; action: (name: string) => Promise<unknown> }) {
-  const { PageForm, SettingRow, Input } = style
+function Workspace({ ui, action }: { ui: Style; action: (name: string) => Promise<unknown> }) {
+  const { PageForm, SettingRow, Input } = ui
   const form = useDraft({ name: 'North' }, { filled: (draft) => draft.name.trim() !== '' })
   return (
     <PageForm
@@ -50,12 +41,12 @@ function Workspace({ style, action }: { style: Style; action: (name: string) => 
 
 /** A dialog renaming a project, its fields a DialogForm or not. */
 function Rename(props: {
-  style: Style
+  ui: Style
   onOpenChange: (open: boolean) => void
   form: boolean
   onSave?: (() => void) | undefined
 }) {
-  const { Dialog, DialogBody, DialogForm, DialogFormFooter, SettingRow, Input } = props.style
+  const { Dialog, DialogBody, DialogForm, DialogFormFooter, SettingRow, Input } = props.ui
   const [name, setName] = useState('North')
   const field = (
     <SettingRow label="Name">
@@ -83,9 +74,8 @@ function Rename(props: {
   )
 }
 
-describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, style) => {
-  const { PageForm, PageFormSkeleton, SettingRow, Input } = style
-  const { UiProvider } = style
+describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, ui) => {
+  const { PageForm, PageFormSkeleton, SettingRow, Input, UiProvider } = ui
 
   const explain = (error: unknown) =>
     error instanceof Error && error.message === 'taken' ? 'That name is taken' : undefined
@@ -94,7 +84,7 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, style) => {
     const user = userEvent.setup()
     render(
       <UiProvider>
-        <Workspace style={style} action={async () => {}} />
+        <Workspace ui={ui} action={async () => {}} />
       </UiProvider>,
     )
     const save = screen.getByRole('button', { name: 'Save' })
@@ -113,7 +103,7 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, style) => {
     const action = vi.fn(async () => {})
     render(
       <UiProvider>
-        <Workspace style={style} action={action} />
+        <Workspace ui={ui} action={action} />
       </UiProvider>,
     )
     await user.type(screen.getByRole('textbox', { name: 'Name' }), ' office')
@@ -127,7 +117,7 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, style) => {
     const user = userEvent.setup()
     render(
       <UiProvider explain={explain}>
-        <Workspace style={style} action={() => Promise.reject(new Error('taken'))} />
+        <Workspace ui={ui} action={() => Promise.reject(new Error('taken'))} />
       </UiProvider>,
     )
     await user.type(screen.getByRole('textbox', { name: 'Name' }), ' office')
@@ -140,7 +130,7 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, style) => {
     const user = userEvent.setup()
     render(
       <UiProvider>
-        <Workspace style={style} action={() => Promise.reject(new Error('down'))} />
+        <Workspace ui={ui} action={() => Promise.reject(new Error('down'))} />
       </UiProvider>,
     )
     await user.type(screen.getByRole('textbox', { name: 'Name' }), ' office')
@@ -201,8 +191,8 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, style) => {
   test('keeps a dialog holding a DialogForm from a press outside, and still closes it on Escape', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
-    render(<Rename style={style} onOpenChange={onOpenChange} form />)
-    await pressOutside(user)
+    render(<Rename ui={ui} onOpenChange={onOpenChange} form />)
+    await pressOutside(user, screen.getByRole('dialog', { name: 'Rename project' }))
     expect(onOpenChange).not.toHaveBeenCalled()
     await user.click(screen.getByRole('textbox', { name: 'Name' }))
     await user.keyboard('{Escape}')
@@ -212,16 +202,16 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, style) => {
   test('lets the dialog close on a press outside once its DialogForm has gone', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
-    const { rerender } = render(<Rename style={style} onOpenChange={onOpenChange} form />)
-    rerender(<Rename style={style} onOpenChange={onOpenChange} form={false} />)
-    await pressOutside(user)
+    const { rerender } = render(<Rename ui={ui} onOpenChange={onOpenChange} form />)
+    rerender(<Rename ui={ui} onOpenChange={onOpenChange} form={false} />)
+    await pressOutside(user, screen.getByRole('dialog', { name: 'Rename project' }))
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
   })
 
   test('submits a dialog’s form from its footer’s Save, in the caller’s words, once the draft is ready', async () => {
     const user = userEvent.setup()
     const onSave = vi.fn()
-    render(<Rename style={style} onOpenChange={() => {}} form onSave={onSave} />)
+    render(<Rename ui={ui} onOpenChange={() => {}} form onSave={onSave} />)
     const save = screen.getByRole('button', { name: 'Rename' })
     expect(save.getAttribute('aria-disabled')).toBe('true')
     await user.type(screen.getByRole('textbox', { name: 'Name' }), ' office')

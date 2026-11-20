@@ -12,7 +12,7 @@ export default function PillButtonDemo() {
     <>
       <Case
         title="In a page's header"
-        note="One size: 32px, the icon in even padding, 13px medium words on the sidebar's grey, darker under the pointer."
+        note="One size: 32px, the icon in even padding, 12px medium words on the sidebar's grey, darker under the pointer."
       >
         <Button variant="pill" icon={<Coin />} aria-label="120 credits">
           120

@@ -1,11 +1,11 @@
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { clsx } from 'clsx'
-import { Check, ChevronDown, X } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 import { clearKeys } from '../contract/clearable'
-import { useLabels } from '../contract/labels'
 import type { SelectProps as ContractProps } from '../contract/select'
+import { ClearButton } from './clear-button'
 
 // One choice from a list, drawn by styles/wren/components/select.css: a trigger in the look of
 // wren's input, edged on a light page and filled on a dark one, its chevron turning over as
@@ -52,7 +52,6 @@ export function Select<Value extends string | null = string>(props: SelectProps<
     clearable = false,
     className,
   } = props
-  const labels = useLabels()
   // What is chosen while the app holds none: a clear empties it here, which Base UI's own
   // uncontrolled value would not let it do.
   const [held, setHeld] = useState<Value | null>(defaultValue)
@@ -108,19 +107,8 @@ export function Select<Value extends string | null = string>(props: SelectProps<
         </BaseSelect.Portal>
       </BaseSelect.Root>
       {canClear && (
-        // Beside the trigger, not in it, as a button may not hold another. The keyboard clears
-        // from the trigger, so this is for a pointer and is no stop for Tab; a press on it
-        // leaves the focus where it was.
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={labels.clear}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={clear}
-          className="wren-select-clear"
-        >
-          <X aria-hidden="true" size={14} />
-        </button>
+        // Beside the trigger, not in it, as a button may not hold another.
+        <ClearButton onClear={clear} className="wren-select-clear" />
       )}
     </span>
   )

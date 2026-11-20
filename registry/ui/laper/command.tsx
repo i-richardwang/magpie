@@ -3,8 +3,9 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { useId, useRef } from 'react'
 
 import type { CommandGroup, CommandItem, CommandPaletteProps } from '../contract/command'
-import { CommandRoot, openInTab, resultCount, resultProps } from '../contract/command'
+import { CommandPaletteRoot, openInTab, resultCount, resultProps } from '../contract/command'
 import { useLabels } from '../contract/labels'
+import { overlayParts } from '../contract/overlay'
 import { SearchStatus } from '../contract/search'
 import { ArrowRightIcon, ChevronRightIcon, CloseIcon } from './icons'
 import { Kbd } from './kbd'
@@ -24,19 +25,13 @@ import { Highlight, SearchField, SearchSkeleton } from './search'
  */
 export function CommandPalette(props: CommandPaletteProps) {
   const labels = useLabels()
-  const { open, onOpenChange, term, groups, searching } = props
+  const { onOpenChange, term, groups, searching } = props
   const keysNote = useId()
   const input = useRef<HTMLInputElement>(null)
   const typed = term.trim() !== ''
 
   return (
-    <BaseDialog.Root
-      open={open}
-      onOpenChange={onOpenChange}
-      onOpenChangeComplete={(next) => {
-        if (!next) props.onClosed?.()
-      }}
-    >
+    <BaseDialog.Root {...overlayParts(props).root}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="fixed inset-0 z-(--layer-modal) bg-command-scrim transition-opacity duration-(--duration-fast) ease-standard starting:opacity-0 data-ending-style:opacity-0" />
         <BaseDialog.Popup
@@ -45,7 +40,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           initialFocus={input}
           className="fixed top-1/2 left-1/2 z-(--layer-modal) flex max-h-[min(36rem,76dvh)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line bg-page text-ink shadow-xl outline-none transition-[opacity,scale] duration-(--duration-fast) ease-standard starting:scale-90 starting:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0 max-md:inset-0 max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0"
         >
-          <CommandRoot term={term} onTermChange={props.onTermChange} groups={groups}>
+          <CommandPaletteRoot term={term} onTermChange={props.onTermChange} groups={groups}>
             <SearchField
               look="palette"
               input={<Autocomplete.Input ref={input} />}
@@ -65,10 +60,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                 </BaseDialog.Close>
               }
             />
-            <ScrollArea
-              scrollRestoration="own"
-              className="max-h-[60vh] border-t border-line max-md:max-h-none max-md:flex-1"
-            >
+            <ScrollArea scrollRestoration className="max-h-[60vh] border-t border-line max-md:max-h-none max-md:flex-1">
               <div className="p-2">
                 <Autocomplete.Status className="sr-only">
                   <SearchStatus searching={searching} found={resultCount(groups)} />
@@ -143,7 +135,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                 {labels.paletteClose}
               </span>
             </div>
-          </CommandRoot>
+          </CommandPaletteRoot>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

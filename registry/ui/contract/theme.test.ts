@@ -1,16 +1,9 @@
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { COLOR_SCHEMES, setColorScheme, THEME_SCRIPT, useColorScheme, useDark } from './theme'
 
 const root = document.documentElement
-
-afterEach(() => {
-  localStorage.clear()
-  delete root.dataset.theme
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
-})
 
 /** Runs the script as the document's head does, before anything is drawn. */
 const restore = () => new Function(THEME_SCRIPT)()

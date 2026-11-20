@@ -1,15 +1,8 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { SIDEBAR_SCRIPT, setSidebarCollapsed, setSidebarWidth } from './sidebar'
 
 const root = document.documentElement
-
-afterEach(() => {
-  localStorage.clear()
-  delete root.dataset.sidebar
-  root.style.removeProperty('--sidebar-width')
-  vi.restoreAllMocks()
-})
 
 /** Runs the script as the document's head does, before anything is drawn. */
 const restore = () => new Function(SIDEBAR_SCRIPT)()

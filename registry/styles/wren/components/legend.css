@@ -47,8 +47,13 @@
 
 /* One that picks its series out: inked a step and lit in the faintest fill under the pointer, eased over 250ms. */
 .wren-legend-toggle {
+  --wren-legend-toggle-fade: 250ms;
+  --wren-legend-toggle-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition:
+    color var(--wren-legend-toggle-fade) var(--wren-legend-toggle-ease),
+    background-color var(--wren-legend-toggle-fade) var(--wren-legend-toggle-ease);
 
   &:hover,
   &[data-pressed] {

@@ -8,7 +8,7 @@ import { DialogFormRoot, DraftsScope } from '../contract/form'
 import { useLabels } from '../contract/labels'
 import { dismissibleParts, overlayParts } from '../contract/overlay'
 import { Button } from './button'
-import { OVERLAY_DESCRIPTION, OVERLAY_TITLE, OverlayBody, OverlayFooter, OverlayHeader } from './overlay'
+import { OVERLAY_CARD, OVERLAY_DESCRIPTION, OVERLAY_TITLE, OverlayBody, OverlayFooter, OverlayHeader } from './overlay'
 
 /** Widths, as Laper's: 420 for a confirmation (its alert), 500 by default (its sg), 700 for figures and a chart (Credits History). */
 const DIALOG_WIDTH = { sm: 'max-w-105', md: 'max-w-125', lg: 'max-w-175' }
@@ -24,7 +24,7 @@ const DIALOG_WIDTH = { sm: 'max-w-105', md: 'max-w-125', lg: 'max-w-175' }
 const DIALOG_SCRIM =
   'veil-dialog fixed inset-0 z-(--layer-modal) bg-scrim transition-opacity duration-(--duration-fast) ease-standard data-ending-style:opacity-0'
 const dialogCard = (width: keyof typeof DIALOG_WIDTH, enter = 'veil-dialog') =>
-  `${enter} fixed top-1/2 left-1/2 z-(--layer-modal) flex max-h-[90dvh] w-[calc(100%-2rem)] ${DIALOG_WIDTH[width]} -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line-soft bg-page text-body text-ink shadow-sm outline-none transition-[opacity,scale] duration-(--duration-fast) ease-standard starting:scale-90 data-ending-style:scale-90 data-ending-style:opacity-0`
+  `${enter} fixed top-1/2 left-1/2 z-(--layer-modal) max-h-[90dvh] w-[calc(100%-2rem)] ${DIALOG_WIDTH[width]} -translate-x-1/2 -translate-y-1/2 ${OVERLAY_CARD} transition-[opacity,scale] duration-(--duration-fast) ease-standard starting:scale-90 data-ending-style:scale-90 data-ending-style:opacity-0`
 
 /**
  * A confirmation's scrim, the alert's own: black at 40%, darker than a dialog's veil, so what

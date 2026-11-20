@@ -1,12 +1,11 @@
 import { Field } from '@base-ui/react/field'
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { descriptionOf } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a NumberField drawn by %s', (_, { NumberField, UiProvider }) => {
   test('is a text box said to be a number field, reporting the number typed, and nothing once it is emptied', async () => {
@@ -78,7 +77,7 @@ describe.each(EACH_STYLE)('a NumberField drawn by %s', (_, { NumberField, UiProv
   })
 
   test('takes nothing while disabled', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(<NumberField aria-label="Seats" disabled onValueChange={onValueChange} />)
     const input = screen.getByRole('textbox', { name: 'Seats' })
@@ -97,8 +96,7 @@ describe.each(EACH_STYLE)('a NumberField drawn by %s', (_, { NumberField, UiProv
     )
     const input = screen.getByRole('textbox', { name: 'Seats' })
     expect(input.getAttribute('aria-invalid')).toBe('true')
-    const described = input.getAttribute('aria-describedby') ?? ''
-    expect(document.getElementById(described)?.textContent).toBe('How many can sign in at once')
+    expect(descriptionOf(input)).toBe('How many can sign in at once')
   })
 
   test('is said to be a number field in the words it is given', () => {

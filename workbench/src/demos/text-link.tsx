@@ -1,7 +1,7 @@
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 
-export const title = 'Text link'
+export const title = 'TextLink'
 export const group = 'Actions'
 
 const RUNS = [

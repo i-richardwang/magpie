@@ -1,8 +1,7 @@
 import { Tooltip } from '@base-ui/react/tooltip'
 
-import { EXPLAIN, UNEXPLAINED } from '../contract/explain'
-import { ENGLISH, LABELS } from '../contract/labels'
 import type { UiProviderProps } from '../contract/provider'
+import { UiScope } from '../contract/provider'
 import { ToastProvider } from './toast'
 
 /**
@@ -10,15 +9,12 @@ import { ToastProvider } from './toast'
  * explains a failure, the words the primitives say for themselves), and wren's own: a tooltip
  * opened within a moment of another closing skips its wait, and the stack toasts are shown in.
  */
-export function UiProvider(props: UiProviderProps) {
-  const { explain = UNEXPLAINED, labels = ENGLISH, children } = props
+export function UiProvider({ children, ...given }: UiProviderProps) {
   return (
-    <EXPLAIN value={explain}>
-      <LABELS value={labels}>
-        <Tooltip.Provider>
-          <ToastProvider>{children}</ToastProvider>
-        </Tooltip.Provider>
-      </LABELS>
-    </EXPLAIN>
+    <UiScope {...given}>
+      <Tooltip.Provider>
+        <ToastProvider>{children}</ToastProvider>
+      </Tooltip.Provider>
+    </UiScope>
   )
 }

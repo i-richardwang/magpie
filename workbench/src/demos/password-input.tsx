@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 
-export const title = 'Password input'
+export const title = 'PasswordInput'
 export const group = 'Forms'
 
 export default function PasswordInputDemo({ ui }: { ui: Style }) {

@@ -53,7 +53,7 @@ const TOAST = createContext<Toast | null>(null)
  * Base UI's toast provider: a message raised through it is added to that provider's stack, its
  * tone the toast's `type`, by which the style draws it, and told with the tone's `URGENCY`.
  */
-export function ToastRaise({ children }: { children: React.ReactNode }) {
+export function ToastScope({ children }: { children: React.ReactNode }) {
   const { add } = BaseToast.useToastManager()
   const toast = useMemo<Toast>(
     () =>

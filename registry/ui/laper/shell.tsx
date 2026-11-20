@@ -3,6 +3,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { createContext, use, useId, useRef, useState } from 'react'
 
+import { currentPageProps } from '../contract/current'
 import { keyName, keyOf, keyShortcuts, useAppleKeyboard } from '../contract/kbd'
 import { useLabels } from '../contract/labels'
 import type {
@@ -24,13 +25,14 @@ import {
 } from '../contract/sidebar'
 import { Avatar } from './avatar'
 import { ButtonLink } from './button'
-import { CloseIcon, Icon, SearchIcon } from './icons'
+import { ChevronBigDownIcon, CloseIcon, Icon, MenuIcon, SearchIcon, SidebarIcon } from './icons'
 import { Menu, MenuHeader } from './menu'
 
 // The frame of an app, Laper's: the page in its panel beside the sidebar. The sidebar, on a
-// wide window, is the column down the canvas's left, folding to its icons; on a narrow one, Laper's phone bar over the page, whose button opens the same rows in
-// its full-screen menu. Each row is drawn as the place it is in draws its rows (SIDEBAR_PLACE),
-// and in the menu, as the set it is in: the places large, the rows at the foot a step smaller.
+// wide window, is the column down the canvas's left, folding to its icons; on a narrow one,
+// Laper's phone bar over the page, whose button opens the same rows in its full-screen menu.
+// Each row is drawn as the place it is in draws its rows (SIDEBAR_PLACE), and in the menu, as
+// the set it is in: the places large, the rows at the foot a step smaller.
 
 /**
  * The frame, as Laper's app layout (HK): on a wide window the sidebar on the canvas and beside
@@ -89,7 +91,7 @@ export function Sidebar(props: SidebarProps) {
       <SIDEBAR_PLACE value={IN_COLUMN}>
         <nav
           aria-label={labels.navigation}
-          className="flex w-60 shrink-0 flex-col overflow-hidden transition-[width] duration-(--duration-nav) ease-standard max-md:hidden collapsed:w-18"
+          className="flex w-60 shrink-0 flex-col overflow-hidden transition-[width] duration-(--duration-move) ease-standard max-md:hidden collapsed:w-18"
         >
           {/* Laper's LogoSection: h-14 pl-5.5 pr-3, the button on the row's end; folded, the button alone in the middle. */}
           <div className="relative flex h-14 shrink-0 items-center pr-3 pl-5.5 collapsed:justify-center collapsed:px-0">
@@ -103,7 +105,7 @@ export function Sidebar(props: SidebarProps) {
               onClick={() => setSidebarCollapsed(!collapsed)}
               className="-mr-2 ml-auto flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-2 text-ink-2 transition-colors duration-(--duration-quick) hover:bg-hover collapsed:m-0 collapsed:size-10 collapsed:p-0"
             >
-              <SidebarGlyph className="size-4 collapsed:size-4.5" />
+              <SidebarIcon className="size-4 collapsed:size-4.5" />
             </button>
           </div>
           {props.search && <div className="px-2 pt-1 pb-2">{props.search}</div>}
@@ -141,7 +143,7 @@ function NarrowBar(props: SidebarProps) {
       {props.logo}
       <BaseDialog.Root open={open} onOpenChange={setOpen}>
         <BaseDialog.Trigger aria-label={labels.menu} className={BAR_BUTTON}>
-          <MenuGlyph />
+          <MenuIcon className="size-6" />
         </BaseDialog.Trigger>
         <BaseDialog.Portal>
           <BaseDialog.Backdrop className="fixed inset-0 z-(--layer-overlay) bg-nav-scrim backdrop-blur-sm transition-opacity duration-(--duration-drawer) ease-appear data-ending-style:opacity-0 data-starting-style:opacity-0" />
@@ -186,15 +188,6 @@ const BAR = 'flex h-[56px] shrink-0 items-center gap-3 border-b border-line-soft
 /** The bar's button, 44px across so a thumb finds it, its glyph on the bar's edge; as Laper's, nothing lights under the pointer. */
 const BAR_BUTTON = '-mr-2 ml-auto flex size-11 cursor-default items-center justify-center rounded-xs text-ink'
 
-/** Laper's menu glyph (Pwe): three bars 2px thick and 20px long, a quarter of the way apart, in ink. */
-function MenuGlyph() {
-  return (
-    <Icon className="size-6">
-      <path d="M3 6h18M3 12h18M3 18h18" />
-    </Icon>
-  )
-}
-
 /** How a row is drawn, by where it is and which set it is in. */
 function useRowLook() {
   const { place } = useSidebarPlace()
@@ -216,7 +209,7 @@ interface RowLook {
  * Folded, the icon alone, the word gone.
  */
 const COLUMN_ROW: RowLook = {
-  row: 'nav-item group/nav relative flex h-10 w-full shrink-0 cursor-default items-center gap-2 text-left overflow-hidden rounded-xl pr-3 pl-2 text-title text-ink transition-all duration-(--duration-nav) ease-out not-aria-[current=page]:hover:bg-selected-soft aria-[current=page]:bg-selected collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:gap-0 collapsed:p-0',
+  row: 'nav-item group/nav relative flex h-10 w-full shrink-0 cursor-default items-center gap-2 text-left overflow-hidden rounded-xl pr-3 pl-2 text-title text-ink transition-all duration-(--duration-move) ease-out not-aria-[current=page]:hover:bg-selected-soft aria-[current=page]:bg-selected collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:gap-0 collapsed:p-0',
   label: 'min-w-0 flex-1 truncate leading-5 select-none collapsed:hidden',
   glyph: (icon) => <NavGlyph icon={icon} />,
 }
@@ -245,16 +238,10 @@ function NavGlyph({ icon }: { icon: React.ReactNode }) {
   return (
     <span className="relative size-6 shrink-0 text-ink-2 group-aria-[current=page]/nav:text-ink">
       <span className="nav-icon absolute inset-0 flex items-center justify-center *:size-4.5">{icon}</span>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="nav-chevron absolute inset-0 m-auto size-5.5">
-        <path
-          pathLength={1}
-          d="M9 18a30.6 30.6 0 0 0 5.817-5.49.8.8 0 0 0 0-1.02A30.6 30.6 0 0 0 9 6"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      {/* The chevron, its path a length of 1, so that it draws itself out from its middle (nav-chevron). */}
+      <Icon className="nav-chevron absolute inset-0 m-auto size-5.5">
+        <path pathLength={1} d="M9 18a30.6 30.6 0 0 0 5.817-5.49.8.8 0 0 0 0-1.02A30.6 30.6 0 0 0 9 6" />
+      </Icon>
     </span>
   )
 }
@@ -281,7 +268,7 @@ export function NavLink(props: NavLinkProps) {
           </>
         ),
       },
-      current ? { 'aria-current': 'page' } : {},
+      currentPageProps(current),
       rest,
       { onClick: closing },
     ),
@@ -384,7 +371,7 @@ function AccountCard(props: AccountTriggerProps) {
         <span className="block truncate text-caption leading-5 font-medium">{name}</span>
         {detail && <span className="block truncate text-caption leading-4 font-medium text-ink-2">{detail}</span>}
       </span>
-      <AccountChevron className="size-3.5 transition-transform duration-(--duration-quick) group-hover/account:translate-y-0.5 collapsed:hidden" />
+      <ChevronBigDownIcon className="size-3.5 transition-transform duration-(--duration-quick) group-hover/account:translate-y-0.5 collapsed:hidden" />
     </button>
   )
 }
@@ -412,44 +399,8 @@ function AccountRow(props: AccountTriggerProps) {
         {detail && <span className="block truncate text-ink-2">{detail}</span>}
       </span>
       <span className="flex size-11 shrink-0 items-center justify-center">
-        <AccountChevron className="size-3.5" />
+        <ChevronBigDownIcon className="size-3.5" />
       </span>
     </button>
-  )
-}
-
-/** Laper's chevron-down on the account card, stroke 2 in its ink. */
-function AccountChevron({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-    >
-      <path d="M6 9a30.6 30.6 0 0 0 5.49 5.817c.3.244.72.244 1.02 0A30.6 30.6 0 0 0 18 9" />
-    </svg>
-  )
-}
-
-/** Laper's sidebar-default glyph (cw): a panel with its left column, on the sidebar's toggle. */
-function SidebarGlyph({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M9 20.989C9.577 21 10.236 21 11 21h2c2.8 0 4.2 0 5.27-.545a5 5 0 0 0 2.185-2.185C21 17.2 21 15.8 21 13v-2c0-2.8 0-4.2-.545-5.27a5 5 0 0 0-2.185-2.185C17.2 3 15.8 3 13 3h-2c-.764 0-1.423 0-2 .011M9 20.99c-1.54-.03-2.492-.138-3.27-.534a5 5 0 0 1-2.185-2.185C3 17.2 3 15.8 3 13v-2c0-2.8 0-4.2.545-5.27A5 5 0 0 1 5.73 3.545c.778-.396 1.73-.504 3.27-.534M9 20.99V3.011" />
-    </svg>
   )
 }

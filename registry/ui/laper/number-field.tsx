@@ -18,7 +18,7 @@ export type NumberFieldProps = ContractProps & {
  * can go no further that way, or cannot be changed, it fades and answers nothing.
  */
 const STEP =
-  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-tray text-ink-2 transition-[transform,box-shadow,opacity] duration-(--duration-quick) ease-standard focus-visible:outline-none not-data-disabled:not-data-readonly:hover:scale-105 not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_3px_var(--color-mark)] not-data-disabled:not-data-readonly:active:scale-95 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-readonly:cursor-default data-readonly:opacity-60'
+  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-tray text-ink-2 transition-[transform,box-shadow,opacity] duration-(--duration-quick) ease-standard focus-visible:outline-none not-data-disabled:not-data-readonly:hover:scale-105 not-data-disabled:not-data-readonly:hover:shadow-halo not-data-disabled:not-data-readonly:active:scale-95 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-readonly:cursor-default data-readonly:opacity-60'
 
 /**
  * The value between the steps, as the NumberStepper's: as wide as the steps leave it, on 8px

@@ -7,15 +7,13 @@
   "registryDependencies": [
     "@magpie-wren/lock",
     "@magpie-wren/styles",
-    "@magpie-wren/contract-explain",
-    "@magpie-wren/contract-labels",
     "@magpie-wren/contract-provider",
     "@magpie-wren/toast"
   ],
   "files": [
     {
       "path": "registry/ui/wren/provider.tsx",
-      "content": "import { Tooltip } from '@base-ui/react/tooltip'\n\nimport { EXPLAIN, UNEXPLAINED } from '../contract/explain'\nimport { ENGLISH, LABELS } from '../contract/labels'\nimport type { UiProviderProps } from '../contract/provider'\nimport { ToastProvider } from './toast'\n\n/**\n * What the controls share across the app, set once around it: what the app gives (how it\n * explains a failure, the words the primitives say for themselves), and wren's own: a tooltip\n * opened within a moment of another closing skips its wait, and the stack toasts are shown in.\n */\nexport function UiProvider(props: UiProviderProps) {\n  const { explain = UNEXPLAINED, labels = ENGLISH, children } = props\n  return (\n    <EXPLAIN value={explain}>\n      <LABELS value={labels}>\n        <Tooltip.Provider>\n          <ToastProvider>{children}</ToastProvider>\n        </Tooltip.Provider>\n      </LABELS>\n    </EXPLAIN>\n  )\n}\n",
+      "content": "import { Tooltip } from '@base-ui/react/tooltip'\n\nimport type { UiProviderProps } from '../contract/provider'\nimport { UiScope } from '../contract/provider'\nimport { ToastProvider } from './toast'\n\n/**\n * What the controls share across the app, set once around it: what the app gives (how it\n * explains a failure, the words the primitives say for themselves), and wren's own: a tooltip\n * opened within a moment of another closing skips its wait, and the stack toasts are shown in.\n */\nexport function UiProvider({ children, ...given }: UiProviderProps) {\n  return (\n    <UiScope {...given}>\n      <Tooltip.Provider>\n        <ToastProvider>{children}</ToastProvider>\n      </Tooltip.Provider>\n    </UiScope>\n  )\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/provider.tsx"
     }

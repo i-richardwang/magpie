@@ -21,7 +21,8 @@ export function useTypedSearch<T, K extends QueryKey>(
   query: (asked: string) => UseQueryOptions<T, Error, T, K>,
 ) {
   const typed = term.trim()
-  // What is asked: what is typed, once typing has rested; nothing, at once, when the field is emptied.
+  // What is asked: what is typed, once typing has rested; nothing, at once, when the field is
+  // emptied.
   const [asked, setAsked] = useState('')
   if (typed === '' && asked !== '') setAsked('')
   useEffect(() => {

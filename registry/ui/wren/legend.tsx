@@ -35,7 +35,7 @@ export function LegendItem(props: LegendItemProps) {
       <span className="wren-legend-label">{label}</span>
       {(value != null || detail != null) && (
         <span className="wren-legend-figures">
-          {detail != null && <span className="wren-legend-detail">{detail}</span>}
+          {detail != null && <span>{detail}</span>}
           {value != null && <span className="wren-legend-value">{value}</span>}
         </span>
       )}

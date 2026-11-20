@@ -8,8 +8,9 @@ import { Tooltip } from './tooltip'
 // icon square (button.css), its icon in ink-3 until the pointer is over it, in three sizes,
 // its name in a tooltip, giving under a press on a Button's spring.
 
-const SIZES: Record<IconButtonSize, string> = {
-  sm: 'wren-icon-button-sm',
+/** The sizes past a small Button's square, which `sm` is as it stands. */
+const SIZES: Record<IconButtonSize, string | undefined> = {
+  sm: undefined,
   md: 'wren-icon-button-md',
   lg: 'wren-icon-button-lg',
 }

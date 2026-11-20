@@ -1,3 +1,5 @@
+import type { Tone } from './tone'
+
 // The one container content is grouped in, on a page or in a dialog, in every style: a titled
 // card (its title an `h2`), with a line on what it holds and the controls acting on all of it,
 // holding rows, a figure or a table. While what it holds could not be read, the card says so in
@@ -15,6 +17,9 @@ export interface Retry {
 /** What a Section's card holds, which sets how it holds it: rows edge to edge, a figure inset, or a Table clipped to the card. */
 export type SectionContent = 'rows' | 'figure' | 'table'
 
+/** How a Section stands: `danger` for what cannot be undone. */
+export type SectionTone = Extract<Tone, 'danger'>
+
 export interface SectionProps {
   /** What the group is; a Skeleton while that is still to be read. */
   title: React.ReactNode
@@ -23,7 +28,7 @@ export interface SectionProps {
   /** Controls acting on the whole section, set against the title: small Buttons, a Segmented. */
   actions?: React.ReactNode | undefined
   /** `danger` for what cannot be undone, which its title is drawn in the colour of. */
-  tone?: 'danger' | undefined
+  tone?: SectionTone | undefined
   /** `rows` unless given. */
   content?: SectionContent | undefined
   /** What it holds could not be read: the card says so in place of it, with the way to read it again. */

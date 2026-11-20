@@ -1,13 +1,11 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
 import { CHINESE } from './labels-zh'
-
-afterEach(cleanup)
 
 const step = (name: 'Previous page' | 'Next page') => screen.getByRole('button', { name })
 
@@ -75,7 +73,7 @@ describe.each(EACH_STYLE)('a Pagination drawn by %s', (_, { Pagination, UiProvid
   })
 
   test('has no step before the first page, nor after the last', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onPageChange = vi.fn()
     const { rerender } = render(<Pagination page={1} onPageChange={onPageChange} total={90} pageSize={10} />)
     expect(unavailable(step('Previous page'))).toBe(true)

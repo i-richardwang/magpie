@@ -1,10 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Toolbar drawn by %s', (_, { Toolbar, ToolbarButton, Menu, MenuItem }) => {
   /** The zoom of a drawing: fit, zoom out (disabled, at its least), zoom in. */
@@ -37,7 +35,7 @@ describe.each(EACH_STYLE)('a Toolbar drawn by %s', (_, { Toolbar, ToolbarButton,
   })
 
   test('acts once on a button pressed, and not at all on a disabled one', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const fit = vi.fn()
     const zoomOut = vi.fn()
     renderZoom({ fit, zoomOut })

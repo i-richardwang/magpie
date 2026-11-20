@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 
-export const title = 'Number field'
+export const title = 'NumberField'
 export const group = 'Forms'
 
 export default function NumberFieldDemo({ ui }: { ui: Style }) {

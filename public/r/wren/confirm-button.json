@@ -6,13 +6,12 @@
     "@magpie-wren/styles",
     "@magpie-wren/button",
     "@magpie-wren/contract-confirm-button",
-    "@magpie-wren/contract-labels",
     "@magpie-wren/dialog"
   ],
   "files": [
     {
       "path": "registry/ui/wren/confirm-button.tsx",
-      "content": "import { useState } from 'react'\n\nimport type { ConfirmButtonProps } from '../contract/confirm-button'\nimport { useLabels } from '../contract/labels'\nimport { Button } from './button'\nimport { ConfirmDialog } from './dialog'\n\n/**\n * An action that cannot be undone: wren's danger Button, which asks first in its ConfirmDialog,\n * as a destructive action is confirmed in a modal; the question is `label`'s, the action\n * `confirmLabel`. While the action runs (`loading`) the button shows its spinner.\n */\nexport function ConfirmButton(props: ConfirmButtonProps) {\n  const labels = useLabels()\n  const { label, confirmLabel, description, onConfirm, ...rest } = props\n  const [open, setOpen] = useState(false)\n  return (\n    <>\n      <Button {...rest} variant=\"danger\" onClick={() => setOpen(true)}>\n        {label}\n      </Button>\n      <ConfirmDialog\n        open={open}\n        onOpenChange={setOpen}\n        title={labels.confirm(label)}\n        description={description}\n        confirmLabel={confirmLabel}\n        variant=\"danger\"\n        onConfirm={() => {\n          setOpen(false)\n          onConfirm()\n        }}\n      />\n    </>\n  )\n}\n",
+      "content": "import type { ConfirmButtonProps } from '../contract/confirm-button'\nimport { useConfirmButton } from '../contract/confirm-button'\nimport { Button } from './button'\nimport { ConfirmDialog } from './dialog'\n\n/**\n * An action that cannot be undone: wren's danger Button, which asks first in its ConfirmDialog,\n * as a destructive action is confirmed in a modal; the question is `label`'s, the action\n * `confirmLabel`. While the action runs (`loading`) the button shows its spinner.\n */\nexport function ConfirmButton(props: ConfirmButtonProps) {\n  const { button, dialog } = useConfirmButton(props)\n  return (\n    <>\n      <Button {...button} />\n      <ConfirmDialog {...dialog} />\n    </>\n  )\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/confirm-button.tsx"
     }

@@ -6,10 +6,11 @@
 
 /*
  * Suggestions keep pace with the typing: they come a little sooner, and the field places them
- * closer (4px).
+ * closer (4px). The line under a suggestion is in the hint's grey.
  */
 .wren-autocomplete-popup {
   --wren-listbox-enter: 140ms;
+  --wren-listbox-detail: var(--color-ink-hint);
 }
 
 .wren-autocomplete-list {
@@ -28,9 +29,8 @@
 }
 
 /*
- * A suggestion's icon and its line, as a menu's: the icon 14px in the secondary ink, 12px
- * before the words, level with the first line where a line stands under it; the line 12px on
- * 16px in the hint's grey, each line kept to one.
+ * A suggestion's icon, as a menu's: 14px in the secondary ink, 12px before the words, level
+ * with the first line where a line stands under it.
  */
 .wren-autocomplete-icon {
   display: flex;
@@ -47,28 +47,8 @@
     height: 100%;
   }
 
-  .wren-listbox-item:has(.wren-autocomplete-detail) > & {
+  .wren-listbox-item:has(.wren-listbox-item-detail) > & {
     align-self: flex-start;
     margin-block-start: 3px;
   }
-}
-
-.wren-autocomplete-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.wren-autocomplete-label,
-.wren-autocomplete-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.wren-autocomplete-detail {
-  font-size: var(--text-caption);
-  line-height: 16px;
-  color: var(--color-ink-hint);
 }

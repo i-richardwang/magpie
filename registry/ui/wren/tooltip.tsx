@@ -1,5 +1,5 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
-import { createContext, use, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 
 import { keyShortcuts } from '../contract/kbd'
 import { prefersReducedMotion } from '../contract/motion'
@@ -97,10 +97,10 @@ export function TooltipGroup({ children }: { children: React.ReactNode }) {
   const [{ handle, key }, setHandle] = useState(() => ({ handle: BaseTooltip.createHandle<Shown>(), key: 0 }))
   /** The trigger the card is shown for, as Base UI reports it on each open and each move to another. */
   const [trigger, setTrigger] = useState<Element | null>(null)
-  const destroy = useCallback(() => {
+  const destroy = () => {
     setTrigger(null)
     setHandle(({ key }) => ({ handle: BaseTooltip.createHandle<Shown>(), key: key + 1 }))
-  }, [])
+  }
   useDestroyOnLostTrigger(trigger, destroy)
   const popupRef = useRef<HTMLDivElement>(null)
   const repop = useRepopOnFarSwitch(trigger, popupRef) || undefined
@@ -142,14 +142,15 @@ export function TooltipGroup({ children }: { children: React.ReactNode }) {
  * the trigger's box away, which its ResizeObserver reports.
  */
 function useDestroyOnLostTrigger(trigger: Element | null, destroy: () => void) {
+  const lost = useEffectEvent(destroy)
   useEffect(() => {
     if (!trigger) return
     const observer = new ResizeObserver(() => {
-      if (!trigger.checkVisibility()) destroy()
+      if (!trigger.checkVisibility()) lost()
     })
     observer.observe(trigger)
     return () => observer.disconnect()
-  }, [destroy, trigger])
+  }, [trigger])
 }
 
 /**

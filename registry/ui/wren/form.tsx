@@ -6,6 +6,7 @@ import { ChevronDown, Info } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import type { DialogFormFooterProps, DraftState, PageFormProps, PageFormSkeletonProps } from '../contract/form'
+import { saveButtonProps } from '../contract/form'
 import { useLabels } from '../contract/labels'
 import { Button } from './button'
 import { PanelFooter } from './panel'
@@ -140,7 +141,7 @@ function PageFormFooter({ form }: { form: DraftState }) {
           </Button>
         </>
       )}
-      <Button type="submit" variant="primary" loading={form.saving} disabled={!form.saving && !form.ready}>
+      <Button {...saveButtonProps(form)} variant="primary">
         {labels.save}
       </Button>
     </div>
@@ -150,7 +151,7 @@ function PageFormFooter({ form }: { form: DraftState }) {
 /** The contract's PageForm: its Sections stacked as the page stacks them, then its footer. */
 export function PageForm(props: PageFormProps) {
   return (
-    <BaseForm onSubmit={props.onSubmit} className="wren-page-form">
+    <BaseForm onSubmit={props.onSubmit} className="wren-form-page">
       {props.children}
       <PageFormFooter form={props.form} />
     </BaseForm>
@@ -160,7 +161,7 @@ export function PageForm(props: PageFormProps) {
 /** A PageForm while its values are first read: its Sections held, and no footer. */
 export function PageFormSkeleton({ children }: PageFormSkeletonProps) {
   return (
-    <div aria-hidden="true" className="wren-page-form">
+    <div aria-hidden="true" className="wren-form-page">
       {children}
     </div>
   )
@@ -179,7 +180,7 @@ export function DialogFormFooter({ form, children }: DialogFormFooterProps) {
       <BaseDialog.Close disabled={form.saving} render={<Button />}>
         {labels.cancel}
       </BaseDialog.Close>
-      <Button type="submit" variant="primary" loading={form.saving} disabled={!form.saving && !form.ready}>
+      <Button {...saveButtonProps(form)} variant="primary">
         {children ?? labels.save}
       </Button>
     </PanelFooter>

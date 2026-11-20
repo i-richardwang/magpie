@@ -1,0 +1,23 @@
+/*
+ * ResizeEdge (ui/wren/resize-edge.tsx): the edge a panel is made wider or narrower by, the
+ * sidebar's and a SplitPage's side panel's. It is 16px wide across the seam, over what is
+ * beside it, and drawn as nothing: it shows the pointer that drags it and the focus ring. Its
+ * wearer sets the side of it the seam is on, and anything it draws besides.
+ */
+.wren-resize-edge {
+  --focus-ring-offset: -2px;
+
+  touch-action: none;
+  cursor: col-resize;
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 16px;
+  height: auto;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: none;
+
+  @apply focus-ring;
+}

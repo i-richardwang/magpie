@@ -3,7 +3,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover'
 import { useLabels } from '../contract/labels'
 import type { PopoverProps } from '../contract/popover'
 import { PILL_TRIGGER, PillFace } from './pill'
-import { POPUP_LAYER } from './popup'
+import { POPUP_LAYER, POPUP_SURFACE } from './popup'
 
 /**
  * A few controls that open from their trigger, as the cast table's display settings do: the
@@ -22,7 +22,7 @@ export function Popover(props: PopoverProps) {
         <BasePopover.Positioner side={side} align={align} sideOffset={8} className={POPUP_LAYER}>
           <BasePopover.Popup
             aria-label={name}
-            className="popup flex w-72 max-w-(--available-width) flex-col divide-y divide-line rounded-xl text-caption *:px-4 *:py-3"
+            className={`${POPUP_SURFACE} flex w-72 flex-col divide-y divide-line *:px-4 *:py-3`}
           >
             {children}
           </BasePopover.Popup>

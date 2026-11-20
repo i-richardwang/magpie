@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "clear-button",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock",
+    "@magpie-wren/styles",
+    "@magpie-wren/contract-labels"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/clear-button.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { X } from 'lucide-react'\n\nimport { useLabels } from '../contract/labels'\n\n// The button that empties a field, drawn by styles/wren/components/clear-button.css: a\n// Select's beside its trigger, a DatePicker's over its calendar, a SearchInput's in its shell.\n// A Combobox's is Base UI's own Clear, wearing the same sheet.\n\nexport interface ClearButtonProps {\n  onClear: () => void\n  /** A 16px disc in the faintest ink with the cross cut out of it, rather than the cross alone. */\n  disc?: boolean | undefined\n  className?: string | undefined\n}\n\n/**\n * The cross that empties a field, for a pointer: the keyboard empties the field from its own\n * control, so the button is no stop for Tab, and a press on it leaves the focus where it was.\n */\nexport function ClearButton(props: ClearButtonProps) {\n  const { onClear, disc = false, className } = props\n  const labels = useLabels()\n  return (\n    <button\n      type=\"button\"\n      tabIndex={-1}\n      aria-label={labels.clear}\n      onMouseDown={(event) => event.preventDefault()}\n      onClick={onClear}\n      className={clsx('wren-clear-button', disc && 'wren-clear-button-disc', className)}\n    >\n      <X aria-hidden=\"true\" size={disc ? 10 : 14} />\n    </button>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/clear-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

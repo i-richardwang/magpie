@@ -103,9 +103,6 @@ export interface Contract {
   Drawer: DrawerProps
   DrawerBody: DrawerBodyProps
   DrawerFooter: DrawerFooterProps
-  Sheet: SheetProps
-  SheetBody: SheetBodyProps
-  SheetFooter: SheetFooterProps
   Empty: EmptyProps
   Field: FieldProps
   FieldGroup: FieldGroupProps
@@ -124,9 +121,9 @@ export interface Contract {
   NavLink: NavLinkProps
   NumberField: NumberFieldProps
   Page: PageProps
-  PageLink: PageLinkProps
   PageForm: PageFormProps
   PageFormSkeleton: PageFormSkeletonProps
+  PageLink: PageLinkProps
   Pagination: PaginationProps
   PaginationLinks: PaginationLinksProps
   PaneItem: PaneItemProps
@@ -152,6 +149,9 @@ export interface Contract {
   Select: SelectProps
   Separator: SeparatorProps
   SettingRow: SettingRowProps
+  Sheet: SheetProps
+  SheetBody: SheetBodyProps
+  SheetFooter: SheetFooterProps
   Sidebar: SidebarProps
   SidebarAccount: SidebarAccountProps
   SidebarSearch: SidebarSearchProps
@@ -191,6 +191,8 @@ export interface Contract {
 interface Generic {
   ColorPicker: <Value extends string>(props: ColorPickerProps<Value>) => ReactNode
   Pagination: <Size extends number = PageSize>(props: PaginationProps<Size>) => ReactNode
+  Radio: <Value>(props: RadioProps<Value>) => ReactNode
+  RadioGroup: <Value>(props: RadioGroupProps<Value>) => ReactNode
   Segmented: <Value extends string>(props: SegmentedProps<Value>) => ReactNode
   Select: <Value extends string | null = string>(props: SelectProps<Value>) => ReactNode
   Toggle: <Value extends string>(props: ToggleProps<Value>) => ReactNode

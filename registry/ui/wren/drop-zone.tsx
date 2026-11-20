@@ -1,9 +1,9 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { clsx } from 'clsx'
 import { Upload, X } from 'lucide-react'
-import { Children, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
-import { hasContent } from '../contract/content'
+import { hasContent, hasNoChildren } from '../contract/content'
 import { useLabels } from '../contract/labels'
 import { IconButton } from './icon-button'
 import { Progress } from './progress'
@@ -126,7 +126,7 @@ export function DropZone(props: DropZoneProps) {
           event.currentTarget.value = ''
         }}
       />
-      {Children.toArray(children).length > 0 && <ul className="wren-drop-zone-files">{children}</ul>}
+      {!hasNoChildren(children) && <ul className="wren-drop-zone-files">{children}</ul>}
     </div>
   )
 }

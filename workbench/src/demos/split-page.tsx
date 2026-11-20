@@ -1,31 +1,9 @@
-import { Link } from '@tanstack/react-router'
-
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
-import { Frame, PAGES, Wordmark } from '../frame'
+import { AppFrame, AppWindow, PAGES } from '../frame'
 
 export const title = 'SplitPage'
 export const group = 'Layout'
-
-/** The app's frame round a page in two panels. */
-function Framed({ ui, children }: { ui: Style; children: React.ReactNode }) {
-  return (
-    <ui.AppShell
-      className="h-200"
-      sidebar={
-        <ui.Sidebar logo={<Wordmark />}>
-          {PAGES.map((page) => (
-            <ui.NavLink key={page.to} icon={page.icon} render={<Link to={page.to} />}>
-              {page.label}
-            </ui.NavLink>
-          ))}
-        </ui.Sidebar>
-      }
-    >
-      {children}
-    </ui.AppShell>
-  )
-}
 
 const DRAFTS = ['Spring catalogue', 'Quarterly letter', 'Field notes', 'Opening remarks', 'Style sheet']
 
@@ -43,7 +21,7 @@ const READERS = [
 
 function Split({ ui }: { ui: Style }) {
   return (
-    <Framed ui={ui}>
+    <AppFrame ui={ui} className="h-200" pages={PAGES}>
       <ui.SplitPage
         main={{
           title: 'Library',
@@ -70,18 +48,18 @@ function Split({ ui }: { ui: Style }) {
           ),
         }}
       />
-    </Framed>
+    </AppFrame>
   )
 }
 
 function SplitEmpty({ ui }: { ui: Style }) {
   return (
-    <Framed ui={ui}>
+    <AppFrame ui={ui} className="h-200" pages={PAGES}>
       <ui.SplitPage
         main={{ title: 'Library', children: <ui.PanelEmpty>Nothing is in the library yet.</ui.PanelEmpty> }}
         side={{ title: 'Readers', children: <ui.PanelEmpty>No one has read anything yet.</ui.PanelEmpty> }}
       />
-    </Framed>
+    </AppFrame>
   )
 }
 
@@ -93,14 +71,10 @@ export default function SplitPageDemo({ ui }: { ui: Style }) {
         note="Each with its own header and its own scroll; until the window is wide enough for both, the side one under the main one."
         layout="wide"
       >
-        <div className="relative overflow-hidden rounded-md">
-          <Frame initial="/library" shell={() => <Split ui={ui} />} />
-        </div>
+        <AppWindow initial="/library" shell={() => <Split ui={ui} />} />
       </Case>
       <Case title="In two panels, with nothing in them" layout="wide">
-        <div className="relative overflow-hidden rounded-md">
-          <Frame initial="/library" shell={() => <SplitEmpty ui={ui} />} />
-        </div>
+        <AppWindow initial="/library" shell={() => <SplitEmpty ui={ui} />} />
       </Case>
     </>
   )

@@ -1,13 +1,13 @@
 // What this app uses of Magpie, drawn by the style it chose: the one module that names it, so
 // its pages name none. The style is also named by the registry it installs from
 // (components.json), the sheet its stylesheet imports and its root (`data-style` in
-// index.html); to be drawn by another, an app changes all four and installs again.
+// index.html); to be drawn by another, an app changes the registry, this index and its root,
+// removes the old style's import and folders, and installs again.
 
 export { useCommandShortcut } from './contract/command'
 export { useDraft } from './contract/form'
 export { CHINESE } from './contract/labels-zh'
-export { SIDEBAR_SCRIPT } from './contract/sidebar'
-export { COLOR_SCHEMES, setColorScheme, THEME_SCRIPT, useColorScheme } from './contract/theme'
+export { COLOR_SCHEMES, setColorScheme, useColorScheme } from './contract/theme'
 export { useToast } from './contract/toast'
 export { Alert } from './laper/alert'
 export { Autocomplete } from './laper/autocomplete'

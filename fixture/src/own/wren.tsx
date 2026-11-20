@@ -7,7 +7,7 @@ import { Collapsible } from '../components/ui/wren/collapsible'
 import { DropZone, DropZoneFile } from '../components/ui/wren/drop-zone'
 import { FilterButton, FilterChip, FilterChips, FilterToggle } from '../components/ui/wren/filter-chips'
 
-// What only wren has. Nothing shows it; it is here to be type-checked and built with wren.
+// What only wren has. Nothing shows it; it is here to be type-checked with wren.
 
 export function Imports() {
   const [files, setFiles] = useState<File[]>([])

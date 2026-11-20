@@ -5,8 +5,10 @@
 export const POPUP_LAYER = 'z-(--layer-modal) outline-none'
 export const POPUP_OFFSET = 4
 
-/** The card: 12px type on 12px corners, inset 6px, never wider than the window leaves it. */
-export const POPUP_CARD = 'popup max-w-(--available-width) rounded-xl p-1.5 text-caption'
+/** The card's surface: 12px type on 12px corners, never wider than the window leaves it. */
+export const POPUP_SURFACE = 'popup max-w-(--available-width) rounded-xl text-caption'
+/** The card of a list (options, actions, results): the surface, inset 6px. */
+export const POPUP_CARD = `${POPUP_SURFACE} p-1.5`
 /** What heads a card edge to edge, a line under it (a search's row): the card's padding undone over it. */
 export const POPUP_HEAD = '-mx-1.5 -mt-1.5 mb-1.5 border-b border-line-soft'
 

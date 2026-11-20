@@ -82,7 +82,6 @@ import {
   Sheet,
   SheetBody,
   SheetFooter,
-  SIDEBAR_SCRIPT,
   Sidebar,
   SidebarAccount,
   SidebarSearch,
@@ -107,7 +106,6 @@ import {
   Tag,
   Textarea,
   TextLink,
-  THEME_SCRIPT,
   Toggle,
   ToggleGroup,
   Toolbar,
@@ -125,11 +123,6 @@ import './styles.css'
 // against the contract alone, so that the same pages are drawn by every style, and with its
 // router registered, so that a link drawn as a button is checked against routes whose search
 // is typed, as an app's is.
-
-// Restores the sidebar and the colour scheme as they were left before anything is drawn, as an
-// app's document head does.
-for (const textContent of [SIDEBAR_SCRIPT, THEME_SCRIPT])
-  document.head.append(Object.assign(document.createElement('script'), { textContent }))
 
 const Glyph = () => <span aria-hidden="true">•</span>
 

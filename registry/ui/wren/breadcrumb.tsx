@@ -1,4 +1,5 @@
 import { useRender } from '@base-ui/react/use-render'
+import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
 
 import { useLabels } from '../contract/labels'
@@ -30,35 +31,32 @@ export function Breadcrumb(props: BreadcrumbProps) {
   const { items, separator = <ChevronRight />, className } = props
   const labels = useLabels()
   return (
-    <nav aria-label={labels.breadcrumb} className={className ? `wren-breadcrumb ${className}` : 'wren-breadcrumb'}>
+    <nav aria-label={labels.breadcrumb} className={clsx('wren-breadcrumb', className)}>
       <ol className="wren-breadcrumb-list">
-        <Places items={items} separator={separator} />
+        {items.map((place, at) => {
+          const page = at === items.length - 1
+          return (
+            <li
+              // biome-ignore lint/suspicious/noArrayIndexKey: a place is its depth on the trail, which is never reordered
+              key={at}
+              aria-current={page ? 'page' : undefined}
+              className={clsx('wren-breadcrumb-item', page && 'wren-breadcrumb-page')}
+            >
+              {page ? (
+                place.title
+              ) : (
+                <>
+                  {place.href || place.render ? <PlaceLink place={place} /> : place.title}
+                  <span aria-hidden="true" className="wren-breadcrumb-separator">
+                    {separator}
+                  </span>
+                </>
+              )}
+            </li>
+          )
+        })}
       </ol>
     </nav>
-  )
-}
-
-/** The first place, then the rest after it: a list item each, as the trail is short and never reordered. */
-function Places({ items, separator }: { items: readonly BreadcrumbItem[]; separator: React.ReactNode }) {
-  const [place, ...rest] = items
-  if (!place) return null
-  if (rest.length === 0) {
-    return (
-      <li aria-current="page" className="wren-breadcrumb-item wren-breadcrumb-page">
-        {place.title}
-      </li>
-    )
-  }
-  return (
-    <>
-      <li className="wren-breadcrumb-item">
-        {place.href || place.render ? <PlaceLink place={place} /> : place.title}
-        <span aria-hidden="true" className="wren-breadcrumb-separator">
-          {separator}
-        </span>
-      </li>
-      <Places items={rest} separator={separator} />
-    </>
   )
 }
 

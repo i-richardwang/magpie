@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-current",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/current.ts",
+      "content": "// How a link in every style says it leads to the page in view (a NavLink, a PageLink, a PaneLink,\n// a step of PaginationLinks): `aria-current=\"page\"`, which a router's link sets itself and a\n// plain `<a>` is told through `current`.\n\n/** What a plain `<a>` takes to say it is the page in view: `aria-current=\"page\"` while `current`, nothing else. */\nexport const currentPageProps = (current: boolean | undefined) => (current ? { 'aria-current': 'page' as const } : {})\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/current.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

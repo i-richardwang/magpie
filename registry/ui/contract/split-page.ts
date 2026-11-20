@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
+import { keep, kept } from './stored'
+
 // A page in two panels, in every style: the main one, which holds what the page is for (a
 // grid of cards), and a side one beside it, which holds what is looked at alongside (a
 // PaneList). Each is named by its own heading, the main one's the page's `h1` and the side
@@ -56,31 +58,22 @@ function subscribe(onChange: () => void) {
 let refused: number | null | undefined
 
 /** The width kept, or `null` where none is. */
-function kept() {
+function width() {
   if (refused !== undefined) return refused
-  try {
-    const given = Number(localStorage.getItem(WIDTH_KEY))
-    return given > 0 ? given : null
-  } catch {
-    return null
-  }
+  const given = Number(kept(WIDTH_KEY))
+  return given > 0 ? given : null
 }
 
 /** The width in pixels the side panel was made, or `null` while it has the style's own. */
-export const useSidePanelWidth = () => useSyncExternalStore(subscribe, kept, () => null)
+export const useSidePanelWidth = () => useSyncExternalStore(subscribe, width, () => null)
 
 /**
- * Makes the side panel `px` wide, or gives it back its own width (`null`), and keeps that for
- * the next visit. The style that lets it be resized holds it within its own bounds.
+ * Makes every SplitPage's side panel `px` wide, or gives it back the style's own width (`null`),
+ * kept for the next visit, or for this one alone where storage is refused. A style whose side
+ * panel is resized holds it within its own bounds; one whose panel is not draws its own width.
  */
 export function setSidePanelWidth(px: number | null) {
   const value = px === null ? null : Math.round(px)
-  try {
-    if (value === null) localStorage.removeItem(WIDTH_KEY)
-    else localStorage.setItem(WIDTH_KEY, String(value))
-    refused = undefined
-  } catch {
-    refused = value
-  }
+  refused = keep(WIDTH_KEY, value === null ? null : String(value)) ? undefined : value
   for (const listener of listeners) listener()
 }

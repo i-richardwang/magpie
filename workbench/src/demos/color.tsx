@@ -4,7 +4,7 @@ import type { ColorOption } from '../../../registry/ui/contract/color'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 
-export const title = 'Colour'
+export const title = 'ColorPicker'
 export const group = 'Choices'
 
 /** A full palette, thirty-seven from deep red round the spectrum, as a style with a honeycomb fills its rings. */

@@ -7,7 +7,6 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": [],
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "skipLibCheck": true,

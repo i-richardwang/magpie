@@ -1,11 +1,9 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { TONES } from './tone'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('an Alert drawn by %s', (_, { Alert, Button }) => {
   test.each(TONES)('in the %s tone, says its title and the line under it, and draws its mark only', (tone) => {

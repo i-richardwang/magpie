@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react'
+
 import type { Contract, Style } from './registry/ui/contract/components'
 import { Alert as LaperAlert } from './registry/ui/laper/alert'
 import { Autocomplete as LaperAutocomplete } from './registry/ui/laper/autocomplete'
@@ -247,9 +249,9 @@ import { Tooltip as WrenTooltip } from './registry/ui/wren/tooltip'
  * one out. What a style takes beyond the contract is its own.
  */
 type Conforming<Given extends Style> = {
-  [Name in keyof Contract]: Exclude<keyof Contract[Name], keyof React.ComponentProps<Given[Name]>> extends never
+  [Name in keyof Contract]: Exclude<keyof Contract[Name], keyof ComponentProps<Given[Name]>> extends never
     ? Given[Name]
-    : { leavesOut: Exclude<keyof Contract[Name], keyof React.ComponentProps<Given[Name]>> }
+    : { leavesOut: Exclude<keyof Contract[Name], keyof ComponentProps<Given[Name]>> }
 }
 
 const style = <Given extends Style>(given: Given & Conforming<Given>): Style => given
@@ -285,9 +287,6 @@ export const STYLES = {
     Drawer: LaperDrawer,
     DrawerBody: LaperDrawerBody,
     DrawerFooter: LaperDrawerFooter,
-    Sheet: LaperSheet,
-    SheetBody: LaperSheetBody,
-    SheetFooter: LaperSheetFooter,
     Empty: LaperEmpty,
     Field: LaperField,
     FieldGroup: LaperFieldGroup,
@@ -306,9 +305,9 @@ export const STYLES = {
     NavLink: LaperNavLink,
     NumberField: LaperNumberField,
     Page: LaperPage,
-    PageLink: LaperPageLink,
     PageForm: LaperPageForm,
     PageFormSkeleton: LaperPageFormSkeleton,
+    PageLink: LaperPageLink,
     Pagination: LaperPagination,
     PaginationLinks: LaperPaginationLinks,
     PaneItem: LaperPaneItem,
@@ -334,6 +333,9 @@ export const STYLES = {
     Select: LaperSelect,
     Separator: LaperSeparator,
     SettingRow: LaperSettingRow,
+    Sheet: LaperSheet,
+    SheetBody: LaperSheetBody,
+    SheetFooter: LaperSheetFooter,
     Sidebar: LaperSidebar,
     SidebarAccount: LaperSidebarAccount,
     SidebarSearch: LaperSidebarSearch,
@@ -394,9 +396,6 @@ export const STYLES = {
     Drawer: WrenDrawer,
     DrawerBody: WrenDrawerBody,
     DrawerFooter: WrenDrawerFooter,
-    Sheet: WrenSheet,
-    SheetBody: WrenSheetBody,
-    SheetFooter: WrenSheetFooter,
     Empty: WrenEmpty,
     Field: WrenField,
     FieldGroup: WrenFieldGroup,
@@ -415,9 +414,9 @@ export const STYLES = {
     NavLink: WrenNavLink,
     NumberField: WrenNumberField,
     Page: WrenPage,
-    PageLink: WrenPageLink,
     PageForm: WrenPageForm,
     PageFormSkeleton: WrenPageFormSkeleton,
+    PageLink: WrenPageLink,
     Pagination: WrenPagination,
     PaginationLinks: WrenPaginationLinks,
     PaneItem: WrenPaneItem,
@@ -443,6 +442,9 @@ export const STYLES = {
     Select: WrenSelect,
     Separator: WrenSeparator,
     SettingRow: WrenSettingRow,
+    Sheet: WrenSheet,
+    SheetBody: WrenSheetBody,
+    SheetFooter: WrenSheetFooter,
     Sidebar: WrenSidebar,
     SidebarAccount: WrenSidebarAccount,
     SidebarSearch: WrenSidebarSearch,
@@ -473,4 +475,4 @@ export const STYLES = {
     Tooltip: WrenTooltip,
     UiProvider: WrenUiProvider,
   }),
-} satisfies Record<string, Style>
+}

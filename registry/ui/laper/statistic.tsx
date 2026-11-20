@@ -2,11 +2,6 @@ import type { StatisticProps } from '../contract/statistic'
 import { RollingFigure } from './rolling-figure'
 import { Skeleton } from './skeleton'
 
-/**
- * Each size, as Laper sets its figures: the one a page leads with as the Writing stats
- * dialog's (36px light, leading-none), one of a row in the figure step (20px, drawn a little
- * closer); both in tabular digits, the placeholder as wide as a figure usually is.
- */
 /** A change's words in its tone's ink: Laper's text-success green for the better, the danger ink for the worse, grey for neither. */
 const CHANGE_INKS = {
   neutral: 'text-ink-2',
@@ -14,6 +9,11 @@ const CHANGE_INKS = {
   danger: 'text-ink-danger',
 }
 
+/**
+ * Each size, as Laper sets its figures: the one a page leads with as the Writing stats
+ * dialog's (36px light, leading-none), one of a row in the figure step (20px, drawn a little
+ * closer); both in tabular digits, the placeholder as wide as a figure usually is.
+ */
 const SIZES = {
   md: { figure: 'text-figure tabular-nums', placeholder: 'w-20' },
   lg: { figure: 'text-hero leading-none font-light tabular-nums', placeholder: 'w-36' },

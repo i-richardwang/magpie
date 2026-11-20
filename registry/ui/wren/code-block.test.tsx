@@ -1,11 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
+import { stubClipboard } from '../../../testing/page'
 import { CodeBlock } from './code-block'
 import { UiProvider } from './provider'
-
-afterEach(cleanup)
 
 const CONFIG = `
 export default {
@@ -14,14 +13,6 @@ export default {
   timeout: '30s',
 }
 `
-
-/** A user, and a clipboard that takes what is written. */
-function setup() {
-  const user = userEvent.setup()
-  const writeText = vi.fn((_: string) => Promise.resolve())
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-  return { user, writeText }
-}
 
 const renderConfig = (props: { language?: string } = {}) =>
   render(
@@ -41,7 +32,8 @@ describe('a wren CodeBlock', () => {
   })
 
   test('copies what it shows by its button, named for what it is, and says so in the notifications', async () => {
-    const { user, writeText } = setup()
+    const user = userEvent.setup()
+    const writeText = stubClipboard()
     renderConfig()
     await user.click(screen.getByRole('button', { name: 'Copy Configuration' }))
     expect(writeText).toHaveBeenCalledExactlyOnceWith("export default {\n  retries: 3,\n\n  timeout: '30s',\n}")
@@ -50,7 +42,8 @@ describe('a wren CodeBlock', () => {
   })
 
   test('copies one line by the keyboard, its button the first stop for Tab', async () => {
-    const { user, writeText } = setup()
+    const user = userEvent.setup()
+    const writeText = stubClipboard()
     render(
       <UiProvider>
         <CodeBlock label="Install command">bun add @acme/ui</CodeBlock>

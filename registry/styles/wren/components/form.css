@@ -157,7 +157,7 @@
 }
 
 /* A page's form stacks its Sections 16px apart, as a form stacks its groups, its footer 16px under them. */
-.wren-page-form {
+.wren-form-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -186,7 +186,7 @@
 }
 
 /* Reset, a ghost button filled faintly at rest as a form's footer has it, and as a ghost under the pointer. */
-.wren-button.wren-form-reset {
+.wren-form-reset {
   background: var(--color-fill-tertiary);
 }
 

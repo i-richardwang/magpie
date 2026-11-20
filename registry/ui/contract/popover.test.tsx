@@ -1,21 +1,19 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
-
-afterEach(cleanup)
 
 // Base UI moves focus into a popover, and back to its trigger, a frame after it opens or
 // closes; and a popover leaves as its style animates it away, gone from the document only
 // once that has finished.
 const focused = (element: Element) => waitFor(() => expect(document.activeElement).toBe(element))
-const gone = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
 /** A popover the app holds open, closed from inside once a choice is made in it. */
-function Days({ style: { Popover, Button } }: { style: Style }) {
+function Days({ ui: { Popover, Button } }: { ui: Style }) {
   const [open, setOpen] = useState(false)
   return (
     <Popover aria-label="Span of days" open={open} onOpenChange={setOpen} trigger={<Button>Days</Button>}>
@@ -26,8 +24,8 @@ function Days({ style: { Popover, Button } }: { style: Style }) {
   )
 }
 
-describe.each(EACH_STYLE)('a Popover drawn by %s', (_, style) => {
-  const { Popover, Button } = style
+describe.each(EACH_STYLE)('a Popover drawn by %s', (_, ui) => {
+  const { Popover, Button } = ui
 
   test('opens on a press as a dialog named for what it holds, with focus in it', async () => {
     const user = userEvent.setup()
@@ -78,7 +76,7 @@ describe.each(EACH_STYLE)('a Popover drawn by %s', (_, style) => {
     await user.click(trigger)
     expect(screen.getByRole('dialog', { name: 'Span of days' })).toBeTruthy()
     await user.keyboard('{Escape}')
-    await gone()
+    await gone('dialog')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     await focused(trigger)
   })
@@ -96,11 +94,11 @@ describe.each(EACH_STYLE)('a Popover drawn by %s', (_, style) => {
     const trigger = screen.getByRole('button', { name: 'Days' })
     await user.click(trigger)
     await user.click(screen.getByText('Elsewhere'))
-    await gone()
+    await gone('dialog')
     await user.click(trigger)
     expect(screen.getByRole('dialog', { name: 'Span of days' })).toBeTruthy()
     await user.click(trigger)
-    await gone()
+    await gone('dialog')
     await focused(trigger)
   })
 
@@ -135,11 +133,11 @@ describe.each(EACH_STYLE)('a Popover drawn by %s', (_, style) => {
 
   test('is closed by the app from inside, once a choice is made', async () => {
     const user = userEvent.setup()
-    render(<Days style={style} />)
+    render(<Days ui={ui} />)
     const trigger = screen.getByRole('button', { name: 'Days' })
     await user.click(trigger)
     await user.click(screen.getByRole('button', { name: 'Last 30 days' }))
-    await gone()
+    await gone('dialog')
     await focused(trigger)
   })
 

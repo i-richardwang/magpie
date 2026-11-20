@@ -13,7 +13,9 @@
  * mixed from ones that are, so the scheme follows `color-scheme` on the root: the system by
  * default, or the one the app lets its user choose (data-theme on <html>).
  *
- * A token a single component needs lives in that component's sheet.
+ * A token a single component needs lives in that component's sheet. A role's steps under the
+ * pointer and pressed (`brand-hover`, `danger-active`) live here beside the role, whoever reads
+ * them.
  */
 @theme inline reference {
   /* How each step of the type scale is set beyond its size, and wren's own two steps. */
@@ -42,7 +44,11 @@
 
   --color-raised: var(--color-raised);
   --color-raised-line: var(--color-raised-line);
-  --color-line-hover: var(--color-line-hover);
+  --color-field-edge: var(--color-field-edge);
+  --color-field-edge-hover: var(--color-field-edge-hover);
+  --color-field-ground: var(--color-field-ground);
+  --color-field-ground-hover: var(--color-field-ground-hover);
+  --color-halo: var(--color-halo);
   --color-divider: var(--color-divider);
   --color-ink-4: var(--color-ink-4);
   --color-ink-hint: var(--color-ink-hint);
@@ -61,6 +67,7 @@
   --color-fill-tertiary: var(--color-fill-tertiary);
   --color-fill-quaternary: var(--color-fill-quaternary);
   --color-shadow: var(--color-shadow);
+  --color-scrim: var(--color-scrim);
   --color-focus: var(--color-focus);
   --color-selection: var(--color-selection);
 
@@ -69,8 +76,6 @@
   --shadow-lg: var(--shadow-lg);
 
   --z-index-popup: var(--z-index-popup);
-
-  --animate-spin: var(--animate-spin);
 }
 
 @layer theme {
@@ -157,13 +162,19 @@
      */
     --color-raised: light-dark(#ffffff, #1a1a1a);
     --color-raised-line: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.18));
-    /*
-     * An edge: a control's, the fainter one of everything else (a box to tick at rest, a card),
-     * and a button's edge under the pointer, the control's edge with a little of the ink in it.
-     */
+    /* An edge: a control's, and the fainter one of everything else (a box to tick at rest, a card). */
     --color-line: light-dark(#e3e3e3, #202020);
     --color-line-soft: light-dark(#eeeeee, #1a1a1a);
-    --color-line-hover: color-mix(in srgb, var(--color-ink) 8%, var(--color-line));
+    /*
+     * A field's shell, an Input's and a Select's: edged on a light page and filled on a dark
+     * one, where an edge alone would not show; its edge and ground at rest and under the
+     * pointer. halo is the ring round an edged field while it has the focus or is open.
+     */
+    --color-field-edge: light-dark(var(--color-line-soft), transparent);
+    --color-field-edge-hover: light-dark(var(--color-line), transparent);
+    --color-field-ground: light-dark(var(--color-page), var(--color-fill-tertiary));
+    --color-field-ground-hover: light-dark(var(--color-page), var(--color-fill-secondary));
+    --color-halo: light-dark(#f5f5f5, #111111);
     /*
      * A hairline laid over whatever ground it crosses, so it reads alike on the page and on what
      * is raised: between a toolbar's groups, under a sheet's header, a scrollbar's track.
@@ -214,8 +225,8 @@
     --color-chart-3: light-dark(#379d4a, #62c473);
     /*
      * Words in a hue: a tag's, a change in a figure, a destructive row's, a field's error.
-     * Success, warning and danger write in their hues as they draw in them; info's words are a
-     * link's colour, a deeper blue than its mark on a light page.
+     * Success and danger write in their hues as they draw in them; info's words are a link's
+     * colour, a deeper blue than its mark on a light page.
      */
     --color-ink-info: light-dark(#0060cc, #4cb3ff);
     --color-ink-success: var(--color-success);
@@ -239,6 +250,8 @@
     --color-fill-quaternary: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.02));
     /* What shadows are mixed from, black in both schemes. */
     --color-shadow: #000000;
+    /* The veil that darkens the page under what is set over it: an edge panel, the command palette. */
+    --color-scrim: rgb(0 0 0 / 0.44);
     /*
      * How far what floats stands off the page, by its size: `sm` for a tooltip, `md` for a menu,
      * a list of options and a toast, `lg` for a dialog. A little deeper on a dark page.
@@ -269,14 +282,5 @@
      * it. It only has to beat the app's own layers, which an app keeps inside its root.
      */
     --z-index-popup: 50;
-
-    /* A ring turning while work is under way. */
-    --animate-spin: spin 0.6s linear infinite;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }

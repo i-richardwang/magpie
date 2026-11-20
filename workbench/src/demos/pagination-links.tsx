@@ -4,7 +4,7 @@ import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 import { Frame } from '../frame'
 
-export const title = 'Pagination links'
+export const title = 'PaginationLinks'
 export const group = 'Data'
 
 /** This page's address at `page`, the first left out: each step a plain `<a>` to it. */

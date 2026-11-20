@@ -1,5 +1,7 @@
 import { createContext, use, useSyncExternalStore } from 'react'
 
+import { keep } from './stored'
+
 // What every style's sidebar does the same way, whatever it looks like: whether it is folded,
 // and how wide it was made where the style lets it be, both kept for the next visit and held on
 // the document's root, so a style's sheets draw it with no script of their own and a page that
@@ -16,21 +18,11 @@ const WIDTH_KEY = 'ui.sidebar-width'
  */
 export const SIDEBAR_SCRIPT = `try{var r=document.documentElement,s=localStorage;if(s.getItem('${FOLDED_KEY}')==='collapsed')r.dataset.sidebar='collapsed';var w=Number(s.getItem('${WIDTH_KEY}'));if(w>0)r.style.setProperty('--sidebar-width',w+'px')}catch(e){}`
 
-/** Calls `onChange` whenever the root's record of the sidebar changes, from this page or another of the app's. */
+/** Calls `onChange` whenever this document's root records the sidebar folded, opened or resized. */
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-sidebar', 'style'] })
   return () => observer.disconnect()
-}
-
-/** Keeps a choice for the next visit; where storage is refused, it holds for this one only. */
-function keep(key: string, value: string | null) {
-  try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, value)
-  } catch {
-    // Storage refused: the root still holds it while the page is open.
-  }
 }
 
 const folded = () => document.documentElement.dataset.sidebar === 'collapsed'
@@ -38,7 +30,10 @@ const folded = () => document.documentElement.dataset.sidebar === 'collapsed'
 /** Whether the sidebar is folded; open while the page is drawn on a server. */
 export const useSidebarCollapsed = () => useSyncExternalStore(subscribe, folded, () => false)
 
-/** Folds the sidebar or opens it, and keeps that for the next visit. */
+/**
+ * Folds the sidebar or opens it, on the document's root, and keeps that for the next visit;
+ * where storage is refused, the root holds it while the page is open.
+ */
 export function setSidebarCollapsed(collapsed: boolean) {
   const root = document.documentElement
   if (collapsed) root.dataset.sidebar = 'collapsed'
@@ -55,8 +50,10 @@ const width = () => {
 export const useSidebarWidth = () => useSyncExternalStore(subscribe, width, () => null)
 
 /**
- * Makes the sidebar `px` wide, or gives it back its own width (`null`), and keeps that for the
- * next visit. The style that lets it be resized holds it within its own bounds.
+ * Makes the sidebar `px` wide, or gives it back the style's own width (`null`): `--sidebar-width`
+ * on the document's root, kept for the next visit, or held by the root alone where storage is
+ * refused. A style whose sidebar is resized holds it within its own bounds; one whose sidebar is
+ * not draws its own width whatever is set.
  */
 export function setSidebarWidth(px: number | null) {
   const root = document.documentElement

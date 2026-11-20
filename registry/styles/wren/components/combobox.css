@@ -1,7 +1,7 @@
 /*
  * Combobox (ui/wren/combobox.tsx): what is its own beside the select's trigger (select.css) and
  * the list it opens (listbox.css): the chevron turning over as it opens, the search heading
- * the list, then an option's label over the line on it.
+ * the list, and the list under it.
  */
 
 .wren-combobox-trigger[data-popup-open] .wren-select-chevron {
@@ -56,25 +56,4 @@
   &:empty {
     display: none;
   }
-}
-
-.wren-combobox-item-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.wren-combobox-item-label,
-.wren-combobox-item-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The line on an option, under its label, set close beneath it, in the secondary ink. */
-.wren-combobox-item-detail {
-  font-size: var(--text-caption);
-  line-height: 16px;
-  color: var(--color-ink-2);
 }

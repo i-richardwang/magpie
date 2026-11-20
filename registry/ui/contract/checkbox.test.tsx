@@ -1,20 +1,18 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
-
-afterEach(cleanup)
 
 const stateOf = (name: string) => screen.getByRole('checkbox', { name }).getAttribute('aria-checked')
 
 const TOPPINGS = ['olives', 'peppers', 'onions']
 
 /** A group with a box for all of them, as an app holds one: what it reports becomes what it shows. */
-function Toppings(props: { styled: Style; initial: string[]; onValueChange?: (value: string[]) => void }) {
-  const { Checkbox, CheckboxGroup } = props.styled
+function Toppings(props: { ui: Style; initial: string[]; onValueChange?: (value: string[]) => void }) {
+  const { Checkbox, CheckboxGroup } = props.ui
   const [value, setValue] = useState(props.initial)
   return (
     <CheckboxGroup
@@ -34,8 +32,8 @@ function Toppings(props: { styled: Style; initial: string[]; onValueChange?: (va
   )
 }
 
-describe.each(EACH_STYLE)('a Checkbox drawn by %s', (_, styled) => {
-  const { Checkbox, CheckboxGroup, Field } = styled
+describe.each(EACH_STYLE)('a Checkbox drawn by %s', (_, ui) => {
+  const { Checkbox, CheckboxGroup, Field } = ui
 
   test('is named by the words beside it, and a press on them ticks it', async () => {
     const user = userEvent.setup()
@@ -87,7 +85,7 @@ describe.each(EACH_STYLE)('a Checkbox drawn by %s', (_, styled) => {
   })
 
   test('does not change while disabled, pressed on the box or on its words', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onCheckedChange = vi.fn()
     render(
       <Checkbox disabled onCheckedChange={onCheckedChange}>
@@ -139,7 +137,7 @@ describe.each(EACH_STYLE)('a Checkbox drawn by %s', (_, styled) => {
   })
 
   test('a disabled group ticks nothing', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(
       <CheckboxGroup aria-label="Scopes" disabled defaultValue={[]} onValueChange={onValueChange}>
@@ -154,7 +152,7 @@ describe.each(EACH_STYLE)('a Checkbox drawn by %s', (_, styled) => {
   test('a parent box is mixed while some are ticked, and ticks them all', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
-    render(<Toppings styled={styled} initial={['olives']} onValueChange={onValueChange} />)
+    render(<Toppings ui={ui} initial={['olives']} onValueChange={onValueChange} />)
     expect(stateOf('All toppings')).toBe('mixed')
     await user.click(screen.getByRole('checkbox', { name: 'All toppings' }))
     expect(onValueChange.mock.lastCall?.[0]).toEqual(TOPPINGS)

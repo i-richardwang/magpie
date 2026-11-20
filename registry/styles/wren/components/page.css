@@ -108,12 +108,8 @@
 
 /* The sub-page in view is in the brand's colour, as a selected tab is, until the pointer darkens it to the ink. */
 .wren-page-link {
-  &[aria-current='page'] {
-    color: var(--color-ink);
-
-    &:not(:hover) {
-      color: var(--color-brand);
-    }
+  &[aria-current='page']:not(:hover) {
+    color: var(--color-brand);
   }
 
   /* Before the thumb is in place, the one in view draws the thumb's ground itself. */

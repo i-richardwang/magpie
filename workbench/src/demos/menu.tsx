@@ -2,13 +2,11 @@ import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
 import type { Align, Side } from '../../../registry/ui/contract/placement'
-import { Case, Icon, Send, Trash } from '../demo'
+import { Case, Copy, Icon, Pencil, Send, Trash } from '../demo'
 
 export const title = 'Menu'
 export const group = 'Overlays'
 
-const Pencil = () => <Icon d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
-const Copy = () => <Icon d="M8 8h12v12H8zM4 16V4h12" />
 const Arrow = () => <Icon d="M5 12h14M13 6l6 6-6 6" />
 const Dots = () => (
   <Icon>

@@ -1,8 +1,9 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import type { SegmentedProps } from '../contract/segmented'
+import { useChosenBox } from './chosen-box'
 
 /**
  * A choice of a few, side by side on a track, as Laper's are (the segmented recipe): each as
@@ -14,7 +15,10 @@ import type { SegmentedProps } from '../contract/segmented'
 export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
   const { 'aria-label': label, value, options, onValueChange, block = false, className = '' } = props
   const track = useRef<HTMLDivElement>(null)
-  const thumb = useChosenBox(track, value)
+  const thumb = useChosenBox(track, '[data-checked]', value, (chosen) => ({
+    left: chosen.offsetLeft,
+    width: chosen.offsetWidth,
+  }))
   return (
     <RadioGroup<Value>
       ref={track}
@@ -37,21 +41,4 @@ export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
       ))}
     </RadioGroup>
   )
-}
-
-/** Where the chosen option sits on its track, kept current as the labels change size. */
-function useChosenBox(track: React.RefObject<HTMLDivElement | null>, value: string) {
-  const [box, setBox] = useState<{ left: number; width: number } | null>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another value checks another option, which is then measured
-  useLayoutEffect(() => {
-    const chosen = track.current?.querySelector<HTMLElement>('[data-checked]')
-    if (!track.current || !chosen) return
-    const place = () => setBox({ left: chosen.offsetLeft, width: chosen.offsetWidth })
-    place()
-    const observer = new ResizeObserver(place)
-    observer.observe(track.current)
-    observer.observe(chosen)
-    return () => observer.disconnect()
-  }, [track, value])
-  return box
 }

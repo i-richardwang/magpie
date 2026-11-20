@@ -3,16 +3,7 @@ import { Children, isValidElement } from 'react'
 import type { AlertProps } from '../contract/alert'
 import type { Tone } from '../contract/tone'
 import { NoticeAction } from './button'
-import { AlertIcon, CheckIcon, Icon } from './icons'
-
-/** A circle with an i in it: news. Laper: information-circle (its chat's info notice). */
-function InfoIcon({ className }: { className?: string | undefined }) {
-  return (
-    <Icon className={className}>
-      <path d="M12 12v4m0-7.375zM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-    </Icon>
-  )
-}
+import { AlertIcon, CheckIcon, InfoIcon } from './icons'
 
 /**
  * Each tone's mark, in the status colour: Laper's alert-triangle for what is wrong (its danger
@@ -48,7 +39,7 @@ const FRAMES: Record<Tone, { frame: string; notice?: string; ink: string; fill: 
   },
   warning: {
     frame: 'notice-soft notice-rise text-ink-warning',
-    notice: 'var(--color-notice-warning)',
+    notice: 'var(--color-warning)',
     ink: 'var(--color-ink-warning)',
     fill: 'var(--color-warning)',
   },

@@ -2,9 +2,11 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
 import type { Unavailable } from '../contract/card'
+import { currentPageProps } from '../contract/current'
 import type { PaneItemProps, PaneLinkProps, PaneListProps } from '../contract/pane-list'
 import { InTurn, useArrival } from './arrival'
 import { AvatarPlace } from './avatar'
+import { COVERING_LINK } from './card'
 
 /** The entries of a side panel, as Laper's leaderboard: one under another, a faint line under each, arriving one after another. */
 export function PaneList(props: PaneListProps) {
@@ -75,23 +77,13 @@ function WavyRule() {
   )
 }
 
-/**
- * The way to what an entry stands for, as its title: its words as they are, its hit area the
- * whole entry, ringed inside its edge while it has the keyboard (D3).
- */
+/** The way to what an entry stands for, as its title (COVERING_LINK). */
 export function PaneLink(props: PaneLinkProps) {
   const { current = false, render, ...rest } = props
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>(
-      {
-        className:
-          'cursor-default outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand/40',
-      },
-      current ? { 'aria-current': 'page' } : {},
-      rest,
-    ),
+    props: mergeProps<'a'>({ className: COVERING_LINK }, currentPageProps(current), rest),
   })
 }
 

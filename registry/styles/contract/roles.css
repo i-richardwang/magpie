@@ -10,13 +10,14 @@
  * step of the type scale is set beyond its size (its line height, its tracking), which is the
  * style's.
  *
- * Tailwind's own colours, type sizes, radii, shadows, curves and animations are switched off,
- * so nothing else can be reached for: a stock palette would let `text-neutral-500` pass the
+ * Tailwind's own colours, type sizes, faces, radii, shadows, curves and animations are switched
+ * off, so nothing else can be reached for: a stock palette would let `text-neutral-500` pass the
  * roles by, unnoticed.
  */
 @theme inline reference {
   --color-*: initial;
   --text-*: initial;
+  --font-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
   --ease-*: initial;

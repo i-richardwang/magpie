@@ -77,14 +77,15 @@ export interface NavButtonProps
   extends Omit<React.ComponentProps<'button'>, 'className' | 'style' | 'children'>,
     NavRow {}
 
-/**
- * The way into an app's search over everything (a command palette the app opens): a button
- * in the sidebar showing the keys that open it from anywhere (`SEARCH_KEYS`), which it names
- * to assistive technology (`aria-keyshortcuts`, `keyShortcuts`). Listening for those keys is the app's.
- */
 /** The keys that open the search from anywhere, as a Kbd takes them: Cmd+K or Ctrl+K. */
 export const SEARCH_KEYS = ['mod', 'K'] as const
 
+/**
+ * The way into an app's search over everything (a command palette the app opens): a button
+ * in the sidebar showing the keys that open it from anywhere (`SEARCH_KEYS`), which it names
+ * to assistive technology (`aria-keyshortcuts`, `keyShortcuts`). Listening for those keys is
+ * the app's.
+ */
 export interface SidebarSearchProps extends Omit<React.ComponentProps<'button'>, 'className' | 'style' | 'children'> {
   /** What it is called: its words, and its name to a screen reader. */
   label: string

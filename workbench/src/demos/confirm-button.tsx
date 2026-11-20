@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case, Trash } from '../demo'
 
-export const title = 'Confirm button'
+export const title = 'ConfirmButton'
 export const group = 'Actions'
 
 function Deleting({ ui }: { ui: Style }) {

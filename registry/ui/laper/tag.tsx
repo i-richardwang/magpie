@@ -12,7 +12,7 @@ const TAG_TONES = {
   neutral: 'bg-hover text-ink',
   info: 'tag-tint [--tag:var(--color-info)] [--tag-ink:var(--color-ink-info)]',
   success: 'bg-hover text-ink-success',
-  warning: 'tag-tint [--tag:var(--color-notice-warning)] [--tag-ink:var(--color-ink-warning)]',
+  warning: 'tag-tint [--tag:var(--color-warning)] [--tag-ink:var(--color-ink-warning)]',
   danger: 'tag-tint [--tag:var(--color-danger)] [--tag-ink:var(--color-ink-danger)]',
 } satisfies Record<Tone, string>
 

@@ -23,8 +23,8 @@ export function SettingRow(props: SettingRowProps) {
     <BaseField.Root
       {...fieldRootProps(rest)}
       className={clsx(
-        'wren-field wren-field-horizontal wren-setting-row',
-        inline && width === undefined && 'wren-setting-row-own',
+        'wren-field wren-field-horizontal wren-ruled-row wren-ruled-row-stacks wren-setting-row',
+        inline && width === undefined && 'wren-ruled-row-own',
       )}
     >
       <div className="wren-field-title">
@@ -33,9 +33,9 @@ export function SettingRow(props: SettingRowProps) {
         </BaseField.Label>
         {hint && <BaseField.Description className="wren-field-hint">{hint}</BaseField.Description>}
       </div>
-      <div className="wren-field-control wren-setting-row-control">
+      <div className="wren-field-control wren-ruled-row-end">
         {children}
-        <SettingError error={props.error} missing={missing} className="wren-field-error" />
+        <SettingError error={props.error} missing={missing} className="wren-field-error wren-setting-row-error" />
       </div>
     </BaseField.Root>
   )

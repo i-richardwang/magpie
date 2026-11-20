@@ -98,26 +98,12 @@
 }
 
 /*
- * The edge between the panels, 16px wide over the side one's start, drawn as the 1px hairline
- * down its middle: lit in the fill under the pointer and in the brand while it is dragged.
+ * The edge between the panels (resize-edge.css), over the side one's start, drawn as the 1px
+ * hairline down its middle: lit in the fill under the pointer and in the brand while it is
+ * dragged.
  */
 .wren-split-handle {
-  --focus-ring-offset: -2px;
-
-  touch-action: none;
-  cursor: col-resize;
-  position: absolute;
-  z-index: 1;
-  inset-block: 0;
   inset-inline-start: -8px;
-  width: 16px;
-  height: auto;
-  margin: 0;
-  border: 0;
-  outline: none;
-  background: none;
-
-  @apply focus-ring;
 
   &::before {
     content: '';
@@ -127,7 +113,7 @@
     width: 1px;
     margin-inline-start: -0.5px;
     background: var(--color-line-soft);
-    transition: background-color 160ms var(--ease-out);
+    transition: background-color var(--duration-base) var(--ease-out);
   }
 
   &:hover::before {
@@ -153,7 +139,7 @@
  * 600, 16px apart, in a centred column with 64px over and under. The side panel's content has no
  * inset of its own, so there it stands 20px lower and 16px in, level with the main panel's.
  */
-.wren-panel-empty {
+.wren-split-empty {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -166,24 +152,24 @@
   }
 }
 
-.wren-panel-empty-drawing {
+.wren-split-empty-drawing {
   flex: none;
 }
 
-.wren-panel-empty-ground {
+.wren-split-empty-ground {
   fill: var(--color-fill-tertiary);
 }
 
-.wren-panel-empty-card {
+.wren-split-empty-card {
   fill: var(--color-page);
   stroke: var(--color-line);
 }
 
-.wren-panel-empty-bar {
+.wren-split-empty-bar {
   fill: var(--color-fill-secondary);
 }
 
-.wren-panel-empty-title {
+.wren-split-empty-title {
   margin: 0;
   font-size: var(--text-heading);
   font-weight: 600;
