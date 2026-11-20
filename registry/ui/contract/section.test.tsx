@@ -1,11 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Section drawn by %s', (_, { Section, SectionEmpty, Button, UiProvider }) => {
   test('is headed by its title, a second-level heading, with its line and its controls, over what it holds', () => {

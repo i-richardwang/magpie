@@ -72,38 +72,33 @@ switch style too, and let its viewer choose the style as it runs.
   code as written, copied by its button; and `FilterChips` with `FilterButton`, `FilterToggle`,
   `FilterChip` and `FilterChipTrigger`, the filters over a list. `Labels` gains the words they
   say: `dropFiles`, `remove`, `uploading`, `filterOff`, `chosen` and `clearFilters`.
-- Each style looks like its original again where it had drifted: an independent review put
-  every page beside its original in context, and each fault it found is fixed.
-  - Colours are the originals' own; none is deepened for contrast. `wren`: danger `#f35837`,
+- Each style draws more as its original does.
+  - Colours are the originals' own, none deepened for contrast. `wren`: danger `#f35837`,
     warning amber, placeholders `#b0b0b0`, hints `#8a8a8a`, links in prose in the link blue;
     the `warning-mark` and `danger-solid` tokens are gone. `laper`: grey-550 `#6b7370`, warning
-    `#f59e0b`, a status's words in its colour.
-  - `laper`: Tag is Laper's pill; Empty draws Laper's trays; Alert's words and last action take
-    the tone; Checkbox is the round mark; Textarea is white; PasswordInput is the sign-in
-    field; a page's SearchInput has no magnifier; CopyButton is a small borderless icon; Card
-    is 180px with Laper's binding; PaneItem is a leaderboard row; the palette is centred, each
-    result led by its group; the sidebar's search is a pill; a current PageLink is semibold
-    ink, a danger zone's title and a destructive menu row are in ink. `RankKey` takes `place`
-    in place of `active`, coloured gold, silver and bronze.
-  - `wren`: Avatar draws a pixel pattern seeded by the name; TextLink in prose is the link blue;
-    PaneList sits inside its container with the avatar slot; CodeBlock colours TypeScript,
-    JavaScript, JSON and Shell; DropZone's files carry coloured file icons; the palette dims
-    the page in black; filters are 6px rounded; a column Legend keeps each entry on one line;
-    a block Segmented cuts long labels.
-  - A second independent review found fifteen pages still short, now fixed. `laper`: the
-    popover's parts are set apart as Laper's Display popover's; the drawer floats with its
-    corners rounded; Alert is a capsule as wide as its words, but for danger; NumberField is
-    Laper's stepper; SearchInput is Laper's gallery search; the colour picker is Laper's
-    honeycomb; Combobox's card is 224px and Autocomplete's 288px; red words are Laper's
-    `#dc2626`. `wren`: what a PaneItem holds sits at the row's end; Card columns start at
-    280px with 12px corners; SplitPage's side pane is 360px; Table rows are 47px and keep
-    their column names with no rows; a Statistic's currency sign is small; Meter's and
-    Progress's labels are grey and values dark.
-  - A third review's last faults, fixed in `laper`: the colour picker's inner rings lie over
-    the outer and the chosen colour wears no ring; Progress is Laper's flat brand bar (`md`
-    6px, `sm` 4px); an Alert's description is in the notice's ink and a danger Alert is as
-    wide as its words; a fact Row's control sits before its value; a table in a Section is
-    inset as its header; the calendar rings the day its focus is on, today as it opens.
+    `#f59e0b`, red words `#dc2626`, a status's words in its colour.
+  - `laper`: Tag is Laper's pill; Empty draws Laper's trays; Alert is as wide as its words, a
+    capsule and for danger a banner, its title and last action in its tone and its description
+    in the notice's ink; Checkbox is the round mark; Textarea is white; PasswordInput is the
+    sign-in field; a page's SearchInput is Laper's gallery search, with no magnifier;
+    CopyButton is a small borderless icon; Card is 180px with Laper's binding; PaneItem is a
+    leaderboard row; the palette is centred, each result led by its group; the sidebar's search
+    is a pill; a current PageLink is semibold ink; a danger zone's title and a destructive menu
+    row are in ink; the popover's parts are set apart as Laper's Display popover's; the drawer
+    floats with its corners rounded; NumberField is Laper's stepper; the colour picker is
+    Laper's honeycomb, its inner rings over the outer and the chosen colour with no ring;
+    Combobox's card is 224px and Autocomplete's 288px; Progress is Laper's flat brand bar (`md`
+    6px, `sm` 4px); a fact Row's control sits before its value; a table in a Section is inset
+    as its header; the calendar rings the day its focus is on, today as it opens. `RankKey`
+    takes `place` in place of `active`, coloured gold, silver and bronze.
+  - `wren`: Avatar draws a pixel pattern seeded by the name; PaneList sits inside its
+    container with the avatar slot, and what a PaneItem holds sits at the row's end; CodeBlock
+    colours TypeScript, JavaScript, JSON and Shell; DropZone's files carry coloured file icons;
+    the palette dims the page in black; filters are 6px rounded; a column Legend keeps each
+    entry on one line; a block Segmented cuts long labels; Card columns start at 280px with
+    12px corners; SplitPage's side pane is 360px; Table rows are 47px and keep their column
+    names with no rows; a Statistic's currency sign is small; Meter's and Progress's labels are
+    grey and their values dark.
 - Role tokens gain `chart-1`, `chart-2` and `chart-3`, a chart's series as each style's charts
   colour them.
 - `Select` takes `size` (`sm`, `md`) in every style. `Autocomplete` takes `heading`.
@@ -115,8 +110,20 @@ switch style too, and let its viewer choose the style as it runs.
 - Autocomplete and Combobox open with a row lit, which Enter takes.
 - A Popover given no `align` lines up as its style's original does.
 - `Labels` gains `paletteSelect` and `paletteClose`.
+- A style's typefaces and the lock's Node types are installed within the major Magpie is
+  tested on, as every other package is.
 - `useAction`, `useSteadyHeight`, `useTypedSearch` and `TYPING_MS` are the contract's, in
   `action`, `steady-height` and `typed-search`, and `prefersReducedMotion` in `motion`.
+- An Avatar's `children` are the contract's, as both styles drew them. `CommandGroup` and
+  `CommandPaletteProps` take no type, and a result's `description` is a string or absent, not
+  `null`. `wren` exports `CardProps`, and its sidebar's edge is named for assistive
+  technology, Page Up widening the sidebar as it widens a side panel.
+- `laper`'s `ScrollArea` takes `scrollRestoration` as a switch: given, the area takes a name
+  of its own for the router, as `scrollRestoration="own"` did; `"page"` and `PAGE_SCROLLER`
+  are gone. A pill `Combobox` is read out as what it chooses, then the choice ("Tree: Oak"),
+  as a TreeSelect is. `laper`'s `SortUpIcon` and `SortDownIcon` are `ChevronBigUpIcon` and
+  `ChevronBigDownIcon`, and its icons gain `InfoIcon`, `EyeIcon`, `EyeOffIcon`, `MenuIcon` and
+  `SidebarIcon`.
 
 ## 0.4.0 — 2026-11-16
 

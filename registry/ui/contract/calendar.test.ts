@@ -8,7 +8,6 @@ import {
   dateWords,
   endOfWeek,
   isWithin,
-  parseDate,
   startOfWeek,
   todayDate,
   weekdayOf,
@@ -16,16 +15,6 @@ import {
 } from './calendar'
 
 describe('a calendar day', () => {
-  test('is read only as it is meant', () => {
-    expect(parseDate('2026-11-18')).toBe('2026-11-18')
-    expect(parseDate('2028-02-29')).toBe('2028-02-29')
-    expect(parseDate('2026-02-29')).toBeNull()
-    expect(parseDate('2026-13-01')).toBeNull()
-    expect(parseDate('18/11/2026')).toBeNull()
-    expect(parseDate('')).toBeNull()
-    expect(parseDate(null)).toBeNull()
-  })
-
   test('steps by days across months and years', () => {
     expect(addDays('2026-11-30', 1)).toBe('2026-12-01')
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')

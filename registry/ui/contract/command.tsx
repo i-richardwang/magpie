@@ -2,6 +2,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete'
 import { useEffect, useEffectEvent } from 'react'
 
 import { pressedKeys, useAppleKeyboard } from './kbd'
+import type { OverlayControl } from './overlay'
 import { SEARCH_KEYS } from './shell'
 
 // The command palette, in every style: what is found by its name from anywhere in an app, each
@@ -28,7 +29,7 @@ export type CommandItem = {
   /** What it is called: shown, and its name to a screen reader. */
   title: string
   /** A line on it, shown beside the title. */
-  description?: string | null | undefined
+  description?: string | undefined
   /** What stands for it before its title (a page's, a kind's icon), which the style sizes; drawn only. */
   icon?: React.ReactNode | undefined
 } & (
@@ -45,32 +46,28 @@ export type CommandItem = {
 )
 
 /** Results of one kind, under its name. */
-export interface CommandGroup<Item extends CommandItem = CommandItem> {
+export interface CommandGroup {
   /** Tells it from the other groups. */
   key: string
   /** What its results are, shown over them. */
   label: string
   /** Its results, in the order they are shown. */
-  items: Item[]
+  items: CommandItem[]
 }
 
 /**
  * The palette over the page, controlled, as every overlay is. Picking a result closes it;
  * `onClosed` follows once it has gone, where the owner empties what was typed for the next time.
  */
-export interface CommandPaletteProps<Item extends CommandItem = CommandItem> {
+export interface CommandPaletteProps extends Omit<OverlayControl, 'busy'> {
   /** What it searches, the field's name to a screen reader ("Search"). */
   'aria-label': string
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  /** It has closed and gone from the screen. */
-  onClosed?: (() => void) | undefined
   /** What is typed, held by the owner. */
   term: string
   /** Each change to what is typed, `''` as it is emptied. */
   onTermChange: (term: string) => void
   /** What was found for `term`, a group for each kind that found anything. */
-  groups: ReadonlyArray<CommandGroup<Item>>
+  groups: ReadonlyArray<CommandGroup>
   /** The answer to what was typed is on its way. */
   searching: boolean
   /** What the field shows while it is empty: what can be typed. */
@@ -110,7 +107,7 @@ export const resultCount = (groups: ReadonlyArray<CommandGroup>) =>
  * filtered here, the first result highlighted and the highlight kept as the list changes. A
  * result opened is not what was searched for, so it leaves `term` as it was.
  */
-export function CommandRoot(
+export function CommandPaletteRoot(
   props: Pick<CommandPaletteProps, 'term' | 'onTermChange' | 'groups'> & { children: React.ReactNode },
 ) {
   const { term, onTermChange, groups, children } = props

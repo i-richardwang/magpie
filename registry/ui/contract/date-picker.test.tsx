@@ -1,8 +1,9 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { descriptionOf, gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
 import { CHINESE } from './labels-zh'
@@ -11,11 +12,6 @@ beforeEach(() => {
   // Today is a fixed day: only the clock is made up, every timer runs as it would.
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 10, 18, 10, 0))
-})
-
-afterEach(() => {
-  cleanup()
-  vi.useRealTimers()
 })
 
 const trigger = (name = 'Shoot day') => screen.getByRole('combobox', { name })
@@ -34,8 +30,6 @@ function Owner(props: { DatePicker: Style['DatePicker'] }) {
     </>
   )
 }
-
-const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
 describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, UiProvider }) => {
   test('is a combobox reading as the day chosen, or the placeholder', () => {
@@ -121,7 +115,7 @@ describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, U
     await focusedOn('Wednesday, November 18, 2026')
     await user.keyboard('{ArrowRight}{Enter}')
     expect(onValueChange).toHaveBeenCalledWith('2026-11-19')
-    await closed()
+    await gone('dialog')
     expect(document.activeElement).toBe(trigger())
   })
 
@@ -133,7 +127,7 @@ describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, U
     await calendar()
     await user.click(day('Thursday, November 5, 2026'))
     expect(onValueChange).toHaveBeenCalledWith('2026-11-05')
-    await closed()
+    await gone('dialog')
   })
 
   test('closes on Escape with nothing chosen', async () => {
@@ -143,7 +137,7 @@ describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, U
     await user.click(trigger())
     await focusedOn('Thursday, November 12, 2026')
     await user.keyboard('{ArrowRight}{Escape}')
-    await closed()
+    await gone('dialog')
     expect(onValueChange).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(trigger())
   })
@@ -226,7 +220,7 @@ describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, U
   })
 
   test('opens nothing while disabled', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     render(<DatePicker aria-label="Shoot day" disabled />)
     await user.click(trigger())
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -242,10 +236,7 @@ describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, U
     )
     const control = trigger()
     expect(control.getAttribute('aria-invalid')).toBe('true')
-    const described = (control.getAttribute('aria-describedby') ?? '')
-      .split(' ')
-      .map((id) => document.getElementById(id)?.textContent)
-      .join(' ')
+    const described = descriptionOf(control)
     expect(described).toContain('The first day on location')
     expect(described).toContain('Pick a weekday')
   })
@@ -264,7 +255,7 @@ describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, U
     await focusedOn('Wednesday, November 18, 2026')
     expect(trigger().getAttribute('aria-invalid')).toBeNull()
     await user.keyboard('{Escape}')
-    await closed()
+    await gone('dialog')
     await user.tab()
     await waitFor(() => expect(trigger().getAttribute('aria-invalid')).toBe('true'))
     await user.click(trigger())

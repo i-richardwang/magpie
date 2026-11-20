@@ -1,9 +1,15 @@
 /* Button (ui/wren/button.tsx). The blocks are in the order they apply: the box, its size, its look, then what a prop adds, then its parts. */
 
 .wren-button {
-  /* The ring that says work is under way grows into its place, and fades in a little sooner. */
+  /*
+   * The ring that says work is under way grows into its place, fades in a little sooner, and
+   * turns on the Spinner's turn (spinner.css), quicker.
+   */
   --wren-button-spinner-grow: 380ms;
   --wren-button-spinner-fade: 260ms;
+  --wren-button-spinner-period: 0.6s;
+  /* The edge under the pointer: the control's edge with a little of the ink in it. */
+  --wren-button-line-hover: color-mix(in srgb, var(--color-ink) 8%, var(--color-line));
 
   cursor: pointer;
   position: relative;
@@ -65,7 +71,7 @@
   background-color: var(--color-page);
 
   &:hover:not([data-disabled]) {
-    border-color: var(--color-line-hover);
+    border-color: var(--wren-button-line-hover);
     background-image: linear-gradient(var(--color-fill-tertiary), var(--color-fill-tertiary));
   }
 
@@ -203,5 +209,5 @@
   border: 1.5px solid currentcolor;
   border-block-start-color: transparent;
   border-radius: 50%;
-  animation: var(--animate-spin);
+  animation: wren-spinner-turn var(--wren-button-spinner-period) linear infinite;
 }

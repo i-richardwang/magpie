@@ -1,14 +1,8 @@
-import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { act, render, renderHook, screen, within } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { setSidePanelWidth, useSidePanelWidth } from './split-page'
-
-afterEach(() => {
-  cleanup()
-  localStorage.clear()
-  vi.restoreAllMocks()
-})
 
 describe.each(EACH_STYLE)('a SplitPage drawn by %s', (_, { SplitPage, PanelEmpty, Button }) => {
   const renderPage = () =>
@@ -61,13 +55,13 @@ describe('the side panel’s width as it was made', () => {
   })
 
   test('still holds for this visit where storage is refused', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    const refused = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('Refused')
     })
     const { result } = renderHook(() => useSidePanelWidth())
     act(() => setSidePanelWidth(420))
     expect(result.current).toBe(420)
-    vi.restoreAllMocks()
+    refused.mockRestore()
     act(() => setSidePanelWidth(null))
     expect(result.current).toBeNull()
   })

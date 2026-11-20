@@ -1,11 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Button drawn by %s', (_, { Button, UiProvider }) => {
   test('is a button that does not submit the form it is in', () => {
@@ -46,7 +44,7 @@ describe.each(EACH_STYLE)('a Button drawn by %s', (_, { Button, UiProvider }) =>
   })
 
   test('says in its name that work is under way while loading, and takes no further press', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onClick = vi.fn()
     const { rerender } = render(<Button onClick={onClick}>Save</Button>)
     expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy()

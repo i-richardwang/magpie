@@ -1,25 +1,13 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { layOut } from '../../../testing/page'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
 import { usePagedRows } from './pagination'
 import { SKELETON_ROWS } from './table'
-
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-})
-
-/** Lays every element out 100px high and 200px wide, holding content `wide` pixels across, as the test page has no layout of its own. */
-function layOut(wide: number) {
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
-  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100)
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
-  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(wide)
-}
 
 const PLANTS = [
   { name: 'Fern', count: 12 },
@@ -148,7 +136,7 @@ describe.each(EACH_STYLE)(
     })
 
     test('is reached with the keyboard while it is wider than its frame', async () => {
-      layOut(600)
+      layOut({ wide: 600 })
       const user = userEvent.setup()
       renderTable(PLANTS)
       await user.tab()
@@ -194,7 +182,7 @@ describe.each(EACH_STYLE)(
     })
 
     test('is passed over by the keyboard while it fits its frame', async () => {
-      layOut(200)
+      layOut()
       const user = userEvent.setup()
       render(
         <>
@@ -243,7 +231,7 @@ function Paged({ ui, count, sized = false }: { ui: Style; count: number; sized?:
 
 describe.each(EACH_STYLE)('a long list paged by its owner, drawn by %s', (_, ui) => {
   test('shows the rows of the page in view, and steps through the pages from its foot', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     render(<Paged ui={ui} count={23} />)
     expect(shownNames()).toEqual(Array.from({ length: 10 }, (_, index) => `Plant ${index + 1}`))
     await user.click(screen.getByRole('button', { name: 'Next page' }))
@@ -253,7 +241,7 @@ describe.each(EACH_STYLE)('a long list paged by its owner, drawn by %s', (_, ui)
   })
 
   test('keeps the row that led the page in view when a page holds more', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     render(<Paged ui={ui} count={60} sized />)
     await user.click(screen.getByRole('button', { name: 'Next page' }))
     await user.click(screen.getByRole('button', { name: 'Next page' }))
@@ -266,7 +254,7 @@ describe.each(EACH_STYLE)('a long list paged by its owner, drawn by %s', (_, ui)
   })
 
   test('opens on the first page again once the list holds another number of rows', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const { rerender } = render(<Paged ui={ui} count={23} />)
     await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(shownNames()[0]).toBe('Plant 11')

@@ -1,29 +1,19 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 
+import { advance, clockedUser, fakeClock } from '../../../testing/clock'
 import { EACH_STYLE } from '../../../testing/styles'
 
 // A tooltip waits for the pointer to rest before it opens, and may linger after it leaves, each
 // style for as long as it says. The clock is the test's, so a rest is a step of it, not a wait.
-
-beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-})
-
-afterEach(() => {
-  cleanup()
-  vi.useRealTimers()
-})
-
-const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+fakeClock()
 
 /** Longer than any style's rest before it opens and linger before it goes. */
-const rest = () => act(() => vi.advanceTimersByTime(1000))
+const rest = () => advance(1000)
 
 describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
   test('shows what it says once the pointer has rested on what it describes, and goes when it leaves', async () => {
-    const pointer = user()
+    const user = clockedUser()
     render(
       <Tooltip content="Make the selection bold">
         <button type="button" aria-label="Bold">
@@ -32,17 +22,17 @@ describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
       </Tooltip>,
     )
     const trigger = screen.getByRole('button', { name: 'Bold' })
-    await pointer.hover(trigger)
+    await user.hover(trigger)
     expect(screen.queryByText('Make the selection bold')).toBeNull()
     await rest()
     expect(screen.getByText('Make the selection bold')).toBeTruthy()
-    await pointer.unhover(trigger)
+    await user.unhover(trigger)
     await rest()
     expect(screen.queryByText('Make the selection bold')).toBeNull()
   })
 
   test('shows at once on the keyboard’s focus, and goes on Escape', async () => {
-    const keyboard = user()
+    const user = clockedUser()
     render(
       <Tooltip content="Make the selection bold">
         <button type="button" aria-label="Bold">
@@ -50,17 +40,17 @@ describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
         </button>
       </Tooltip>,
     )
-    await keyboard.tab()
+    await user.tab()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bold' }))
     expect(screen.getByText('Make the selection bold')).toBeTruthy()
-    await keyboard.keyboard('{Escape}')
+    await user.keyboard('{Escape}')
     await rest()
     expect(screen.queryByText('Make the selection bold')).toBeNull()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bold' }))
   })
 
   test('leaves what it describes its own role and name while it shows', async () => {
-    const pointer = user()
+    const user = clockedUser()
     render(
       <Tooltip content="Make the selection bold" side="bottom">
         <button type="button" aria-label="Bold">
@@ -68,7 +58,7 @@ describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
         </button>
       </Tooltip>,
     )
-    await pointer.hover(screen.getByRole('button', { name: 'Bold' }))
+    await user.hover(screen.getByRole('button', { name: 'Bold' }))
     await rest()
     expect(screen.getByText('Make the selection bold')).toBeTruthy()
     const trigger = screen.getByRole('button', { name: 'Bold' })
@@ -78,7 +68,7 @@ describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
 
   // A child that left out the props or the ref Base UI hands it would not open on a rest.
   test("opens from the style's own Button, which still acts and does not submit", async () => {
-    const pointer = user()
+    const user = clockedUser()
     const onClick = vi.fn()
     render(
       <Tooltip content="Save the draft" side="right">
@@ -86,30 +76,30 @@ describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
       </Tooltip>,
     )
     const button = screen.getByRole('button', { name: 'Save' })
-    await pointer.hover(button)
+    await user.hover(button)
     await rest()
     expect(screen.getByText('Save the draft')).toBeTruthy()
     expect(button.getAttribute('type')).toBe('button')
-    await pointer.click(button)
+    await user.click(button)
     expect(onClick).toHaveBeenCalledOnce()
     await rest()
     expect(screen.queryByText('Save the draft')).toBeNull()
   })
 
   test("opens from the style's own Button on the keyboard's focus too", async () => {
-    const keyboard = user()
+    const user = clockedUser()
     render(
       <Tooltip content="Save the draft" side="left">
         <Button>Save</Button>
       </Tooltip>,
     )
-    await keyboard.tab()
+    await user.tab()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByText('Save the draft')).toBeTruthy()
   })
 
   test('leaves a link a link', async () => {
-    const pointer = user()
+    const user = clockedUser()
     render(
       <Tooltip content="Every report this month">
         <a href="/reports">Reports</a>
@@ -117,7 +107,7 @@ describe.each(EACH_STYLE)('a Tooltip drawn by %s', (_, { Tooltip, Button }) => {
     )
     const link = screen.getByRole('link', { name: 'Reports' })
     expect(link.getAttribute('href')).toBe('/reports')
-    await pointer.hover(link)
+    await user.hover(link)
     await rest()
     expect(screen.getByText('Every report this month')).toBeTruthy()
   })

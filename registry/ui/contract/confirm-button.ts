@@ -1,4 +1,7 @@
+import { useState } from 'react'
+
 import type { ButtonProps } from './button'
+import { useLabels } from './labels'
 
 /**
  * An action that cannot be undone, in every style: a Button in the `danger` look saying
@@ -17,4 +20,30 @@ export interface ConfirmButtonProps extends Omit<ButtonProps, 'variant' | 'child
   description?: React.ReactNode | undefined
   /** The action was confirmed. */
   onConfirm: () => void
+}
+
+/**
+ * What a style's ConfirmButton gives its Button and its ConfirmDialog: the button, in the
+ * `danger` look, opens the dialog; the dialog asks the question and, on its action alone,
+ * closes and calls `onConfirm`.
+ */
+export function useConfirmButton(props: ConfirmButtonProps) {
+  const labels = useLabels()
+  const { label, confirmLabel, description, onConfirm, ...rest } = props
+  const [open, setOpen] = useState(false)
+  return {
+    button: { ...rest, variant: 'danger' as const, onClick: () => setOpen(true), children: label },
+    dialog: {
+      open,
+      onOpenChange: setOpen,
+      title: labels.confirm(label),
+      description,
+      confirmLabel,
+      variant: 'danger' as const,
+      onConfirm: () => {
+        setOpen(false)
+        onConfirm()
+      },
+    },
+  }
 }

@@ -1,11 +1,9 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 import { usePointerReadout } from './readout'
-
-afterEach(cleanup)
 
 const ROWS = [
   { id: 'north', label: 'North', color: 'teal', value: '84,210' },

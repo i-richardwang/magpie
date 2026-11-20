@@ -4,7 +4,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { clsx } from 'clsx'
 
 import type { RowButtonProps, RowLinkProps, RowListProps, RowListSkeletonProps, RowProps } from '../contract/row-list'
-import { hasNoRows } from '../contract/row-list'
+import { RowListRoot } from '../contract/row-list'
 import { SectionEmpty } from './section'
 
 // The rows of a list, drawn by styles/wren/components/row-list.css as a group of settings holds
@@ -15,9 +15,7 @@ import { SectionEmpty } from './section'
 
 /** With no rows, it says `empty` where they would start, or is not drawn. */
 export function RowList(props: RowListProps) {
-  if (hasNoRows(props.children)) return props.empty ? <SectionEmpty>{props.empty}</SectionEmpty> : null
-  const List = props.ordered ? 'ol' : 'ul'
-  return <List className="wren-row-list">{props.children}</List>
+  return <RowListRoot {...props} className="wren-row-list" Empty={SectionEmpty} />
 }
 
 /** What the row holds, as a fact (its name, then what it is) or as it is given, with the control at its end. */
@@ -26,10 +24,9 @@ export function Row(props: RowProps) {
   return (
     <li
       className={clsx(
-        'wren-row',
+        'wren-ruled-row wren-row',
         label !== undefined && 'wren-row-fact',
-        control && 'wren-row-control',
-        control && inline && 'wren-row-inline',
+        control && (label !== undefined || inline ? 'wren-ruled-row-own' : 'wren-ruled-row-stacks'),
       )}
     >
       {label !== undefined ? (
@@ -40,7 +37,7 @@ export function Row(props: RowProps) {
       ) : (
         <div className="wren-row-content">{children}</div>
       )}
-      {control && <div className="wren-row-end">{control}</div>}
+      {control && <div className="wren-ruled-row-end wren-row-end">{control}</div>}
     </li>
   )
 }

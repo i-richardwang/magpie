@@ -98,6 +98,7 @@ export function Combobox(props: ComboboxProps) {
   const pill = props.variant === 'pill'
   const canClear = clearable && value !== null && !disabled && !loading
   const label = props['aria-label']
+  const clearOnKeys = clearKeys(canClear, () => onValueChange(null))
   const clear = <SearchClear render={<BaseCombobox.Clear />} />
   return (
     <ComboboxRoot
@@ -109,35 +110,29 @@ export function Combobox(props: ComboboxProps) {
       name={props.name}
     >
       <span className={`relative ${pill ? 'flex w-fit' : 'block'} ${props.className ?? ''}`}>
-        <BaseCombobox.Trigger
-          aria-label={label}
-          aria-busy={loading || undefined}
-          {...clearKeys(canClear, () => onValueChange(null))}
-          className={
-            pill
-              ? PILL_TRIGGER
-              : `${FIELD_TRIGGER} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'}`
-          }
-        >
-          {pill ? (
-            <PillFace label={value?.label ?? props.placeholder} />
-          ) : (
-            <>
-              <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-ink-2'} ${canClear ? 'mr-7' : ''}`}>
-                <BaseCombobox.Value placeholder={props.placeholder} />
+        {pill ? (
+          <PillTrigger aria-label={props['aria-label']} label={value?.label ?? props.placeholder} {...clearOnKeys} />
+        ) : (
+          <BaseCombobox.Trigger
+            aria-label={label}
+            aria-busy={loading || undefined}
+            {...clearOnKeys}
+            className={`${FIELD_TRIGGER} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'}`}
+          >
+            <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-ink-2'} ${canClear ? 'mr-7' : ''}`}>
+              <BaseCombobox.Value placeholder={props.placeholder} />
+            </span>
+            {loading ? (
+              <span className="flex shrink-0 text-ink-3">
+                <Spinner />
               </span>
-              {loading ? (
-                <span className="flex shrink-0 text-ink-3">
-                  <Spinner />
-                </span>
-              ) : (
-                <BaseCombobox.Icon className="flex shrink-0 opacity-50">
-                  <ChevronDownIcon className="size-4" />
-                </BaseCombobox.Icon>
-              )}
-            </>
-          )}
-        </BaseCombobox.Trigger>
+            ) : (
+              <BaseCombobox.Icon className="flex shrink-0 opacity-50">
+                <ChevronDownIcon className="size-4" />
+              </BaseCombobox.Icon>
+            )}
+          </BaseCombobox.Trigger>
+        )}
         {/* Beside the trigger, as a button may not hold another: for a pointer; the keyboard clears from the trigger. */}
         {canClear && !pill && <span className="absolute inset-y-0 right-9 flex items-center text-ink-3">{clear}</span>}
       </span>
@@ -345,14 +340,15 @@ export function TreeSelect(props: {
 }
 
 /**
- * A pill in a page's header naming the choice, opening a select's card. It is read out as what
- * it chooses, then the choice (Labels.named): a combobox takes no name from what it shows.
+ * A pill in a page's header naming the choice, opening the selector's card. It is read out as
+ * what it chooses, then the choice (Labels.named): a combobox takes no name from what it shows.
  */
-function PillTrigger(props: { 'aria-label': string; label: string }) {
+function PillTrigger(props: BaseCombobox.Trigger.Props & { 'aria-label': string; label: string }) {
   const labels = useLabels()
+  const { 'aria-label': what, label, ...rest } = props
   return (
-    <BaseCombobox.Trigger aria-label={labels.named(props['aria-label'], props.label)} className={PILL_TRIGGER}>
-      <PillFace label={props.label} />
+    <BaseCombobox.Trigger {...rest} aria-label={labels.named(what, label)} className={PILL_TRIGGER}>
+      <PillFace label={label} />
     </BaseCombobox.Trigger>
   )
 }

@@ -1,11 +1,10 @@
-import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
 import type { DraftState } from '../../../registry/ui/contract/form'
 import { useDraft } from '../../../registry/ui/contract/form'
 import { Case, wait } from '../demo'
-import { Frame, PAGES, Wordmark } from '../frame'
+import { AppFrame, AppWindow } from '../frame'
 
 export const title = 'PageForm'
 export const group = 'Forms'
@@ -25,23 +24,12 @@ const held = (state: Partial<DraftState> = {}): DraftState => ({
   ...state,
 })
 
-/** A settings page as an app's route draws it, in the frame it is shown in. */
-function Framed({ ui, children }: { ui: Style; children: React.ReactNode }) {
+/** The settings page as an app's route draws it, in the app's frame. */
+function SettingsPage({ ui, children }: { ui: Style; children: React.ReactNode }) {
   return (
-    <ui.AppShell
-      className="h-130"
-      sidebar={
-        <ui.Sidebar logo={<Wordmark />}>
-          {PAGES.slice(0, 3).map((page) => (
-            <ui.NavLink key={page.to} icon={page.icon} render={<Link to={page.to} />}>
-              {page.label}
-            </ui.NavLink>
-          ))}
-        </ui.Sidebar>
-      }
-    >
+    <AppFrame ui={ui} className="h-130">
       <ui.Page title="Settings">{children}</ui.Page>
-    </ui.AppShell>
+    </AppFrame>
   )
 }
 
@@ -73,7 +61,7 @@ function Fields({
 function Live({ ui }: { ui: Style }) {
   const form = useDraft({ name: 'North office', language: 'en' }, { filled: (draft) => draft.name.trim() !== '' })
   return (
-    <Framed ui={ui}>
+    <SettingsPage ui={ui}>
       <ui.PageForm
         form={form}
         onSubmit={(event) => {
@@ -90,18 +78,18 @@ function Live({ ui }: { ui: Style }) {
       >
         <Fields ui={ui} draft={form.draft} patch={form.patch} />
       </ui.PageForm>
-    </Framed>
+    </SettingsPage>
   )
 }
 
 /** The settings held in one state. */
 function Held({ ui, form }: { ui: Style; form: DraftState }) {
   return (
-    <Framed ui={ui}>
+    <SettingsPage ui={ui}>
       <ui.PageForm form={form} onSubmit={(event) => event.preventDefault()}>
         <Fields ui={ui} draft={{ name: 'North office', language: 'en' }} patch={() => {}} />
       </ui.PageForm>
-    </Framed>
+    </SettingsPage>
   )
 }
 
@@ -146,8 +134,6 @@ function RenameForm(props: { ui: Style; name: string; onSaved: (name: string) =>
   )
 }
 
-const FRAMED = 'relative overflow-hidden rounded-md'
-
 export default function FormDemo({ ui }: { ui: Style }) {
   return (
     <>
@@ -156,60 +142,48 @@ export default function FormDemo({ ui }: { ui: Style }) {
         note="Save is offered once something has changed and the name is filled. Name it Taken to see a save fail."
         layout="wide"
       >
-        <div className={FRAMED}>
-          <Frame initial="/overview" shell={() => <Live ui={ui} />} />
-        </div>
+        <AppWindow initial="/overview" shell={() => <Live ui={ui} />} />
       </Case>
       <Case title="Nothing changed" layout="wide">
-        <div className={FRAMED}>
-          <Frame initial="/overview" shell={() => <Held ui={ui} form={held()} />} />
-        </div>
+        <AppWindow initial="/overview" shell={() => <Held ui={ui} form={held()} />} />
       </Case>
       <Case title="Changed, and ready to save" layout="wide">
-        <div className={FRAMED}>
-          <Frame initial="/overview" shell={() => <Held ui={ui} form={held({ changed: true, ready: true })} />} />
-        </div>
+        <AppWindow initial="/overview" shell={() => <Held ui={ui} form={held({ changed: true, ready: true })} />} />
       </Case>
       <Case title="Saving" layout="wide">
-        <div className={FRAMED}>
-          <Frame initial="/overview" shell={() => <Held ui={ui} form={held({ changed: true, saving: true })} />} />
-        </div>
+        <AppWindow initial="/overview" shell={() => <Held ui={ui} form={held({ changed: true, saving: true })} />} />
       </Case>
       <Case title="The save failed" layout="wide">
-        <div className={FRAMED}>
-          <Frame
-            initial="/overview"
-            shell={() => (
-              <Held ui={ui} form={held({ changed: true, ready: true, error: "Couldn't save the settings." })} />
-            )}
-          />
-        </div>
+        <AppWindow
+          initial="/overview"
+          shell={() => (
+            <Held ui={ui} form={held({ changed: true, ready: true, error: "Couldn't save the settings." })} />
+          )}
+        />
       </Case>
       <Case title="While its values are first read" layout="wide">
-        <div className={FRAMED}>
-          <Frame
-            initial="/overview"
-            shell={() => (
-              <Framed ui={ui}>
-                <ui.PageFormSkeleton>
-                  <ui.Section title={<ui.Skeleton className="h-4 w-24" />}>
-                    <ui.FieldGroup>
-                      {['name', 'language'].map((row) => (
-                        <ui.SettingRow
-                          key={row}
-                          label={<ui.Skeleton className="h-3.5 w-24" />}
-                          hint={<ui.Skeleton className="h-3 w-36" />}
-                        >
-                          <ui.Skeleton className="h-9 w-full" />
-                        </ui.SettingRow>
-                      ))}
-                    </ui.FieldGroup>
-                  </ui.Section>
-                </ui.PageFormSkeleton>
-              </Framed>
-            )}
-          />
-        </div>
+        <AppWindow
+          initial="/overview"
+          shell={() => (
+            <SettingsPage ui={ui}>
+              <ui.PageFormSkeleton>
+                <ui.Section title={<ui.Skeleton className="h-4 w-24" />}>
+                  <ui.FieldGroup>
+                    {['name', 'language'].map((row) => (
+                      <ui.SettingRow
+                        key={row}
+                        label={<ui.Skeleton className="h-3.5 w-24" />}
+                        hint={<ui.Skeleton className="h-3 w-36" />}
+                      >
+                        <ui.Skeleton className="h-9 w-full" />
+                      </ui.SettingRow>
+                    ))}
+                  </ui.FieldGroup>
+                </ui.Section>
+              </ui.PageFormSkeleton>
+            </SettingsPage>
+          )}
+        />
       </Case>
       <Case
         title="A form in a dialog"

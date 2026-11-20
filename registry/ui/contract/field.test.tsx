@@ -1,19 +1,10 @@
 import { Form } from '@base-ui/react/form'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { descriptionOf, nextFrame } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
-
-/** What assistive technology reads after a control's name: the text of what describes it, in order. */
-const descriptionOf = (element: HTMLElement) =>
-  (element.getAttribute('aria-describedby') ?? '')
-    .split(' ')
-    .filter(Boolean)
-    .map((id) => document.getElementById(id)?.textContent ?? '')
-    .join(' ')
 
 describe.each(EACH_STYLE)('a Field drawn by %s', (_, { Field, Input, Switch, Select, Checkbox }) => {
   test('names its control by its label, and describes it by its hint', () => {
@@ -106,7 +97,7 @@ describe.each(EACH_STYLE)('a Field drawn by %s', (_, { Field, Input, Switch, Sel
     await user.click(screen.getByText('Team'))
     const control = screen.getByRole('combobox', { name: 'Team' })
     expect(document.activeElement).toBe(control)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await nextFrame()
     expect(control.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByRole('listbox')).toBeNull()
   })

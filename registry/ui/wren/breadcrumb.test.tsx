@@ -1,12 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
+import { RouterLink } from '../../../testing/router'
 import { Breadcrumb } from './breadcrumb'
-
-afterEach(cleanup)
-
-/** A router's link, as an app passes one: an <a> carrying what the router adds. */
-const RouterLink = (props: React.ComponentProps<'a'>) => <a data-router="" {...props} />
 
 describe('a wren Breadcrumb', () => {
   test('is a navigation landmark listing the places, the page one is on last and no link', () => {

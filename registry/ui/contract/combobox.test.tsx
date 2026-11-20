@@ -1,13 +1,12 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { gone, highlighted } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { ComboboxOption, ComboboxProps } from './combobox'
 import type { Style } from './components'
-
-afterEach(cleanup)
 
 /** Made-up things a search answers with: every one for an empty search, else those whose name holds it. */
 const TREES = ['Maple', 'Magnolia', 'Oak']
@@ -63,10 +62,6 @@ const search = () =>
   })
 const listed = () => screen.queryAllByRole('option').map((each) => each.textContent)
 /** Waits for the keyboard to be on the option of this label. */
-const highlighted = (label: string) =>
-  waitFor(() => expect(screen.getByRole('option', { name: label }).hasAttribute('data-highlighted'), label).toBe(true))
-const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-
 describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => {
   test('is a trigger found by its name, reading as the chosen option, or the placeholder', () => {
     const { unmount } = render(<Owner Combobox={Combobox} initial="Oak" />)
@@ -165,7 +160,7 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
     await highlighted('Magnolia')
     await user.keyboard('{Enter}')
     expect(onValueChange.mock.calls).toEqual([[{ value: 'magnolia', label: 'Magnolia' }]])
-    await closed()
+    await gone('dialog')
     expect(document.activeElement).toBe(trigger())
     expect(trigger().textContent).toContain('Magnolia')
   })
@@ -179,7 +174,7 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
     expect(screen.getByRole('option', { name: 'Maple' }).getAttribute('aria-selected')).toBe('true')
     await user.click(screen.getByRole('option', { name: 'Oak' }))
     expect(onValueChange.mock.lastCall?.[0]).toEqual({ value: 'oak', label: 'Oak' })
-    await closed()
+    await gone('dialog')
     expect(trigger().textContent).toContain('Oak')
   })
 
@@ -193,7 +188,7 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
     await user.keyboard('ma')
     await screen.findByRole('option', { name: 'Maple' })
     await user.keyboard('{Escape}')
-    await closed()
+    await gone('dialog')
     expect(document.activeElement).toBe(trigger())
     expect(trigger().textContent).toContain('Oak')
     expect(onValueChange).not.toHaveBeenCalled()
@@ -268,7 +263,7 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
   })
 
   test('cannot be opened while disabled, and is passed over by Tab', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     render(
       <>
         <button type="button">Before</button>

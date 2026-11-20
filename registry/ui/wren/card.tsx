@@ -1,7 +1,13 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
-import type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'
+import type {
+  CardGridProps,
+  CardLinkProps,
+  CardSkeletonProps,
+  CardProps as ContractProps,
+  Unavailable,
+} from '../contract/card'
 import { SkeletonText } from './skeleton'
 
 // Cards, drawn by styles/wren/components/card.css as an outlined block on the page's ground,
@@ -17,12 +23,13 @@ export function CardGrid(props: CardGridProps) {
   )
 }
 
-/** wren's own beyond the contract: an icon on a square tile leading the card, marking what kind of thing it stands for. */
-interface CardIcon {
+/** The contract's Card, with what only wren's takes. */
+export type CardProps = ContractProps & {
+  /** An icon on a square tile leading the card, marking what kind of thing it stands for. */
   icon?: React.ReactNode | undefined
 }
 
-export function Card(props: CardProps & CardIcon) {
+export function Card(props: CardProps) {
   const { title, description, unavailable, icon, children } = props
   return (
     <li className="wren-card">

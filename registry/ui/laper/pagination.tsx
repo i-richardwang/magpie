@@ -26,7 +26,7 @@ import { Select } from './select'
  * is raised over its neighbours, so the ring shows whole.
  */
 const JOINED =
-  'relative -ml-px h-8 bg-page text-ink shadow-xs ring ring-line first:ml-0 first:rounded-l-lg last:rounded-r-lg focus-visible:z-(--layer-raised) focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none'
+  'relative -ml-px h-8 bg-page text-ink shadow-xs ring ring-line first:ml-0 first:rounded-l-lg last:rounded-r-lg focus-visible:z-(--layer-raised) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
 /** What a step to another page is given: its name, the page it goes to, and whether there is none that way. */
 export interface StepProps {
@@ -90,7 +90,7 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
       onKeyDown={(event) => {
         if (event.key === 'Enter') take()
       }}
-      className={`${JOINED} w-12 px-1 text-center text-caption tabular-nums focus:z-(--layer-raised) focus:ring-2 focus:ring-brand/40 focus:outline-none`}
+      className={`${JOINED} w-12 px-1 text-center text-caption tabular-nums focus:z-(--layer-raised) focus:ring-2 focus:ring-ring focus:outline-none`}
     />
   )
 }
@@ -163,24 +163,19 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
   const steps = last > 1 && (
     <PaginationSteps label={props['aria-label']} page={page} last={last} onPage={onPageChange} />
   )
-  if (!onPageSizeChange) {
-    return (
-      <PaginationFoot page={page} pageSize={pageSize} total={total} className={className}>
-        {steps}
-      </PaginationFoot>
-    )
-  }
   return (
     <PaginationFoot page={page} pageSize={pageSize} total={total} className={className}>
-      <div className="mr-auto flex items-center gap-2">
-        {PAGINATION_RULE}
-        <span className="text-caption text-ink-2">{labels.perPage}</span>
-        <Select
-          aria-label={labels.pageSize}
-          variant="compact"
-          {...pageSizeChoice({ pageSize, pageSizes, onPageSizeChange }, String)}
-        />
-      </div>
+      {onPageSizeChange && (
+        <div className="mr-auto flex items-center gap-2">
+          {PAGINATION_RULE}
+          <span className="text-caption text-ink-2">{labels.perPage}</span>
+          <Select
+            aria-label={labels.pageSize}
+            variant="compact"
+            {...pageSizeChoice({ pageSize, pageSizes, onPageSizeChange }, String)}
+          />
+        </div>
+      )}
       {steps}
     </PaginationFoot>
   )

@@ -9,6 +9,9 @@
 // nothing under it. Inside a Base UI field it takes part in it: named by its label, described
 // by its hint, marked as wrong once the field finds it so.
 
+/** How large the trigger is: among small controls (`sm`), or a field's (`md`). */
+export type SelectSize = 'sm' | 'md'
+
 /** One of the choices. */
 export interface SelectOption<Value extends string | null = string> {
   /**
@@ -39,7 +42,7 @@ export interface SelectProps<Value extends string | null = string> {
   /** The name the chosen value is sent under with a form. */
   name?: string | undefined
   /** `md` unless given; `sm` among small controls: a popover's, a toolbar's, a card's head. */
-  size?: 'sm' | 'md' | undefined
+  size?: SelectSize | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string | undefined
 }

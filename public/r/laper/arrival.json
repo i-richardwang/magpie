@@ -3,13 +3,12 @@
   "name": "arrival",
   "registryDependencies": [
     "@magpie-laper/lock",
-    "@magpie-laper/styles",
-    "@magpie-laper/motion"
+    "@magpie-laper/styles"
   ],
   "files": [
     {
       "path": "registry/ui/laper/arrival.tsx",
-      "content": "import { Children, createContext, use } from 'react'\n\nimport { staggered } from './motion'\n\n/** Where an item stands in the list it arrives in, counted by the list itself. */\nconst PLACE = createContext(0)\n\n/** A list's items, each told its place, so it rises a beat after the one before it (the rise utility). */\nexport function InTurn({ children }: { children: React.ReactNode }) {\n  return Children.map(children, (child, place) => <PLACE value={place}>{child}</PLACE>)\n}\n\n/** The style that puts an item into its list's arrival at its place. */\nexport const useArrival = () => staggered(use(PLACE))\n",
+      "content": "import { Children, createContext, use } from 'react'\n\n/** Where an item stands in the list it arrives in, counted by the list itself. */\nconst PLACE = createContext(0)\n\n/** A list's items, each told its place, so it rises a beat after the one before it (the rise utility). */\nexport function InTurn({ children }: { children: React.ReactNode }) {\n  return Children.map(children, (child, place) => <PLACE value={place}>{child}</PLACE>)\n}\n\n/** The style that puts an item into its list's arrival at its place: so many beats into it (the rise utility). */\nexport const useArrival = () => ({ '--stagger-i': use(PLACE) }) as React.CSSProperties\n",
       "type": "registry:file",
       "target": "~/src/components/ui/laper/arrival.tsx"
     }

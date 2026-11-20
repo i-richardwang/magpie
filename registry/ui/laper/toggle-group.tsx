@@ -1,8 +1,9 @@
 import { Toggle as BaseToggle } from '@base-ui/react/toggle'
 import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import type { ToggleGroupProps, ToggleProps } from '../contract/toggle-group'
+import { useChosenBox } from './chosen-box'
 
 // The contract's ToggleGroup, as the toggles on Laper's format bar (FormatBar, OutlineFormatBar):
 // a pill of frosted glass floating over the page (the format-bar recipes), its toggles in a
@@ -13,7 +14,7 @@ import type { ToggleGroupProps, ToggleProps } from '../contract/toggle-group'
 export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {
   const { 'aria-label': label, value, onValueChange, multiple = false, disabled, children, className = '' } = props
   const row = useRef<HTMLDivElement>(null)
-  const mark = usePressedBox(row, multiple ? '' : (value[0] ?? ''))
+  const mark = useChosenBox(row, multiple ? null : '[data-pressed]', value[0] ?? '', markUnder)
   return (
     <BaseToggleGroup<Value>
       aria-label={label}
@@ -29,7 +30,7 @@ export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>
         <span aria-hidden="true" className="format-bar-depth" />
         <span aria-hidden="true" className="format-bar-edge" />
         <div className="relative flex max-w-full px-3 py-1">
-          <div ref={row} className="relative flex max-w-full items-center overflow-x-auto [scrollbar-width:none]">
+          <div ref={row} className="relative flex max-w-full items-center overflow-x-auto scroll-hidden">
             {children}
             {mark && <span aria-hidden="true" className="format-mark" style={mark} />}
           </div>
@@ -55,34 +56,16 @@ export function Toggle<Value extends string>(props: ToggleProps<Value>) {
 }
 
 /**
- * Where the mark under the toggle that is on sits in its row, kept current as the toggles
- * change size: across its middle 80%, under its foot, as Laper's (inset-x-[10%], -bottom-0.5),
- * where the row clips all but the glow it casts upward, as Laper's does.
- * None where no toggle is, or several may be, on.
+ * Where the mark sits under the toggle that is on: across its middle 80%, under its foot, as
+ * Laper's (inset-x-[10%], -bottom-0.5), where the row clips all but the glow it casts upward,
+ * as Laper's does.
  */
-function usePressedBox(row: React.RefObject<HTMLDivElement | null>, pressed: string) {
-  const [box, setBox] = useState<{ left: number; top: number; width: number } | null>(null)
-  useLayoutEffect(() => {
-    const on = pressed ? row.current?.querySelector<HTMLElement>('[data-pressed]') : null
-    if (!row.current || !on) {
-      setBox(null)
-      return
-    }
-    const place = () => {
-      const within = row.current?.getBoundingClientRect()
-      const at = on.getBoundingClientRect()
-      if (!within || !row.current) return
-      setBox({
-        left: at.left - within.left + row.current.scrollLeft + at.width * 0.1,
-        top: at.bottom - within.top,
-        width: at.width * 0.8,
-      })
-    }
-    place()
-    const observer = new ResizeObserver(place)
-    observer.observe(row.current)
-    observer.observe(on)
-    return () => observer.disconnect()
-  }, [row, pressed])
-  return box
+function markUnder(on: HTMLElement, row: HTMLElement) {
+  const within = row.getBoundingClientRect()
+  const at = on.getBoundingClientRect()
+  return {
+    left: at.left - within.left + row.scrollLeft + at.width * 0.1,
+    top: at.bottom - within.top,
+    width: at.width * 0.8,
+  }
 }

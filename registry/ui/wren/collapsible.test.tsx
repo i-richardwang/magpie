@@ -1,10 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { Collapsible } from './collapsible'
-
-afterEach(cleanup)
 
 describe('a wren Collapsible', () => {
   test('opens and closes its section by its button, which says so and names the section it opens', async () => {

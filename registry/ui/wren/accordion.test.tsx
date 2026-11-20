@@ -1,11 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import type { AccordionItem } from './accordion'
 import { Accordion } from './accordion'
-
-afterEach(cleanup)
 
 const ITEMS: AccordionItem[] = [
   { value: 'advanced', title: 'Advanced options', children: 'Retries and timeouts' },

@@ -43,6 +43,17 @@ export interface ReadoutProps {
   total?: string | undefined
 }
 
+/** What is read under the pointer, `null` for nothing, and the last thing read, kept after it. */
+interface Reading<T> {
+  shown: T | null
+  last: T | null
+}
+
+/** Reads `shown` next, keeping the last thing read where it is nothing. */
+const reads =
+  <T>(shown: T | null) =>
+  (was: Reading<T>): Reading<T> => ({ shown, last: shown ?? was.last })
+
 /**
  * What a drawing reads out, and the handlers to spread on it. A mouse reads out what is under
  * it while it is over the drawing. A finger reads out what it taps or drags across, and leaves
@@ -51,16 +62,14 @@ export interface ReadoutProps {
  * after the pointer leaves, so a readout can go still saying it.
  */
 export function usePointerReadout<T>(read: (event: React.PointerEvent<Element>) => T | null) {
-  const [shown, setShown] = useState<T | null>(null)
-  const last = useRef<T | null>(null)
+  const [{ shown, last }, setReading] = useState<Reading<T>>({ shown: null, last: null })
   const drawing = useRef<Element | null>(null)
   const up = shown !== null
-  if (shown !== null) last.current = shown
 
   useEffect(() => {
     if (!up) return
     const away = (event: PointerEvent) => {
-      if (!drawing.current?.contains(event.target as Node)) setShown(null)
+      if (!drawing.current?.contains(event.target as Node)) setReading(reads<T>(null))
     }
     document.addEventListener('pointerdown', away)
     return () => document.removeEventListener('pointerdown', away)
@@ -68,16 +77,17 @@ export function usePointerReadout<T>(read: (event: React.PointerEvent<Element>) 
 
   const point = (event: React.PointerEvent<Element>) => {
     drawing.current = event.currentTarget
-    setShown(read(event))
+    setReading(reads(read(event)))
   }
   return {
     shown,
-    last: shown ?? last.current,
+    last,
     handlers: {
       onPointerMove: point,
       onPointerDown: point,
-      onPointerLeave: (event: React.PointerEvent<Element>) => event.pointerType !== 'touch' && setShown(null),
-      onPointerCancel: () => setShown(null),
+      onPointerLeave: (event: React.PointerEvent<Element>) =>
+        event.pointerType !== 'touch' && setReading(reads<T>(null)),
+      onPointerCancel: () => setReading(reads<T>(null)),
     },
   }
 }

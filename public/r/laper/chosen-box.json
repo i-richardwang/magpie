@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chosen-box",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper/chosen-box.ts",
+      "content": "import { useEffectEvent, useLayoutEffect, useState } from 'react'\n\n/**\n * Where the chosen item of a row sits in it, for what is drawn under it (a segmented control's\n * thumb, the format bar's mark), kept current as the row or the item changes size. The item is\n * the one the selector `chosen` finds in `row`, looked for again as `value` changes, since\n * another item is then chosen; `place` reads the box from the item and the row. None while no\n * item is chosen, or `chosen` is null.\n */\nexport function useChosenBox<Box>(\n  row: React.RefObject<HTMLElement | null>,\n  chosen: string | null,\n  value: string,\n  place: (item: HTMLElement, row: HTMLElement) => Box,\n): Box | null {\n  const [box, setBox] = useState<Box | null>(null)\n  const measure = useEffectEvent((item: HTMLElement, within: HTMLElement) => setBox(place(item, within)))\n  // biome-ignore lint/correctness/useExhaustiveDependencies: another value marks another item, which is then measured\n  useLayoutEffect(() => {\n    const within = row.current\n    const item = chosen === null ? null : within?.querySelector<HTMLElement>(chosen)\n    if (!within || !item) {\n      setBox(null)\n      return\n    }\n    const update = () => measure(item, within)\n    update()\n    const observer = new ResizeObserver(update)\n    observer.observe(within)\n    observer.observe(item)\n    return () => observer.disconnect()\n  }, [row, chosen, value])\n  return box\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper/chosen-box.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

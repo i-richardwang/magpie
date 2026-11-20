@@ -7,9 +7,6 @@
  */
 
 .wren-date-picker {
-  /* The halo round the field while its calendar is open. */
-  --wren-date-picker-halo: light-dark(#f5f5f5, #111111);
-
   position: relative;
   display: inline-flex;
   box-sizing: border-box;
@@ -50,7 +47,7 @@
   /* Open, it is lit as wren's input is while typed in: the brand's edge and the halo. */
   &[data-popup-open] {
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 2px var(--wren-date-picker-halo);
+    box-shadow: 0 0 0 2px var(--color-halo);
   }
 
   &[data-invalid] {
@@ -93,22 +90,11 @@
   }
 }
 
-/* A 16px disc in the faintest ink with a cross cut out of it, over the calendar at the field's end. */
+/* Its clear button's disc (clear-button.css), over the calendar at the field's end. */
 .wren-date-picker-clear {
-  cursor: pointer;
   position: absolute;
   inset-block-start: 50%;
   inset-inline-end: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  color: var(--color-page);
-  background: var(--color-ink-4);
   opacity: 0;
   translate: 0 -50%;
   transition: opacity var(--duration-base) var(--ease-out);

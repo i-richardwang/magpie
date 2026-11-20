@@ -1,10 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 const isSelected = (name: string) => screen.getByRole('tab', { name }).getAttribute('aria-selected')
 
@@ -65,7 +63,7 @@ describe.each(EACH_STYLE)('Tabs drawn by %s', (_, { Tabs, TabsList, Tab, TabLink
   })
 
   test('takes no press on a disabled tab', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(project({ defaultValue: 'overview', onValueChange }))
     await user.click(screen.getByRole('tab', { name: 'Archive' }))

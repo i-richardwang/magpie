@@ -1,10 +1,8 @@
 import type { Style } from '../../../registry/ui/contract/components'
-import { Case, Icon, Trash } from '../demo'
+import { Case, Plus, Trash } from '../demo'
 
 export const title = 'Button'
 export const group = 'Actions'
-
-const Mark = () => <Icon d="M12 5v14M5 12h14" />
 
 export default function ButtonDemo({ ui }: { ui: Style }) {
   return (
@@ -21,11 +19,11 @@ export default function ButtonDemo({ ui }: { ui: Style }) {
         <ui.Button size="lg">Large</ui.Button>
       </Case>
       <Case title="With an icon, and an icon alone">
-        <ui.Button icon={<Mark />}>New report</ui.Button>
-        <ui.Button variant="primary" icon={<Mark />}>
+        <ui.Button icon={<Plus />}>New report</ui.Button>
+        <ui.Button variant="primary" icon={<Plus />}>
           New report
         </ui.Button>
-        <ui.Button aria-label="New report" icon={<Mark />} />
+        <ui.Button aria-label="New report" icon={<Plus />} />
       </Case>
       <Case
         title="Loading and disabled"
@@ -50,16 +48,16 @@ export default function ButtonDemo({ ui }: { ui: Style }) {
         <ui.Button size="sm" loading>
           Download
         </ui.Button>
-        <ui.Button size="sm" loading icon={<Mark />}>
+        <ui.Button size="sm" loading icon={<Plus />}>
           Upload
         </ui.Button>
         <ui.Button variant="ghost" size="sm" loading>
           Load more
         </ui.Button>
-        <ui.Button loading icon={<Mark />}>
+        <ui.Button loading icon={<Plus />}>
           New report
         </ui.Button>
-        <ui.Button variant="primary" loading icon={<Mark />}>
+        <ui.Button variant="primary" loading icon={<Plus />}>
           New report
         </ui.Button>
         <ui.Button variant="danger" loading icon={<Trash />}>

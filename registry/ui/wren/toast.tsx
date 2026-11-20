@@ -3,7 +3,7 @@ import { Bell, CircleCheckBig, CircleX, Info, X } from 'lucide-react'
 
 import { useLabels } from '../contract/labels'
 import type { ToastMessage as ContractMessage } from '../contract/toast'
-import { TOAST_LIMIT, TOAST_MS, ToastRaise, URGENCY } from '../contract/toast'
+import { TOAST_LIMIT, TOAST_MS, ToastScope, URGENCY } from '../contract/toast'
 import type { Tone } from '../contract/tone'
 
 // Toasts, drawn by styles/wren/components/toast.css: cards stacked at the bottom end of the
@@ -28,7 +28,7 @@ const MARKS: Record<Tone, typeof Info> = {
 
 /**
  * What Base UI's manager is given for a message `toast()` raises: as the contract's
- * `ToastRaise` gives it, the tone as the toast's type and told with the contract's urgency for
+ * `ToastScope` gives it, the tone as the toast's type and told with the contract's urgency for
  * its two tones, and politely for the others.
  */
 const toToast = ({ tone = 'success', title, description }: ToastMessage) => ({
@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const labels = useLabels()
   return (
     <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT} toastManager={manager}>
-      <ToastRaise>{children}</ToastRaise>
+      <ToastScope>{children}</ToastScope>
       <BaseToast.Portal>
         <BaseToast.Viewport aria-label={labels.notifications} className="wren-toast-viewport">
           <ToastStack />

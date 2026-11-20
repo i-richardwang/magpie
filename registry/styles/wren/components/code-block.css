@@ -11,6 +11,8 @@
   --wren-code-block-storage: light-dark(#892b8a, #d590da);
   --wren-code-block-number: light-dark(#a53716, #ff9480);
   --wren-code-block-function: light-dark(#005ae0, #9abeff);
+  /* How quickly its ground and the language's name change. */
+  --wren-code-block-fade: 100ms;
 
   position: relative;
   overflow: hidden;
@@ -18,7 +20,7 @@
   flex-direction: column;
   inline-size: 100%;
   border-radius: var(--radius-md);
-  transition: background-color 100ms var(--ease-out);
+  transition: background-color var(--wren-code-block-fade) var(--ease-out);
 }
 
 .wren-code-block-filled {
@@ -55,7 +57,7 @@
 
 /*
  * The language's name, a Tag in the code face 8px in from the bottom corner, on the faintest fill
- * over a blur; it fades in over 100ms. It is no code element, so it keeps the face's proportions
+ * over a blur; it fades in quickly. It is no code element, so it keeps the face's proportions
  * itself.
  */
 .wren-code-block-language {
@@ -68,7 +70,7 @@
   opacity: 0;
   background: var(--color-fill-quaternary);
   backdrop-filter: saturate(150%) blur(10px);
-  transition: opacity 100ms;
+  transition: opacity var(--wren-code-block-fade) var(--ease-standard);
 }
 
 .wren-code-block:is(:hover, :focus-within) :is(.wren-code-block-actions, .wren-code-block-language) {

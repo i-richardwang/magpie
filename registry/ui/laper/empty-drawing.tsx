@@ -24,11 +24,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M154 130.3l-2.2.9-2.8.3-2.7-.3-2.2-.8-1.3-1.3 0-1.4 1.2-1.3 2.2-.9 2.7-.3 2.8.3 2.2.9 1.2 1.2.1 1.4z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M155.2 129l-1.2 1.3-2.2.9-2.8.3-2.7-.3-2.2-.8-1.3-1.3 0-1.4"
-        />
+        <path className="iso-line" data-tone="faint" d="M155.2 129l-1.2 1.3-2.2.9-2.8.3-2.7-.3-2.2-.8-1.3-1.3 0-1.4" />
         <path
           className="iso-line iso-edge"
           data-tone="lo"
@@ -48,11 +44,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M152.8 125.3l-1.7.7-2.1.3-2.1-.3-1.7-.6-.9-1-.1-1.1.9-.9 1.7-.7 2.1-.3 2.1.2 1.7.7 1 1 0 1.1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M153.7 124.4l-.9.9-1.7.7-2.1.3-2.1-.3-1.7-.6-.9-1-.1-1.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M153.7 124.4l-.9.9-1.7.7-2.1.3-2.1-.3-1.7-.6-.9-1-.1-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="lo"
@@ -72,11 +64,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M105.8 161.1l-2.2.9-2.8.4-2.7-.3-2.2-.9-1.3-1.3 0-1.4 1.2-1.3 2.2-.8 2.7-.4 2.8.3 2.2.9 1.2 1.3.1 1.4z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M107 159.9l-1.2 1.2-2.2.9-2.8.4-2.7-.3-2.2-.9-1.3-1.3 0-1.4"
-        />
+        <path className="iso-line" data-tone="faint" d="M107 159.9l-1.2 1.2-2.2.9-2.8.4-2.7-.3-2.2-.9-1.3-1.3 0-1.4" />
         <path
           className="iso-line iso-edge"
           data-tone="lo"
@@ -96,11 +84,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M104.6 156.2l-1.7.7-2.1.2-2.1-.2-1.7-.7-.9-1-.1-1 1-1 1.6-.7 2.1-.2 2.1.2 1.7.7 1 .9 0 1.1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M105.5 155.2l-.9 1-1.7.7-2.1.2-2.1-.2-1.7-.7-.9-1-.1-1"
-        />
+        <path className="iso-line" data-tone="faint" d="M105.5 155.2l-.9 1-1.7.7-2.1.2-2.1-.2-1.7-.7-.9-1-.1-1" />
         <path
           className="iso-line iso-edge"
           data-tone="lo"
@@ -121,7 +105,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M239.1 163.6l-2.2.9-2.7.3-2.8-.3-2.2-.9-1.2-1.2-.1-1.4 1.2-1.3 2.2-.9 2.8-.3 2.7.3 2.3.8 1.2 1.3 0 1.4z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M240.3 162.3l-1.2 1.3-2.2.9-2.7.3-2.8-.3-2.2-.9-1.2-1.2-.1-1.4"
         />
@@ -144,11 +128,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M238 158.6l-1.7.7-2.1.2-2.1-.2-1.7-.7-1-.9 0-1.1.9-1 1.7-.7 2.1-.2 2.1.2 1.7.7.9 1 .1 1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M238.9 157.6l-.9 1-1.7.7-2.1.2-2.1-.2-1.7-.7-1-.9 0-1.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M238.9 157.6l-.9 1-1.7.7-2.1.2-2.1-.2-1.7-.7-1-.9 0-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="lo"
@@ -169,7 +149,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M190.9 194.4l-2.1.9-2.8.3-2.7-.3-2.3-.8-1.2-1.3 0-1.4 1.2-1.3 2.1-.9 2.8-.3 2.7.3 2.3.9 1.2 1.2 0 1.4z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M192.1 193.1l-1.2 1.3-2.1.9-2.8.3-2.7-.3-2.3-.8-1.2-1.3 0-1.4"
         />
@@ -192,11 +172,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M189.8 189.4l-1.7.7-2.1.3-2.1-.3-1.7-.6-1-1 0-1.1.9-.9 1.7-.7 2.1-.3 2.1.3 1.7.6 1 1 0 1.1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M190.7 188.5l-.9.9-1.7.7-2.1.3-2.1-.3-1.7-.6-1-1 0-1.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M190.7 188.5l-.9.9-1.7.7-2.1.3-2.1-.3-1.7-.6-1-1 0-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="lo"
@@ -216,11 +192,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M143.9 115l.7.4.2.6-.5.5-4.6 3-.9.3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.2-.6.5-.5 4.6-2.9.9-.4 1.2 0 1 .2z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M144.8 116l-.5.5-4.6 3-.9.3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.2-.6"
-        />
+        <path className="iso-line" data-tone="faint" d="M144.8 116l-.5.5-4.6 3-.9.3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.2-.6" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -241,7 +213,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M93.5 147.3l.7.4.1.6-.5.6-4.5 2.9-1 .3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.1-.5.4-.6 4.6-2.9.9-.4 1.2 0 1 .2z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M94.3 148.3l-.5.6-4.5 2.9-1 .3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.1-.5"
         />
@@ -269,12 +241,12 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M247.5 153.3l.7.4.4.6-.1.6-.5.5-58.3 37.3-.9.4-1.1.1-1.1 0-1.1-.3-98.1-38.3-.7-.4-.4-.6.1-.5.5-.6 58.3-37.3 2-.5 1.1 0 1.1.3z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M248.6 154.3l-.1.6-.5.5-58.3 37.3-.9.4-2.2.1-1.1-.3-98.1-38.3-.7-.4-.4-.6"
         />
         <path
-          className="iso-line iso-bevel"
+          className="iso-line"
           data-tone="faint"
           d="M248.6 154.3l-1.2.9-58.2 37.2-1.6.5-1.7-.3-98-38.2-.6-.4-1-.4"
         />
@@ -388,7 +360,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M252.6 157.4l.7.5.1.6-.4.5-4.6 2.9-.9.4-1.2.1-1-.3-3.8-1.5-.7-.4-.2-.6.5-.5 4.6-3 .9-.3 1.1-.1 1.1.2z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M253.4 158.5l-.4.5-4.6 2.9-.9.4-1.2.1-1-.3-3.8-1.5-.7-.4-.2-.6"
         />
@@ -412,7 +384,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M202.1 189.7l.7.5.2.6-.5.5-4.6 2.9-.9.4-1.1.1-1.1-.3-3.8-1.5-.7-.4-.2-.6.5-.5 4.6-3 .9-.3 1.1-.1 1.1.2z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M203 190.8l-.5.5-4.6 2.9-.9.4-1.1.1-1.1-.3-3.8-1.5-.7-.4-.2-.6"
         />
@@ -432,8 +404,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M248.4 155l-.4-.1 0-14.5.4.1z" />
         <path className="iso-shade" data-shade="3" d="M145.9 114.9l0-14.5.2.2 101.9 39.8 0 14.5-101.9-39.8z" />
         <path className="iso-top" d="M249.4 139.5l.2.2-.1.2-1.1.6-.4-.1-101.9-39.8-.2-.2.1-.2 1.1-.6.4.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M249.6 139.7l-.1.2-1.1.6-.4-.1-101.9-39.8-.2-.2" />
-        <path className="iso-line iso-bevel" data-tone="faint" d="M249.6 139.7l-.6.1-.6.3 0 .1-101.9-39.8-.6 0" />
+        <path className="iso-line" data-tone="faint" d="M249.6 139.7l-.1.2-1.1.6-.4-.1-101.9-39.8-.2-.2" />
+        <path className="iso-line" data-tone="faint" d="M249.6 139.7l-.6.1-.6.3 0 .1-101.9-39.8-.6 0" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -477,7 +449,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M141.9 115.4l-1.8.6-2.2.2-2-.5-1.4-.8-.2-1.1.8-1.1 1.8-.6 2.2-.2 2.1.5 1.3.9.3 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M142.8 114.4l-.9 1-1.8.6-2.2.2-2-.5-1.4-.8-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M142.8 114.4l-.9 1-1.8.6-2.2.2-2-.5-1.4-.8-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -509,7 +481,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M141.9 84.4l-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1.8-1 1.8-.7 2.2-.2 2.1.5 1.3.9.3 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M142.8 83.4l-.9 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M142.8 83.4l-.9 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -529,7 +501,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M91.4 147.7l-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1.9-1.1 1.7-.6 2.2-.2 2.1.5 1.3.9.3 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M92.3 146.7l-.9 1-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1" />
+        <path className="iso-line" data-tone="faint" d="M92.3 146.7l-.9 1-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -561,7 +533,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M91.4 116.7l-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1.9-1 1.7-.7 2.2-.1 2.1.4 1.3.9.3 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M92.3 115.7l-.9 1-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1" />
+        <path className="iso-line" data-tone="faint" d="M92.3 115.7l-.9 1-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -573,11 +545,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="0" d="M147.4 115.6l-60.6 38.8 0-5.8 4.6-4.4 56-43.1z" />
         <path className="iso-shade" data-shade="2" d="M85.1 153.7l0-5.8 1.7.7 0 5.8z" />
         <path className="iso-top" d="M85.1 147.9l4.6-4.4 56-43.1 1.7.7-56 43.1-4.6 4.4z" />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M86.8 154.4l0-5.8m-1.7-.7l1.7.7m0 0l4.6-4.4m0 0l56-43.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M86.8 154.4l0-5.8m-1.7-.7l1.7.7m0 0l4.6-4.4m0 0l56-43.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -589,11 +557,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="0" d="M248.5 155.1l-60.6 38.8 0-5.8 4.6-4.4 56-43.1z" />
         <path className="iso-shade" data-shade="2" d="M186.1 193.2l0-5.8 1.8.7 0 5.8z" />
         <path className="iso-top" d="M186.1 187.4l4.6-4.4 56-43.1 1.8.7-56 43.1-4.6 4.4z" />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M187.9 193.9l0-5.8m-1.8-.7l1.8.7m0 0l4.6-4.4m0 0l56-43.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M187.9 193.9l0-5.8m-1.8-.7l1.8.7m0 0l4.6-4.4m0 0l56-43.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -614,8 +578,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M122.1 168.1l-.3-.1 0-5.8.3.1z" />
         <path className="iso-shade" data-shade="3" d="M121.8 168l-34.7-13.5-.1-.1 0-5.8 34.8 13.6z" />
         <path className="iso-top" d="M123.2 161.4l.1.1-.1.1-.9.6-.2.1-.3-.1-34.8-13.6.1-.2.9-.5.5-.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M123.3 161.5l-1.2.8-.3-.1-34.8-13.6" />
-        <path className="iso-line iso-bevel" data-tone="faint" d="M123.3 161.5l-.6 0-.7.5-34.4-13.5-.6.1" />
+        <path className="iso-line" data-tone="faint" d="M123.3 161.5l-1.2.8-.3-.1-34.8-13.6" />
+        <path className="iso-line" data-tone="faint" d="M123.3 161.5l-.6 0-.7.5-34.4-13.5-.6.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -629,7 +593,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M150.9 179.3l-.3 0 0-1.9.3 0z" />
         <path className="iso-shade" data-shade="3" d="M122.2 168.2l0-2 28.4 11.2 0 1.9z" />
         <path className="iso-top" d="M152 176.5l.1.1-.1.1-.9.6-.5.1-28.4-11.2 1-.7.3-.1.3.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M152.1 176.6l-1 .7-.5.1-28.4-11.2" />
+        <path className="iso-line" data-tone="faint" d="M152.1 176.6l-1 .7-.5.1-28.4-11.2" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -643,8 +607,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M186.1 193.1l-.3 0 0-5.9.3.1z" />
         <path className="iso-shade" data-shade="3" d="M151 179.4l0-5.8 34.8 13.6 0 5.9z" />
         <path className="iso-top" d="M187.2 186.4l.1.2-1 .6-.2.1-.3-.1-34.8-13.6.1-.2.9-.5.5-.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M187.3 186.5l0 .1-1.2.7-.3-.1-34.8-13.6" />
-        <path className="iso-line iso-bevel" data-tone="faint" d="M187.3 186.5l-.5 0-.8.5-34.4-13.5-.6.1" />
+        <path className="iso-line" data-tone="faint" d="M187.3 186.5l0 .1-1.2.7-.3-.1-34.8-13.6" />
+        <path className="iso-line" data-tone="faint" d="M187.3 186.5l-.5 0-.8.5-34.4-13.5-.6.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -664,11 +628,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M250.3 157.7l-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1.9-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M251.1 156.7l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M251.1 156.7l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -703,11 +663,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M250.3 126.7l-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1.9-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M251.1 125.7l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M251.1 125.7l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -724,7 +680,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M195.8 193.4l-2-.4 0-2.6 2 .4z" />
         <path className="iso-shade" data-shade="3" d="M192.2 191l0-2.6.2 1.1 1.4.9 0 2.6-1.4-.9z" />
         <path className="iso-top" d="M199.8 190l-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1.8-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M200.6 189l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M200.6 189l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -756,7 +712,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M195.8 162.4l-2-.4 0-2.6 2 .4z" />
         <path className="iso-shade" data-shade="3" d="M192.2 160l0-2.6.2 1.1 1.4.9 0 2.6-1.4-.9z" />
         <path className="iso-top" d="M199.8 159l-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1.8-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M200.6 158l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M200.6 158l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -777,7 +733,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M143.9 79.5l.7.4.2.6-.5.5-4.6 3-.9.3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.2-.6.5-.5 4.6-2.9.9-.4 1.2 0 1 .2z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M144.8 80.5l-.5.5-4.6 3-.9.3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.2-.6"
         />
@@ -801,7 +757,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M93.5 111.8l.7.4.1.6-.5.5-4.5 3-1 .3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.1-.5.4-.6 4.6-2.9.9-.4 1.2 0 1 .2z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M94.3 112.8l-.5.5-4.5 3-1 .3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.1-.5"
         />
@@ -829,11 +785,11 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M247.5 117.8l.7.4.4.6-.1.6-.5.5-58.3 37.3-.9.4-1.1.1-1.1 0-1.1-.3-98.1-38.3-.7-.4-.4-.6.1-.6.5-.5 58.3-37.3.9-.4 1.1-.1 1.1 0 1.1.3z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M248.6 118.8l-.1.6-.5.5-58.3 37.3-.9.4-2.2.1-1.1-.3-98.1-38.3-.7-.4-.4-.6"
         />
-        <path className="iso-line iso-bevel" data-tone="faint" d="M248.6 118.8l-1.2.9-58.2 37.2-1.6.5-1.7-.3-99.6-39" />
+        <path className="iso-line" data-tone="faint" d="M248.6 118.8l-1.2.9-58.2 37.2-1.6.5-1.7-.3-99.6-39" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -943,11 +899,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M252.6 121.9l.7.5.1.6-.4.5-4.6 2.9-.9.4-1.2 0-1-.2-3.8-1.5-.7-.4-.2-.6.5-.5 4.6-3 .9-.3 1.1-.1 1.1.2z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M253.4 123l-.4.5-4.6 2.9-.9.4-1.2 0-1-.2-3.8-1.5-.7-.4-.2-.6"
-        />
+        <path className="iso-line" data-tone="faint" d="M253.4 123l-.4.5-4.6 2.9-.9.4-1.2 0-1-.2-3.8-1.5-.7-.4-.2-.6" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -968,7 +920,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           d="M202.1 154.2l.7.5.2.6-.5.5-4.6 2.9-.9.4-1.1.1-1.1-.3-3.8-1.5-.7-.4-.2-.6.5-.5 4.6-3 .9-.3 1.1-.1 1.1.2z"
         />
         <path
-          className="iso-line iso-crease"
+          className="iso-line"
           data-tone="faint"
           d="M203 155.3l-.5.5-4.6 2.9-.9.4-1.1.1-1.1-.3-3.8-1.5-.7-.4-.2-.6"
         />
@@ -988,8 +940,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M248.4 119.5l-.4-.1 0-14.5.4.1z" />
         <path className="iso-shade" data-shade="3" d="M145.9 79.4l0-14.5.2.2 101.9 39.8 0 14.5-101.9-39.8z" />
         <path className="iso-top" d="M249.4 104l.2.2-.1.2-1.1.6-.4-.1-101.9-39.8-.2-.2.1-.2.7-.5.4-.1.4.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M249.6 104.2l-.1.2-1.1.6-.4-.1-101.9-39.8-.2-.2" />
-        <path className="iso-line iso-bevel" data-tone="faint" d="M249.6 104.2l-.6.1-.6.3 0 .1-101.9-39.8-.6 0" />
+        <path className="iso-line" data-tone="faint" d="M249.6 104.2l-.1.2-1.1.6-.4-.1-101.9-39.8-.2-.2" />
+        <path className="iso-line" data-tone="faint" d="M249.6 104.2l-.6.1-.6.3 0 .1-101.9-39.8-.6 0" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1033,7 +985,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M141.9 79.9l-1.8.6-2.2.2-2-.5-1.4-.8-.2-1.1.8-1.1 1.8-.6 2.2-.2 2.1.5 1.3.8.3 1.2z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M142.8 78.9l-.9 1-1.8.6-2.2.2-2-.5-1.4-.8-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M142.8 78.9l-.9 1-1.8.6-2.2.2-2-.5-1.4-.8-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1065,7 +1017,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M141.9 48.9l-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1.8-1.1 1.8-.6 2.2-.2 2.1.5 1.3.9.3 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M142.8 47.9l-.9 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M142.8 47.9l-.9 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1085,7 +1037,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M91.4 112.2l-1.8.6-2.2.2-2-.5-1.3-.8-.3-1.1.9-1.1 1.7-.6 2.2-.2 2.1.5 1.3.9.3 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M92.3 111.2l-.9 1-1.8.6-2.2.2-2-.5-1.3-.8-.3-1.1" />
+        <path className="iso-line" data-tone="faint" d="M92.3 111.2l-.9 1-1.8.6-2.2.2-2-.5-1.3-.8-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1114,7 +1066,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M87.4 84.6l-2-.5 0-2.5 2 .4z" />
         <path className="iso-shade" data-shade="3" d="M83.8 82.2l0-2.6.3 1.1 1.3.9 0 2.5-1.3-.8z" />
         <path className="iso-top" d="M91.4 81.2l-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1.9-1 1.7-.7 2.2-.1 2.1.4 1.3.9.3 1.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M92.3 80.2l-.9 1-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1" />
+        <path className="iso-line" data-tone="faint" d="M92.3 80.2l-.9 1-1.8.7-2.2.1-2-.4-1.3-.9-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1126,11 +1078,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="0" d="M147.4 80.1l-60.6 38.8 0-5.8 4.6-4.4 56-43.1z" />
         <path className="iso-shade" data-shade="2" d="M85.1 118.2l0-5.8 1.7.7 0 5.8z" />
         <path className="iso-top" d="M85.1 112.4l4.6-4.4 56-43.1 1.7.7-56 43.1-4.6 4.4z" />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M86.8 118.9l0-5.8m-1.7-.7l1.7.7m0 0l4.6-4.4m0 0l56-43.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M86.8 118.9l0-5.8m-1.7-.7l1.7.7m0 0l4.6-4.4m0 0l56-43.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1142,11 +1090,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="0" d="M248.5 119.6l-60.6 38.8 0-5.9 4.6-4.3 56-43.1z" />
         <path className="iso-shade" data-shade="2" d="M186.1 157.7l0-5.8 1.8.6 0 5.9z" />
         <path className="iso-top" d="M186.1 151.9l4.6-4.4 56-43.1 1.8.7-56 43.1-4.6 4.3z" />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M187.9 158.4l0-5.9m-1.8-.6l1.8.6m0 0l4.6-4.3m0 0l56-43.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M187.9 158.4l0-5.9m-1.8-.6l1.8.6m0 0l4.6-4.3m0 0l56-43.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1167,8 +1111,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M122.1 132.6l-.3-.1 0-5.8.3.1z" />
         <path className="iso-shade" data-shade="3" d="M121.8 132.5l-34.7-13.5-.1-.1 0-5.8 34.8 13.6z" />
         <path className="iso-top" d="M123.2 125.9l.1.1-.1.1-.9.6-.2.1-.3-.1-34.8-13.6.1-.2.9-.6.5 0z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M123.3 126l-1.2.8-.3-.1-34.8-13.6" />
-        <path className="iso-line iso-bevel" data-tone="faint" d="M123.3 126l-.6 0-.7.5-34.4-13.5-.6.1" />
+        <path className="iso-line" data-tone="faint" d="M123.3 126l-1.2.8-.3-.1-34.8-13.6" />
+        <path className="iso-line" data-tone="faint" d="M123.3 126l-.6 0-.7.5-34.4-13.5-.6.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1182,7 +1126,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M150.9 143.8l-.3 0 0-2 .3.1z" />
         <path className="iso-shade" data-shade="3" d="M122.2 132.6l0-1.9 28.4 11.1 0 2-28.2-11z" />
         <path className="iso-top" d="M152 141l.1.1-.1.1-.9.6-.2.1-.3-.1-28.4-11.1 1-.7.3-.1.3.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M152.1 141.1l-1.2.8-.3-.1-28.4-11.1" />
+        <path className="iso-line" data-tone="faint" d="M152.1 141.1l-1.2.8-.3-.1-28.4-11.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1196,8 +1140,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
         <path className="iso-shade" data-shade="2" d="M186.1 157.6l-.3 0 0-5.9.3.1z" />
         <path className="iso-shade" data-shade="3" d="M151 143.9l0-5.8 34.8 13.6 0 5.9z" />
         <path className="iso-top" d="M187.2 150.9l.1.2-1 .6-.2.1-.3-.1-34.8-13.6.1-.2.9-.5.5-.1z" />
-        <path className="iso-line iso-crease" data-tone="faint" d="M187.3 151l0 .1-1.2.7-.3-.1-34.8-13.6" />
-        <path className="iso-line iso-bevel" data-tone="faint" d="M187.3 151l-.5 0-.8.5-34.4-13.5-.6.1" />
+        <path className="iso-line" data-tone="faint" d="M187.3 151l0 .1-1.2.7-.3-.1-34.8-13.6" />
+        <path className="iso-line" data-tone="faint" d="M187.3 151l-.5 0-.8.5-34.4-13.5-.6.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1217,11 +1161,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M250.3 122.2l-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1.9-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M251.1 121.2l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M251.1 121.2l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1253,11 +1193,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M250.3 91.2l-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1.9-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z"
         />
-        <path
-          className="iso-line iso-crease"
-          data-tone="faint"
-          d="M251.1 90.2l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1"
-        />
+        <path className="iso-line" data-tone="faint" d="M251.1 90.2l-.8 1-1.8.7-2.2.1-2.1-.4-1.3-.9-.3-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1277,7 +1213,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M199.8 154.5l-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1.8-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M200.6 153.5l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M200.6 153.5l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1312,7 +1248,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           className="iso-top"
           d="M199.8 123.5l-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1.8-1 1.8-.7 2.2-.1 2 .4 1.4.9.2 1.1z"
         />
-        <path className="iso-line iso-crease" data-tone="faint" d="M200.6 122.5l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
+        <path className="iso-line" data-tone="faint" d="M200.6 122.5l-.8 1-1.8.7-2.2.1-2-.4-1.4-.9-.2-1.1" />
         <path
           className="iso-line iso-edge"
           data-tone="mid"
@@ -1334,7 +1270,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
             d="M143.9 44l.7.4.2.6-.5.5-4.6 3-.9.3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.2-.6.5-.5 4.6-2.9.9-.4 1.2 0 1 .2z"
           />
           <path
-            className="iso-line iso-crease"
+            className="iso-line"
             data-tone="faint"
             d="M144.8 45l-.5.5-4.6 3-.9.3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.2-.6"
           />
@@ -1358,7 +1294,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
             d="M93.5 76.3l.7.4.1.6-.5.5-4.5 3-1 .3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.1-.6.4-.5 4.6-2.9.9-.4 1.2 0 1 .2z"
           />
           <path
-            className="iso-line iso-crease"
+            className="iso-line"
             data-tone="faint"
             d="M94.3 77.3l-.5.5-4.5 3-1 .3-1.1.1-1.1-.2-3.8-1.5-.7-.5-.1-.6"
           />
@@ -1386,15 +1322,11 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
             d="M247.5 82.3l.7.4.4.6-.1.6-.5.5-58.3 37.3-.9.4-1.1.1-1.1 0-1.1-.3-98.1-38.3-.7-.4-.4-.6.1-.6.5-.5 58.3-37.3.9-.4 1.1-.1 1.1 0 1.1.3z"
           />
           <path
-            className="iso-line iso-crease"
+            className="iso-line"
             data-tone="faint"
             d="M248.6 83.3l-.1.6-.5.5-58.3 37.3-.9.4-2.2.1-1.1-.3-98.1-38.3-.7-.4-.4-.6"
           />
-          <path
-            className="iso-line iso-bevel"
-            data-tone="faint"
-            d="M248.6 83.3l-1.2.9-58.2 37.2-1.6.5-1.7-.3-99.6-39"
-          />
+          <path className="iso-line" data-tone="faint" d="M248.6 83.3l-1.2.9-58.2 37.2-1.6.5-1.7-.3-99.6-39" />
           <path
             className="iso-line iso-edge"
             data-tone="mid"
@@ -1505,7 +1437,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
             d="M252.6 86.4l.7.5.1.6-.4.5-4.6 2.9-.9.4-1.2 0-1-.2-3.8-1.5-.7-.4-.2-.6.5-.5 4.6-3 .9-.3 1.1-.1 1.1.2z"
           />
           <path
-            className="iso-line iso-crease"
+            className="iso-line"
             data-tone="faint"
             d="M253.4 87.5l-.4.5-4.6 2.9-.9.4-1.2 0-1-.2-3.8-1.5-.7-.4-.2-.6"
           />
@@ -1529,7 +1461,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
             d="M202.1 118.7l.7.5.2.6-.5.5-4.6 2.9-.9.4-1.1 0-1.1-.2-3.8-1.5-.7-.4-.2-.6.5-.5 4.6-3 .9-.3 1.1-.1 1.1.2z"
           />
           <path
-            className="iso-line iso-crease"
+            className="iso-line"
             data-tone="faint"
             d="M203 119.8l-.5.5-4.6 2.9-.9.4-1.1 0-1.1-.2-3.8-1.5-.7-.4-.2-.6"
           />
@@ -1549,8 +1481,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           <path className="iso-shade" data-shade="2" d="M248.4 84l-.4-.1 0-14.5.4 0z" />
           <path className="iso-shade" data-shade="3" d="M145.9 43.9l0-14.5.2.2 101.9 39.8 0 14.5-101.9-39.8z" />
           <path className="iso-top" d="M249.4 68.5l.2.2-.1.2-.7.4-.8.1-101.9-39.8-.2-.2.1-.2.7-.5.4-.1.4.1z" />
-          <path className="iso-line iso-crease" data-tone="faint" d="M249.6 68.7l-.1.2-.7.4-.8.1-101.9-39.8-.2-.2" />
-          <path className="iso-line iso-bevel" data-tone="faint" d="M249.6 68.7l-.6.1-.6.3 0 .1-101.9-39.8-.6 0" />
+          <path className="iso-line" data-tone="faint" d="M249.6 68.7l-.1.2-.7.4-.8.1-101.9-39.8-.2-.2" />
+          <path className="iso-line" data-tone="faint" d="M249.6 68.7l-.6.1-.6.3 0 .1-101.9-39.8-.6 0" />
           <path
             className="iso-line iso-edge"
             data-tone="mid"
@@ -1586,11 +1518,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           <path className="iso-shade" data-shade="0" d="M147.4 44.6l-60.6 38.8 0-5.8 4.6-4.4 56-43.1z" />
           <path className="iso-shade" data-shade="2" d="M85.1 82.7l0-5.8 1.7.7 0 5.8z" />
           <path className="iso-top" d="M85.1 76.9l4.6-4.4 56-43.1 1.7.7-56 43.1-4.6 4.4z" />
-          <path
-            className="iso-line iso-crease"
-            data-tone="faint"
-            d="M86.8 83.4l0-5.8m-1.7-.7l1.7.7m0 0l4.6-4.4m0 0l56-43.1"
-          />
+          <path className="iso-line" data-tone="faint" d="M86.8 83.4l0-5.8m-1.7-.7l1.7.7m0 0l4.6-4.4m0 0l56-43.1" />
           <path
             className="iso-line iso-edge"
             data-tone="mid"
@@ -1602,11 +1530,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           <path className="iso-shade" data-shade="0" d="M248.5 84.1l-60.6 38.8 0-5.9 4.6-4.3 56-43.1z" />
           <path className="iso-shade" data-shade="2" d="M186.1 122.2l0-5.8 1.8.6 0 5.9z" />
           <path className="iso-top" d="M186.1 116.4l4.6-4.4 56-43.1 1.8.7-56 43.1-4.6 4.3z" />
-          <path
-            className="iso-line iso-crease"
-            data-tone="faint"
-            d="M187.9 122.9l0-5.9m-1.8-.6l1.8.6m0 0l4.6-4.3m0 0l56-43.1"
-          />
+          <path className="iso-line" data-tone="faint" d="M187.9 122.9l0-5.9m-1.8-.6l1.8.6m0 0l4.6-4.3m0 0l56-43.1" />
           <path
             className="iso-line iso-edge"
             data-tone="mid"
@@ -1627,8 +1551,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           <path className="iso-shade" data-shade="2" d="M122.1 97.1l-.3-.1 0-5.8.3.1z" />
           <path className="iso-shade" data-shade="3" d="M121.8 97l-34.7-13.5-.1-.1 0-5.8 34.8 13.6z" />
           <path className="iso-top" d="M123.2 90.3l.1.2-1 .7-.2.1-.3-.1-34.8-13.6.1-.2.9-.6.5 0z" />
-          <path className="iso-line iso-crease" data-tone="faint" d="M123.3 90.5l-1.2.8-.3-.1-34.8-13.6" />
-          <path className="iso-line iso-bevel" data-tone="faint" d="M123.3 90.5l-.6 0-.7.5-34.4-13.5-.6.1" />
+          <path className="iso-line" data-tone="faint" d="M123.3 90.5l-1.2.8-.3-.1-34.8-13.6" />
+          <path className="iso-line" data-tone="faint" d="M123.3 90.5l-.6 0-.7.5-34.4-13.5-.6.1" />
           <path
             className="iso-line iso-edge"
             data-tone="mid"
@@ -1642,7 +1566,7 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           <path className="iso-shade" data-shade="2" d="M150.9 108.3l-.3 0 0-2 .3.1z" />
           <path className="iso-shade" data-shade="3" d="M122.2 97.1l0-1.9 28.4 11.1 0 2-28.2-11z" />
           <path className="iso-top" d="M152 105.5l.1.1-.1.1-.9.6-.2.1-.3-.1-28.4-11.1 1-.7.3-.1.3.1z" />
-          <path className="iso-line iso-crease" data-tone="faint" d="M152.1 105.6l-1.2.8-.3-.1-28.4-11.1" />
+          <path className="iso-line" data-tone="faint" d="M152.1 105.6l-1.2.8-.3-.1-28.4-11.1" />
           <path
             className="iso-line iso-edge"
             data-tone="mid"
@@ -1656,8 +1580,8 @@ export function EmptyDrawing({ className = '' }: { className?: string | undefine
           <path className="iso-shade" data-shade="2" d="M186.1 122.1l-.3-.1 0-5.8.3.1z" />
           <path className="iso-shade" data-shade="3" d="M151 108.4l0-5.8 34.8 13.6 0 5.8z" />
           <path className="iso-top" d="M187.2 115.4l.1.2-1 .6-.2.1-.3-.1-34.8-13.6.1-.2.9-.5.5-.1z" />
-          <path className="iso-line iso-crease" data-tone="faint" d="M187.3 115.5l0 .1-1.2.7-.3-.1-34.8-13.6" />
-          <path className="iso-line iso-bevel" data-tone="faint" d="M187.3 115.5l-.5 0-.8.5-34.4-13.5-.6.1" />
+          <path className="iso-line" data-tone="faint" d="M187.3 115.5l0 .1-1.2.7-.3-.1-34.8-13.6" />
+          <path className="iso-line" data-tone="faint" d="M187.3 115.5l-.5 0-.8.5-34.4-13.5-.6.1" />
           <path
             className="iso-line iso-edge"
             data-tone="mid"

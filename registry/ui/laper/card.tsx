@@ -23,7 +23,8 @@ export function CardGrid(props: CardGridProps) {
 }
 
 /** One of the two sheets a card lies on, tilted as Laper's are; fanned further, and lifted, while a card that opens is under the pointer. */
-const SHEET = 'absolute inset-0 rounded-sm border border-line bg-card shadow-sm transition-all duration-300 ease-out'
+const SHEET =
+  'absolute inset-0 rounded-sm border border-line bg-card shadow-sm transition-all duration-(--duration-move) ease-out'
 
 /** The sheets under a card that opens nothing, and under one that opens its page (Laper's script card, 300ms ease-out). */
 const SHEETS = {
@@ -92,22 +93,20 @@ function CardSheet(props: {
 }
 
 /**
- * The way to the page a card stands for, as its title: its words as they are, its hit area the
- * whole card, ringed inside its edge while it has the keyboard (D3), as Laper's card is a
- * button.
+ * A link as the title of what it opens, a card or a side panel's entry: its words as they are,
+ * its hit area the whole of what it is the title of (its nearest positioned ancestor), ringed
+ * inside that edge while it has the keyboard (D3).
  */
+export const COVERING_LINK =
+  'cursor-default outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring'
+
+/** The way to the page a card stands for, as its title (COVERING_LINK), its ring on the card's corners, as Laper's card is a button. */
 export function CardLink(props: CardLinkProps) {
   const { render, ...rest } = props
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>(
-      {
-        className:
-          'cursor-default outline-none after:absolute after:inset-0 after:rounded-sm focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand/40',
-      },
-      rest,
-    ),
+    props: mergeProps<'a'>({ className: `${COVERING_LINK} after:rounded-sm` }, rest),
   })
 }
 

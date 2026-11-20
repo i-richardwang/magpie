@@ -1,4 +1,5 @@
 import type { Style } from './components'
+import { keep, kept } from './stored'
 
 // Which style draws an app, as it runs. An app that keeps to one style names it in its index and
 // needs none of this. One that lets its viewer choose writes, beside its index, the list it would
@@ -20,15 +21,6 @@ export const STYLE_SCRIPT = `try{var s=localStorage.getItem('${KEY}');if(s)docum
 /** The styles the app offers and the one drawing the page, once its index has loaded one. */
 let offer: { styles: readonly string[]; chosen: string } | undefined
 
-/** The style kept for this browser; none where it keeps nothing. */
-function kept() {
-  try {
-    return localStorage.getItem(KEY)
-  } catch {
-    return null
-  }
-}
-
 /** A style's list, as the app's index gives it to `loadStyle`. */
 type StyleList = () => Promise<Partial<Style>>
 
@@ -46,11 +38,11 @@ type Drawn<Lists extends Record<string, StyleList>> = {
  */
 export async function loadStyle<Lists extends Record<string, StyleList>>(lists: Lists): Promise<Drawn<Lists>> {
   const given = Object.entries(lists)
-  const choice = kept()
+  const choice = kept(KEY)
   const entry = given.find(([style]) => style === choice) ?? given[0]
   if (entry === undefined) throw new Error('loadStyle is given a list for one style at least')
   const [chosen, list] = entry
-  if (choice !== null && choice !== chosen) localStorage.removeItem(KEY)
+  if (choice !== null && choice !== chosen) keep(KEY, null)
   document.documentElement.dataset.style = chosen
   offer = { styles: given.map(([style]) => style), chosen }
   return (await list()) as Drawn<Lists>
@@ -75,11 +67,7 @@ export const chosenStyle = () => current().chosen
 export function setStyle(style: string) {
   const { styles, chosen } = current()
   if (style === chosen || !styles.includes(style)) return false
-  try {
-    localStorage.setItem(KEY, style)
-  } catch {
-    return false
-  }
+  if (!keep(KEY, style)) return false
   location.reload()
   return true
 }

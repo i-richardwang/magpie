@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case, cycled } from '../demo'
 
-export const title = 'Scroll area'
+export const title = 'ScrollArea'
 export const group = 'Data'
 
 const OWNERS = ['Ada Lin', 'Sam Reyes', 'Kim Osei', 'Noor Haddad'] as const

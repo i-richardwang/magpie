@@ -78,7 +78,7 @@ export function Descriptions(props: DescriptionsProps) {
       {(title || extra) && (
         <div className="wren-descriptions-header">
           <div className="wren-descriptions-title">{title}</div>
-          {extra && <div className="wren-descriptions-extra">{extra}</div>}
+          {extra && <div>{extra}</div>}
         </div>
       )}
       {list}

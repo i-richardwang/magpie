@@ -8,6 +8,10 @@
   --text-readout--line-height: var(--text-readout--line-height);
   --radius-swatch: var(--radius-swatch);
   --radius-rank: var(--radius-rank);
+  --color-rank-1: var(--color-rank-1);
+  --color-rank-2: var(--color-rank-2);
+  --color-rank-3: var(--color-rank-3);
+  --color-rank: var(--color-rank);
 }
 
 @layer theme {
@@ -35,6 +39,11 @@
     --color-rank-2: #8c9097;
     --color-rank-3: #bf6a00;
     --color-rank: #b8bcc2;
+
+    /* A capsule notice coming in, as a chat's hints do. */
+    --duration-notice: 450ms;
+    /* A drawing's top tray sliding out under the pointer, as Laper's laper-spot does. */
+    --duration-spot: 750ms;
   }
 }
 
@@ -230,7 +239,7 @@
 
 /* How a capsule notice comes in, as a chat's hints do: up 20px from 96%, fading in, over 450ms on the settle curve. */
 @utility notice-rise {
-  animation: notice-rise 450ms var(--ease-settle) both;
+  animation: notice-rise var(--duration-notice) var(--ease-settle) both;
 }
 
 @keyframes notice-rise {
@@ -270,7 +279,6 @@
   --spot-shade-3: light-dark(#f4f4f1, #181818);
   --spot-lit-top: light-dark(#ffffff, #262626);
   --spot-lit-shade: light-dark(#eeeeeb, #1d1d1d);
-  --spot-hi: light-dark(#26262a, #d4d4d4);
   --spot-mid: light-dark(#8a8a8f, #6a6a6a);
   --spot-lo: light-dark(#b4b4b8, #3e3e3e);
   --spot-faint: light-dark(#d4d4d6, #2a2a2a);
@@ -329,40 +337,27 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  & .iso-line[data-tone='hi'] {
-    stroke: var(--spot-hi);
-  }
   & .iso-line[data-tone='mid'] {
     stroke: var(--spot-mid);
   }
   & .iso-line[data-tone='faint'] {
     stroke: var(--spot-faint);
   }
-  & .iso-solid[data-lit] > .iso-edge,
-  & .iso-line[data-tone='lit'] {
+  & .iso-solid[data-lit] > .iso-edge {
     stroke: var(--spot-lit);
   }
   & .iso-dots circle {
     fill: var(--spot-dot);
     stroke: none;
-    opacity: 0.32;
-  }
-  & .iso-dots[data-tone='hi'] circle {
-    opacity: 0.85;
+    opacity: 0.22;
   }
   & .iso-dots[data-tone='mid'] circle {
     opacity: 0.45;
   }
-  & .iso-dots[data-tone='lo'] circle {
-    opacity: 0.22;
-  }
-  & .iso-dots[data-tone='faint'] circle {
-    opacity: 0.12;
-  }
   & [data-part='top-tray'] {
     transform-box: view-box;
     transform-origin: 0 0;
-    transition: transform 750ms var(--ease-drawer);
+    transition: transform var(--duration-spot) var(--ease-drawer);
   }
   :hover > & [data-part='top-tray'] {
     transform: translate(-14.915px, 9.545px);

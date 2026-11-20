@@ -73,9 +73,9 @@ export function Autocomplete(props: AutocompleteProps) {
                     </span>
                   )}
                   {option.detail ? (
-                    <span className="wren-autocomplete-text">
-                      <span className="wren-autocomplete-label">{option.label ?? option.value}</span>
-                      <span className="wren-autocomplete-detail">{option.detail}</span>
+                    <span className="wren-listbox-item-text">
+                      <span className="wren-listbox-item-label">{option.label ?? option.value}</span>
+                      <span className="wren-listbox-item-detail">{option.detail}</span>
                     </span>
                   ) : (
                     <span className="wren-listbox-item-label">{option.label ?? option.value}</span>

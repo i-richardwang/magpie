@@ -1,9 +1,10 @@
-import { Search, X } from 'lucide-react'
+import { clsx } from 'clsx'
+import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { pressedKeys, useAppleKeyboard } from '../contract/kbd'
-import { useLabels } from '../contract/labels'
 import type { SearchInputProps as ContractSearchInputProps } from '../contract/search'
+import { ClearButton } from './clear-button'
 import { Input } from './input'
 import { Kbd } from './kbd'
 import { Spinner } from './spinner'
@@ -14,7 +15,7 @@ import { Spinner } from './spinner'
 // and the focus is elsewhere. Enter searches; there is no button to.
 
 /** The contract's search field, and what wren's adds: a search on Enter, and keys that bring the focus to it. */
-export interface SearchInputProps extends ContractSearchInputProps {
+export type SearchInputProps = ContractSearchInputProps & {
   /** Called with what is typed on Enter, and with `''` once it is emptied by its button or by Escape. */
   onSearch?: ((value: string) => void) | undefined
   /**
@@ -26,7 +27,6 @@ export interface SearchInputProps extends ContractSearchInputProps {
 
 export function SearchInput(props: SearchInputProps) {
   const { value, onValueChange, onSearch, searching = false, keys, className, ...rest } = props
-  const labels = useLabels()
   const input = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(false)
   useShortcut(keys, input)
@@ -35,7 +35,7 @@ export function SearchInput(props: SearchInputProps) {
     onSearch?.('')
   }
   return (
-    <search className={className ? `wren-search ${className}` : 'wren-search'}>
+    <search className={clsx('wren-search', className)}>
       <form
         className="wren-search-form"
         onSubmit={(event) => {
@@ -57,20 +57,8 @@ export function SearchInput(props: SearchInputProps) {
             clear()
           }}
           prefix={<span className="wren-search-glyph">{searching ? <Spinner size="sm" /> : <Search />}</span>}
-          suffix={
-            value !== '' && (
-              // The keyboard empties the field with Escape, so the button is for a pointer and no stop for Tab.
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label={labels.clear}
-                onClick={clear}
-                className="wren-search-clear"
-              >
-                <X />
-              </button>
-            )
-          }
+          // The keyboard empties the field with Escape.
+          suffix={value !== '' && <ClearButton disc onClear={clear} className="wren-search-clear" />}
         />
       </form>
       {keys && value === '' && !focused && (

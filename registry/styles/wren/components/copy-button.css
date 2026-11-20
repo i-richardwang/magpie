@@ -7,9 +7,8 @@
     color: var(--color-ink);
   }
 
-  /* While the copy is fresh it stays lit, as if pressed, its check in the resting icon's ink. */
+  /* While the copy is fresh it stays lit, as if pressed. */
   &[data-copied] {
-    color: var(--color-ink-3);
     background: var(--color-fill-secondary);
   }
 

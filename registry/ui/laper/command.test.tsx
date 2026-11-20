@@ -1,11 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
 import { CommandPalette } from './command'
-
-afterEach(cleanup)
 
 const THINGS = ['Apple', 'Apricot', 'Axe']
 
@@ -32,7 +30,7 @@ function Palette() {
   )
 }
 
-describe("laper's command palette", () => {
+describe('a laper CommandPalette', () => {
   test('marks what matched in each result', async () => {
     const user = userEvent.setup()
     render(<Palette />)

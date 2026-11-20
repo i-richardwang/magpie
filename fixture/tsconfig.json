@@ -1,4 +1,6 @@
 {
+  // The oldest target an app may hold: the index that chooses its style as the app runs awaits
+  // at its top level, which asks for ES2022.
   "include": ["src", "vite.config.ts"],
   "compilerOptions": {
     "target": "ES2022",
@@ -10,7 +12,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "skipLibCheck": true,

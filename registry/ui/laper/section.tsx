@@ -19,9 +19,9 @@ const SECTION_CONTENT: Record<SectionContent, string> = {
 /**
  * The one container content is grouped in, on a page or in a dialog, as Laper's settings
  * groups: a tray pressed into what holds it, with a title (12px medium, in ink where it is
- * `danger` too, as Laper's Danger Zone renders), a line under it and its actions (sm buttons and segments, as Laper's are) above a card with the
- * content. The title is a skeleton while it is still to be read, as Laper's settings groups
- * load.
+ * `danger` too, as Laper's Danger Zone renders), a line under it and its actions (sm buttons
+ * and segments, as Laper's are) above a card with the content. The title is a skeleton while
+ * it is still to be read, as Laper's settings groups load.
  */
 export function Section(props: SectionProps) {
   return (

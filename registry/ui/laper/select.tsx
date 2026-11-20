@@ -21,7 +21,7 @@ const FIELD_TRIGGERS = {
 /** The other triggers, each of the one size. */
 const SELECT_TRIGGERS = {
   /** In a page's header, as wide as its label and drawn as the pill buttons there are, held darker while open. */
-  pill: `${PILL_BUTTON} data-popup-open:bg-selected`,
+  pill: PILL_BUTTON,
   /**
    * In a row of small controls, beside its name: Laper's dropdown select as its pagination
    * sizes it (h-8 w-20), a field a step shorter and as wide as the few characters it holds.

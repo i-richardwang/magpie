@@ -1,30 +1,17 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
-
-/** Puts the sidebar back as a first visit finds it: open, at the style's own width, nothing kept. */
-function forget() {
-  localStorage.clear()
-  delete document.documentElement.dataset.sidebar
-  document.documentElement.style.removeProperty('--sidebar-width')
-}
-
-beforeEach(forget)
-afterEach(() => {
-  cleanup()
-  forget()
-  vi.restoreAllMocks()
-})
 
 const Glyph = () => <svg aria-hidden="true" />
 
 /** What a router's link does with a press: it goes to the page itself, rather than let the browser follow it. */
 const ROUTED = { onClick: (event: React.MouseEvent) => event.preventDefault() }
 
-describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, styled) => {
-  const { AppShell, Sidebar, NavLink, NavButton, SidebarSearch, SidebarAccount, MenuLink, MenuItem } = styled
+describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
+  const { AppShell, Sidebar, NavLink, NavButton, SidebarSearch, SidebarAccount, MenuLink, MenuItem } = ui
 
   /** An app's frame round its overview page: three places, a foot row, a search and who is signed in. */
   const app = (on: { search?: () => void; create?: () => void; signOut?: () => void } = {}) => (
@@ -176,7 +163,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, styled) => {
     expect(within(panel).getByRole('link', { name: 'Settings' })).toBeTruthy()
     expect(within(panel).getByRole('button', { name: /Test User/ })).toBeTruthy()
     await user.click(within(panel).getByRole('link', { name: 'Runs' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await gone('dialog')
   })
 
   test('closes the panel when a router’s link in it goes to its page, keeping the browser from following it', async () => {
@@ -197,7 +184,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, styled) => {
     await user.click(screen.getByRole('button', { name: 'Menu' }))
     const panel = await screen.findByRole('dialog', { name: 'Navigation' })
     await user.click(within(panel).getByRole('link', { name: 'Runs' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await gone('dialog')
   })
 
   test('keeps the panel open where a place’s own `onClick` keeps the press for itself', async () => {
@@ -229,7 +216,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, styled) => {
     const panel = await screen.findByRole('dialog', { name: 'Navigation' })
     await user.click(within(panel).getByRole('button', { name: 'New run' }))
     expect(create).toHaveBeenCalledOnce()
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await gone('dialog')
   })
 
   test('closes the panel from its close button, and gives the focus back to the menu button', async () => {
@@ -239,7 +226,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, styled) => {
     await user.click(menu)
     const panel = await screen.findByRole('dialog', { name: 'Navigation' })
     await user.click(within(panel).getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await gone('dialog')
     expect(document.activeElement).toBe(menu)
   })
 })

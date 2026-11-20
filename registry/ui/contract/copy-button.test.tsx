@@ -1,41 +1,13 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react'
-import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 
+import { advance, clockedUser, fakeClock } from '../../../testing/clock'
+import { stubClipboard } from '../../../testing/page'
 import { EACH_STYLE } from '../../../testing/styles'
 import { COPIED_MS } from './copy'
 import { CHINESE } from './labels-zh'
 
-// The clipboard is the test's: a user-event setup installs one of its own, so each test puts
-// its own in after it. The clock is the test's too, so the time a copy stays fresh is a step.
-
-beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-})
-
-afterEach(() => {
-  cleanup()
-  vi.useRealTimers()
-})
-
-/** A user, and a clipboard that takes what is written, or refuses it. */
-function setup({
-  refuse = false,
-  pointerEventsCheck = PointerEventsCheckLevel.EachApiCall,
-}: {
-  refuse?: boolean
-  pointerEventsCheck?: PointerEventsCheckLevel
-} = {}) {
-  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, pointerEventsCheck })
-  const writeText = vi.fn((_: string) => (refuse ? Promise.reject(new Error('Denied')) : Promise.resolve()))
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-  return { user, writeText }
-}
-
-const wait = (ms: number) =>
-  act(async () => {
-    vi.advanceTimersByTime(ms)
-  })
+fakeClock()
 
 describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvider }) => {
   const renderKey = (props: { onClick?: () => void; disabled?: boolean } = {}) =>
@@ -51,7 +23,8 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
   })
 
   test('copies its value when pressed, and says so politely in the notifications', async () => {
-    const { user, writeText } = setup()
+    const user = clockedUser()
+    const writeText = stubClipboard()
     renderKey()
     await user.click(screen.getByRole('button', { name: 'Copy API key' }))
     expect(writeText).toHaveBeenCalledExactlyOnceWith('sk-test-0001')
@@ -62,7 +35,8 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
   })
 
   test('says at once, as an alert, that it could not copy', async () => {
-    const { user } = setup({ refuse: true })
+    const user = clockedUser()
+    stubClipboard({ refuse: true })
     renderKey()
     const button = screen.getByRole('button', { name: 'Copy API key' })
     await user.click(button)
@@ -73,19 +47,21 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
   })
 
   test('is marked as having just copied for its time, and no longer', async () => {
-    const { user } = setup()
+    const user = clockedUser()
+    stubClipboard()
     renderKey()
     const button = screen.getByRole('button', { name: 'Copy API key' })
     await user.click(button)
     expect(button.hasAttribute('data-copied')).toBe(true)
-    await wait(COPIED_MS - 100)
+    await advance(COPIED_MS - 100)
     expect(button.hasAttribute('data-copied')).toBe(true)
-    await wait(200)
+    await advance(200)
     expect(button.hasAttribute('data-copied')).toBe(false)
   })
 
   test('copies by the keyboard, on Enter and on Space', async () => {
-    const { user, writeText } = setup()
+    const user = clockedUser()
+    const writeText = stubClipboard()
     renderKey()
     await user.tab()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Copy API key' }))
@@ -95,7 +71,8 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
   })
 
   test('runs the caller’s press too', async () => {
-    const { user, writeText } = setup()
+    const user = clockedUser()
+    const writeText = stubClipboard()
     const onClick = vi.fn()
     renderKey({ onClick })
     await user.click(screen.getByRole('button', { name: 'Copy API key' }))
@@ -104,7 +81,8 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
   })
 
   test('does nothing while disabled', async () => {
-    const { user, writeText } = setup({ pointerEventsCheck: PointerEventsCheckLevel.Never })
+    const user = clockedUser()
+    const writeText = stubClipboard()
     const onClick = vi.fn()
     renderKey({ onClick, disabled: true })
     await user.click(screen.getByRole('button', { name: 'Copy API key' }))
@@ -113,7 +91,8 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
   })
 
   test('says its words in the language the app set', async () => {
-    const { user } = setup()
+    const user = clockedUser()
+    stubClipboard()
     render(
       <UiProvider labels={CHINESE}>
         <CopyButton label="密钥" value="sk-test-0001" />

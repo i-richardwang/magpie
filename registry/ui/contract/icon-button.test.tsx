@@ -1,10 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 const Glyph = () => <svg data-testid="glyph" aria-hidden="true" />
 
@@ -57,7 +55,7 @@ describe.each(EACH_STYLE)('an IconButton drawn by %s', (_, { IconButton, Menu, M
   })
 
   test('says in its name that work is under way while loading, the sign of it in the icon’s place, and takes no press', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onClick = vi.fn()
     const { rerender } = render(<IconButton label="Refresh" icon={<Glyph />} onClick={onClick} />)
     await user.tab()

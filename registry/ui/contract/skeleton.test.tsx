@@ -1,9 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Skeleton drawn by %s', (_, { Skeleton }) => {
   test('is hidden from assistive technology, leaving the region it fills to say it is loading', () => {

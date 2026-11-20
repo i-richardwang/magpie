@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case, useSlowSearch } from '../demo'
 
-export const title = 'Search input'
+export const title = 'SearchInput'
 export const group = 'Forms'
 
 const NAMES = ['Weekly sales', 'Monthly report card', 'Support queue', 'Field notes', 'Opening remarks']

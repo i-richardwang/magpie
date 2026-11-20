@@ -1,14 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { BookOpen, FileText } from 'lucide-react'
 import { useState } from 'react'
 
 import type { CommandGroup } from '../../../registry/ui/contract/command'
 import { useCommandShortcut } from '../../../registry/ui/contract/command'
 import type { Style } from '../../../registry/ui/contract/components'
-import { Case, useSlowSearch } from '../demo'
+import { Case, Icon, useSlowSearch } from '../demo'
 import { Frame } from '../frame'
 
-export const title = 'Command palette'
+export const title = 'CommandPalette'
 export const group = 'Overlays'
 
 /** What there is to find, of two kinds, as an app's palette would search them. */
@@ -27,12 +26,24 @@ const THINGS = [
   },
   { kind: 'Guides', id: 'share', title: 'Share a report', description: 'Give someone a link that opens it read-only.' },
   { kind: 'Reports', id: 'weekly', title: 'Weekly sales', description: 'Sent every Monday to the Sales team.' },
-  { kind: 'Reports', id: 'monthly', title: 'Monthly report card', description: null },
+  { kind: 'Reports', id: 'monthly', title: 'Monthly report card' },
   { kind: 'Reports', id: 'support', title: 'Support queue', description: 'Open tickets by age.' },
 ]
 
+const Book = () => (
+  <Icon
+    d="M12 5v16M20 19a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4a5 5 0 0 0-4 2 5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+    strokeLinejoin="round"
+  />
+)
+const Document = () => (
+  <Icon
+    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"
+    strokeLinejoin="round"
+  />
+)
 /** What stands for each kind of result, where the palette shows it. */
-const ICONS: Record<string, React.ReactNode> = { Guides: <BookOpen />, Reports: <FileText /> }
+const ICONS: Record<string, React.ReactNode> = { Guides: <Book />, Reports: <Document /> }
 
 /**
  * What a term finds: a group of each kind that found anything, each result the frame's

@@ -1,34 +1,12 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
+import { advance, clockedUser, fakeClock } from '../../../testing/clock'
+import { stubClipboard } from '../../../testing/page'
 import { EACH_STYLE } from '../../../testing/styles'
 import { COPIED_MS } from './copy'
 
-// The clipboard is the test's: a user-event setup installs one of its own, so each test puts
-// its own in after it. The clock is the test's too, so the time a copy stays fresh is a step.
-
-beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-})
-
-afterEach(() => {
-  cleanup()
-  vi.useRealTimers()
-})
-
-/** A user, and a clipboard that takes what is written, or refuses it. */
-function setup(refuse = false) {
-  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-  const writeText = vi.fn((_: string) => (refuse ? Promise.reject(new Error('Denied')) : Promise.resolve()))
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-  return { user, writeText }
-}
-
-const wait = (ms: number) =>
-  act(async () => {
-    vi.advanceTimersByTime(ms)
-  })
+fakeClock()
 
 const COMMAND = 'curl -fsSL https://example.com/install.sh | sh'
 
@@ -55,7 +33,8 @@ describe.each(EACH_STYLE)('a CopyField drawn by %s', (_, { CopyField, UiProvider
   })
 
   test('copies its value whole when pressed, and says so politely in the notifications', async () => {
-    const { user, writeText } = setup()
+    const user = clockedUser()
+    const writeText = stubClipboard()
     renderCommand()
     await user.click(screen.getByRole('button', { name: 'Copy Install command' }))
     expect(writeText).toHaveBeenCalledExactlyOnceWith(COMMAND)
@@ -65,24 +44,27 @@ describe.each(EACH_STYLE)('a CopyField drawn by %s', (_, { CopyField, UiProvider
   })
 
   test('says at once, as an alert, that it could not copy', async () => {
-    const { user } = setup(true)
+    const user = clockedUser()
+    stubClipboard({ refuse: true })
     renderCommand()
     await user.click(screen.getByRole('button', { name: 'Copy Install command' }))
     expect((await screen.findByRole('alert')).textContent).toContain('Copy failed')
   })
 
   test('is marked as having just copied for its time, and no longer', async () => {
-    const { user } = setup()
+    const user = clockedUser()
+    stubClipboard()
     renderCommand()
     const button = screen.getByRole('button', { name: 'Copy Install command' })
     await user.click(button)
     expect(button.hasAttribute('data-copied')).toBe(true)
-    await wait(COPIED_MS + 100)
+    await advance(COPIED_MS + 100)
     expect(button.hasAttribute('data-copied')).toBe(false)
   })
 
   test('copies by the keyboard', async () => {
-    const { user, writeText } = setup()
+    const user = clockedUser()
+    const writeText = stubClipboard()
     renderCommand()
     await user.tab()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Copy Install command' }))

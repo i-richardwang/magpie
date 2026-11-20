@@ -1,15 +1,9 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
-
-/** A router's link, as the steps are handed one: an `<a>`, which a press on here follows through its `onClick`. */
-function RouterLink(props: React.ComponentProps<'a'>) {
-  return <a {...props} data-router="" />
-}
 
 const href = (page: number) => `/birds?q=egret&page=${page}`
 const steps = () => within(screen.getByRole('navigation', { name: 'Pagination' }))

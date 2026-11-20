@@ -1,9 +1,7 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a CardGrid drawn by %s', (_, { CardGrid, Card, CardLink, CardSkeleton, ButtonLink }) => {
   test('is a list of its cards, each headed by its title, with its line over what it holds', () => {

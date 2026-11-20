@@ -8,6 +8,11 @@
 .wren-icon-button {
   --wren-icon-button-glyph: 14px;
 
+  .wren-button-icon > svg {
+    width: var(--wren-icon-button-glyph);
+    height: var(--wren-icon-button-glyph);
+  }
+
   .wren-button-spinner-slot-show,
   .wren-button-spinner {
     width: var(--wren-icon-button-glyph);
@@ -19,20 +24,11 @@
   }
 }
 
-.wren-icon-button-sm {
-  height: 24px;
-}
-
 .wren-icon-button-md {
   --wren-icon-button-glyph: 20px;
 
   height: 36px;
   border-radius: var(--radius-sm);
-
-  .wren-button-icon > svg {
-    width: 20px;
-    height: 20px;
-  }
 }
 
 .wren-icon-button-lg {
@@ -40,11 +36,6 @@
 
   height: 44px;
   border-radius: var(--radius-md);
-
-  .wren-button-icon > svg {
-    width: 24px;
-    height: 24px;
-  }
 }
 
 /* Pressed: on the secondary fill, its icon in ink-3 still and in ink-2 under the pointer. */

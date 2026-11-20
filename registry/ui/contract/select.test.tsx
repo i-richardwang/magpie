@@ -1,10 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { pressOverWindow } from '../../../testing/modal'
+import { gone, highlighted } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 const TEAMS = [
   { value: 'design', label: 'Design' },
@@ -16,25 +16,8 @@ const TEAMS = [
 const trigger = (name = 'Team') => screen.getByRole('combobox', { name })
 /** The list, once it has opened. */
 const list = () => screen.findByRole('listbox')
-/** Waits for the keyboard to be on the option of this label: highlighted, and focused. */
-const highlighted = (label: string) =>
-  waitFor(() => {
-    const option = screen.getByRole('option', { name: label })
-    expect(option.hasAttribute('data-highlighted'), label).toBe(true)
-    expect(document.activeElement, label).toBe(option)
-  })
-const closed = () => waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
-/**
- * Presses outside the open list. While it is open Base UI lays a layer over the whole window,
- * so a press outside lands on that, never on what is under it.
- */
-const pressOutside = async (user: ReturnType<typeof userEvent.setup>) => {
-  const [layer] = screen.getAllByRole('presentation', { hidden: true })
-  if (!layer) throw new Error('No layer over the page to press')
-  expect(layer.style.position, 'a layer over the whole window').toBe('fixed')
-  expect(layer.style.inset, 'a layer over the whole window').toBe('0px')
-  await user.click(layer)
-}
+/** Waits for the keyboard to be on the option of this label, which the list focuses. */
+const chosenByKeys = (label: string) => highlighted(label, { focused: true })
 
 describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
   test('is found by its name, and shows the chosen option by its label', () => {
@@ -99,7 +82,7 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     await user.click(await screen.findByRole('option', { name: 'Support' }))
     expect(onValueChange).toHaveBeenCalledOnce()
     expect(onValueChange.mock.lastCall?.[0]).toBe('support')
-    await closed()
+    await gone('listbox')
   })
 
   test('closes on Escape with nothing changed, the focus back on its trigger', async () => {
@@ -107,11 +90,11 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     const onValueChange = vi.fn()
     render(<Select aria-label="Team" value="design" onValueChange={onValueChange} options={TEAMS} />)
     await user.click(trigger())
-    await highlighted('Design')
+    await chosenByKeys('Design')
     await user.keyboard('{ArrowDown}')
-    await highlighted('Research')
+    await chosenByKeys('Research')
     await user.keyboard('{Escape}')
-    await closed()
+    await gone('listbox')
     expect(onValueChange).not.toHaveBeenCalled()
     expect(trigger().textContent).toContain('Design')
     expect(document.activeElement).toBe(trigger())
@@ -123,8 +106,8 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     render(<Select aria-label="Team" value="design" onValueChange={onValueChange} options={TEAMS} />)
     await user.click(trigger())
     await list()
-    await pressOutside(user)
-    await closed()
+    await pressOverWindow(user)
+    await gone('listbox')
     expect(onValueChange).not.toHaveBeenCalled()
     expect(trigger().textContent).toContain('Design')
   })
@@ -149,16 +132,16 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     await user.tab()
     await user.keyboard('{Enter}')
     await list()
-    await highlighted('Research')
+    await chosenByKeys('Research')
     await user.keyboard('{ArrowDown}')
-    await highlighted('Sales')
+    await chosenByKeys('Sales')
     await user.keyboard('{Enter}')
     expect(onValueChange).not.toHaveBeenCalled()
     await user.keyboard('{ArrowDown}')
-    await highlighted('Support')
+    await chosenByKeys('Support')
     await user.keyboard('{Enter}')
     expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(['support'])
-    await closed()
+    await gone('listbox')
     expect(trigger().textContent).toContain('Support')
   })
 
@@ -168,13 +151,13 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     await user.tab()
     await user.keyboard('{Enter}')
     await list()
-    await highlighted('Design')
+    await chosenByKeys('Design')
     await user.keyboard('su')
-    await highlighted('Support')
+    await chosenByKeys('Support')
   })
 
   test('takes no press on a disabled option', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(<Select aria-label="Team" value="design" onValueChange={onValueChange} options={TEAMS} />)
     await user.click(trigger())
@@ -186,7 +169,7 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
   })
 
   test('does not open while disabled, and is passed over by Tab', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     render(
       <>
         <Select aria-label="Team" value="design" disabled options={TEAMS} />

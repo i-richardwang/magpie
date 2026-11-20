@@ -1,13 +1,11 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { FilterButton, FilterChip, FilterChips, FilterChipTrigger, FilterToggle } from './filter-chips'
 
-afterEach(cleanup)
-
-describe('wren’s FilterChips', () => {
-  test('are a group named as told, ending in a button that takes every filter off when given one', async () => {
+describe('a wren FilterChips', () => {
+  test('is a group named as told, ending in a button that takes every filter off when given one', async () => {
     const user = userEvent.setup()
     const onClear = vi.fn()
     const { unmount } = render(
@@ -27,7 +25,7 @@ describe('wren’s FilterChips', () => {
     expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
   })
 
-  test('name a filter by what is chosen, and light it while anything is', () => {
+  test('names a filter by what is chosen, and lights it while anything is', () => {
     render(
       <FilterChips label="Filters">
         <FilterButton>Level</FilterButton>
@@ -44,7 +42,7 @@ describe('wren’s FilterChips', () => {
     expect(screen.getByRole('button', { name: 'Role' }).hasAttribute('data-active')).toBe(false)
   })
 
-  test('pass a filter’s press on, so a menu it opens hears it', async () => {
+  test('passes a filter’s press on, so a menu it opens hears it', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
     render(
@@ -56,7 +54,7 @@ describe('wren’s FilterChips', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  test('turn a toggle on and off, by the keyboard too, saying whether it is pressed', async () => {
+  test('turns a toggle on and off, by the keyboard too, saying whether it is pressed', async () => {
     const user = userEvent.setup()
     const onPressedChange = vi.fn()
     render(
@@ -73,7 +71,7 @@ describe('wren’s FilterChips', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('false')
   })
 
-  test('take a condition away by its cross, named for it', async () => {
+  test('takes a condition away by its cross, named for it', async () => {
     const user = userEvent.setup()
     const onRemove = vi.fn()
     render(
@@ -92,7 +90,7 @@ describe('wren’s FilterChips', () => {
     expect(screen.queryByRole('button', { name: 'Remove Five years in design' })).toBeNull()
   })
 
-  test('say that a condition kept but not applied is off', () => {
+  test('says that a condition kept but not applied is off', () => {
     render(
       <FilterChips label="Conditions">
         <FilterChip label="Speaks German" off>

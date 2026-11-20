@@ -22,10 +22,10 @@
 
 /* Edged on a light page, filled on a dark one, where an edge alone would not show. */
 .wren-select-field {
-  --wren-select-edge: light-dark(var(--color-line-soft), transparent);
-  --wren-select-edge-hover: light-dark(var(--color-line), transparent);
-  --wren-select-ground: light-dark(var(--color-page), var(--color-fill-tertiary));
-  --wren-select-ground-hover: light-dark(var(--color-page), var(--color-fill-secondary));
+  --wren-select-edge: var(--color-field-edge);
+  --wren-select-edge-hover: var(--color-field-edge-hover);
+  --wren-select-ground: var(--color-field-ground);
+  --wren-select-ground-hover: var(--color-field-ground-hover);
   --wren-select-ground-open: light-dark(var(--color-fill-tertiary), var(--color-fill-secondary));
   --wren-select-ground-disabled: light-dark(
     color-mix(in srgb, var(--color-page) 60%, transparent),
@@ -139,18 +139,15 @@
   }
 }
 
-/* Shown while the pointer is over the select or the keyboard is on it, 6px before the chevron. */
+/*
+ * Its clear button (clear-button.css), shown while the pointer is over the select or the
+ * keyboard is on it, 6px before the chevron.
+ */
 .wren-select-clear {
-  cursor: pointer;
   position: absolute;
   inset-block: 0;
   inset-inline-end: calc(var(--wren-select-pad) + 20px);
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: none;
   color: var(--color-ink-3);
-  background: none;
   opacity: 0;
   transition:
     color var(--duration-base) var(--ease-out),

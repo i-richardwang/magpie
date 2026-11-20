@@ -72,30 +72,26 @@ export function SearchField(props: {
       props.inputProps,
     ),
   })
-  const row = useRender({
-    defaultTagName: 'div',
-    props: {
-      className: `flex cursor-text items-center ${LOOKS[look].row} ${props.className ?? ''}`,
-      onMouseDown(event: React.MouseEvent) {
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: a press on the row's padding only moves the caret into its field, which the keyboard reaches itself
+    <div
+      className={`flex cursor-text items-center ${LOOKS[look].row} ${props.className ?? ''}`}
+      onMouseDown={(event) => {
         const target = event.target as HTMLElement
         if (target === field.current || target.closest('button')) return
         event.preventDefault()
         field.current?.focus()
-      },
-      children: (
-        <>
-          {LOOKS[look].icon && <SearchIcon className={LOOKS[look].icon} />}
-          {input}
-          {props.end && (
-            <span className={`-mr-1 flex shrink-0 items-center gap-1 text-ink-2 ${LOOKS[look].end ?? ''}`}>
-              {props.end}
-            </span>
-          )}
-        </>
-      ),
-    },
-  })
-  return row
+      }}
+    >
+      {LOOKS[look].icon && <SearchIcon className={LOOKS[look].icon} />}
+      {input}
+      {props.end && (
+        <span className={`-mr-1 flex shrink-0 items-center gap-1 text-ink-2 ${LOOKS[look].end ?? ''}`}>
+          {props.end}
+        </span>
+      )}
+    </div>
+  )
 }
 
 /** The round button at a search's end that empties it: 28px, grey, ink under the pointer. Render it through the part that clears (Combobox.Clear) where one does. */
@@ -108,7 +104,6 @@ export function SearchClear(
     render: render ?? <BaseButton />,
     props: mergeProps<'button'>(
       {
-        type: 'button',
         'aria-label': labels.clear,
         className:
           'flex size-7 cursor-pointer items-center justify-center rounded-lg transition-colors duration-(--duration-fast) ease-standard hover:text-ink',

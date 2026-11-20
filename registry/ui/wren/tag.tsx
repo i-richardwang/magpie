@@ -15,10 +15,11 @@ const VARIANTS = {
   outlined: 'wren-tag-outlined',
 }
 
-export interface TagProps extends ContractProps {
-  /** wren's own: `sm` (20px) in a dense row, `md` (22px) unless given. */
+/** The contract's Tag, with what only wren's takes. */
+export type TagProps = ContractProps & {
+  /** `sm` (20px) in a dense row, `md` (22px) unless given. */
   size?: keyof typeof SIZES | undefined
-  /** wren's own: on a fill (unless given), or edged on the page, for a tag among filled controls. A tone always fills it. */
+  /** On a fill (unless given), or edged on the page, for a tag among filled controls. A tone always fills it. */
   variant?: keyof typeof VARIANTS | undefined
 }
 

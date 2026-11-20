@@ -80,7 +80,7 @@
 
     /* One ring for every control: 2px of the brand at 40%, hugging its edge (Laper's component ring, used everywhere: deviation D3). */
     :focus-visible {
-      outline: 2px solid color-mix(in oklab, var(--color-brand) 40%, transparent);
+      outline: 2px solid var(--color-ring);
       outline-offset: 0;
     }
 

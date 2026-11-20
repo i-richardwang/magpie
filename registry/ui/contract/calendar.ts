@@ -14,7 +14,7 @@ export type CalendarMonth = string
 const pad = (value: number, length = 2) => String(value).padStart(length, '0')
 
 /** The moment a day begins in UTC, which only `Intl` and the reckoning here are given. */
-export function utcOf(date: CalendarDate) {
+function utcOf(date: CalendarDate) {
   const [year = 0, month = 1, day = 1] = date.split('-').map(Number)
   const moment = new Date(Date.UTC(2000, month - 1, day))
   moment.setUTCFullYear(year)
@@ -24,12 +24,6 @@ export function utcOf(date: CalendarDate) {
 /** The day a UTC moment falls on. */
 const dateOf = (moment: Date): CalendarDate =>
   `${pad(moment.getUTCFullYear(), 4)}-${pad(moment.getUTCMonth() + 1)}-${pad(moment.getUTCDate())}`
-
-/** A day written as it is meant, or null for anything else ("2026-02-30", "18/11/2026", ""). */
-export function parseDate(text: string | null | undefined): CalendarDate | null {
-  if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null
-  return dateOf(utcOf(text)) === text ? text : null
-}
 
 /** The day so many days on (or back, below zero). */
 export function addDays(date: CalendarDate, days: number): CalendarDate {

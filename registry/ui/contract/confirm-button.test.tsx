@@ -1,11 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a ConfirmButton drawn by %s', (_, { ConfirmButton, UiProvider }) => {
   test('is a button saying what it does, which asks first and does it only when the action is confirmed', async () => {
@@ -34,16 +33,16 @@ describe.each(EACH_STYLE)('a ConfirmButton drawn by %s', (_, { ConfirmButton, Ui
     const button = screen.getByRole('button', { name: 'Delete' })
     await user.click(button)
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    await gone('alertdialog')
     await user.click(button)
     await screen.findByRole('alertdialog')
     await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    await gone('alertdialog')
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
   test('asks nothing while disabled, or while its action runs, and says that it runs', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const { rerender } = render(<ConfirmButton disabled label="Delete" confirmLabel="Delete" onConfirm={() => {}} />)
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     rerender(<ConfirmButton loading label="Delete" confirmLabel="Delete" onConfirm={() => {}} />)

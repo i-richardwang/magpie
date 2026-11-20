@@ -1,10 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { gone, nextFrame } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a ContextMenu drawn by %s', (_, { ContextMenu, MenuItem, MenuLink, MenuSeparator }) => {
   /** A card whose right click opens Open, Rename, a line, and Delete. */
@@ -29,8 +28,6 @@ describe.each(EACH_STYLE)('a ContextMenu drawn by %s', (_, { ContextMenu, MenuIt
     )
 
   const rightClick = () => fireEvent.contextMenu(screen.getByText('Spring catalogue'), { clientX: 40, clientY: 20 })
-
-  const gone = () => waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 
   test('shows what it covers, and opens nothing until a right click', () => {
     renderCard()
@@ -60,7 +57,7 @@ describe.each(EACH_STYLE)('a ContextMenu drawn by %s', (_, { ContextMenu, MenuIt
     await screen.findByRole('menu')
     await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
     expect(rename).toHaveBeenCalledOnce()
-    await gone()
+    await gone('menu')
   })
 
   test('closes on Escape, having done nothing', async () => {
@@ -70,7 +67,7 @@ describe.each(EACH_STYLE)('a ContextMenu drawn by %s', (_, { ContextMenu, MenuIt
     rightClick()
     await screen.findByRole('menu')
     await user.keyboard('{Escape}')
-    await gone()
+    await gone('menu')
     expect(rename).not.toHaveBeenCalled()
   })
 
@@ -78,7 +75,7 @@ describe.each(EACH_STYLE)('a ContextMenu drawn by %s', (_, { ContextMenu, MenuIt
     renderCard({ disabled: true })
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
     fireEvent(screen.getByText('Spring catalogue'), event)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await nextFrame()
     expect(screen.queryByRole('menu')).toBeNull()
     expect(event.defaultPrevented).toBe(false)
   })

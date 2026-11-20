@@ -1,12 +1,10 @@
 import { Field } from '@base-ui/react/field'
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a PasswordInput drawn by %s', (_, { PasswordInput, UiProvider }) => {
   test('hides what is typed, and reports it as it is typed', async () => {
@@ -63,7 +61,7 @@ describe.each(EACH_STYLE)('a PasswordInput drawn by %s', (_, { PasswordInput, Ui
   })
 
   test('takes nothing while disabled, its button with it', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(<PasswordInput aria-label="Password" disabled onValueChange={onValueChange} />)
     await user.type(screen.getByLabelText('Password'), 'abc')
@@ -75,7 +73,7 @@ describe.each(EACH_STYLE)('a PasswordInput drawn by %s', (_, { PasswordInput, Ui
   })
 
   test('is disabled with the field it is in, its button with it', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     render(
       <Field.Root disabled>
         <Field.Label>Password</Field.Label>

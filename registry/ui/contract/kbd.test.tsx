@@ -1,13 +1,8 @@
-import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { render } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { keyShortcuts } from './kbd'
-
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-})
 
 /** What a screen reader reads of an element: its text, less what is hidden from assistive technology. */
 function heard(node: Node): string {

@@ -1,10 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Switch drawn by %s', (_, { Switch }) => {
   test('is off until turned on, and keeps what it was turned to', async () => {
@@ -44,7 +42,7 @@ describe.each(EACH_STYLE)('a Switch drawn by %s', (_, { Switch }) => {
   })
 
   test('does not turn while disabled', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onCheckedChange = vi.fn()
     render(<Switch aria-label="Alerts" disabled onCheckedChange={onCheckedChange} />)
     const control = screen.getByRole('switch', { name: 'Alerts' })

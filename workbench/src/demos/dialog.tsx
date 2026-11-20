@@ -64,60 +64,6 @@ function Long({ ui }: { ui: Style }) {
   )
 }
 
-function Rename({ ui }: { ui: Style }) {
-  const [open, setOpen] = useState(false)
-  const [name, setName] = useState('Weekly sales')
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  async function save(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!name.trim()) {
-      setError('Give the report a name.')
-      return
-    }
-    setSaving(true)
-    await wait(1500)
-    setSaving(false)
-    setOpen(false)
-  }
-
-  return (
-    <>
-      <ui.Button onClick={() => setOpen(true)}>Rename</ui.Button>
-      <ui.Dialog
-        title="Rename the report"
-        open={open}
-        onOpenChange={setOpen}
-        onClosed={() => setError('')}
-        busy={saving}
-      >
-        <ui.DialogBody>
-          <form id="rename-report" noValidate onSubmit={save} className="grid gap-4">
-            <ui.Field label="Name" hint="Shown at the top of every copy sent." error={error}>
-              <ui.Input
-                value={name}
-                onValueChange={(value) => {
-                  setName(value)
-                  setError('')
-                }}
-              />
-            </ui.Field>
-          </form>
-        </ui.DialogBody>
-        <ui.DialogFooter>
-          <ui.Button disabled={saving} onClick={() => setOpen(false)}>
-            Cancel
-          </ui.Button>
-          <ui.Button variant="primary" type="submit" form="rename-report" loading={saving}>
-            Rename
-          </ui.Button>
-        </ui.DialogFooter>
-      </ui.Dialog>
-    </>
-  )
-}
-
 function Wide({ ui }: { ui: Style }) {
   const [open, setOpen] = useState(false)
   return (
@@ -192,12 +138,6 @@ export default function DialogDemo({ ui }: { ui: Style }) {
       </Case>
       <Case title="Long, with a foot" note="The body scrolls; the title and the foot stay in view.">
         <Long ui={ui} />
-      </Case>
-      <Case
-        title="A form"
-        note="Rename shows its work for a moment, then closes; while it works, nothing closes the dialog. Empty the name to see the error."
-      >
-        <Rename ui={ui} />
       </Case>
       <Case
         title="Wide, kept open on a press outside"

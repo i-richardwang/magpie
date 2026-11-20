@@ -1,14 +1,11 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 
+import { advance, clockedUser, fakeClock } from '../../../testing/clock'
 import { EACH_STYLE } from '../../../testing/styles'
 import { TONES } from './tone'
 
-afterEach(() => {
-  cleanup()
-  vi.useRealTimers()
-})
+fakeClock()
 
 describe.each(EACH_STYLE)('a Status drawn by %s', (_, { Status }) => {
   test.each(TONES)('in the %s tone with words, is read as its words, its mark drawn only', (tone) => {
@@ -33,11 +30,10 @@ describe.each(EACH_STYLE)('a Status drawn by %s', (_, { Status }) => {
   })
 
   test('alone, shows its name once the pointer has rested on it', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    const pointer = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const user = clockedUser()
     render(<Status tone="danger" aria-label="Offline" />)
-    await pointer.hover(screen.getByRole('img', { name: 'Offline' }))
-    await act(() => vi.advanceTimersByTime(1000))
+    await user.hover(screen.getByRole('img', { name: 'Offline' }))
+    await advance(1000)
     expect(screen.getByText('Offline')).toBeTruthy()
   })
 })

@@ -146,15 +146,16 @@
 }
 
 /*
- * The keyboard's focus. A component's sheet writes `@apply focus-ring`; one that draws the
- * outline on another element reads the same variables.
+ * The keyboard's focus. A component's sheet writes `@apply focus-ring`, or `@apply
+ * focus-ring-after` where the ring goes round the element's `::after`, a box it acts for that
+ * reaches past it; one that draws the outline on another element reads the same variables.
  */
 @layer theme {
   :root[data-style='wren'] {
     --focus-ring-width: 2px;
     --focus-ring-offset: 2px;
     --focus-ring-color: var(--color-focus);
-    --focus-ring-animation: focus-ring-in var(--duration-slow) var(--ease-snap);
+    --focus-ring-animation: wren-focus-ring-in var(--duration-slow) var(--ease-snap);
 
     @media (forced-colors: active) {
       --focus-ring-color: CanvasText;
@@ -171,7 +172,15 @@
   }
 }
 
-@keyframes focus-ring-in {
+@utility focus-ring-after {
+  &:focus-visible::after {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    animation: var(--focus-ring-animation);
+  }
+}
+
+@keyframes wren-focus-ring-in {
   from {
     outline-color: transparent;
     outline-offset: 5px;

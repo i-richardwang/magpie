@@ -20,7 +20,7 @@ export function Statistic(props: StatisticProps) {
   const figure = shown ? (
     <div className="wren-statistic-value">
       {sign && <span className="wren-statistic-prefix">{sign}</span>}
-      <span className="wren-statistic-number">{number}</span>
+      <span>{number}</span>
       {unit && <span className="wren-statistic-unit">{unit}</span>}
     </div>
   ) : (
@@ -47,7 +47,7 @@ export function Statistic(props: StatisticProps) {
       </div>
     )
   return (
-    <div className="wren-statistic wren-statistic-md">
+    <div className="wren-statistic">
       {name}
       {figure}
       {noted && <div className="wren-statistic-foot">{notes}</div>}

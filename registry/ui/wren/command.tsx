@@ -4,8 +4,9 @@ import { ArrowUpDown, CornerDownLeft } from 'lucide-react'
 import { useId, useRef } from 'react'
 
 import type { CommandGroup, CommandItem, CommandPaletteProps } from '../contract/command'
-import { CommandRoot, openInTab, resultCount, resultProps } from '../contract/command'
+import { CommandPaletteRoot, openInTab, resultCount, resultProps } from '../contract/command'
 import { useLabels } from '../contract/labels'
+import { overlayParts } from '../contract/overlay'
 import { SearchStatus } from '../contract/search'
 import { Tag } from './tag'
 
@@ -20,7 +21,7 @@ const PLACEHOLDERS = [1, 2, 3]
 
 function Placeholders() {
   return (
-    <div aria-hidden="true" className="wren-command-group">
+    <div aria-hidden="true">
       {PLACEHOLDERS.map((at) => (
         <div key={at} className="wren-command-item wren-command-placeholder">
           <span className="wren-command-bar wren-command-bar-icon" />
@@ -36,25 +37,19 @@ function Placeholders() {
 
 export function CommandPalette(props: CommandPaletteProps) {
   const labels = useLabels()
-  const { open, onOpenChange, term, groups, searching } = props
+  const { onOpenChange, term, groups, searching } = props
   const keysNote = useId()
   const input = useRef<HTMLInputElement>(null)
   const typed = term.trim() !== ''
   const found = resultCount(groups)
 
   return (
-    <BaseDialog.Root
-      open={open}
-      onOpenChange={onOpenChange}
-      onOpenChangeComplete={(next) => {
-        if (!next) props.onClosed?.()
-      }}
-    >
+    <BaseDialog.Root {...overlayParts(props).root}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="wren-command-backdrop" />
         <BaseDialog.Viewport className="wren-command-viewport">
           <BaseDialog.Popup aria-label={props['aria-label']} initialFocus={input} className="wren-command">
-            <CommandRoot term={term} onTermChange={props.onTermChange} groups={groups}>
+            <CommandPaletteRoot term={term} onTermChange={props.onTermChange} groups={groups}>
               <div className="wren-command-head">
                 <Autocomplete.Input
                   ref={input}
@@ -80,7 +75,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                 </Autocomplete.Empty>
                 <Autocomplete.List className="wren-command-groups">
                   {(group: CommandGroup) => (
-                    <Autocomplete.Group key={group.key} items={group.items} className="wren-command-group">
+                    <Autocomplete.Group key={group.key} items={group.items}>
                       <Autocomplete.GroupLabel className="wren-command-heading">{group.label}</Autocomplete.GroupLabel>
                       <Autocomplete.Collection>
                         {(item: CommandItem) => (
@@ -119,7 +114,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                   {labels.paletteMove}
                 </span>
               </div>
-            </CommandRoot>
+            </CommandPaletteRoot>
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>

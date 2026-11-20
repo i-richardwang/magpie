@@ -3,8 +3,9 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { clsx } from 'clsx'
 import { ChevronDown, Menu as MenuGlyph, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 
+import { currentPageProps } from '../contract/current'
 import { keyShortcuts } from '../contract/kbd'
 import { useLabels } from '../contract/labels'
 import type {
@@ -28,6 +29,7 @@ import {
 import { Avatar } from './avatar'
 import { usePressScale } from './button'
 import { Menu } from './menu'
+import { ResizeEdge } from './resize-edge'
 import { Tooltip } from './tooltip'
 
 // The frame of an app, drawn by styles/wren/components/shell.css: the sidebar on the canvas,
@@ -39,9 +41,6 @@ import { Tooltip } from './tooltip'
 
 /** How wide the sidebar may be made, and how wide it is until it is made otherwise. */
 const WIDTH = { min: 240, max: 400, initial: 280 }
-
-/** How far one press of an arrow key moves the sidebar's edge, and with Shift held. */
-const STEP = { key: 10, fast: 50 }
 
 /** The window too narrow for the sidebar beside the page, as the stylesheet's breakpoint says it. */
 const NARROW = '(width < 992px)'
@@ -160,77 +159,22 @@ export function AppShell(props: AppShellProps) {
 }
 
 /**
- * The edge the sidebar is made wider or narrower by: dragged, by the arrow keys (Shift for
- * larger steps, Home and End for its bounds), and given back its own width by a double click.
- * A drag that Escape ends puts the edge back where it started. Drawn as nothing, it shows
- * only the pointer that drags it, and the focus ring.
+ * The edge the sidebar is made wider or narrower by, 16px across the seam: drawn as nothing, it
+ * shows only the pointer that drags it, and the focus ring.
  */
-function ResizeHandle({ onResizing }: { onResizing: (resizing: boolean) => void }) {
-  const given = useSidebarWidth()
-  const width = clampWidth(given ?? WIDTH.initial)
-  const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
-
-  const end = (keep: boolean) => {
-    const session = drag.current
-    if (!session) return
-    drag.current = null
-    onResizing(false)
-    if (!keep) setSidebarWidth(session.from)
-  }
-
-  useEffect(() => {
-    const cancel = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && drag.current) end(false)
-    }
-    document.addEventListener('keydown', cancel, true)
-    return () => document.removeEventListener('keydown', cancel, true)
-  })
-
+function SidebarEdge({ nav, onResizing }: { nav: string; onResizing: (resizing: boolean) => void }) {
+  const labels = useLabels()
   return (
-    <hr
-      tabIndex={0}
-      aria-orientation="vertical"
-      aria-valuenow={width}
-      aria-valuemin={WIDTH.min}
-      aria-valuemax={WIDTH.max}
+    <ResizeEdge
+      label={labels.resizePanel(labels.navigation)}
+      controls={nav}
+      width={clampWidth(useSidebarWidth() ?? WIDTH.initial)}
+      min={WIDTH.min}
+      max={WIDTH.max}
+      grows="end"
+      onResize={setSidebarWidth}
+      onResizing={onResizing}
       className="wren-sidebar-handle"
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        event.preventDefault()
-        event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current = { x: event.clientX, from: width, moved: false }
-      }}
-      onPointerMove={(event) => {
-        const session = drag.current
-        if (!session) return
-        const offset = event.clientX - session.x
-        if (!session.moved) {
-          if (Math.abs(offset) < 3) return
-          session.moved = true
-          onResizing(true)
-        }
-        setSidebarWidth(clampWidth(session.from + (document.dir === 'rtl' ? -offset : offset)))
-      }}
-      onPointerUp={() => end(true)}
-      onLostPointerCapture={() => end(true)}
-      onPointerCancel={() => end(false)}
-      onDoubleClick={() => setSidebarWidth(null)}
-      onKeyDown={(event) => {
-        const step = event.shiftKey || event.key.startsWith('Page') ? STEP.fast : STEP.key
-        const grow = document.dir === 'rtl' ? -1 : 1
-        const next: Record<string, number> = {
-          ArrowRight: width + step * grow,
-          ArrowLeft: width - step * grow,
-          PageUp: width - step,
-          PageDown: width + step,
-          Home: WIDTH.min,
-          End: WIDTH.max,
-        }
-        const to = next[event.key]
-        if (to === undefined) return
-        event.preventDefault()
-        setSidebarWidth(clampWidth(to))
-      }}
     />
   )
 }
@@ -265,6 +209,7 @@ function SidebarContent(props: SidebarProps & { end: React.ReactNode }) {
 export function Sidebar(props: SidebarProps) {
   const labels = useLabels()
   const folded = useSidebarCollapsed()
+  const navId = useId()
   const [resizing, setResizing] = useState(false)
   const [open, setOpen] = useState(false)
   const [column] = useState<SidebarPlace>(() => ({ place: 'column', close: () => {} }))
@@ -276,6 +221,7 @@ export function Sidebar(props: SidebarProps) {
       <div className="wren-sidebar" data-resizing={resizing || undefined}>
         <div className="wren-sidebar-clip">
           <nav
+            id={navId}
             aria-label={labels.navigation}
             inert={folded}
             aria-hidden={folded || undefined}
@@ -286,7 +232,7 @@ export function Sidebar(props: SidebarProps) {
             </SIDEBAR_PLACE>
           </nav>
         </div>
-        {!folded && <ResizeHandle onResizing={setResizing} />}
+        {!folded && <SidebarEdge nav={navId} onResizing={setResizing} />}
       </div>
       <BaseDrawer.Root open={open} onOpenChange={setOpen} swipeDirection="left">
         <header className="wren-sidebar-bar">
@@ -349,10 +295,9 @@ export function NavLink(props: NavLinkProps) {
     props: mergeProps<'a'>(
       {
         className: 'wren-sidebar-row',
-        // A router's link says where one is itself; a plain one is told.
-        ...(current ? { 'aria-current': 'page' as const } : {}),
         children: <RowContent icon={icon}>{children}</RowContent>,
       },
+      currentPageProps(current),
       rest,
       { onClick: press },
     ),

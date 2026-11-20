@@ -1,18 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { descriptionOf } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
-
-/** What assistive technology reads after a control's name: the text of what describes it, in order. */
-const descriptionOf = (element: HTMLElement) =>
-  (element.getAttribute('aria-describedby') ?? '')
-    .split(' ')
-    .filter(Boolean)
-    .map((id) => document.getElementById(id)?.textContent ?? '')
-    .join(' ')
 
 describe.each(EACH_STYLE)('a SettingRow drawn by %s', (_, { SettingRow, FieldGroup, Input, Switch, Select }) => {
   test('names its control by its label, and describes it by its hint', () => {

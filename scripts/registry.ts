@@ -1,18 +1,20 @@
 import { $, CryptoHasher, Glob } from 'bun'
 
 import { STYLES } from '../styles'
+import { CONTRACT, entryOf, importOf, placeOf, ROLES, registryOf } from './places'
 
 // Builds what apps install, from the sources, so an item's files and dependencies are what its
 // code says and never a list kept by hand.
 //
-// registry/ is laid out as it lands under an app's src/ (PLACES): ui/contract, what every
+// registry/ is laid out as it lands under an app's src/ (places.ts): ui/contract, what every
 // style promises an app, ui/<style>, a style's primitives, styles/contract, the role tokens'
 // names, and styles/<style>, a style's stylesheets. A style is a registry of its own,
 // public/r/<style>, named for it (`@magpie-laper`), so an app may install more than one, and
 // the items carry no style in their names: each file of a style's primitives is an item named
 // after it, each file of the contract an item named `contract-` and its name, the style's
 // stylesheets are one item (`styles`), and `all` brings all of it. An item depends on every file
-// it imports and every package it imports, and one that draws (a .tsx) on the stylesheets.
+// it imports and every package it imports, and a style's file that draws (a .tsx) on the
+// stylesheets.
 //
 // Every file lands in the app as it is written here: shadcn rewrites a `registry:ui` file on
 // its way in, down to dropping the comment that opens it, but writes a `registry:file` as it
@@ -20,29 +22,23 @@ import { STYLES } from '../styles'
 // brings, is the SHA-256 of each file by its place, and the test with it fails on a file that
 // differs.
 
-const CONTRACT = 'contract'
 /** Where the registries are built, a folder to each style. */
 const OUTPUT = 'public/r'
+/**
+ * What shadcn builds a registry from, which it takes only by this name, here: written for each
+ * style in turn, and removed once built.
+ */
+const MANIFEST = 'registry.json'
 
-/** Where each folder of registry/ lands under the app's src/. */
-const PLACES: Record<string, string> = { ui: 'components/ui', styles: 'styles', lock: 'components/ui' }
 /** The test that holds an app's files to the locks of the styles it installed. */
 const LOCK_TEST = 'lock/magpie.test.ts'
 /** A style's lock, written here. */
 const lockOf = (style: string) => `ui/${style}/magpie-lock.ts`
-/** A style's stylesheets start from one, which imports its typefaces and the others in the order they apply. */
-const entryOf = (style: string) => `styles/${style}/index.css`
-/** The contract's role tokens (docs/contract.md), declared as names alone, which every style's sheets give values. */
-const ROLES = `styles/${CONTRACT}/roles.css`
 /** The root a style draws, which its sheets set nothing outside of. */
 const rootOf = (style: string) => `:root[data-style='${style}']`
 
 /** The package every app that installs a primitive already has. */
 const ASSUMED = 'react'
-
-/** Magpie's version, and the packages it is built and tested with, as package.json names them. */
-const { version, devDependencies }: { version: string; devDependencies: Record<string, string> } =
-  await Bun.file('package.json').json()
 
 /**
  * Packages an app installs at the very version the primitives were built and tested on, the
@@ -52,13 +48,33 @@ const { version, devDependencies }: { version: string; devDependencies: Record<s
 const PINNED = ['@base-ui/react']
 
 /**
- * A package as an app installs it: a pinned one at its version, and any other package.json
- * names within the major the primitives are tested on, so that a release which breaks what
- * they call is not installed with them.
+ * The words Tailwind's utilities keep for values of their own (`rounded-full`, `shadow-none`),
+ * which a token named so would take from every style.
+ */
+const FIXED = /-(full|none|auto|px|screen|inherit|current|transparent|initial|linear)$/
+
+/** A prelude naming the root: `:root` (another style's too) or `html`. */
+const ROOT = /(^|[\s,>+~(])html\b|:root/
+
+/**
+ * What a sheet names for the whole document, whichever root it draws: a utility, a variant, a
+ * keyframe, a registered property. Two styles' sheets in one build would each define it their
+ * own way, so no two styles name the same one.
+ */
+const GLOBAL_NAME = /@(utility|custom-variant|keyframes|property)\s+([\w-]+)/g
+
+/** Magpie's version, and the packages it is built and tested with, as package.json names them. */
+const { version, devDependencies }: { version: string; devDependencies: Record<string, string> } =
+  await Bun.file('package.json').json()
+
+/**
+ * A package as an app installs it, at a version package.json names: a pinned one at that
+ * version, and any other within the major the primitives are tested on, so that a release
+ * which breaks what they call is not installed with them.
  */
 function versioned(name: string) {
   const tested = devDependencies[name]
-  if (!tested) return name
+  if (!tested) throw new Error(`${name} is installed with Magpie, and package.json names no version of it to test`)
   return PINNED.includes(name) ? `${name}@${tested}` : `${name}@^${/\d+/.exec(tested)![0]}`
 }
 
@@ -81,14 +97,11 @@ interface RegistryItem {
 const sorted = (values: Iterable<string>) => [...new Set(values)].sort()
 
 /** An item as another item of `style`'s registry names it. */
-const address = (style: string, name: string) => `@magpie-${style}/${name}`
+const address = (style: string, name: string) => `@${registryOf(style)}/${name}`
 
 async function list(pattern: string) {
   return sorted(await Array.fromAsync(new Glob(pattern).scan('registry')))
 }
-
-/** A file of registry/ (`ui/laper/button.tsx`) by its place under the app's src/ (`components/ui/laper/button.tsx`). */
-const placeOf = (file: string) => file.replace(/^[^/]+/, (folder) => PLACES[folder]!)
 
 /** A file of registry/ as an app receives it: as it is written, at its place. */
 const installed = (file: string): RegistryFile => ({
@@ -152,6 +165,12 @@ async function primitive(style: string, file: string): Promise<RegistryItem> {
 /** A sheet as it is read for what it sets: without its comments. */
 const read = async (sheet: string) => (await Bun.file(`registry/${sheet}`).text()).replace(/\/\*[\s\S]*?\*\//g, '')
 
+/** A sheet of registry/, by its path there, with its text as it is read. */
+interface Sheet {
+  path: string
+  text: string
+}
+
 /** A block of a sheet, by the preludes that open it and every block around it, outermost first. */
 type Block = string[]
 
@@ -188,52 +207,43 @@ const declared = (text: string) =>
     .declarations.filter(({ block }) => block[0]?.startsWith('@theme'))
     .map(({ name }) => name)
 
-/** The words Tailwind's utilities keep for values of their own (`rounded-full`, `shadow-none`), which a token named so would take from every style. */
-const FIXED = /-(full|none|auto|px|screen|inherit|current|transparent|initial|linear)$/
-
-/** A prelude naming the root: `:root` (another style's too) or `html`. */
-const ROOT = /(^|[\s,>+~(])html\b|:root/
-
 /**
  * What a style's sheets may hold, so that two styles' sheets share one document: a theme name
  * declared alone, at the top of a sheet (`@theme inline reference { --x: var(--x); }`), and
  * named for none of Tailwind's own values; a rule on the root written on the style's root;
  * and every theme name (`names`) set there and nowhere else.
  */
-function scoped(style: string, sheet: string, text: string, names: Set<string>) {
+function scoped(style: string, { path, text }: Sheet, names: Set<string>) {
   const root = rootOf(style)
   const { blocks, declarations } = parse(text)
   for (const block of blocks) {
     const theme = block.some((prelude) => prelude.startsWith('@theme'))
     if (theme && (block.length > 1 || block[0] !== '@theme inline reference'))
-      throw new Error(`${sheet}: ${block.join(' > ')} sets values for the whole page; a style declares names alone`)
+      throw new Error(`${path}: ${block.join(' > ')} sets values for the whole page; a style declares names alone`)
     if (block.some((prelude) => ROOT.test(prelude.replaceAll(root, ''))))
-      throw new Error(`${sheet}: a rule on the root is written on ${root}`)
+      throw new Error(`${path}: a rule on the root is written on ${root}`)
   }
   for (const { name, value, block } of declarations) {
     if (block[0] === '@theme inline reference') {
-      if (value !== `var(${name})`)
-        throw new Error(`${sheet}: ${name} is given a value in @theme; it is set on ${root}`)
-      if (FIXED.test(name)) throw new Error(`${sheet}: ${name} would take Tailwind's own value from every style`)
+      if (value !== `var(${name})`) throw new Error(`${path}: ${name} is given a value in @theme; it is set on ${root}`)
+      if (FIXED.test(name)) throw new Error(`${path}: ${name} would take Tailwind's own value from every style`)
     } else if (names.has(name) && !block.some((prelude) => prelude.includes(root)))
-      throw new Error(`${sheet}: ${name} is set outside ${root}`)
+      throw new Error(`${path}: ${name} is set outside ${root}`)
   }
 }
 
 /**
- * A style's stylesheets as one item: the lines an app's stylesheet gains, the contract's roles
- * and then the style's entry, which names every other sheet of the style, so none is left out
- * of the order, and the packages its typefaces come from. Every name the sheets and the roles
- * declare is given a value on the style's root.
+ * A style's stylesheets (`sheets`) as one item: the lines an app's stylesheet gains, the
+ * contract's roles (`roles`, as read) and then the style's entry, which names every other sheet
+ * of the style, so none is left out of the order, and the packages its typefaces come from.
+ * Every name the sheets and the roles declare is given a value on the style's root.
  */
-async function styles(style: string, sheets: string[]): Promise<RegistryItem> {
+function styles(style: string, sheets: Sheet[], roles: string): RegistryItem {
   const entry = entryOf(style)
-  const own = sheets.filter((sheet) => sheet !== ROLES)
-  const texts = await Promise.all(own.map(read))
-  const names = new Set([roles, ...texts].flatMap(declared))
-  for (const [index, sheet] of own.entries()) scoped(style, sheet, texts[index]!, names)
+  const names = new Set([roles, ...sheets.map(({ text }) => text)].flatMap(declared))
+  for (const sheet of sheets) scoped(style, sheet, names)
   const set = new Set(
-    texts.flatMap((text) =>
+    sheets.flatMap(({ text }) =>
       parse(text)
         .declarations.filter(({ block }) => block.some((prelude) => prelude.includes(rootOf(style))))
         .map(({ name }) => name),
@@ -241,9 +251,9 @@ async function styles(style: string, sheets: string[]): Promise<RegistryItem> {
   )
   const unset = sorted(names).filter((name) => !set.has(name))
   if (unset.length > 0) throw new Error(`${style} gives no value to ${unset.join(', ')}`)
-  const imports = [...(await Bun.file(`registry/${entry}`).text()).matchAll(/^@import\s+'([^']+)'/gm)].map(
-    (match) => match[1]!,
-  )
+  const opening = sheets.find(({ path }) => path === entry)
+  if (!opening) throw new Error(`${style} has no ${entry}`)
+  const imports = [...opening.text.matchAll(/^@import\s+'([^']+)'/gm)].map((match) => match[1]!)
   const outside = imports.filter((path) => path.startsWith('../'))
   if (outside.length > 0)
     throw new Error(
@@ -252,16 +262,16 @@ async function styles(style: string, sheets: string[]): Promise<RegistryItem> {
   const named = new Set(
     imports.filter((path) => path.startsWith('./')).map((path) => `styles/${style}/${path.slice(2)}`),
   )
-  const unnamed = own.filter((sheet) => sheet !== entry && !named.has(sheet))
+  const unnamed = sheets.map(({ path }) => path).filter((path) => path !== entry && !named.has(path))
   if (unnamed.length > 0) throw new Error(`${entry} does not import ${unnamed.join(', ')}`)
-  const fonts = sorted(imports.filter((path) => !path.startsWith('.')).map(packageOf))
+  const fonts = sorted(imports.filter((path) => !path.startsWith('.')).map(packageOf)).map(versioned)
   return {
     name: 'styles',
     type: 'registry:item',
     ...(fonts.length > 0 && { dependencies: fonts }),
     registryDependencies: [address(style, 'lock')],
-    css: { [`@import './${placeOf(ROLES)}'`]: {}, [`@import './${placeOf(entry)}'`]: {} },
-    files: sheets.map(installed),
+    css: { [`@import '${importOf(ROLES)}'`]: {}, [`@import '${importOf(entry)}'`]: {} },
+    files: [ROLES, ...sheets.map(({ path }) => path)].map(installed),
   }
 }
 
@@ -293,7 +303,7 @@ async function lock(style: string, files: string[]): Promise<RegistryItem> {
   return {
     name: 'lock',
     type: 'registry:item',
-    devDependencies: ['@types/node'],
+    devDependencies: [versioned('@types/node')],
     files: [lockOf(style), LOCK_TEST].map(installed),
   }
 }
@@ -307,13 +317,21 @@ const styleNames = sorted((await list('ui/*/*.{ts,tsx}')).map((file) => file.spl
   (folder) => folder !== CONTRACT,
 )
 
-/** What shadcn builds a registry from, which it takes only by this name, here: written for each style in turn, and removed once built. */
-const MANIFEST = 'registry.json'
-
 /** A style folder outside the style table (styles.ts) would be held to nothing, and an entry with no folder built from nothing. */
 const listed = sorted(Object.keys(STYLES))
 if (listed.join() !== styleNames.join())
   throw new Error(`styles.ts lists ${listed.join(', ')}, and registry/ui has the styles ${styleNames.join(', ')}`)
+
+/** Each style's sources: the files of its primitives, and its stylesheets as they are read. */
+const sources = await Promise.all(
+  styleNames.map(async (style) => ({
+    style,
+    files: (await list(`ui/${style}/*.{ts,tsx}`)).filter(isSource),
+    sheets: await Promise.all(
+      (await list(`styles/${style}/**/*.css`)).map(async (path): Promise<Sheet> => ({ path, text: await read(path) })),
+    ),
+  })),
+)
 
 /**
  * Where each style keeps each of the contract's components: the file of its own that exports
@@ -322,14 +340,13 @@ if (listed.join() !== styleNames.join())
  * file of the same name.
  */
 const homes = new Map<string, string>()
-for (const style of styleNames) {
-  const given = Object.entries(STYLES[style as keyof typeof STYLES])
+for (const { style, files } of sources) {
   const modules = await Promise.all(
-    (await list(`ui/${style}/*.tsx`))
-      .filter(isSource)
+    files
+      .filter((file) => file.endsWith('.tsx'))
       .map(async (file) => ({ file, exports: (await import(`../registry/${file}`)) as Record<string, unknown> })),
   )
-  for (const [name, component] of given) {
+  for (const [name, component] of Object.entries(STYLES[style as keyof typeof STYLES])) {
     const home = modules.find(({ exports }) => exports[name] === component)
     if (!home) throw new Error(`${style} gives ${name}, which no file of its own exports by that name`)
     const file = home.file.split('/').at(-1)!
@@ -339,16 +356,10 @@ for (const style of styleNames) {
   }
 }
 
-/**
- * What a sheet names for the whole document, whichever root it draws: a utility, a variant, a
- * keyframe, a registered property. Two styles' sheets in one build would each define it their
- * own way, so no two styles name the same one.
- */
-const GLOBAL_NAME = /@(utility|custom-variant|keyframes|property)\s+([\w-]+)/g
+/** The style that names each of the document's names (GLOBAL_NAME): never two. */
 const namedBy = new Map<string, string>()
-for (const style of styleNames) {
-  const sheets = await list(`styles/${style}/**/*.css`)
-  for (const text of await Promise.all(sheets.map(read))) {
+for (const { style, sheets } of sources) {
+  for (const { text } of sheets) {
     for (const [, kind, name] of text.matchAll(GLOBAL_NAME)) {
       const key = `@${kind} ${name}`
       const other = namedBy.get(key)
@@ -360,13 +371,11 @@ for (const style of styleNames) {
 
 await $`rm -rf ${OUTPUT}`
 try {
-  for (const style of styleNames) {
-    const sheets = [ROLES, ...(await list(`styles/${style}/**/*.css`))]
-    const files = (await list(`ui/${style}/*.{ts,tsx}`)).filter(isSource)
+  for (const { style, files, sheets } of sources) {
     const item = (file: string) => primitive(style, file)
     const items: RegistryItem[] = [
-      await lock(style, [...sheets, ...contract, ...files]),
-      await styles(style, sheets),
+      await lock(style, [ROLES, ...sheets.map(({ path }) => path), ...contract, ...files]),
+      styles(style, sheets, roles),
       ...(await Promise.all(contract.map(item))),
       ...(await Promise.all(files.map(item))),
     ]
@@ -382,7 +391,7 @@ try {
       MANIFEST,
       JSON.stringify({
         $schema: 'https://ui.shadcn.com/schema/registry.json',
-        name: `magpie-${style}`,
+        name: registryOf(style),
         homepage: 'https://github.com/i-richardwang/magpie',
         items: [everything, ...items],
       }),

@@ -52,7 +52,7 @@ export function ChevronDownIcon(props: IconProps) {
 }
 
 /** A column sorted rising. Laper: chevron-big-up. */
-export function SortUpIcon(props: IconProps) {
+export function ChevronBigUpIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M6 15a30.6 30.6 0 0 1 5.49-5.817.8.8 0 0 1 1.02 0A30.6 30.6 0 0 1 18 15" />
@@ -60,8 +60,8 @@ export function SortUpIcon(props: IconProps) {
   )
 }
 
-/** A column sorted falling. Laper: chevron-big-down. */
-export function SortDownIcon(props: IconProps) {
+/** A column sorted falling; the account card's chevron. Laper: chevron-big-down. */
+export function ChevronBigDownIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M6 9a30.6 30.6 0 0 0 5.49 5.817c.3.244.72.244 1.02 0A30.6 30.6 0 0 0 18 9" />
@@ -137,6 +137,15 @@ export function CloseIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="m6 18 6-6m0 0 6-6m-6 6L6 6m6 6 6 6" />
+    </Icon>
+  )
+}
+
+/** A circle with an i in it: news. Laper: information-circle (its chat's info notice). */
+export function InfoIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 12v4m0-7.375zM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
     </Icon>
   )
 }
@@ -222,6 +231,43 @@ export function MonthOnIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="m9 18 6-6-6-6" />
+    </Icon>
+  )
+}
+
+/** An eye: what is typed is hidden, and pressing shows it. Laper: eye-on. */
+export function EyeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M21 12c0 2-3.5 7-9 7s-9-5-9-7 3.5-7 9-7 9 5 9 7Z" />
+      <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+    </Icon>
+  )
+}
+
+/** An eye struck through: what is typed is shown, and pressing hides it. Laper: eye-off. */
+export function EyeOffIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20.078 9.578c.6.935.922 1.816.922 2.422 0 2-3.5 7-9 7q-.647 0-1.255-.088m6.548-12.205C15.867 5.712 14.076 5 12 5c-5.5 0-9 5-9 7 0 1.245 1.356 3.653 3.707 5.293M17.293 6.707 22 2m-4.707 4.707L14.12 9.88m-7.414 7.414L2 22m4.707-4.707L9.88 14.12m0 0a3 3 0 1 1 4.243-4.243M9.88 14.12l4.24-4.24" />
+    </Icon>
+  )
+}
+
+/** Three bars, 2px thick and 20px long, a quarter of the way apart: the phone bar's menu. Laper: its menu glyph (Pwe). */
+export function MenuIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 6h18M3 12h18M3 18h18" />
+    </Icon>
+  )
+}
+
+/** A panel with its left column: the sidebar's toggle. Laper: sidebar-default (cw). */
+export function SidebarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9 20.989C9.577 21 10.236 21 11 21h2c2.8 0 4.2 0 5.27-.545a5 5 0 0 0 2.185-2.185C21 17.2 21 15.8 21 13v-2c0-2.8 0-4.2-.545-5.27a5 5 0 0 0-2.185-2.185C17.2 3 15.8 3 13 3h-2c-.764 0-1.423 0-2 .011M9 20.99c-1.54-.03-2.492-.138-3.27-.534a5 5 0 0 1-2.185-2.185C3 17.2 3 15.8 3 13v-2c0-2.8 0-4.2.545-5.27A5 5 0 0 1 5.73 3.545c.778-.396 1.73-.504 3.27-.534M9 20.99V3.011" />
     </Icon>
   )
 }

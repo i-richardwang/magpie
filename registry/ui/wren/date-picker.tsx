@@ -1,11 +1,12 @@
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import { clsx } from 'clsx'
-import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from 'lucide-react'
+import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
 
 import { dateWords } from '../contract/calendar'
 import type { DatePickerProps } from '../contract/date-picker'
 import { DatePickerRoot, DatePickerTrigger, useCalendar, useDatePicker } from '../contract/date-picker'
 import { useLabels } from '../contract/labels'
+import { ClearButton } from './clear-button'
 
 // One day, chosen from a calendar, drawn by styles/wren/components/date-picker.css: a field in
 // the look of wren's select, the day written YYYY-MM-DD and a calendar at its end, which a
@@ -95,12 +96,7 @@ function Card(props: { picker: ReturnType<typeof useDatePicker>; min?: string | 
                     {...calendar.cell(day)}
                     className={clsx('wren-date-picker-cell', day.outside && 'wren-date-picker-cell-outside')}
                   >
-                    <button
-                      {...calendar.day(day)}
-                      data-selected={day.selected || undefined}
-                      data-today={day.today || undefined}
-                      className="wren-date-picker-day"
-                    >
+                    <button {...calendar.day(day)} data-today={day.today || undefined} className="wren-date-picker-day">
                       {day.number}
                     </button>
                   </td>
@@ -146,19 +142,8 @@ export function DatePicker(props: DatePickerProps) {
         </BasePopover.Portal>
       </DatePickerRoot>
       {picker.canClear && (
-        // Over the calendar, not in the trigger, as a button may not hold another. The keyboard
-        // clears from the trigger, so this is for a pointer and is no stop for Tab; a press on
-        // it leaves the focus where it was.
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={labels.clear}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => picker.choose(null)}
-          className="wren-date-picker-clear"
-        >
-          <X aria-hidden="true" size={10} />
-        </button>
+        // Over the calendar, not in the trigger, as a button may not hold another.
+        <ClearButton disc onClear={() => picker.choose(null)} className="wren-date-picker-clear" />
       )}
     </span>
   )

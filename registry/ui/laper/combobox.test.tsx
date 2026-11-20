@@ -1,13 +1,12 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
+import { announced, gone } from '../../../testing/queries'
 import type { ComboboxOption } from '../contract/combobox'
 import { Combobox, TreeSelect } from './combobox'
 import type { TreeOption } from './tree'
-
-afterEach(cleanup)
 
 /** Made-up things a search answers with: those whose name holds the term, every one for none. */
 const TREES = ['Maple', 'Magnolia', 'Oak']
@@ -55,7 +54,7 @@ const listed = async (first: string) => {
 /** The search the open card puts the focus in. */
 const searchBox = () => screen.findByRole<HTMLInputElement>('combobox', { name: 'Search Tree' })
 
-describe('a combobox', () => {
+describe('a laper Combobox', () => {
   test('opens on the keys under its search, what was found under them, no row marked as chosen', async () => {
     const user = userEvent.setup()
     render(<Owner />)
@@ -75,11 +74,11 @@ describe('a combobox', () => {
   })
 })
 
-describe('a combobox drawn as a pill', () => {
+describe('a laper Combobox drawn as a pill', () => {
   test('names the choice, and searches through its owner', async () => {
     const user = userEvent.setup()
     render(<Owner pill />)
-    await user.click(screen.getByRole('combobox', { name: 'Tree' }))
+    await user.click(screen.getByRole('combobox', { name: 'Tree: Oak' }))
     await user.type(await searchBox(), 'ma')
     expect(term()).toBe('ma')
     expect(await listed('Maple')).toEqual(['Maple', 'Magnolia'])
@@ -89,7 +88,7 @@ describe('a combobox drawn as a pill', () => {
     const user = userEvent.setup()
     render(<Owner pill />)
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
-    await user.click(screen.getByRole('combobox', { name: 'Tree' }))
+    await user.click(screen.getByRole('combobox', { name: 'Tree: Oak' }))
     const search = await searchBox()
     await user.type(search, 'ma')
     await user.click(screen.getByRole('button', { name: 'Clear' }))
@@ -135,12 +134,6 @@ const pill = () => screen.getByRole('combobox', { name: /^Area: / })
 const pillName = () => pill().getAttribute('aria-label')
 const searchField = () => screen.getByRole('combobox', { name: 'Search Area' })
 const chosen = () => screen.getByTestId('value').textContent
-/** What the card says to assistive technology. */
-const announced = () =>
-  screen
-    .getAllByRole('status')
-    .map((each) => each.textContent?.replace('\u2060', ''))
-    .filter(Boolean)
 const path = () =>
   within(screen.getByRole('navigation', { name: 'Path' }))
     .getAllByText(/./)
@@ -151,7 +144,7 @@ const open = async (user: ReturnType<typeof userEvent.setup>) => {
   await screen.findByRole('listbox')
 }
 
-describe('a tree select', () => {
+describe('a laper TreeSelect', () => {
   test('browses from the roots, a choice with options in it opening them, one without closing the card', async () => {
     const user = userEvent.setup()
     render(<AreaOwner />)
@@ -168,7 +161,7 @@ describe('a tree select', () => {
     await user.click(screen.getByRole('option', { name: 'North Bay' }))
     await user.click(await screen.findByRole('option', { name: 'Old Town' }))
     expect(chosen()).toBe('n1b')
-    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
+    await gone('listbox')
     expect(pillName()).toBe('Area: North · North Bay · Old Town')
   })
 

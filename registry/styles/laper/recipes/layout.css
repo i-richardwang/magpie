@@ -1,6 +1,7 @@
 /* How pages, sections and lists are laid out and arrive. Owned by the layout (Page, Section, rows, tables, scroll areas) primitives; tokens only this recipe needs are declared here. */
 @theme inline reference {
   --color-selected-soft: var(--color-selected-soft);
+  --color-hover-soft: var(--color-hover-soft);
   --color-line-faint: var(--color-line-faint);
   --color-line-ghost: var(--color-line-ghost);
   --color-hover-faint: var(--color-hover-faint);
@@ -8,13 +9,16 @@
   --container-page: var(--container-page);
   --container-paper: var(--container-paper);
   --shadow-rim: var(--shadow-rim);
+  --ease-glide: var(--ease-glide);
 }
 
 @layer theme {
   :root[data-style='laper'] {
     /* A sidebar page under the pointer: Laper's sidebar-accent/66. */
     --color-selected-soft: color-mix(in oklab, var(--color-selected) 66%, transparent);
-    /* The panel's edge: Laper's border/50. */
+    /* A row of data lit under the pointer, in a list or a table: Laper's muted/50. */
+    --color-hover-soft: color-mix(in oklab, var(--color-tray) 50%, transparent);
+    /* The line at half strength (Laper's border/50): the panel's edge, between a table's rows, over a card skeleton's foot. */
     --color-line-faint: color-mix(in oklab, var(--color-line) 50%, transparent);
     /* A row of the phone's menu under the pointer: Laper's bg-muted/60. */
     --color-tray-soft: color-mix(in oklab, var(--color-tray) 60%, transparent);
@@ -33,8 +37,11 @@
     --duration-enter: 380ms;
     /* An Empty arriving: Laper's laper-empty-rise. */
     --duration-empty: 420ms;
-    /* The sidebar's chevron drawing itself, on --ease-glide (Laper's lr.base). */
+    /* The beat between one item's arrival and the next's. */
+    --duration-beat: 45ms;
+    /* The sidebar's chevron drawing itself (Laper's lr.base), on its curve. */
     --duration-glide: 240ms;
+    --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
@@ -160,7 +167,7 @@
  */
 @utility rise {
   animation: rise var(--duration-enter) var(--ease-settle) backwards;
-  animation-delay: calc(min(var(--stagger-i, 0), 12) * 45ms);
+  animation-delay: calc(min(var(--stagger-i, 0), 12) * var(--duration-beat));
 }
 
 @keyframes rise {
@@ -210,12 +217,12 @@
 @layer base {
   :where(:root[data-style='laper']) {
     [data-separator] {
-      margin-block: calc(var(--spacing) * 4);
+      margin-block: --spacing(4);
     }
 
     [data-separator][data-orientation='vertical'] {
       margin-block: 0;
-      margin-inline: calc(var(--spacing) * 4);
+      margin-inline: --spacing(4);
     }
   }
 }

@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-router'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { PaginationLinks } from './pagination-links'
 
@@ -26,11 +26,6 @@ const at = (page: number) =>
 // The router restores the scroll on each page it opens, which jsdom, drawing no layout, has none of.
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-})
-
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
 })
 
 /** A list of `total` rows, 10 to a page, on a page of its own whose URL holds its page and a term, its steps the router's links. */
@@ -61,7 +56,7 @@ async function renderList(url: string, total = 95) {
 
 const step = (name: string) => screen.getByRole('link', { name })
 
-describe('a list of several pages', () => {
+describe('a laper PaginationLinks', () => {
   test('says which rows are shown, and links to its other pages, keeping what else the URL holds', async () => {
     await renderList('/?q=egret&page=3')
     expect(screen.getByText('21-30 of 95')).toBeTruthy()
@@ -71,15 +66,15 @@ describe('a list of several pages', () => {
     expect(step('Last page').getAttribute('href')).toBe('/?q=egret&page=10')
   })
 
-  test('leads nowhere past its ends', async () => {
+  test('leads nowhere from its first page to the first, nor from its last to the last', async () => {
     await renderList('/')
-    for (const name of ['First page', 'Previous page']) expect(step(name).getAttribute('aria-disabled')).toBe('true')
-    expect(step('Next page').getAttribute('aria-disabled')).toBeNull()
+    expect(step('First page').getAttribute('aria-disabled')).toBe('true')
+    expect(step('Last page').getAttribute('aria-disabled')).toBeNull()
 
     cleanup()
     await renderList('/?page=10')
-    expect(screen.getByText('91-95 of 95')).toBeTruthy()
-    for (const name of ['Next page', 'Last page']) expect(step(name).getAttribute('aria-disabled')).toBe('true')
+    expect(step('First page').getAttribute('aria-disabled')).toBeNull()
+    expect(step('Last page').getAttribute('aria-disabled')).toBe('true')
   })
 
   test('opens the page typed, the last for a number past it, and stays for nothing or 0', async () => {
@@ -100,13 +95,5 @@ describe('a list of several pages', () => {
     await user.tab()
     expect(router.state.location.search).toEqual({ page: 10 })
     expect((box as HTMLInputElement).value).toBe('10')
-  })
-})
-
-describe('a list of one page', () => {
-  test('shows the count alone', async () => {
-    await renderList('/', 10)
-    expect(screen.getByText('1-10 of 10')).toBeTruthy()
-    expect(screen.queryByRole('navigation')).toBeNull()
   })
 })

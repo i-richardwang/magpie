@@ -60,6 +60,16 @@ export interface DialogFormFooterProps {
   children?: React.ReactNode | undefined
 }
 
+/**
+ * What a style's Save button takes besides its look: it submits the form, shows its work while
+ * the save is under way (`loading`), and is disabled until the draft is ready.
+ */
+export const saveButtonProps = (form: DraftState) => ({
+  type: 'submit' as const,
+  loading: form.saving,
+  disabled: !form.saving && !form.ready,
+})
+
 /** Two drafts of plain data are the same when they write out the same. */
 const sameDraft = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b)
 

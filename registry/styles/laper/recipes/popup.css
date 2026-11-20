@@ -44,8 +44,9 @@
 
 /*
  * One row in a popup, as Laper's menu items are (vu): 8px squircle corners, as every rounded
- * corner is (base.css), lit in the tray's grey as the pointer or the keys reach it, fading in
- * over 150ms. Its padding, type and layout are the primitive's.
+ * corner is (base.css), lit as the pointer or the keys reach it in the tray's grey, or in
+ * --popup-item-lit where that is set, fading in over 150ms. Its padding, type and layout are
+ * the primitive's.
  */
 @utility popup-item {
   border-radius: var(--radius-lg);
@@ -58,7 +59,7 @@
   transition-timing-function: var(--ease-standard);
 
   &[data-highlighted] {
-    background-color: var(--color-tray);
+    background-color: var(--popup-item-lit, var(--color-tray));
   }
 
   &[data-disabled] {
@@ -70,10 +71,7 @@
 /* The same row lit in the hover grey, as Laper's select lights its options (KN) and its chat its suggestions: in its accent. */
 @utility popup-item-hover {
   @apply popup-item;
-
-  &[data-highlighted] {
-    background-color: var(--color-hover);
-  }
+  --popup-item-lit: var(--color-hover);
 }
 
 /*

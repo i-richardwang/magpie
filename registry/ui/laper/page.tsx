@@ -1,6 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
+import { currentPageProps } from '../contract/current'
 import type { PageLinkProps, PageProps } from '../contract/page'
 import { ScrollArea } from './scroll-area'
 
@@ -51,7 +52,7 @@ function Panel({ children }: { children: React.ReactNode }) {
 /** Where a panel's content scrolls, a Page's or a SplitPage's: the container its gutter is measured against (page-body). */
 export function PanelScroll({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollArea scrollRestoration="own" className="@container min-w-0 flex-1">
+    <ScrollArea scrollRestoration className="@container min-w-0 flex-1">
       {children}
     </ScrollArea>
   )
@@ -87,7 +88,7 @@ export function PageLink(props: PageLinkProps) {
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>({ className: SUBPAGE_LINK }, current ? { 'aria-current': 'page' } : {}, rest),
+    props: mergeProps<'a'>({ className: SUBPAGE_LINK }, currentPageProps(current), rest),
   })
 }
 

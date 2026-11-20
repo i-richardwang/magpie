@@ -19,7 +19,6 @@ export function CloseButton(
   return (
     <Tooltip content={label}>
       <BaseButton
-        type="button"
         {...rest}
         aria-label={label}
         className={`press-spring flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-page text-ink not-data-disabled:hover:bg-tray data-disabled:cursor-not-allowed data-disabled:opacity-50 ${size === 'lg' ? 'size-10' : 'size-9 xl:size-10'} ${className}`}

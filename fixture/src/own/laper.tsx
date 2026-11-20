@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Page, Section } from '../components/ui'
 import { TreeSelect } from '../components/ui/laper/combobox'
 
-// What only laper has. Nothing shows it; it is here to be type-checked and built with laper.
+// What only laper has. Nothing shows it; it is here to be type-checked with laper.
 
 const TEAMS = [
   { value: 'design', label: 'Design', parent: null },

@@ -3,7 +3,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
 import type { RowButtonProps, RowLinkProps, RowListProps, RowListSkeletonProps, RowProps } from '../contract/row-list'
-import { hasNoRows } from '../contract/row-list'
+import { RowListRoot } from '../contract/row-list'
 import { SectionEmpty } from './section'
 import { CONTROL_WIDTH } from './setting-row'
 
@@ -13,9 +13,7 @@ import { CONTROL_WIDTH } from './setting-row'
  * nothing to say, is not drawn.
  */
 export function RowList(props: RowListProps) {
-  if (hasNoRows(props.children)) return props.empty ? <SectionEmpty>{props.empty}</SectionEmpty> : null
-  const List = props.ordered ? 'ol' : 'ul'
-  return <List className="divide-y divide-line">{props.children}</List>
+  return <RowListRoot {...props} className="divide-y divide-line" Empty={SectionEmpty} />
 }
 
 /** How laper lays a Row out beyond the contract: by `className`, which sets what the row holds side by side or stacked. */

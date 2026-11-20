@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { Children, useId } from 'react'
 
 /**
  * Whether what a caller passed draws anything: nothing, `false` and an empty string draw
@@ -6,6 +6,9 @@ import { useId } from 'react'
  */
 export const hasContent = (node: React.ReactNode) =>
   node !== undefined && node !== null && node !== false && node !== ''
+
+/** Whether a list, a table or a box of rows was given none to draw, and so says it holds none. */
+export const hasNoChildren = (children: React.ReactNode) => Children.toArray(children).length === 0
 
 /**
  * How a box or a circle is named by the words drawn beside it (a Checkbox's or a Radio's

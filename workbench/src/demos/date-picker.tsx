@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
 
-export const title = 'Date picker'
+export const title = 'DatePicker'
 export const group = 'Forms'
 
 /** A picker holding its own day, as a form's field does, the day shown under it. */

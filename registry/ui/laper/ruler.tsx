@@ -93,7 +93,7 @@ export function Ruler(props: {
       largeStep={4}
       onValueChange={(next) => onValueChange(next)}
       // The thumb's input has the focus; the ring is drawn round the whole ruler.
-      className={`relative h-9 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-brand/40 ${className}`}
+      className={`relative h-9 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-ring ${className}`}
     >
       <svg className="block h-9 w-full overflow-visible text-ink-2" aria-hidden>
         {value !== null && (

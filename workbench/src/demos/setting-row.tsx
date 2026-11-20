@@ -1,8 +1,7 @@
 import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
-import { Case } from '../demo'
-import { PAGES } from '../frame'
+import { Case, Trash } from '../demo'
 
 export const title = 'SettingRow'
 export const group = 'Forms'
@@ -11,9 +10,6 @@ const LANGUAGES = [
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'Français' },
 ]
-
-/** The bin an app passes a button that deletes. */
-const TRASH = PAGES[5].icon
 
 const THEMES = [
   { value: 'system', label: 'System' },
@@ -107,7 +103,7 @@ export default function SettingRowDemo({ ui }: { ui: Style }) {
               <span className="text-caption">12 March 2026</span>
             </ui.SettingRow>
             <ui.SettingRow label="Delete the device" inline>
-              <ui.Button variant="danger" icon={TRASH}>
+              <ui.Button variant="danger" icon={<Trash />}>
                 Delete
               </ui.Button>
             </ui.SettingRow>

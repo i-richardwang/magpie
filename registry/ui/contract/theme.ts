@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
+import { keep } from './stored'
+
 // The colour scheme a page is drawn in, whatever style draws it: the system's, unless the
 // viewer chose light or dark. The choice is held on the document's root, `data-theme="light"`
 // or `"dark"`, which every style's sheets turn into `color-scheme` (docs/contract.md), so they
@@ -10,10 +12,10 @@ import { useSyncExternalStore } from 'react'
 const KEY = 'ui.theme'
 
 /** What the viewer chose: to follow the system, or one scheme whatever the system says. */
-export type ColorScheme = 'system' | 'light' | 'dark'
+export type ColorScheme = (typeof COLOR_SCHEMES)[number]
 
 /** The choices, in the order a control offers them. */
-export const COLOR_SCHEMES: readonly ColorScheme[] = ['system', 'light', 'dark']
+export const COLOR_SCHEMES = ['system', 'light', 'dark'] as const
 
 /**
  * Restores the scheme chosen before the page paints, so a page never shows the other one
@@ -59,12 +61,7 @@ export function setColorScheme(scheme: ColorScheme) {
     if (scheme === 'system') delete root.dataset.theme
     else root.dataset.theme = scheme
   })
-  try {
-    if (scheme === 'system') localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, scheme)
-  } catch {
-    // Storage refused: the root still holds it while the page is open.
-  }
+  keep(KEY, scheme === 'system' ? null : scheme)
 }
 
 const systemDark = () => typeof matchMedia === 'function' && matchMedia(SYSTEM_DARK).matches

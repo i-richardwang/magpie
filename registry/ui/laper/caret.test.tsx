@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { nextFrame } from '../../../testing/queries'
 import { CaretLayer } from './caret'
 
 // jsdom lays nothing out, computes no colours and runs no animations, so the field's box and
@@ -20,7 +21,6 @@ function animation() {
   return { running, end }
 }
 
-const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 /** The drawn bar's top in the window: its clip's top plus its first corner's within it. */
 function barTop() {
   const clip = [...document.body.children].find(
@@ -34,28 +34,14 @@ beforeEach(() => {
   fieldTop = 300
   popupAnimations = []
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  )
   vi.spyOn(document, 'hasFocus').mockReturnValue(true)
-  Element.prototype.getAnimations = function (this: Element) {
+  vi.spyOn(Element.prototype, 'getAnimations').mockImplementation(function (this: Element) {
     return this.id === 'popup' ? popupAnimations : []
-  }
+  })
   // The text's line in the hidden copy the caret measures with: 2px down, 16px high.
   vi.spyOn(HTMLSpanElement.prototype, 'getBoundingClientRect').mockReturnValue(
     DOMRect.fromRect({ x: 0, y: 2, width: 0, height: 16 }),
   )
-})
-
-afterEach(() => {
-  cleanup()
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
-  delete (Element.prototype as Partial<Element>).getAnimations
 })
 
 /** A search in a popup, focused, the caret drawn for it once. */
@@ -79,16 +65,16 @@ async function focusedSearch() {
   }
   field.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: fieldTop, width: 200, height: 24 })
   field.focus()
-  await frame()
+  await nextFrame()
 }
 
-describe('the caret', () => {
-  test('is drawn on the line of the focused field', async () => {
+describe('a laper CaretLayer', () => {
+  test('draws the caret on the line of the focused field', async () => {
     await focusedSearch()
     expect(barTop()).toBe(302)
   })
 
-  test('follows a field the popup holding it carries, frame by frame, while the popup animates', async () => {
+  test('moves the caret with a field the popup holding it carries, frame by frame, while the popup animates', async () => {
     await focusedSearch()
     const opening = animation()
     popupAnimations = [opening.running]
@@ -96,31 +82,31 @@ describe('the caret', () => {
 
     for (const top of [290, 280, 270]) {
       fieldTop = top
-      await frame()
+      await nextFrame()
       expect(barTop()).toBe(top + 2)
     }
   })
 
-  test('follows an animation already carrying the field when focus arrives', async () => {
+  test('moves the caret with an animation already carrying the field when focus arrives', async () => {
     const opening = animation()
     popupAnimations = [opening.running]
     await focusedSearch()
     fieldTop = 260
-    await frame()
+    await nextFrame()
     expect(barTop()).toBe(262)
   })
 
-  test('rests between turns of the blink once the animation ends', async () => {
+  test('rests the caret between turns of the blink once the animation ends', async () => {
     await focusedSearch()
     const opening = animation()
     popupAnimations = [opening.running]
     document.getElementById('popup')!.dispatchEvent(new Event('transitionrun', { bubbles: true }))
     opening.end()
     popupAnimations = []
-    await frame()
+    await nextFrame()
     // Nothing tells the caret of this move: it is only seen at the blink's next turn.
     fieldTop = 250
-    await frame()
+    await nextFrame()
     expect(barTop()).toBe(302)
   })
 })

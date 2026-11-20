@@ -4,7 +4,7 @@ import { Children, isValidElement } from 'react'
 import { useSteadyHeight } from '../contract/steady-height'
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
 import { isSortable, SKELETON_ROWS } from '../contract/table'
-import { SortDownIcon, SortUpIcon } from './icons'
+import { ChevronBigDownIcon, ChevronBigUpIcon } from './icons'
 import { ScrollArea } from './scroll-area'
 
 // A table of rows read across several columns, as Laper's data sheets are (the cast table a
@@ -30,7 +30,7 @@ import { ScrollArea } from './scroll-area'
 // the viewer.
 
 /** A row's line: the border at half, as Laper's sheets rule theirs; none under the last. */
-const ROW_LINE = 'border-b border-line/50 last:border-b-0'
+const ROW_LINE = 'border-b border-line-faint last:border-b-0'
 
 /** The contract's Table, showing every row it is given. With no rows it says `empty` in their place, its column names gone with them. */
 export function Table(props: TableProps) {
@@ -53,7 +53,7 @@ export function Table(props: TableProps) {
       <ScrollArea axis="x">
         <table {...name} className={`w-full text-body whitespace-nowrap ${className}`}>
           <thead>
-            <tr className="border-b border-line/50">{head}</tr>
+            <tr className="border-b border-line-faint">{head}</tr>
           </thead>
           <tbody>{rows}</tbody>
         </table>
@@ -74,7 +74,7 @@ export function TableSkeleton({ head, rows, className, children }: TableSkeleton
       <Table head={head} empty={null} className={className}>
         {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-          <tr key={index} className="border-b border-line/50">
+          <tr key={index} className="border-b border-line-faint">
             {children}
           </tr>
         ))}
@@ -105,7 +105,7 @@ export function TableHead({ numeric = false, className = '', children, sort, onS
       {sortable && onSort ? (
         <BaseButton
           onClick={onSort}
-          className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard outline-none select-none hover:text-ink focus-visible:outline-2 focus-visible:outline-brand/40 ${numeric ? 'justify-end' : ''}`}
+          className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard outline-none select-none hover:text-ink focus-visible:outline-2 focus-visible:outline-ring ${numeric ? 'justify-end' : ''}`}
         >
           <span className="truncate">{children}</span>
           <SortMarks sort={sort ?? 'none'} />
@@ -124,8 +124,8 @@ export function TableHead({ numeric = false, className = '', children, sort, onS
 function SortMarks({ sort }: { sort: NonNullable<TableHeadProps['sort']> }) {
   return (
     <span aria-hidden="true" className="-my-1 inline-flex shrink-0 flex-col">
-      <SortUpIcon className={`size-2.5 ${sort === 'ascending' ? 'text-brand' : 'text-ink-2/50'}`} />
-      <SortDownIcon className={`-mt-1 size-2.5 ${sort === 'descending' ? 'text-brand' : 'text-ink-2/50'}`} />
+      <ChevronBigUpIcon className={`size-2.5 ${sort === 'ascending' ? 'text-brand' : 'text-ink-2/50'}`} />
+      <ChevronBigDownIcon className={`-mt-1 size-2.5 ${sort === 'descending' ? 'text-brand' : 'text-ink-2/50'}`} />
     </span>
   )
 }

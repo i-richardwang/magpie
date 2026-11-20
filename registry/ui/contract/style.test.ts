@@ -1,13 +1,6 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 const root = document.documentElement
-
-afterEach(() => {
-  localStorage.clear()
-  delete root.dataset.style
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
-})
 
 /** The module as a page starts with it, before its index has loaded a style. */
 async function page() {

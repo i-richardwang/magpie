@@ -1,15 +1,22 @@
 /*
  * Input (ui/wren/input.tsx): the shell a field is drawn in, then its sizes, then the control
  * inside it and what stands beside the control. The shell is edged on a light page and filled
- * on a dark one, where an edge alone would not show.
+ * on a dark one, where an edge alone would not show; a component drawn in it that looks
+ * otherwise sets its properties (search.css).
  */
 
 .wren-input {
+  /* Its edge and ground at rest and under the pointer. */
+  --wren-input-edge: var(--color-field-edge);
+  --wren-input-edge-hover: var(--color-field-edge-hover);
+  --wren-input-ground: var(--color-field-ground);
+  --wren-input-ground-hover: var(--color-field-ground-hover);
   /*
-   * The halo round an edged shell whose control has focus. A filled shell, on a dark page,
-   * shows focus by the caret alone: no edge lights and no halo is drawn.
+   * Its edge and halo while its control has focus. A filled shell, on a dark page, shows focus
+   * by the caret alone: no edge lights and no halo is drawn.
    */
-  --wren-input-halo: light-dark(#f5f5f5, transparent);
+  --wren-input-edge-focus: light-dark(var(--color-brand), transparent);
+  --wren-input-halo: light-dark(var(--color-halo), transparent);
 
   cursor: text;
   display: inline-flex;
@@ -18,9 +25,9 @@
   box-sizing: border-box;
   width: 100%;
   padding-inline: 12px;
-  border: 1px solid light-dark(var(--color-line-soft), transparent);
+  border: 1px solid var(--wren-input-edge);
   color: var(--color-ink);
-  background: light-dark(var(--color-page), var(--color-fill-tertiary));
+  background: var(--wren-input-ground);
   transition:
     background var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out),
@@ -31,16 +38,16 @@
    * field's step is disabled at its bound while the field is not.
    */
   &:hover:not(:focus-within, :has(> .wren-input-control[data-disabled])) {
-    background: light-dark(var(--color-page), var(--color-fill-secondary));
+    background: var(--wren-input-ground-hover);
 
     /* A field found wrong keeps its danger edge under the pointer. */
     &:not(:has([data-invalid])) {
-      border-color: light-dark(var(--color-line), transparent);
+      border-color: var(--wren-input-edge-hover);
     }
   }
 
   &:focus-within {
-    border-color: light-dark(var(--color-brand), transparent);
+    border-color: var(--wren-input-edge-focus);
     box-shadow: 0 0 0 2px var(--wren-input-halo);
   }
 

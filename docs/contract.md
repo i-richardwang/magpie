@@ -14,32 +14,22 @@ drawn by whichever style it installs.
 | A style | How it is drawn and how it moves: stylesheets from one entry, and a component to each of the contract's, taking all the contract says | `registry/styles/<style>/`, `registry/ui/<style>/` |
 | The app | Which style draws it, the colours of its own brand over the style's role tokens, and everything that knows its data | its own `src/` |
 
-Beside the types, the contract holds what every style builds the same way on Base UI, which a
-style's component is made of rather than writing it again: a part's root as the contract has
-it (`ComboboxRoot`, `AutocompleteRoot`, `SpinnerRoot`, `ToastRaise`), how a field is checked
-and shows what is wrong (`fieldRootProps`, `FieldError`), how a component's props are parted
-between Base UI's parts (`splitTextareaProps`, `useNumberFieldProps`), the choice of a page's
-size (`pageSizeChoice`), what a search tells assistive technology (`SearchStatus`,
-`search.ts`), the keys that empty a choice (`clearKeys`, `clearable.ts`), whether a caller's
-content draws anything and how words beside a box name it (`hasContent`,
-`useLabelledByChildren`, `content.ts`), how a busy button says so (`useBusyName`, `busy.ts`),
-what an overlay gives Base UI's parts to refuse a close while busy, say it has closed and keep
-the focus through a press outside (`overlayParts`, `dismissibleParts`, `overlay.ts`), the
-sides and alignments a popup takes (`Side`, `Align`, `placement.ts`), what keys are called and
-how a shortcut is said to assistive technology (`useKeys`, `keyShortcuts`, `kbd.ts`), the
-colour scheme a viewer chose, kept for the next visit (`THEME_SCRIPT`, `useColorScheme`,
-`setColorScheme`, `useDark`, `theme.ts`), the style a viewer chose as the app runs
-(`loadStyle`, `STYLE_SCRIPT`, `setStyle`, `style.ts`), an action under way and what it failed
-with (`useAction`, `action.ts`), a box that keeps its height while what it holds is replaced
-(`useSteadyHeight`, `steady-height.ts`), a search of the server as it is typed (`useTypedSearch`,
-`TYPING_MS`, `typed-search.ts`), whether the viewer asked for less motion
-(`prefersReducedMotion`, `motion.ts`), where the pointer or a finger is over a drawing
-(`usePointerReadout`, `readout.ts`), a month's days and the keys that move between them
-(`useCalendar`, `useDatePicker`, `calendar.ts`, `date-picker.tsx`), the width a side panel was
-made (`useSidePanelWidth`, `split-page.ts`), and whether the sidebar is
-folded and how wide it was made, kept for the next visit, and where its rows are drawn
-(`SIDEBAR_SCRIPT`, `useSidebarCollapsed`, `setSidebarWidth`, `useSidebarPlace`, `sidebar.ts`). A style draws around
-them; what it draws is its own.
+Beside the types, the contract holds what every style would build the same way on Base UI,
+which a style's component is made of rather than writing it again: a part's root as the
+contract has it (`ComboboxRoot`, `CommandPaletteRoot`, `RowListRoot`), what a component's
+props give Base UI's parts (`splitTextareaProps`, `overlayParts`), and the hooks that hold a
+behaviour no look changes (`useCalendar`, `useBusyName`, `useConfirmButton`). A style draws
+around them; what it draws is its own.
+
+What an app calls for itself is the contract's too, the same whichever style draws it: the
+scripts in its document's head that restore what its viewer chose before the page paints
+(`THEME_SCRIPT`, `SIDEBAR_SCRIPT`, `STYLE_SCRIPT`), the colour scheme and the style chosen
+(`setColorScheme`, `useDark`, `loadStyle`, `setStyle`), a form's draft (`useDraft`), an action
+under way and what it failed with (`useAction`), a search of the server as it is typed
+(`useTypedSearch`), the page a long list shows (`usePagedRows`), a box that keeps its height
+while what it holds is replaced (`useSteadyHeight`), and a toast (`useToast`). "The contract
+today" lists the components and what goes with each; each file in `registry/ui/contract/` opens
+with what it holds.
 
 Under them is machinery no style owns: the build that turns the sources into registries, the
 lock that holds an app's installed files to what was built, and the fixture that installs each
@@ -66,10 +56,11 @@ An app names its style in four places, and nowhere else:
 4. **Its root**, `<html data-style="laper">`: a style's sheets draw nothing outside the root
    that names it.
 
-To be drawn by another style it changes those four and installs again. The type-checker then
-reports what the app took from the old style alone (below), and nothing else in its pages
-changes. What it cannot report is what a style does of its own within the contract: `laper`'s
-disabled button shakes when pressed, `wren`'s stays still.
+To be drawn by another style it changes the registry, its index and its root, removes the old
+style's `@import` line along with its folders, and installs again, which writes the new one's
+line. The type-checker then reports what the app took from the old style alone (below), and
+nothing else in its pages changes. What it cannot report is what a style does of its own within
+the contract: `laper`'s disabled button shakes when pressed, `wren`'s stays still.
 
 It also keeps its own layers inside its root, as Base UI asks of an app: `isolation: isolate`
 on the element it renders into. What floats is portalled to the end of `<body>`, and is then
@@ -239,11 +230,11 @@ meaning.
 ## How a style is held to it
 
 1. **By its types.** `styles.ts`, at the repository's root, lists every style by what it gives
-   for the contract.
-   A component fits its place there only if all the contract says can be passed to it and it
-   names every prop the contract names. The build refuses a style that is not listed, and one
-   that keeps a component in a file of another name than the others' (`shell.tsx`), as an app
-   switches by its index naming another style's folder and nothing else.
+   for the contract. A component fits its place there only if all the contract says can be
+   passed to it and it names every prop the contract names. The build refuses a style that is
+   not listed, and one that keeps a component in a file of another name than the others'
+   (`shell.tsx`), as an app switches by its index naming another style's folder and nothing
+   else.
 2. **By its behaviour.** The tests beside the contract (`registry/ui/contract/*.test.tsx`) run
    once for each style in that list: what a press does, what `disabled` and `loading` refuse,
    where focus stays, that a link is a link.
@@ -264,8 +255,8 @@ column is what a style does of its own within the contract, which no type report
 | `Page`, `PageLink` (`page.ts`) | A page in the frame: its `title`, the one `h1`; its `status` beside it; `actions` acting on all of it; its `subpages`, PageLinks listed as a navigation landmark named by the title, the one in view marked as a NavLink is; and what it holds, scrolling under the header | `IN_PLACE` | | |
 | `SplitPage`, `PanelEmpty` (`split-page.ts`) | A page in two panels: `main` and `side` (`title`, `actions`, `children`), the main title the page's one `h1` and the side's an `h2`, each a region named by its title that scrolls by itself; where the window is too narrow, the side panel comes after the main one. PanelEmpty is the line a panel says while it has nothing. The width the side panel was made is kept for the next visit (`useSidePanelWidth`, `setSidePanelWidth`) | | | `laper`: Community's panels, 8px apart and not resized; stacked below 1024px. `wren`: the side panel at the card's end, made 300 to 600px wide by dragging its edge; stacked below 992px |
 | `Section`, `SectionEmpty` (`section.ts`) | The container content is grouped in: `title` (an `h2`), `description`, `actions`, `tone="danger"`, and what it holds (`content`: `rows`, `figure`, `table`). Given `failure` (`Retry`), it says it could not be read (`Labels.readFailed`) in place of what it holds, with the one button that reads it again (`Labels.retry`), busy while it does. SectionEmpty is the line it says where it has nothing | | | |
-| `RowList`, `Row`, `RowButton`, `RowLink`, `RowListSkeleton` (`row-list.ts`) | The rows of a list in a Section's card: a list to assistive technology, an `<ol>` where `ordered`, saying `empty` (as a SectionEmpty) while there are none. A Row holds what the caller lays in it, a fact (`label`), or a name with a `control` (its `width` a SettingRow's, or `inline`: a small control at its own size at the row's end). A RowButton (Base UI's Button) or a RowLink (an `<a>`, or the router's link through `render`) is the one way into what a row opens, its hit area stretched over the row, a TableRow's too. The skeleton is `rows` such rows, hidden from assistive technology | `className` on Row and RowButton, `rowClassName` on the skeleton | | |
-| `Card`, `CardGrid`, `CardLink`, `CardSkeleton` (`card.ts`) | Cards side by side, a list: a card's `title` (an `h3`), `description` and what it holds; `unavailable` (`reason`, `action`) said in its place where it cannot show what it stands for. A CardLink given as the title opens the card's page, an `<a>` or the router's link through `render`, its hit area the whole card. A CardSkeleton holds a card's place, hidden from assistive technology | | `icon` on Card | `laper`: the paper card, 240px wide and at least A4 tall; a linked card grows and its sheets fan out, one that opens nothing stays still; the cards rise in turn. `wren`: columns at least 280px wide; a linked card's arrow leans toward its page |
+| `RowList`, `Row`, `RowButton`, `RowLink`, `RowListSkeleton` (`row-list.tsx`) | The rows of a list in a Section's card: a list to assistive technology, an `<ol>` where `ordered`, saying `empty` (as a SectionEmpty) while there are none. A Row holds what the caller lays in it, a fact (`label`), or a name with a `control` (its `width` a SettingRow's, or `inline`: a small control at its own size at the row's end). A RowButton (Base UI's Button) or a RowLink (an `<a>`, or the router's link through `render`) is the one way into what a row opens, its hit area stretched over the row, a TableRow's too. The skeleton is `rows` such rows, hidden from assistive technology | `className` on Row and RowButton, `rowClassName` on the skeleton | | |
+| `Card`, `CardGrid`, `CardLink`, `CardSkeleton` (`card.ts`) | Cards side by side, a list: a card's `title` (an `h3`), `description` and what it holds; `unavailable` (`reason`, `action`) said in its place where it cannot show what it stands for. A CardLink given as the title opens the card's page, an `<a>` or the router's link through `render`, its hit area the whole card. A CardSkeleton holds a card's place, hidden from assistive technology | | `icon` on Card | `laper`: the paper card, 180px wide and at least A4 tall; a linked card grows and its sheets fan out, one that opens nothing stays still; the cards rise in turn. `wren`: columns at least 280px wide; a linked card's arrow leans toward its page |
 | `PaneList`, `PaneItem`, `PaneLink` (`pane-list.ts`) | A side panel's entries, a list: an entry's `avatar` before its title (an Avatar or an icon, drawn only), its `title` (an `h3`), `description`, what it holds and `unavailable`, as a Card's. A PaneLink given as the title opens what the entry stands for, and `current` marks the one open (`aria-current="page"`), as a router's link marks it | `rank` on PaneItem | | `laper`: Laper's leaderboard row, the rank then a 44px ringed avatar, the open entry an inset rounded fill. `wren`: the list's rows, the avatar in its slot and what an entry holds at the row's end; an entry that opens nothing is not lit |
 | `Button` (`button.ts`, `busy.ts`) | Base UI's Button, with `variant` (`primary`, `secondary`, `ghost`, `danger`), `size`, `icon` and `loading`, which keeps focus on the button and is said in its name ("Save in progress"). Disabled, it stays in the Tab order and under the pointer, is said to be unavailable (`aria-disabled`), and a press does nothing, as while loading | `variant="pill"` | `variant="dashed"`, `block`, `iconPosition` | `laper`: a disabled button shakes when pressed |
 | `ButtonLink` (`button.ts`) | A link in a button's `variant` and `size`: an `<a>`, or the router's link through `render` | `variant="pill"` | `variant="dashed"`, `block` | |
@@ -285,22 +276,22 @@ column is what a style does of its own within the contract, which no type report
 | `PageForm`, `PageFormSkeleton`, `DialogForm`, `DialogFormFooter`, `useDraft` (`form.tsx`) | A draft held against what was saved (`useDraft`: `changed`, `reset`), in a Base UI form, which checks its fields on Save and focuses the first one wrong. Save (`Labels.save`, or DialogFormFooter's `children`) is ready once the draft has changed (or is new), its required fields are filled and nothing is pending; it shows its work while saving, a save is confirmed by a toast (`done`), and a failure is said as an alert, in the app's words (`explain`) or the `failed` it is given. A dialog holding a DialogForm is not closed by a press outside; Escape still closes it | | An unsaved-changes note and Reset (`Labels.unsavedChanges`, `Labels.reset`); Cancel in DialogFormFooter | |
 | `ContextMenu` (`context-menu.ts`) | Base UI's context menu: a right click or a long press on `children` opens `menu`, a Menu's rows, at the pointer; `disabled`, `open`, `onOpenChange`. Choosing a row or Escape closes it; a press outside only closes it | | | `laper`: the action menu's card, beside the pointer. `wren`: the Menu's card under the pointer, with no motion |
 | `ConfirmDialog` (`dialog.ts`, `overlay.ts`) | Base UI's alert dialog as one set of props: `title`, `description`, `confirmLabel`, `onConfirm`, `variant` (`primary`, `danger`), `busy`. Cancel and the action are its only buttons, and Cancel has the focus as it opens; Escape answers it as Cancel unless it is busy, and a press outside never does, nor takes the focus from it | | | |
-| `ConfirmButton` (`confirm-button.ts`) | A danger Button that asks first: it opens a danger ConfirmDialog, and only the dialog's action calls `onConfirm`, once the dialog has closed. Disabled or loading, it opens nothing | | | |
+| `ConfirmButton` (`confirm-button.ts`) | A danger Button that asks first: it opens a danger ConfirmDialog, and only the dialog's action calls `onConfirm`, closing the dialog as it does. Disabled or loading, it opens nothing | | | |
 | `useToast` (`toast.tsx`) | Raises a toast in the style's stack, which its `UiProvider` holds: `title`, `description`, `tone` (`success`, `danger`, told at once as an alert). At most three show at once (`TOAST_LIMIT`), and each stays five seconds (`TOAST_MS`) | | `toast()`, for where a hook cannot reach, and its `ToastMessage`, which take every `Tone` | |
-| `Avatar` (`avatar.ts`) | Someone, drawn from `name` beside where the name is written, hidden from assistive technology; the same name is always drawn the same | `size` (adds `xl`), and `children` drawn in its place | | `laper`: the name's first two letters, or its first character in Chinese, Japanese and Korean. `wren`: a pixel pattern seeded by the name |
+| `Avatar` (`avatar.ts`) | Someone, drawn from `name` beside where the name is written, hidden from assistive technology; the same name is always drawn the same, and `children` drawn in its place | `size` (`md`, `lg`, `xl`) | | `laper`: the name's first two letters, or its first character in Chinese, Japanese and Korean. `wren`: a pixel pattern seeded by the name |
 | `Checkbox`, `CheckboxGroup` (`checkbox.ts`) | Base UI's checkbox: `checked`, `defaultChecked`, `onCheckedChange`, `indeterminate`, `disabled`, a form's `name`; its `children` are its label, and a press on them ticks it. The group holds the `value` of each box ticked, and a `parent` box ticks them all | | | |
 | `RadioGroup`, `Radio` (`radio.ts`) | Base UI's radio group: `value`, `defaultValue`, `onValueChange`, `disabled`, a form's `name`; a radio's `children` are its label | | | |
 | `Tabs`, `TabsList`, `Tab`, `TabLink`, `TabsPanel` (`tabs.ts`) | Base UI's tabs, composed: `value`, `defaultValue`, `onValueChange`; a tab's `value` and `disabled`; a tab that is an `<a>`, or the router's link through `render`; a panel's `keepMounted` | | | |
 | `Table`, `TableRow`, `TableHead`, `TableCell`, `TableSkeleton` (`table.ts`) | The page's own table, composed: `head`, the rows as `children`, `empty`, `foot`, a name; a column's `numeric` on its head and cells, and its `sort` and `onSort` on its head (`aria-sort`, its name a button asking for the next order); the skeleton's `rows`, of which it holds at most `SKELETON_ROWS` (10). It shows every row it is given: a long list is paged by its owner, through `foot` (`usePagedRows`, in `pagination.ts`, holds the page). A cell's text stays on one line; a table wider than its frame scrolls sideways inside it, reached by the keyboard while it does | | | `laper`: stacked chevrons, the order in the brand. `wren`: an arrow in a small square, filled while sorted |
 | `Pagination` (`pagination.ts`) | The way between a list's pages: `page`, `onPageChange`, `total`, `pageSize`, and the choice of a size where `onPageSizeChange` is given. The rows in view out of how many are shown and said politely as the page changes; the steps are a landmark. On a single page there is nothing to step: the steps are not shown, only the count | | | `laper`: steps to the first and last page, and a page's number typed. `wren`: the pages around the one in view |
-| `PaginationLinks` (`pagination-links.ts`) | Pagination's steps as links, each page's way given by `href(page)` or drawn as the router's link by `render(page)`. A step with nowhere to go has `aria-disabled` and no `href`; on a single page only the count is shown | | | As Pagination |
+| `PaginationLinks` (`pagination-links.tsx`) | Pagination's steps as links, each page's way given by `href(page)` or drawn as the router's link by `render(page)`. A step with nowhere to go has `aria-disabled` and no `href`; on a single page only the count is shown | | | As Pagination |
 | `Toolbar`, `ToolbarButton` (`toolbar.ts`) | Base UI's toolbar, a few controls floating over what they act on: its `aria-label`; a button's `label`, its name and its tooltip, its `icon`, and its `keys`, as a Tooltip's | | `ToolbarSeparator` | `wren`: its buttons share one tooltip, which glides between them |
 | `TextLink` (`text-link.ts`) | A link in running text: an `<a>`, or the router's link through `render` | | | |
 | `Separator` (`separator.ts`) | Base UI's separator, `horizontal` or `vertical`, read with its orientation; `dashed`. Given `children`, the words are read and the lines either side only drawn | `align` (`start`, `end`) for the words | | `laper`: 16px either side, an upright line as tall as its row. `wren`: no room of its own, an upright line 1em tall |
 | `Swatch`, `ColorPicker` (`color.ts`) | A colour's mark, drawn only and never read; and the choice of one colour of a few, Base UI's radio group named by `aria-label`, the arrow keys moving the choice, one always chosen | `shade` on Swatch, whose `color` defaults to the data green | | `laper`: the colours in a honeycomb lens opened from a button. `wren`: the colours in a row at once, a ring round the chosen |
 | `Statistic` (`statistic.ts`) | A figure a reader comes for: its `label`, its `value` written as it is read (`null` while it loads: its place held, unread, its label kept), `unit`, `change` in a `changeTone` (`neutral`, `success`, `danger`), `hint`, and `size` (`md` in a row, `lg` leading a page). A new figure is said at once | `from`, what the figure rolls up from | | `laper`: the figure first, its characters flipping as it changes. `wren`: the name over the figure in a row; a leading figure over its name, the change beside the name |
 | `Legend`, `LegendItem` (`legend.ts`) | A chart's series as a list (`aria-label`, `orientation`): each entry's `color` (drawn only), `label`, `value` and `detail`. Given `onPressedChange`, an entry is Base UI's toggle that picks its series out (`pressed`) | | | `laper`: rows of Laper's chart readout, while one entry is pressed the others faded. `wren`: while one entry is pressed, the others are pushed back |
-| `Readout` (`readout.ts`) | A drawing's figures at a point: `open`, `anchor`, `title`, `rows` (`label`, `color`, `value`, `dimmed`) in the order given, and their `total` (`Labels.total`). `usePointerReadout` reads the pointer and a finger alike in every style | | | `laper`: over the mark on a spring, fading as it goes. `wren`: at the drawing's top, beside the point, moving at once |
+| `Readout` (`readout.ts`) | A drawing's figures at a point: `open`, `anchor`, `title`, `rows` (`id`, `label`, `color`, `value`, `dimmed`) in the order given, and their `total` (`Labels.total`). `usePointerReadout` reads the pointer and a finger alike in every style | | | `laper`: over the mark on a spring, fading as it goes. `wren`: at the drawing's top, beside the point, moving at once |
 | `Tone` (`tone.ts`) | How something stands, in the words every component that shows a state takes: `neutral`, `info`, `success`, `warning`, `danger`, listed as `TONES` | | | |
 | `Tag` (`tag.ts`) | A short word beside a name: `children`, `tone`, `icon` | | `size`, `variant` (`filled`, `outlined`) | |
 | `Status` (`status.ts`) | A mark in a `tone`'s colour with the words that say the state, or alone and named by `aria-label`, which it also shows under the pointer | | | |
@@ -319,15 +310,15 @@ column is what a style does of its own within the contract, which no type report
 | `Combobox` (`combobox.tsx`) | Base UI's combobox with its input in the popup: one option chosen from a list its owner searches. A trigger showing the choice (or `placeholder`) opens a popup headed by the search, the focus in it, the chosen option lit as it opens (the first where none is), and the first found as one types, for Enter; Escape closes it, the focus back on the trigger. A letter typed on the shut trigger moves the choice to the option it begins. `options`, `value` (the option), `onValueChange`, `onSearch` (each key typed, and `''` as the search empties), `searching`, `empty`, `clearable` (a button by the trigger; Backspace or Delete on it), `placeholder`, `searchPlaceholder`, `disabled`, `name` | `variant` (`field`, `pill`), `loading`; `TreeSelect` | | |
 | `Autocomplete` (`autocomplete.tsx`) | Base UI's autocomplete: a text field whose value is the text, with suggestions under it, opened as one types, by a press on the field or the down arrow, and shut while it would show nothing. It opens with the first suggestion lit, which Enter or a press fills in; Escape closes it with the text as it was, and with the list shut Enter keeps the typed text. An option's `icon` and `detail` (a line under it), and the list's `heading`. `options`, `value`, `onValueChange`, `searching`, `empty`, `placeholder`, `disabled`, `name` | | `suffix` | |
 | `SearchInput` (`search.ts`) | A page's search of what it lists: a searchbox named by `aria-label`, its text held by its caller (`value`, `onValueChange`), `placeholder`, and `searching` while the list follows what was typed. Once something is typed, Escape empties it, and so does a button for a pointer (`Labels.clear`) | | `onSearch`, on Enter; `keys` that bring the focus to it from anywhere | |
-| `CommandPalette` (`command.tsx`) | A search over the whole app in a dialog, on Base UI's Dialog and an always-open Autocomplete: `aria-label`, `open`, `onOpenChange`, `onClosed`, `term`, `onTermChange`, the results in `groups` (each a `title` and results with `key`, `title`, `description`, `icon`, and an `href` or the router's link as `render`), `searching`, `placeholder`, `hint`, `empty`. A result is a link it opens; Mod+Enter opens it in a new tab. `useCommandShortcut` opens it on Mod+K | | | `laper`: Laper's docs palette, centred, each result led by its group, the keys and what they do named in its foot. `wren`: a card in the window's middle, Esc named at the field's end |
+| `CommandPalette` (`command.tsx`) | A search over the whole app in a dialog, on Base UI's Dialog and an always-open Autocomplete: `aria-label`, `open`, `onOpenChange`, `onClosed`, `term`, `onTermChange`, the results in `groups` (each a `label` and results with `key`, `title`, `description`, `icon`, and an `href` or the router's link as `render`), `searching`, `placeholder`, `hint`, `empty`. A result is a link it opens; Mod+Enter opens it in a new tab. `useCommandShortcut` opens it on Mod+K | | | `laper`: Laper's docs palette, centred, each result led by its group, the keys and what they do named in its foot. `wren`: a card in the window's middle, Esc named at the field's end |
 | `CopyButton`, `CopyField` (`copy-button.ts`, `copy-field.ts`, `copy.ts`) | A value copied to the clipboard, by a small button or shown on its own with the way to copy it: `label`, `value`. A CopyField's `label` is not drawn: it names the control that copies, for a screen reader, and the toast. A toast says that it was copied, or that it could not be, and is what a screen reader hears. While the copy is fresh, `copied` is true and the control carries `data-copied`; a style draws it where its look has a mark for it. A CopyField's value is read out with the control that copies it | | A CopyField's `prefix` (a command's `$`) | `laper`: the value cut short where it does not fit, a link's way to it in the secondary ink. `wren`: the value scrolled where it does not fit |
 | `Skeleton` (`skeleton.ts`) | A placeholder sized by `className`, hidden from assistive technology; the region it fills says that it is loading | `shape` | `SkeletonText`, `SkeletonAvatar`, `SkeletonButton` | |
-| `UiProvider` (`provider.ts`) | `labels`, `explain`, and around the app the stack its toasts are shown in | | | |
-| `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves: every word any style says, in one dictionary, so an app sets its words once whatever style it installs. They are grouped by who says them: the contract and every style, `laper` alone, `wren` alone | | | |
+| `UiProvider` (`provider.tsx`) | `labels`, `explain`, and around the app the stack its toasts are shown in | | | |
+| `Labels`, `ENGLISH`, `CHINESE` (`labels.ts`, `labels-zh.ts`) | The words primitives say for themselves: every word any style says, in one dictionary, so an app sets its words once whatever style it installs. They are grouped by who says them: the contract or every style, `laper` alone, `wren` alone | | | |
 | `Explain` (`explain.ts`) | How a failure is worded | | | |
 
-Everything else `laper` has is, for now, its own: a component enters the contract when a second
-style draws it.
+Everything else a style has is its own: a component enters the contract when a second style
+draws it.
 
 ## The styles
 

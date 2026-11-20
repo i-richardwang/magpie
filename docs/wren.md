@@ -46,7 +46,8 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   `@layer theme` on wren's root. A base rule on the root itself is written on it
   (`:root[data-style='wren'][data-theme='dark']`); one on what is inside stands in
   `:where(:root[data-style='wren'])`, so it weighs what it would on its own. A keyframe stands
-  at the top level of its sheet, where Tailwind keeps it.
+  at the top level of its sheet, where Tailwind keeps it, named as a class is
+  (`wren-spinner-turn`); a sheet that turns as another does uses that one's keyframe.
 - **A component's look is its sheet's**, in plain CSS under classes of its own. Its `.tsx`
   names those classes and carries no utilities, so nothing has to be merged: a utility an app
   passes overrides the sheet because utilities come after the components layer. The one
@@ -64,28 +65,41 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   `[data-invalid]`, `[data-pressed]`, `[data-open]`, `[data-starting-style]`. A state Base UI
   does not mark, the component marks the same way (`data-measured` on a measured track,
   `data-searching` on a list whose options are on their way). Not from `:disabled` or an ARIA
-  attribute.
+  attribute, but where that is the state's only source: `aria-current` on a link (a place in
+  the sidebar, a sub-page, a side panel's entry), `aria-disabled` on a pagination step that
+  leads nowhere (the contract's `StepLink`), `aria-pressed` on an IconButton (on a trigger,
+  Base UI's `data-pressed` says its popup is open), and `:disabled` on a native button that
+  is no Base UI part (a sidebar row, a date panel's steps, days and Today).
 - **Colours are role tokens.** One that changes with the scheme and is not a token is one
   `light-dark()` of its two values; there is no `.dark` selector.
 - **A token one component needs lives in its sheet**, on the component's class, named
   `--wren-<component>-<what>`. It moves to `tokens.css` when a second component reads it. A
-  role every style has is named as the contract names it (`ink`, `line`, `page`).
+  role's steps under the pointer and pressed (`brand-hover`, `danger-active`) stand beside the
+  role in `tokens.css`, whoever reads them. A role every style has is named as the contract
+  names it (`ink`, `line`, `page`).
 - **A drawing more than one component wears has a home of its own**, named for what it is and
   not for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a
   Combobox and an Autocomplete open, `choice.css` (`wren-choice-*`) is the label a Checkbox
   and a Radio hold their words in, `panel.css` (`wren-panel-*`, drawn by `PanelHeader`,
   `PanelBody` and `PanelFooter` in `ui/wren/panel.tsx`) is the header, body and foot inside a
   Dialog, a Sheet and a Drawer, and the veil, viewport and motion of a panel on an edge of the
-  screen, and the input's shell (`inputShell` in `ui/wren/input.tsx`) is the field every
-  component that is typed into is drawn in. What one of its wearers draws apart, it sets as
-  the home's custom properties on its own class (`--wren-panel-inset` on `.wren-dialog`).
+  screen (`EdgePanel`), `clear-button.css` (`ClearButton` in `ui/wren/clear-button.tsx`) is
+  the cross that empties a Select, a DatePicker, a SearchInput and a Combobox, `resize-edge.css`
+  (`ResizeEdge`) is the edge the sidebar and a side panel are resized by, `ruled-row.css`
+  (`wren-ruled-row-*`) is the row a group of settings holds, a RowList's and a SettingRow's,
+  and the input's shell (`inputShell` in `ui/wren/input.tsx`) is the field every component
+  that is typed into is drawn in, its look the `field` tokens a Select's field wears too. What
+  one of its wearers draws apart, it sets as the home's custom properties on its own class
+  (`--wren-panel-inset` on `.wren-dialog`, `--wren-input-ground` on a SearchInput's shell).
 - **A component drawn as another is** wears that one's classes and keeps only what differs in
   its own sheet: Tabs are a Segmented's track, thumb and options (`tabs.css` adds the shadow,
-  the brand colour and the panel), a Combobox's trigger is a Select's, a Meter is a Progress
-  in a tone's hue, and a toolbar's buttons and a CopyButton are a Button's bare icon square
-  (`wren-button-glyph`).
-- **Focus** is `@apply focus-ring` on what takes it. A component that draws its ring on
-  another element reads the `--focus-ring-*` variables.
+  the brand colour and the panel), a Page's sub-pages are Tabs' list and tabs (`TABS_LIST`,
+  `TAB`), a Combobox's trigger is a Select's, a Meter is a Progress in a tone's hue, and a
+  toolbar's buttons and a CopyButton are a Button's bare icon square (`wren-button-glyph`).
+- **Focus** is `@apply focus-ring` on what takes it, or `@apply focus-ring-after` where the
+  ring goes round its `::after`, a box it acts for that reaches past it (a card's link), the
+  offset set as `--focus-ring-offset`. A component that draws its ring on another element
+  reads the `--focus-ring-*` variables.
 - **Motion** in a sheet uses the duration and curve tokens, or a timing of the component's
   own declared on its class (`--wren-dialog-enter`); never a bare value. What moves on a
   spring gets its transition from `ui/wren/transitions.ts`, which ends it at once for a reader
@@ -119,10 +133,14 @@ share one footing (`styles/wren/components/popover.css` is the smallest whole ex
 
 ## Components
 
-- **Class names are joined with `clsx`.**
+- **Class names are joined with `clsx`**; a list that never changes is one string.
+- **What only wren's takes** is added to the contract's props as `type XProps = ContractProps &
+  { … }`, exported under the contract's name.
 - **Sizes** are `sm`, `md` and `lg`, `md` unless given.
 - **Icons a caller passes are nodes**, sized by the slot they land in. Glyphs a component
-  draws itself (a chevron, a cross, a tick) are Lucide's, from `lucide-react`.
+  draws itself (a chevron, a cross, a tick) are Lucide's, from `lucide-react`, but for the
+  small solid triangles the source draws itself: a submenu's arrow (`menu.tsx`) and a
+  Collapsible's (`collapsible.tsx`).
 - **Words a component says for itself** come from the contract's `Labels` (`useLabels`), in
   English and in Chinese. A new word is added to both.
 - **A file imports the files beside it, the contract and packages**, and nothing else.

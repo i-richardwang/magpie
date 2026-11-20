@@ -13,7 +13,7 @@
   padding: 0;
   list-style: none;
 
-  @media (width <= 575.98px) {
+  @media (width < 576px) {
     gap: 12px;
   }
 }
@@ -42,7 +42,7 @@
     border-color: var(--color-line);
   }
 
-  @media (width <= 575.98px) {
+  @media (width < 576px) {
     padding: 16px;
   }
 }
@@ -114,11 +114,7 @@
     border-radius: var(--radius-lg);
   }
 
-  &:focus-visible::after {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    animation: var(--focus-ring-animation);
-  }
+  @apply focus-ring-after;
 }
 
 .wren-card-foot {

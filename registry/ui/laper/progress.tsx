@@ -16,7 +16,7 @@ export function Progress(props: ProgressProps) {
       <BaseProgress.Track
         className={`relative block ${PROGRESS_SIZES[size]} w-full overflow-hidden rounded-full bg-tray`}
       >
-        <BaseProgress.Indicator className="block h-full rounded-full bg-brand transition-[width] duration-300 ease-in-out" />
+        <BaseProgress.Indicator className="block h-full rounded-full bg-brand transition-[width] duration-(--duration-move) ease-standard" />
       </BaseProgress.Track>
     </BaseProgress.Root>
   )

@@ -3,6 +3,7 @@ import { createContext, use } from 'react'
 
 import type { LegendItemProps, LegendProps } from '../contract/legend'
 import { Swatch } from './color'
+import { READOUT_ROW } from './readout'
 
 /** How the legend lays its entries out, which each entry is drawn for. */
 const ORIENTATION = createContext<'horizontal' | 'vertical'>('vertical')
@@ -28,9 +29,6 @@ export function Legend({ 'aria-label': label, orientation = 'vertical', children
   )
 }
 
-/** An entry's line, a row of Laper's chart readout (Fe): monospaced, its swatch, its name in grey and its figure in ink. */
-const LINE = 'flex items-center gap-1.5 font-mono text-readout tabular-nums'
-
 /**
  * An entry of the legend, drawn as the rows of Laper's chart readout, which is how Laper names
  * a chart's series: in a column, the swatch, the name and the figure at the line's end, its
@@ -45,7 +43,7 @@ export function LegendItem(props: LegendItemProps) {
   const entry =
     orientation === 'vertical' ? (
       <span className="flex flex-col gap-0.5 py-1">
-        <span className={LINE}>
+        <span className={READOUT_ROW}>
           <Swatch color={color} />
           <span className="min-w-0 flex-1 truncate text-ink-2">{label}</span>
           {value != null && <span className="pl-2 text-ink">{value}</span>}
@@ -53,7 +51,7 @@ export function LegendItem(props: LegendItemProps) {
         {detail != null && <span className="pl-3.5 font-mono text-readout text-ink-2 tabular-nums">{detail}</span>}
       </span>
     ) : (
-      <span className={`${LINE} py-0.5`}>
+      <span className={`${READOUT_ROW} py-0.5`}>
         <Swatch color={color} />
         <span className="text-ink-2">{label}</span>
         {value != null && <span className="text-ink">{value}</span>}

@@ -1,11 +1,10 @@
 import { Field } from '@base-ui/react/field'
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
+import { descriptionOf } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
-
-afterEach(cleanup)
 
 describe.each(EACH_STYLE)('a Textarea drawn by %s', (_, { Textarea }) => {
   test('is a text box of several lines, reporting what is typed, as it is typed', async () => {
@@ -34,7 +33,7 @@ describe.each(EACH_STYLE)('a Textarea drawn by %s', (_, { Textarea }) => {
   })
 
   test('takes nothing while disabled', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(<Textarea aria-label="Notes" disabled onValueChange={onValueChange} />)
     await user.type(screen.getByRole('textbox', { name: 'Notes' }), 'Wren')
@@ -51,8 +50,7 @@ describe.each(EACH_STYLE)('a Textarea drawn by %s', (_, { Textarea }) => {
     )
     const textarea = screen.getByRole('textbox', { name: 'Notes' })
     expect(textarea.getAttribute('aria-invalid')).toBe('true')
-    const described = textarea.getAttribute('aria-describedby') ?? ''
-    expect(document.getElementById(described)?.textContent).toBe('Seen only by the team')
+    expect(descriptionOf(textarea)).toBe('Seen only by the team')
   })
 
   test('is disabled by the field it is in', () => {

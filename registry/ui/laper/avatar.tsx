@@ -125,14 +125,12 @@ function avatarColors(name: string): [string, string, string] {
 export const AvatarPlace = createContext<keyof typeof AVATAR_SIZE>('md')
 
 /**
- * A round disc holding the first letters of someone's name, washed in the three colours their name picks: each
- * a glow from its own point (top left, right of centre, the foot), over the first. The
- * letters are white and semibold, lifted off the wash by a soft shadow, as Laper's are.
- * Laper's own: its `size`, and what the app draws in the letters' place (`children`).
+ * A round disc holding the first letters of someone's name, washed in the three colours their
+ * name picks: each a glow from its own point (top left, right of centre, the foot), over the
+ * first. The letters are white and semibold, lifted off the wash by a soft shadow, as Laper's
+ * are. Laper's own: its `size`.
  */
-export function Avatar(
-  props: AvatarProps & { size?: keyof typeof AVATAR_SIZE | undefined; children?: React.ReactNode | undefined },
-) {
+export function Avatar(props: AvatarProps & { size?: keyof typeof AVATAR_SIZE | undefined }) {
   const place = use(AvatarPlace)
   const { name, size = place, children, className = '' } = props
   const [first, second, third] = avatarColors(name)

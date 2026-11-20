@@ -19,6 +19,8 @@
  * nothing.
  */
 .wren-drop-zone-area {
+  --wren-drop-zone-fade: 150ms;
+
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -34,8 +36,8 @@
   text-align: center;
   background-color: var(--color-fill-quaternary);
   transition:
-    border-color 150ms,
-    background-color 150ms;
+    border-color var(--wren-drop-zone-fade) var(--ease-standard),
+    background-color var(--wren-drop-zone-fade) var(--ease-standard);
 
   @apply focus-ring;
 

@@ -9,7 +9,7 @@ import { TURNING } from './popup'
  * The trigger, as wide as its label up to 240px: a header pill (Laper's credits and Desktop
  * pills), held darker while open. It shows a PillFace.
  */
-export const PILL_TRIGGER = `group flex max-w-60 cursor-default items-center select-none ${PILL_BUTTON} data-popup-open:bg-selected`
+export const PILL_TRIGGER = `group flex max-w-60 cursor-default items-center select-none ${PILL_BUTTON}`
 
 /** What a pill trigger shows: its label, cut short where it runs out of room, and a chevron turning over as it opens. */
 export function PillFace({ label }: { label: string }) {

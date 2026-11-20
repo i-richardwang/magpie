@@ -3,9 +3,9 @@
  * panel. It says what is missing in its title, why or what would fill it under that, and
  * offers the way forward (a Button to create the first one) as its children. The picture
  * above is drawn only; the words are what is read. It is the caller's icon, or, in a style
- * whose original draws one picture over every empty place, that picture in its stead. It is part of the page, not a live region: where
- * content goes away while the reader is there (the last item removed, a search that finds
- * nothing), saying so is the caller's.
+ * whose original draws one picture over every empty place, that picture in its stead. It is
+ * part of the page, not a live region: where content goes away while the reader is there (the
+ * last item removed, a search that finds nothing), saying so is the caller's.
  */
 export interface EmptyProps {
   /** What is missing: "No reports yet". */

@@ -1,8 +1,8 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { clsx } from 'clsx'
 import { ArrowDownFromLine, ArrowUpDown, ArrowUpToLine } from 'lucide-react'
-import { Children } from 'react'
 
+import { hasNoChildren } from '../contract/content'
 import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
 import { isSortable, SKELETON_ROWS } from '../contract/table'
 import { ScrollArea } from './scroll-area'
@@ -19,7 +19,7 @@ import { ScrollArea } from './scroll-area'
  */
 export function Table(props: TableProps) {
   const { head, empty, foot, className, children, ...name } = props
-  if (Children.toArray(children).length === 0) {
+  if (hasNoChildren(children)) {
     return (
       <div className="wren-table">
         <div aria-hidden="true" inert className="wren-table-names">

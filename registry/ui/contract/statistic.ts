@@ -1,15 +1,18 @@
+import type { Tone } from './tone'
+
 // A figure a reader comes for, in every style: the number itself, what it counts after it,
 // its name, and where given, how far it moved and a word on it. The caller writes the number
 // as it is to be read ("1,284", "$42.50", "94.1%"), so it is said as written; while it is
 // read, its place is held by a placeholder of its size, hidden from assistive technology, its
-// name stays, and what goes with the figure (its unit, change and word) waits for it. What a figure does as it changes (a style may roll its characters to the new
-// ones) is the style's, and every style says the new figure at once.
+// name stays, and what goes with the figure (its unit, change and word) waits for it. What a
+// figure does as it changes (a style may roll its characters to the new ones) is the style's,
+// and every style says the new figure at once.
 
 /** How large a figure is set: one of a row of figures (`md`), or the one a page leads with (`lg`). */
 export type StatisticSize = 'md' | 'lg'
 
 /** What a change means to the reader: for the better, for the worse, or neither. */
-export type ChangeTone = 'neutral' | 'success' | 'danger'
+export type ChangeTone = Extract<Tone, 'neutral' | 'success' | 'danger'>
 
 export interface StatisticProps {
   /** What the figure is ("Total tokens"); a page's leading figure may go without, where the heading over it says. */

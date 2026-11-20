@@ -2,30 +2,10 @@ import { Link } from '@tanstack/react-router'
 
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
-import { Frame, PAGES, useFramePath, Wordmark } from '../frame'
+import { AppFrame, AppWindow, useFramePath } from '../frame'
 
 export const title = 'Page'
 export const group = 'Layout'
-
-/** A page as an app's route draws it, in the frame it is shown in. */
-function Framed({ ui, children }: { ui: Style; children: React.ReactNode }) {
-  return (
-    <ui.AppShell
-      className="h-130"
-      sidebar={
-        <ui.Sidebar logo={<Wordmark />}>
-          {PAGES.slice(0, 3).map((page) => (
-            <ui.NavLink key={page.to} icon={page.icon} render={<Link to={page.to} />}>
-              {page.label}
-            </ui.NavLink>
-          ))}
-        </ui.Sidebar>
-      }
-    >
-      {children}
-    </ui.AppShell>
-  )
-}
 
 const SUBPAGES = [
   { to: '/schedules', label: 'Schedule' },
@@ -38,7 +18,7 @@ function WithSubpages({ ui }: { ui: Style }) {
   const path = useFramePath()
   const here = SUBPAGES.find((each) => each.to === path) ?? SUBPAGES[0]
   return (
-    <Framed ui={ui}>
+    <AppFrame ui={ui} className="h-130">
       <ui.Page
         title="Schedules"
         status={<ui.Tag tone="success">Running</ui.Tag>}
@@ -60,14 +40,14 @@ function WithSubpages({ ui }: { ui: Style }) {
           <ui.SectionEmpty>Nothing scheduled.</ui.SectionEmpty>
         </ui.Section>
       </ui.Page>
-    </Framed>
+    </AppFrame>
   )
 }
 
 /** Enough sections to scroll under the header. */
 function Long({ ui }: { ui: Style }) {
   return (
-    <Framed ui={ui}>
+    <AppFrame ui={ui} className="h-130">
       <ui.Page
         title="Usage"
         actions={
@@ -89,7 +69,7 @@ function Long({ ui }: { ui: Style }) {
           </ui.Section>
         ))}
       </ui.Page>
-    </Framed>
+    </AppFrame>
   )
 }
 
@@ -97,30 +77,24 @@ export default function PageDemo({ ui }: { ui: Style }) {
   return (
     <>
       <Case title="Its title, its state, its controls and its sub-pages" layout="wide">
-        <div className="relative overflow-hidden rounded-md">
-          <Frame initial="/schedules" shell={() => <WithSubpages ui={ui} />} />
-        </div>
+        <AppWindow initial="/schedules" shell={() => <WithSubpages ui={ui} />} />
       </Case>
       <Case title="Content scrolling under the header" layout="wide">
-        <div className="relative overflow-hidden rounded-md">
-          <Frame initial="/overview" shell={() => <Long ui={ui} />} />
-        </div>
+        <AppWindow initial="/overview" shell={() => <Long ui={ui} />} />
       </Case>
       <Case title="Its title alone" layout="wide">
-        <div className="relative overflow-hidden rounded-md">
-          <Frame
-            initial="/reports"
-            shell={() => (
-              <Framed ui={ui}>
-                <ui.Page title="Reports">
-                  <ui.Section title="All reports">
-                    <ui.SectionEmpty>No reports yet.</ui.SectionEmpty>
-                  </ui.Section>
-                </ui.Page>
-              </Framed>
-            )}
-          />
-        </div>
+        <AppWindow
+          initial="/reports"
+          shell={() => (
+            <AppFrame ui={ui} className="h-130">
+              <ui.Page title="Reports">
+                <ui.Section title="All reports">
+                  <ui.SectionEmpty>No reports yet.</ui.SectionEmpty>
+                </ui.Section>
+              </ui.Page>
+            </AppFrame>
+          )}
+        />
       </Case>
     </>
   )
