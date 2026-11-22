@@ -33,8 +33,7 @@
       font-size-adjust: from-font;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      /* Unitless, so controls at other sizes keep the proportion: 22px at the base size. */
-      line-height: calc(22 / 14);
+      line-height: var(--leading-page);
       color: var(--color-ink);
       text-rendering: optimizelegibility;
       overflow-wrap: anywhere;
@@ -104,7 +103,7 @@
       cursor: pointer;
       color: var(--color-ink-info);
       text-decoration: none;
-      transition: color var(--duration-slower);
+      transition: color var(--duration-slower) var(--ease-standard);
 
       &:hover {
         color: var(--color-info-hover);
@@ -124,9 +123,10 @@
     }
 
     /*
-     * For a reader who prefers less motion, transitions and animations end at once; what a
-     * spring drives does the same (ui/wren/transitions.ts). A turning ring keeps turning, a
-     * button's and a Spinner's: it says work is under way, and still, it would read as stuck.
+     * For a reader who prefers less motion, transitions and animations end at once, with no
+     * wait before them; what a spring drives does the same (ui/wren/transitions.ts). A turning
+     * ring keeps turning, a button's and a Spinner's: it says work is under way, and still, it
+     * would read as stuck.
      */
     @media (prefers-reduced-motion: reduce) {
       &,
@@ -137,6 +137,8 @@
       ::after {
         /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
         animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        transition-delay: 0s !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */

@@ -1,6 +1,8 @@
 import { act, render, renderHook, screen, within } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
+import { refuseStorage } from '../../../testing/page'
+import { scrollNameOf } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import { setSidePanelWidth, useSidePanelWidth } from './split-page'
 
@@ -29,6 +31,15 @@ describe.each(EACH_STYLE)('a SplitPage drawn by %s', (_, { SplitPage, PanelEmpty
     expect(side.queryByText('Five drafts')).toBeNull()
   })
 
+  test('scrolls each panel under a name of its own for the router', () => {
+    renderPage()
+    const main = scrollNameOf(screen.getByText('Five drafts'))
+    const side = scrollNameOf(screen.getByText('No one has read anything yet.'))
+    expect(main).toBeTruthy()
+    expect(side).toBeTruthy()
+    expect(side).not.toBe(main)
+  })
+
   test('lists the main panel before the side one', () => {
     renderPage()
     const [first, second] = screen.getAllByRole('region')
@@ -55,9 +66,7 @@ describe('the side panel’s width as it was made', () => {
   })
 
   test('still holds for this visit where storage is refused', () => {
-    const refused = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('Refused')
-    })
+    const refused = refuseStorage('setItem')
     const { result } = renderHook(() => useSidePanelWidth())
     act(() => setSidePanelWidth(420))
     expect(result.current).toBe(420)

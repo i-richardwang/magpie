@@ -1,4 +1,4 @@
-import { createContext, use, useSyncExternalStore } from 'react'
+import { createContext, use, useState, useSyncExternalStore } from 'react'
 
 import { keep } from './stored'
 
@@ -6,7 +6,8 @@ import { keep } from './stored'
 // and how wide it was made where the style lets it be, both kept for the next visit and held on
 // the document's root, so a style's sheets draw it with no script of their own and a page that
 // was left folded never paints open first. And where a sidebar's rows are drawn: in the column
-// beside the page, or in the panel a narrow window opens over it, which a row pressed closes.
+// beside the page, or in the panel a narrow window opens over it, which a row pressed closes, and
+// a choice in the account's menu.
 
 const FOLDED_KEY = 'ui.sidebar'
 const WIDTH_KEY = 'ui.sidebar-width'
@@ -69,8 +70,18 @@ export interface SidebarPlace {
   close: () => void
 }
 
-/** Set by a style's sidebar round what it draws in each place. */
+/** Where a sidebar's rows are drawn: the column unless a style's sidebar sets the panel round them. */
 export const SIDEBAR_PLACE = createContext<SidebarPlace>({ place: 'column', close: () => {} })
+
+/**
+ * The panel a narrow window opens the sidebar in, for a style's Sidebar: whether it is open, and
+ * `place`, the SIDEBAR_PLACE it sets round what it draws there, whose `close` closes it.
+ */
+export function useSidebarPanel() {
+  const [open, setOpen] = useState(false)
+  const [place] = useState<SidebarPlace>(() => ({ place: 'panel', close: () => setOpen(false) }))
+  return { open, setOpen, place }
+}
 
 /**
  * What a sidebar's row does once pressed, after its caller's own `onClick`: in the panel, it
@@ -92,3 +103,14 @@ export function useSidebarPress<Event extends React.MouseEvent>(onClick: ((event
  * that opens a palette) closes the panel with it before it does what it does.
  */
 export const useSidebarPlace = () => use(SIDEBAR_PLACE)
+
+/**
+ * What a SidebarAccount gives its menu as `onOpenChange`: a choice made in the menu closes the
+ * panel the account is in, as a row pressed there does.
+ */
+export function useSidebarMenuChange() {
+  const { close } = use(SIDEBAR_PLACE)
+  return (open: boolean, details: { reason: string }) => {
+    if (!open && details.reason === 'item-press') close()
+  }
+}

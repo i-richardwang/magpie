@@ -1,7 +1,7 @@
 /*
  * Segmented (ui/wren/segmented.tsx), which writes on the track where the chosen option is,
- * as `--wren-segmented-left`, `-right`, `-top`, `-width` and `-height`, and marks the track
- * `data-measured` once it has. The thumb slides between those places on a transition, which
+ * as `--wren-segmented-thumb-left`, `-right`, `-top`, `-width` and `-height`, and marks the
+ * track `data-measured` once it has. The thumb slides between those places on a transition, which
  * ends at once for a reader who prefers less motion (base.css). Tabs are drawn by this sheet
  * too, with what differs in tabs.css.
  */
@@ -47,11 +47,11 @@
 .wren-segmented-thumb {
   pointer-events: none;
   position: absolute;
-  inset-block-start: var(--wren-segmented-top);
-  inset-inline-start: var(--wren-segmented-left);
+  inset-block-start: var(--wren-segmented-thumb-top);
+  inset-inline-start: var(--wren-segmented-thumb-left);
   display: none;
-  width: var(--wren-segmented-width);
-  height: var(--wren-segmented-height);
+  width: var(--wren-segmented-thumb-width);
+  height: var(--wren-segmented-thumb-height);
   border-radius: var(--radius-md);
   background: var(--color-raised);
   transition-timing-function: var(--ease-out);
@@ -63,7 +63,7 @@
   }
 
   &:dir(rtl) {
-    inset-inline-start: var(--wren-segmented-right);
+    inset-inline-start: var(--wren-segmented-thumb-right);
   }
 }
 

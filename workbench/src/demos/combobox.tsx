@@ -48,7 +48,7 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
             searchPlaceholder="Search people"
             options={slow.found}
             searching={slow.searching}
-            onSearch={slow.search}
+            onTermChange={slow.search}
             value={owner}
             onValueChange={setOwner}
             empty="No one by that name."
@@ -70,7 +70,7 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
             placeholder="Choose someone"
             searchPlaceholder="Search people"
             options={quick.found}
-            onSearch={quick.search}
+            onTermChange={quick.search}
             value={reviewer}
             onValueChange={setReviewer}
             empty="No one by that name."
@@ -85,7 +85,7 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
           placeholder="Unassigned"
           searchPlaceholder="Search people"
           options={named.found}
-          onSearch={named.search}
+          onTermChange={named.search}
           value={assignee}
           onValueChange={setAssignee}
           empty="No one by that name."
@@ -97,7 +97,7 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
             className="max-w-64"
             disabled
             options={PEOPLE}
-            onSearch={() => {}}
+            onTermChange={() => {}}
             value={PEOPLE[0] ?? null}
             onValueChange={() => {}}
             empty="No one by that name."
@@ -110,7 +110,7 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
             placeholder="Choose someone"
             searchPlaceholder="Search people"
             options={PEOPLE}
-            onSearch={() => {}}
+            onTermChange={() => {}}
             value={null}
             onValueChange={() => {}}
             empty="No one by that name."
@@ -125,7 +125,7 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
             placeholder="Choose someone"
             searchPlaceholder="Search people"
             options={required.found}
-            onSearch={required.search}
+            onTermChange={required.search}
             value={approver}
             onValueChange={setApprover}
             empty="No one by that name."
@@ -138,7 +138,7 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
           className="w-56"
           clearable
           options={narrow.found}
-          onSearch={narrow.search}
+          onTermChange={narrow.search}
           value={lead}
           onValueChange={setLead}
           empty="No one by that name."

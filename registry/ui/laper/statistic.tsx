@@ -22,7 +22,7 @@ const SIZES = {
 /**
  * The contract's Statistic, as Laper's statistics: the figure first, its characters flipping
  * as it changes (a RollingFigure), its unit small, light and grey after it on its baseline, as
- * Laper sets "d" after a count of days; under it the name in the 10px caption. A change is said
+ * Laper sets "d" after a count of days; under it the name, 10px and grey. A change is said
  * in its words alone, medium, in its tone's ink (CHANGE_INKS), and the hint after it in grey.
  * `from` is Laper's own: what the figure flips up from as it first shows ("$0.00" for a sum of
  * money, "0" unless given).

@@ -20,12 +20,8 @@
     gap: 48px;
   }
 
-  .wren-field {
+  .wren-field:not(.wren-form-group-body > *) {
     padding-block: 10px;
-  }
-
-  .wren-form-group-body > .wren-field {
-    padding-block: 16px;
   }
 }
 
@@ -39,7 +35,7 @@
 
 .wren-form-group-header {
   box-sizing: border-box;
-  inline-size: 100%;
+  width: 100%;
   padding: 0;
   padding-block-end: 16px;
   border-block-end: 1px solid var(--color-line-soft);
@@ -156,7 +152,7 @@
   flex-direction: column;
 }
 
-/* A page's form stacks its Sections 16px apart, as a form stacks its groups, its footer 16px under them. */
+/* A page's form stacks its Sections 16px apart, its footer 16px under them. */
 .wren-form-page {
   display: flex;
   flex-direction: column;

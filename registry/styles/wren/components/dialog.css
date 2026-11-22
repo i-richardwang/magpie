@@ -1,9 +1,9 @@
 /*
  * Dialog and ConfirmDialog (ui/wren/dialog.tsx): the veil over the page, the viewport that
- * centres the panel, the panel, then what its parts (panel.css) and a DialogForm do in it. The
- * veil fades; the panel grows into place from a little smaller as it opens, and shrinks a
- * little and fades, faster, as it goes. The veil and the viewport share the `--z-index-popup`
- * step, and the viewport, coming after, covers the veil.
+ * centres the panel, the panel and how it draws its parts (overlay.css), then what a confirm
+ * draws apart. The veil fades; the panel grows into place from a little smaller as it opens, and
+ * shrinks a little and fades, faster, as it goes. The veil and the viewport share the
+ * `--z-index-popup` step, and the viewport, coming after, covers the veil.
  */
 
 .wren-dialog-backdrop {
@@ -40,17 +40,20 @@
   --wren-dialog-shake: 300ms;
   --wren-dialog-shake-ease: cubic-bezier(0.36, 0.66, 0.04, 1);
   --wren-dialog-width: 520px;
-  /* Its parts (panel.css) as a dialog draws them: closer together, and never ruled off, the body scrolling under the header and the foot. */
-  --wren-panel-inset: 16px;
-  --wren-panel-header-block: 8px;
-  --wren-panel-body-start: 0;
-  --wren-panel-body-end: 16px;
-  --wren-panel-rule: none;
-  --wren-panel-title-size: var(--text-body);
-  --wren-panel-title-tracking: normal;
+  /*
+   * Its parts (overlay.css) as a dialog draws them: closer together, and never ruled off, the
+   * body scrolling under the header and the foot.
+   */
+  --wren-overlay-inset: 16px;
+  --wren-overlay-header-block: 8px;
+  --wren-overlay-body-start: 0;
+  --wren-overlay-body-end: 16px;
+  --wren-overlay-rule: none;
+  --wren-overlay-title-size: var(--text-body);
+  --wren-overlay-title-tracking: normal;
   /* Its close button is rounder, and does not give under a press, staying as it is under the pointer. */
-  --wren-panel-close-radius: var(--radius-lg);
-  --wren-panel-close-press: 1.04;
+  --wren-overlay-close-radius: var(--radius-lg);
+  --wren-overlay-close-press: 1.04;
 
   position: relative;
   display: flex;
@@ -122,24 +125,11 @@
   animation: wren-dialog-refuse var(--wren-dialog-shake) var(--wren-dialog-shake-ease);
 }
 
-/* A confirm has no close button, so its header is inset alike at both ends. */
-.wren-dialog-confirm > .wren-panel-header {
-  padding-inline-end: var(--wren-panel-inset);
-}
-
 /* What a confirm says will happen, set as running text between the question and its answers. */
 .wren-dialog-confirm-description {
   margin: 0;
-  padding: 12px 16px;
+  padding: 12px var(--wren-overlay-inset);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
-}
-
-/* A dialog's form stands in the panel as its body and foot do without one: the body scrolling between the header and the foot. */
-.wren-dialog-form {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
 }

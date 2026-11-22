@@ -4,8 +4,10 @@ import type { useRender } from '@base-ui/react/use-render'
 // (its one `h1`), with the state its subject is in and the controls acting on all of it; where
 // it has sub-pages, the way between them; and what it holds, scrolling under the header. A
 // sub-page is a link as a NavLink is, so the page needs no router, and the one in view says so
-// with `aria-current="page"`. What a page holds is laid in Sections. How the header is drawn,
-// where the sub-pages are listed and how far the content is inset are the style's.
+// with `aria-current="page"`. What a page holds is laid in Sections, and scrolls under a name
+// of its own (useScrollName), so under a router that keeps the place of what scrolls each page
+// still opens at its top. How the header is drawn, where the sub-pages are listed and how far
+// the content is inset are the style's.
 
 export interface PageProps {
   /** What the page is: its heading, and the document's. */

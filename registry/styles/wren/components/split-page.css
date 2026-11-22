@@ -54,14 +54,6 @@
   }
 }
 
-/*
- * The side panel's header has the card's own inset at its start: the button that opens a
- * folded sidebar stands at the main one's (page.css).
- */
-:root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page [data-pane='side'] > .wren-split-header {
-  padding-inline-start: 8px;
-}
-
 .wren-split-body {
   display: flex;
   flex: 1;

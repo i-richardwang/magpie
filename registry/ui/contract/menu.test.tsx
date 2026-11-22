@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from 'vitest'
 
 import { pressOverWindow } from '../../../testing/modal'
 import { gone } from '../../../testing/queries'
+import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 
 describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, MenuSeparator, Button }) => {
@@ -123,7 +124,7 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     expect(rename).not.toHaveBeenCalled()
   })
 
-  test("opens from the style's own Button, which keeps its role, name and type", async () => {
+  test("opens from the style's own Button, which keeps its role, name and type, and is marked while open", async () => {
     const user = userEvent.setup()
     const rename = vi.fn()
     render(
@@ -134,8 +135,11 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     const trigger = screen.getByRole('button', { name: 'Actions' })
     expect(trigger.getAttribute('type')).toBe('button')
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
+    expect(trigger.hasAttribute('data-popup-open')).toBe(false)
     await press(user, 'Actions')
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(trigger.hasAttribute('data-popup-open')).toBe(true)
+    expect(trigger.hasAttribute('data-pressed')).toBe(true)
     await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
     expect(rename).toHaveBeenCalledOnce()
     await gone('menu')
@@ -184,7 +188,7 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     const user = userEvent.setup()
     render(
       <Menu trigger={<Button>Account</Button>}>
-        <MenuLink render={<a href="/settings" data-router="" />}>Settings</MenuLink>
+        <MenuLink render={<RouterLink href="/settings" />}>Settings</MenuLink>
       </Menu>,
     )
     await press(user, 'Account')

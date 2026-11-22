@@ -1,6 +1,7 @@
 import { Button } from '@base-ui/react/button'
 import { clsx } from 'clsx'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+import { Fragment } from 'react'
 
 import { useLabels } from '../contract/labels'
 import type { PageSize, PaginationProps } from '../contract/pagination'
@@ -13,16 +14,16 @@ import { Select } from './select'
 // are left out, and the step forward. The page in view is filled. Given `onPageSizeChange`, a
 // choice of how many rows a page holds follows the buttons. A list of one page shows no
 // buttons, only the count, and that choice. PaginationLinks (pagination-links.tsx) draws the
-// same steps as links.
+// same foot and steps, each step a link.
 
 /** How many pages a jump over a run left out skips. */
-export const JUMP = 5
+const JUMP = 5
 
 /**
  * The pages to show: the ends, and two on each side of `page`. A run left out is `back` before
  * the page in view and `on` after it, for the jump drawn in its place.
  */
-export function shownPages(page: number, last: number): (number | 'back' | 'on')[] {
+function shownPages(page: number, last: number): (number | 'back' | 'on')[] {
   const shown = new Set([1, last])
   for (let near = page - 2; near <= page + 2; near += 1) {
     if (near > 1 && near < last) shown.add(near)
@@ -35,71 +36,150 @@ export function shownPages(page: number, last: number): (number | 'back' | 'on')
   })
 }
 
-export function Pagination<Size extends number = PageSize>(props: PaginationProps<Size>) {
-  const { page, onPageChange, total, pageSize, onPageSizeChange, pageSizes, className } = props
-  const labels = useLabels()
-  const last = pageCount(total, pageSize)
-  const { from, to } = rowsInView(page, pageSize, total)
+/**
+ * What a step to another page is given: its name, the page it goes to, whether there is none
+ * that way (a step back or forward at an end), whether it is the page in view, its class, and
+ * what it shows.
+ */
+export interface StepProps {
+  label: string
+  page: number
+  disabled: boolean
+  current: boolean
+  className: string
+  children: React.ReactNode
+}
 
+/**
+ * The steps, named `label`: back, the pages shown with a jump where a run is left out, and
+ * forward, each drawn by `step`, a button's or a link's.
+ */
+export function PaginationSteps(props: {
+  page: number
+  last: number
+  label?: string | undefined
+  step: (step: StepProps) => React.ReactNode
+}) {
+  const labels = useLabels()
+  const { page, last, label, step } = props
+  return (
+    <nav aria-label={label ?? labels.pagination} className="wren-pagination-steps">
+      {step({
+        label: labels.previousPage,
+        page: page - 1,
+        disabled: page <= 1,
+        current: false,
+        className: 'wren-pagination-item',
+        children: <ChevronLeft aria-hidden="true" size={16} />,
+      })}
+      {shownPages(page, last).map((at) => {
+        if (at === 'back' || at === 'on') {
+          const Chevrons = at === 'back' ? ChevronsLeft : ChevronsRight
+          return (
+            <Fragment key={at}>
+              {step({
+                label: at === 'back' ? labels.previousPages(JUMP) : labels.nextPages(JUMP),
+                page: at === 'back' ? Math.max(1, page - JUMP) : Math.min(last, page + JUMP),
+                disabled: false,
+                current: false,
+                className: 'wren-pagination-item wren-pagination-jump',
+                children: (
+                  <>
+                    <span aria-hidden="true" className="wren-pagination-dots">
+                      •••
+                    </span>
+                    <Chevrons aria-hidden="true" size={14} />
+                  </>
+                ),
+              })}
+            </Fragment>
+          )
+        }
+        return (
+          <Fragment key={at}>
+            {step({
+              label: labels.page(at),
+              page: at,
+              disabled: false,
+              current: at === page,
+              className: 'wren-pagination-item',
+              children: at,
+            })}
+          </Fragment>
+        )
+      })}
+      {step({
+        label: labels.nextPage,
+        page: page + 1,
+        disabled: page >= last,
+        current: false,
+        className: 'wren-pagination-item',
+        children: <ChevronRight aria-hidden="true" size={16} />,
+      })}
+    </nav>
+  )
+}
+
+/**
+ * The foot of the list: which rows are in view out of how many, said politely as the page
+ * changes, then `children`, the way to the others.
+ */
+export function PaginationFoot(props: {
+  page: number
+  pageSize: number
+  total: number
+  className?: string | undefined
+  children?: React.ReactNode | undefined
+}) {
+  const labels = useLabels()
+  const { page, pageSize, total, className } = props
+  const { from, to } = rowsInView(page, pageSize, total)
   return (
     <div className={clsx('wren-pagination', className)}>
       <span aria-live="polite" aria-atomic="true" className="wren-pagination-total">
         {labels.rowsShown(from, to, total)}
       </span>
+      {props.children}
+    </div>
+  )
+}
+
+/**
+ * A step that pages in place. Where there is none that way it keeps the focus it has, so the
+ * keys that paged to an end can page back; the page in view goes nowhere.
+ */
+function ButtonStep(props: StepProps & { onPage: (page: number) => void }) {
+  const { label, page, disabled, current, className, children, onPage } = props
+  return (
+    <Button
+      aria-label={label}
+      aria-current={current ? 'page' : undefined}
+      disabled={disabled}
+      focusableWhenDisabled
+      onClick={() => {
+        if (!current) onPage(page)
+      }}
+      className={className}
+    >
+      {children}
+    </Button>
+  )
+}
+
+export function Pagination<Size extends number = PageSize>(props: PaginationProps<Size>) {
+  const { page, onPageChange, total, pageSize, onPageSizeChange, pageSizes, className } = props
+  const labels = useLabels()
+  const last = pageCount(total, pageSize)
+
+  return (
+    <PaginationFoot page={page} pageSize={pageSize} total={total} className={className}>
       {last > 1 && (
-        <nav aria-label={props['aria-label'] ?? labels.pagination} className="wren-pagination-steps">
-          {/* A step with nowhere to go keeps the focus it has, so the keys that paged to an end can page back. */}
-          <Button
-            aria-label={labels.previousPage}
-            disabled={page <= 1}
-            focusableWhenDisabled
-            onClick={() => onPageChange(page - 1)}
-            className="wren-pagination-item"
-          >
-            <ChevronLeft aria-hidden="true" size={16} />
-          </Button>
-          {shownPages(page, last).map((at) => {
-            if (at === 'back' || at === 'on') {
-              const to = at === 'back' ? Math.max(1, page - JUMP) : Math.min(last, page + JUMP)
-              const Chevrons = at === 'back' ? ChevronsLeft : ChevronsRight
-              return (
-                <Button
-                  key={at}
-                  aria-label={at === 'back' ? labels.previousPages(JUMP) : labels.nextPages(JUMP)}
-                  onClick={() => onPageChange(to)}
-                  className="wren-pagination-item wren-pagination-jump"
-                >
-                  <span aria-hidden="true" className="wren-pagination-dots">
-                    •••
-                  </span>
-                  <Chevrons aria-hidden="true" size={14} />
-                </Button>
-              )
-            }
-            return (
-              <Button
-                key={at}
-                aria-label={labels.page(at)}
-                aria-current={at === page ? 'page' : undefined}
-                onClick={() => {
-                  if (at !== page) onPageChange(at)
-                }}
-                className={clsx('wren-pagination-item', at === page && 'wren-pagination-current')}
-              >
-                {at}
-              </Button>
-            )
-          })}
-          <Button
-            aria-label={labels.nextPage}
-            disabled={page >= last}
-            focusableWhenDisabled
-            onClick={() => onPageChange(page + 1)}
-            className="wren-pagination-item"
-          >
-            <ChevronRight aria-hidden="true" size={16} />
-          </Button>
-        </nav>
+        <PaginationSteps
+          label={props['aria-label']}
+          page={page}
+          last={last}
+          step={(given) => <ButtonStep {...given} onPage={onPageChange} />}
+        />
       )}
       {onPageSizeChange && (
         <Select
@@ -108,6 +188,6 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
           className="wren-pagination-size"
         />
       )}
-    </div>
+    </PaginationFoot>
   )
 }

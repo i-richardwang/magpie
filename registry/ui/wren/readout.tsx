@@ -3,25 +3,10 @@ import { useLayoutEffect, useRef } from 'react'
 
 import { useLabels } from '../contract/labels'
 import type { ReadoutProps } from '../contract/readout'
+import { SeriesDot } from './legend'
 
 /** How far the card stands to the side of the point it reads out. */
 const OFFSET = 10
-
-/** A series' mark: a 10px dot in its colour, edged in it, drawn only. */
-function Dot({ color }: { color: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="wren-readout-dot"
-      viewBox="0 0 24 24"
-      fill={color}
-      stroke={color}
-      strokeWidth={2}
-    >
-      <circle cx="12" cy="12" r="10" />
-    </svg>
-  )
-}
 
 /**
  * The contract's Readout, drawn by styles/wren/components/readout.css: a raised card headed by
@@ -53,7 +38,7 @@ export function Readout(props: ReadoutProps) {
         {rows.map((row) => (
           <div key={row.id} className={clsx('wren-readout-row', row.dimmed && 'wren-readout-row-dimmed')}>
             <span className="wren-readout-name">
-              {row.color && <Dot color={row.color} />}
+              {row.color && <SeriesDot color={row.color} />}
               <span className="wren-readout-label">{row.label}</span>
             </span>
             <span className="wren-readout-value">{row.value}</span>

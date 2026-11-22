@@ -31,7 +31,7 @@ function OnEnter() {
         value={value}
         onValueChange={setValue}
         onSearch={setSearched}
-        keys={['mod', 'K']}
+        keys={['mod', 'J']}
       />
       <p className="text-caption text-ink-2">
         {searched === null ? 'Nothing searched yet.' : `Searched for “${searched}”.`}
@@ -45,7 +45,7 @@ export default function SearchKeysDemo() {
     <>
       <Case
         title="Searched on Enter, brought into focus by its keys"
-        note="Mod+K anywhere on the page puts the focus in it; its keys are shown while it is empty and has no focus."
+        note="Mod+J anywhere on the page puts the focus in it; its keys are shown while it is empty and has no focus."
       >
         <OnEnter />
       </Case>

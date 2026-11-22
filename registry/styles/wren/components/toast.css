@@ -7,13 +7,12 @@
  */
 
 .wren-toast-viewport {
-  /* Above every popup, so a toast raised from a dialog or a menu is not under it. */
-  --wren-toast-z-index: calc(var(--z-index-popup) + 10);
   --wren-toast-edge: 16px;
   --wren-toast-width: 360px;
 
   position: fixed;
-  z-index: var(--wren-toast-z-index);
+  /* Above every popup, so a toast raised from a dialog or a menu is not under it. */
+  z-index: calc(var(--z-index-popup) + 10);
   inset-block-end: var(--wren-toast-edge);
   inset-inline-end: var(--wren-toast-edge);
   width: var(--wren-toast-width);
@@ -154,14 +153,9 @@
   padding-inline: 16px;
   transition: opacity var(--duration-slow) var(--ease-out);
 
-  &[data-behind] {
+  &[data-behind]:not([data-expanded]) {
     pointer-events: none;
     opacity: 0;
-  }
-
-  &[data-expanded] {
-    pointer-events: auto;
-    opacity: 1;
   }
 }
 

@@ -1,6 +1,5 @@
 import { useCopy } from '../contract/copy'
 import type { CopyButtonProps } from '../contract/copy-button'
-import { useLabels } from '../contract/labels'
 import { IconButton } from './icon-button'
 import { ClipboardCheckIcon, ClipboardIcon } from './icons'
 
@@ -13,24 +12,19 @@ import { ClipboardCheckIcon, ClipboardIcon } from './icons'
  */
 export function CopyButton(props: CopyButtonProps) {
   const { value, label, onClick, ...rest } = props
-  const labels = useLabels()
-  const { copied, copy } = useCopy(value, label)
+  const { copied, name, control } = useCopy(value, label, onClick)
   return (
     <IconButton
       {...rest}
       size="sm"
-      label={labels.copy(label)}
+      {...control}
+      label={name}
       icon={
         <span className="grid size-full *:col-start-1 *:row-start-1 *:size-full *:transition-[opacity,scale] *:duration-(--duration-fast) *:ease-standard">
           <ClipboardIcon className={copied ? 'scale-60 opacity-0' : 'delay-(--duration-fast)'} />
           <ClipboardCheckIcon className={copied ? 'text-success delay-(--duration-fast)' : 'scale-60 opacity-0'} />
         </span>
       }
-      data-copied={copied || undefined}
-      onClick={(event) => {
-        onClick?.(event)
-        void copy()
-      }}
     />
   )
 }

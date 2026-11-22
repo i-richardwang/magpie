@@ -79,7 +79,7 @@
   color: var(--color-ink-hint);
 }
 
-/* The options fade while the next are on their way: the card is marked `data-searching` meanwhile. */
+/* The options fade while the next are on their way, which the list says (`aria-busy`). */
 .wren-listbox-list {
   overflow-y: auto;
   flex: 1;
@@ -87,7 +87,7 @@
   scroll-padding-block: 4px;
   transition: opacity var(--duration-base) var(--ease-out);
 
-  [data-searching] > & {
+  &[aria-busy='true'] {
     opacity: 0.6;
   }
 }

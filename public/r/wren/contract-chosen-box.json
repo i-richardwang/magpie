@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-chosen-box",
+  "registryDependencies": [
+    "@magpie-wren/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/chosen-box.ts",
+      "content": "import { useEffectEvent, useLayoutEffect, useState } from 'react'\n\n// Where the chosen item of a row sits in it, for what a style draws under it and slides to the\n// next one chosen: a segmented control's thumb, a toggle's mark, the sub-page in view.\n\n/**\n * The box of the item in `row` that carries the attribute `mark` (`data-checked`,\n * `data-pressed`, `aria-current`), as `place` reads it from the item and the row. It is kept\n * current as the row or the item changes size, and as the mark moves to another item, which a\n * router's links do without the row drawing again. None while no item carries it, or `mark` is\n * null; so it is none on the server and before the first layout, where a style draws the\n * chosen item as it stands alone.\n */\nexport function useChosenBox<Box>(\n  row: React.RefObject<HTMLElement | null>,\n  mark: string | null,\n  place: (item: HTMLElement, row: HTMLElement) => Box,\n): Box | null {\n  const [box, setBox] = useState<Box | null>(null)\n  const measure = useEffectEvent((item: HTMLElement | null, within: HTMLElement) =>\n    setBox(item ? place(item, within) : null),\n  )\n  useLayoutEffect(() => {\n    const within = row.current\n    if (!within || mark === null) {\n      setBox(null)\n      return\n    }\n    let item: HTMLElement | null = null\n    const resized = new ResizeObserver(() => measure(item, within))\n    const find = () => {\n      const chosen = within.querySelector<HTMLElement>(`:scope > [${mark}]`)\n      if (chosen !== item) {\n        if (item) resized.unobserve(item)\n        if (chosen) resized.observe(chosen)\n        item = chosen\n      }\n      measure(item, within)\n    }\n    find()\n    resized.observe(within)\n    const moved = new MutationObserver(find)\n    moved.observe(within, { subtree: true, childList: true, attributeFilter: [mark] })\n    return () => {\n      resized.disconnect()\n      moved.disconnect()\n    }\n  }, [row, mark])\n  return box\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/chosen-box.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

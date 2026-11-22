@@ -2,7 +2,6 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 
-import { gone } from '../../../testing/queries'
 import { MenuItem } from './menu'
 import { AppShell, NavLink, Sidebar, SidebarAccount } from './shell'
 
@@ -48,15 +47,5 @@ describe('a laper Sidebar', () => {
     await user.click(account)
     const menu = await screen.findByRole('menu')
     expect(within(menu).getByText('Jordan Lee')).toBeTruthy()
-  })
-
-  test('closes the narrow window’s panel once a choice is made in the account’s menu', async () => {
-    const user = userEvent.setup()
-    render(<Shell />)
-    await user.click(screen.getByRole('button', { name: 'Menu' }))
-    const panel = await screen.findByRole('dialog', { name: 'Navigation' })
-    await user.click(within(panel).getByRole('button', { name: /Jordan Lee/ }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
-    await gone('dialog')
   })
 })

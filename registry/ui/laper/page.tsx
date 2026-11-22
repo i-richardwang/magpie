@@ -94,10 +94,3 @@ export function PageLink(props: PageLinkProps) {
 
 const SUBPAGE_LINK =
   'flex shrink-0 cursor-default items-center rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-all duration-(--duration-fast) ease-standard not-aria-[current=page]:hover:bg-hover aria-[current=page]:font-semibold aria-[current=page]:text-ink'
-
-/**
- * How a page moves to what its own controls choose (a range, a filter): the address takes the
- * last one's place in the history, and the page stays where it is scrolled. Any other way to
- * an address opens a page, at its top.
- */
-export const IN_PLACE = { replace: true, resetScroll: false } as const

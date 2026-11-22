@@ -1,4 +1,4 @@
-/* What floats over the page. Owned by the dialog, sheet, phone menu, command palette, tooltip and toast primitives; tokens only this recipe needs are declared here. */
+/* What floats over the page. Owned by the dialog and its confirm, sheet, drawer, phone menu, command palette, tooltip and toast primitives; tokens only this recipe needs are declared here. */
 @theme inline reference {
   --color-nav-scrim: var(--color-nav-scrim);
   --color-command-scrim: var(--color-command-scrim);
@@ -279,7 +279,7 @@
 /* The mark at a toast's start: a disc washed in its tone, ringed in a stronger wash of it. */
 @utility toast-badge {
   position: relative;
-  border-radius: calc(infinity * 1px);
+  @apply rounded-full;
   background-image: linear-gradient(
     color-mix(in oklab, var(--tone) 4%, transparent),
     color-mix(in oklab, var(--tone) 28%, transparent)
@@ -313,7 +313,7 @@
 @utility toast-timer {
   stroke: var(--tone);
   stroke-dasharray: 106.814;
-  animation: toast-timer var(--toast-timeout, 5s) linear forwards;
+  animation: toast-timer var(--toast-timeout) linear forwards;
 
   [data-expanded] & {
     animation-play-state: paused;

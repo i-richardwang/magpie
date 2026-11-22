@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 
 // Keys to press, in every style: a hint set beside what they do (a search's Cmd K, a menu
 // item's Enter) or in a sentence ("Press Enter to send"). A style draws each key as its source
@@ -111,6 +111,27 @@ const appleNow = () => APPLE.test(navigator.userAgent)
  */
 export function useAppleKeyboard(): boolean {
   return useSyncExternalStore(unchanging, appleNow, () => false)
+}
+
+/**
+ * Calls `onPress` on the shortcut `keys` pressed wherever the focus is, on an Apple keyboard or
+ * another (`pressedKeys`), the browser's own use of the keys held back. Without keys it listens
+ * for nothing.
+ */
+export function useShortcut(keys: readonly string[] | undefined, onPress: () => void) {
+  const apple = useAppleKeyboard()
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (!keys || !pressedKeys(event, keys, apple)) return
+    event.preventDefault()
+    onPress()
+  })
+  const listening = keys !== undefined
+  useEffect(() => {
+    if (!listening) return
+    const listener = (event: KeyboardEvent) => onKey(event)
+    document.addEventListener('keydown', listener)
+    return () => document.removeEventListener('keydown', listener)
+  }, [listening])
 }
 
 /**

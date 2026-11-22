@@ -1,4 +1,4 @@
-/* How figures, marks and loading look. Owned by the data display primitives (marks, meters, skeletons, readouts); tokens only this recipe needs are declared here. */
+/* How figures, marks, notices and loading look. Owned by the skeleton, rolling figure, readout, keycap (Kbd and a rank's mark), avatar, tag, swatch, meter, alert, legend and empty drawing primitives; tokens only this recipe needs are declared here. */
 @theme inline reference {
   --color-danger-fill: var(--color-danger-fill);
   --color-skeleton: var(--color-skeleton);

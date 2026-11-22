@@ -1,7 +1,8 @@
 import { vi } from 'vitest'
 
-// What jsdom has none of, made up for the test that needs it, and put back after the test: the
-// layout by the config, the clipboard by the shared setup (dom.ts).
+// The page round what a test draws, set up for the test that needs it: what jsdom has none of,
+// made up, a head script run, and storage that refuses. What is made up is put back after the
+// test: the spies by the config, the clipboard by the shared setup (dom.ts).
 
 /**
  * Lays every element out 200px wide and 100px tall, holding content `tall` pixels high and
@@ -23,3 +24,12 @@ export function stubClipboard({ refuse = false }: { refuse?: boolean } = {}) {
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
   return writeText
 }
+
+/** Runs a head script as the document's head does, before anything is drawn. */
+export const runInHead = (script: string) => new Function(script)()
+
+/** Makes the browser's storage refuse `method`, as one that keeps nothing does; gives the spy. */
+export const refuseStorage = (method: 'getItem' | 'setItem') =>
+  vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+    throw new Error('Refused')
+  })

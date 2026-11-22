@@ -68,12 +68,6 @@
   min-width: 0;
 }
 
-.wren-readout-dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-}
-
 .wren-readout-label {
   overflow: hidden;
   color: var(--color-ink-2);

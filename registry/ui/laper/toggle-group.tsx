@@ -2,8 +2,8 @@ import { Toggle as BaseToggle } from '@base-ui/react/toggle'
 import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'
 import { useRef } from 'react'
 
+import { useChosenBox } from '../contract/chosen-box'
 import type { ToggleGroupProps, ToggleProps } from '../contract/toggle-group'
-import { useChosenBox } from './chosen-box'
 
 // The contract's ToggleGroup, as the toggles on Laper's format bar (FormatBar, OutlineFormatBar):
 // a pill of frosted glass floating over the page (the format-bar recipes), its toggles in a
@@ -14,12 +14,12 @@ import { useChosenBox } from './chosen-box'
 export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {
   const { 'aria-label': label, value, onValueChange, multiple = false, disabled, children, className = '' } = props
   const row = useRef<HTMLDivElement>(null)
-  const mark = useChosenBox(row, multiple ? null : '[data-pressed]', value[0] ?? '', markUnder)
+  const mark = useChosenBox(row, multiple ? null : 'data-pressed', markUnder)
   return (
     <BaseToggleGroup<Value>
       aria-label={label}
       value={value}
-      onValueChange={(next) => onValueChange(next)}
+      onValueChange={onValueChange}
       multiple={multiple}
       disabled={disabled}
       className={`relative inline-flex max-w-full ${className}`}

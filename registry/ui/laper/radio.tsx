@@ -20,11 +20,7 @@ export function Radio<Value>(props: RadioProps<Value>) {
   const { children, ...rest } = props
   const { labelled, control, words } = useLabelledByChildren(children)
   const mark = (
-    <BaseRadio.Root<Value>
-      {...control}
-      {...rest}
-      className={`option-mark rounded-full${labelled ? '' : ' data-disabled:opacity-60'}`}
-    >
+    <BaseRadio.Root<Value> {...control} {...rest} className="option-mark">
       <BaseRadio.Indicator className="size-1.5 rounded-full bg-tick" />
     </BaseRadio.Root>
   )

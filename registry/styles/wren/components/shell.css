@@ -61,8 +61,10 @@
   border-radius: var(--radius-md);
   background: var(--color-page);
 
-  :root[data-style='wren'][data-sidebar='collapsed'] & {
-    margin-inline-start: var(--wren-shell-inset);
+  @media (width >= 992px) {
+    :root[data-style='wren'][data-sidebar='collapsed'] & {
+      margin-inline-start: var(--wren-shell-inset);
+    }
   }
 }
 
@@ -459,13 +461,13 @@
 }
 
 /*
- * The panel: an edge panel (panel.css) along the screen's left edge, 300px wide on the canvas,
+ * The panel: an edge panel (overlay.css) along the screen's left edge, 300px wide on the canvas,
  * lined by the divider where it meets the page, its corners there rounded.
  */
 .wren-sidebar-panel {
-  --wren-panel-edge-x: -1;
-  --wren-panel-edge-y: 0;
-  --wren-panel-away: 100%;
+  --wren-overlay-edge-x: -1;
+  --wren-overlay-edge-y: 0;
+  --wren-overlay-away: 100%;
 
   user-select: none;
   inset-block: 0;
@@ -495,8 +497,7 @@
     display: flex;
   }
 
-  .wren-shell-page,
-  :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page {
+  .wren-shell-page {
     margin: 0;
     border: none;
     border-radius: 0;

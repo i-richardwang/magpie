@@ -1,3 +1,4 @@
+import type { ToastManager } from '@base-ui/react/toast'
 import { Toast as BaseToast } from '@base-ui/react/toast'
 import { createContext, use, useMemo } from 'react'
 
@@ -20,7 +21,7 @@ export const TOAST_MS = 5000
 /**
  * How it went: `success` (unless given) for something done, `danger` for something that
  * failed, the contract's word for what is wrong. It picks the toast's mark and colour, and how
- * urgently assistive technology is told of it (`URGENCY`).
+ * urgently assistive technology is told of it.
  */
 export type ToastTone = Extract<Tone, 'success' | 'danger'>
 
@@ -37,31 +38,38 @@ export interface ToastMessage {
 export type Toast = (message: ToastMessage) => void
 
 /**
- * Base UI's `priority` for each tone. A success is told politely, after what the reader is
- * hearing; a failure is told at once, as an alert, since what the reader did has not happened.
+ * What Base UI's manager is given for a message, in the contract's tones or any other a style
+ * takes: its tone the toast's `type`, by which the style draws it, and its `priority`. A failure
+ * is told at once, as an alert, since what the reader did has not happened; anything else is
+ * told politely, after what the reader is hearing.
  */
-export const URGENCY = {
-  success: 'low',
-  danger: 'high',
-} as const satisfies Record<ToastTone, 'low' | 'high'>
+export const toastOptions = (message: Omit<ToastMessage, 'tone'> & { tone?: Tone | undefined }) => {
+  const { tone = 'success', title, description } = message
+  return { type: tone, priority: tone === 'danger' ? ('high' as const) : ('low' as const), title, description }
+}
 
 /** The function raising a toast in the style's stack, set by the style's UiProvider. */
 const TOAST = createContext<Toast | null>(null)
 
-/**
- * Gives what it holds the contract's toast function, which a style's UiProvider puts inside
- * Base UI's toast provider: a message raised through it is added to that provider's stack, its
- * tone the toast's `type`, by which the style draws it, and told with the tone's `URGENCY`.
- */
-export function ToastScope({ children }: { children: React.ReactNode }) {
+/** Gives what it holds the contract's toast function, adding each message to Base UI's stack round it. */
+function ToastScope({ children }: { children: React.ReactNode }) {
   const { add } = BaseToast.useToastManager()
-  const toast = useMemo<Toast>(
-    () =>
-      ({ tone = 'success', title, description }) =>
-        void add({ type: tone, priority: URGENCY[tone], title, description }),
-    [add],
-  )
+  const toast = useMemo<Toast>(() => (message) => void add(toastOptions(message)), [add])
   return <TOAST value={toast}>{children}</TOAST>
+}
+
+/**
+ * Base UI's toast provider as every style's UiProvider holds it, round everything that raises a
+ * toast and the style's stack: `TOAST_LIMIT` at once, each for `TOAST_MS`, and the contract's
+ * toast function given to what it holds. A style that raises toasts from outside any component
+ * gives it the manager it raises them through (`toastManager`).
+ */
+export function ToastRoot(props: { toastManager?: ToastManager | undefined; children: React.ReactNode }) {
+  return (
+    <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT} toastManager={props.toastManager}>
+      <ToastScope>{props.children}</ToastScope>
+    </BaseToast.Provider>
+  )
 }
 
 /**

@@ -18,7 +18,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  inline-size: 100%;
+  width: 100%;
   border-radius: var(--radius-md);
   transition: background-color var(--wren-code-block-fade) var(--ease-out);
 }
@@ -45,14 +45,11 @@
 
 /* A 28px square round a 16px icon, on a blur of the code under it. */
 .wren-code-block-copy {
+  --wren-icon-button-glyph: 16px;
+
   height: 28px;
   border-radius: var(--radius-sm);
   backdrop-filter: saturate(150%) blur(10px);
-
-  .wren-button-icon > svg {
-    width: 16px;
-    height: 16px;
-  }
 }
 
 /*
@@ -91,7 +88,7 @@
   padding: 16px;
   font-family: var(--font-mono);
   font-size: var(--text-micro);
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink);
   text-align: start;
   white-space: pre;
@@ -118,7 +115,7 @@
 /* An empty line keeps a line's height. */
 .wren-code-block-line {
   display: block;
-  min-block-size: 1lh;
+  min-height: 1lh;
 }
 
 /*

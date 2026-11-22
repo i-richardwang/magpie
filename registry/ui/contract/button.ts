@@ -18,7 +18,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 /** How a button looks, whether it acts (Button) or takes the viewer elsewhere (ButtonLink). */
-export interface ButtonLook {
+interface ButtonLook {
   /** `secondary` unless given. */
   variant?: ButtonVariant | undefined
   /** `md` unless given. */

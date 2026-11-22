@@ -67,6 +67,36 @@ describe.each(EACH_STYLE)('a NumberField drawn by %s', (_, { NumberField, UiProv
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Year' }).value).toBe('2026')
   })
 
+  test('says it is settled once it is left, not for each key typed, and at once for a step', async () => {
+    const user = userEvent.setup()
+    const onValueCommitted = vi.fn()
+    render(<NumberField aria-label="Seats" onValueCommitted={onValueCommitted} />)
+    const input = screen.getByRole('textbox', { name: 'Seats' })
+    await user.type(input, '42')
+    expect(onValueCommitted).not.toHaveBeenCalled()
+    await user.tab()
+    expect(onValueCommitted).toHaveBeenCalledOnce()
+    expect(onValueCommitted.mock.lastCall?.[0]).toBe(42)
+    await user.click(input)
+    await user.keyboard('{ArrowUp}')
+    expect(onValueCommitted).toHaveBeenCalledTimes(2)
+    expect(onValueCommitted.mock.lastCall?.[0]).toBe(43)
+  })
+
+  test('says it is settled once a step pressed is let go', async () => {
+    const user = userEvent.setup()
+    const onValueCommitted = vi.fn()
+    render(<NumberField aria-label="Seats" defaultValue={5} onValueCommitted={onValueCommitted} />)
+    await user.click(screen.getByRole('button', { name: 'Increase' }))
+    expect(onValueCommitted).toHaveBeenCalledOnce()
+    expect(onValueCommitted.mock.lastCall?.[0]).toBe(6)
+  })
+
+  test('is written as the language it is given writes a number', () => {
+    render(<NumberField aria-label="Rate" defaultValue={1234.5} locale="de-DE" />)
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Rate' }).value).toBe('1.234,5')
+  })
+
   test('keeps the places after the point its format allows', async () => {
     const user = userEvent.setup()
     render(<NumberField aria-label="Rate" format={{ maximumFractionDigits: 1 }} />)

@@ -17,7 +17,7 @@ const SLOT = {
 }
 
 /** A space as a no-break one: a face is a flex box, which draws no text of spaces alone. */
-const visible = (char: string) => (char === ' ' ? ' ' : char)
+const visible = (char: string) => (char === ' ' ? '\u00a0' : char)
 
 function face(char: string) {
   const span = document.createElement('span')

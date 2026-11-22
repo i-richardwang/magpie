@@ -2,7 +2,7 @@ import { Button } from '../../../../registry/ui/laper/button'
 import { Popover, PopoverPill } from '../../../../registry/ui/laper/popover'
 import { Case, Icon } from '../../demo'
 
-export const title = 'PopoverPill'
+export const title = 'Pill button'
 
 const Screen = () => <Icon d="M3 5h18v11H3zM8 20h8M12 16v4" />
 const Coin = () => <Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 12h6" />

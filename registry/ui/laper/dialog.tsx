@@ -1,12 +1,13 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import type { ConfirmDialogProps, DialogProps } from '../contract/dialog'
+import { DraftsScope, useDialogParts } from '../contract/dialog'
 import type { DialogFormProps } from '../contract/form'
-import { DialogFormRoot, DraftsScope } from '../contract/form'
+import { DialogFormRoot } from '../contract/form'
 import { useLabels } from '../contract/labels'
-import { dismissibleParts, overlayParts } from '../contract/overlay'
+import { overlayParts } from '../contract/overlay'
 import { Button } from './button'
 import { OVERLAY_CARD, OVERLAY_DESCRIPTION, OVERLAY_TITLE, OverlayBody, OverlayFooter, OverlayHeader } from './overlay'
 
@@ -52,9 +53,8 @@ const CONFIRM_ENTER = 'starting:opacity-0'
  * chart.
  */
 export function Dialog(props: DialogProps) {
-  const { title, description, size = 'md', busy = false, disablePointerDismissal = false, children } = props
-  const [drafts, setDrafts] = useState(false)
-  const { root, outside } = dismissibleParts({ ...props, disablePointerDismissal: disablePointerDismissal || drafts })
+  const { title, description, size = 'md', busy = false, children } = props
+  const { root, outside, drafts } = useDialogParts(props)
   return (
     <BaseDialog.Root {...root}>
       <BaseDialog.Portal>
@@ -65,7 +65,7 @@ export function Dialog(props: DialogProps) {
         />
         <BaseDialog.Popup className={dialogCard(size)}>
           <OverlayHeader parts={BaseDialog} title={title} description={description} busy={busy} />
-          <DraftsScope onHeld={setDrafts}>{children}</DraftsScope>
+          <DraftsScope {...drafts}>{children}</DraftsScope>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

@@ -1,9 +1,11 @@
+import { useId } from 'react'
+
 import { useLabels } from '../contract/labels'
 import type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'
 import { Button } from './button'
 
 /** The card a tray holds its content in. */
-export const CARD = 'rounded-2xl bg-page shadow-card'
+const CARD = 'rounded-2xl bg-page shadow-card'
 
 /**
  * How a Section's card holds what it is given: rows edge to edge, a figure inset p-6 (Laper's
@@ -24,15 +26,18 @@ const SECTION_CONTENT: Record<SectionContent, string> = {
  * it is still to be read, as Laper's settings groups load.
  */
 export function Section(props: SectionProps) {
+  const titleId = useId()
   return (
-    <section className="flex flex-col rounded-2xl bg-tray p-1 shadow-inset">
+    <section aria-labelledby={titleId} className="flex flex-col rounded-2xl bg-tray p-1 shadow-inset">
       {/*
         Inset as far as the rows of the card, so the title and the content share one edge. A
         title still to be read is a skeleton a step deeper than the tray it lies on.
       */}
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 [--color-skeleton:var(--color-selected)]">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-caption font-medium">{props.title}</h2>
+          <h2 id={titleId} className="text-caption font-medium">
+            {props.title}
+          </h2>
           {props.description && <p className="text-caption leading-snug text-ink-2">{props.description}</p>}
         </div>
         {props.actions && <div className="flex shrink-0 items-center gap-2">{props.actions}</div>}

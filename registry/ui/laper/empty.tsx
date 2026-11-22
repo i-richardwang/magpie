@@ -1,3 +1,4 @@
+import { hasContent } from '../contract/content'
 import type { EmptyProps } from '../contract/empty'
 import { EmptyDrawing } from './empty-drawing'
 
@@ -21,8 +22,8 @@ export function Empty(props: EmptyProps) {
     >
       <EmptyDrawing className="w-64 max-w-full shrink-0" />
       <div className="text-title font-medium text-ink">{title}</div>
-      {description && <p className="max-w-80 text-caption leading-relaxed text-ink-2">{description}</p>}
-      {children && <div className="mt-1 flex flex-wrap items-center justify-center gap-2">{children}</div>}
+      {hasContent(description) && <p className="max-w-80 text-caption leading-relaxed text-ink-2">{description}</p>}
+      {hasContent(children) && <div className="mt-1 flex flex-wrap items-center justify-center gap-2">{children}</div>}
     </div>
   )
 }

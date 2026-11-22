@@ -79,6 +79,9 @@ const ROLES = [
   { name: 'Success', color: 'var(--color-success)' },
   { name: 'Warning', color: 'var(--color-warning)' },
   { name: 'Danger', color: 'var(--color-danger)' },
+  { name: 'Chart 1', color: 'var(--color-chart-1)' },
+  { name: 'Chart 2', color: 'var(--color-chart-2)' },
+  { name: 'Chart 3', color: 'var(--color-chart-3)' },
 ]
 
 function Picker({ ui, options, initial }: { ui: Style; options: ColorOption[]; initial: string }) {

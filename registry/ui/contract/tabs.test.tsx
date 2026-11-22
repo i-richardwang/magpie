@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
+import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 
 const isSelected = (name: string) => screen.getByRole('tab', { name }).getAttribute('aria-selected')
@@ -62,6 +63,29 @@ describe.each(EACH_STYLE)('Tabs drawn by %s', (_, { Tabs, TabsList, Tab, TabLink
     expect(isSelected('Runs')).toBe('true')
   })
 
+  test('keeps a panel kept mounted, and what is typed in it, while another tab is selected', async () => {
+    const user = userEvent.setup()
+    render(
+      <Tabs defaultValue="runs">
+        <TabsList aria-label="Project">
+          <Tab value="overview">Overview</Tab>
+          <Tab value="runs">Runs</Tab>
+        </TabsList>
+        <TabsPanel value="overview">What the project is</TabsPanel>
+        <TabsPanel value="runs" keepMounted>
+          <input aria-label="Filter runs" />
+        </TabsPanel>
+      </Tabs>,
+    )
+    await user.type(screen.getByRole('textbox', { name: 'Filter runs' }), 'failed')
+    await user.click(screen.getByRole('tab', { name: 'Overview' }))
+    await waitFor(() => expect(screen.queryByRole('tabpanel', { name: 'Runs' })).toBeNull())
+    expect(screen.getByRole('textbox', { name: 'Filter runs', hidden: true })).toBeTruthy()
+    await user.click(screen.getByRole('tab', { name: 'Runs' }))
+    await waitFor(() => expect(screen.queryByText('What the project is')).toBeNull())
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Filter runs' }).value).toBe('failed')
+  })
+
   test('takes no press on a disabled tab', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
@@ -114,7 +138,7 @@ describe.each(EACH_STYLE)('Tabs drawn by %s', (_, { Tabs, TabsList, Tab, TabLink
           <TabLink value="general" href="/settings">
             General
           </TabLink>
-          <TabLink value="members" render={<a href="/settings/members" data-router="" />}>
+          <TabLink value="members" render={<RouterLink href="/settings/members" />}>
             Members
           </TabLink>
         </TabsList>

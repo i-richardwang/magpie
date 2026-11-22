@@ -18,6 +18,11 @@ describe.each(EACH_STYLE)('a Section drawn by %s', (_, { Section, SectionEmpty, 
     expect(screen.getByText('Every member')).toBeTruthy()
   })
 
+  test('is a region named by its title', () => {
+    render(<Section title="Members">Every member</Section>)
+    expect(screen.getByRole('region', { name: 'Members' }).textContent).toContain('Every member')
+  })
+
   test('says in place of what it holds that it could not be read, and reads it again from its one button', async () => {
     const user = userEvent.setup()
     const onRetry = vi.fn()

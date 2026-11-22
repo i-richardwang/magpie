@@ -1,7 +1,7 @@
 import { Form as BaseForm } from '@base-ui/react/form'
 
 import type { DialogFormFooterProps, DraftState, PageFormProps, PageFormSkeletonProps } from '../contract/form'
-import { saveButtonProps } from '../contract/form'
+import { SaveFailure, saveButtonProps } from '../contract/form'
 import { useLabels } from '../contract/labels'
 import { Button } from './button'
 
@@ -9,15 +9,6 @@ import { Button } from './button'
 // until the one Save, in the form's footer (a dialog's DialogFormFooter or a PageForm's own),
 // which is pressable only once the draft has changed and every required field is filled; a
 // toast confirms the save. It draws no way back to what was last saved, as Laper has none.
-
-/** Why a form's last action failed, set beside its Save. */
-function FormError({ children }: { children: React.ReactNode }) {
-  return (
-    <span role="alert" className="text-caption text-ink-danger">
-      {children}
-    </span>
-  )
-}
 
 /**
  * A form's footer, as Laper's settings footer is: under a hairline, its one Save on the left,
@@ -30,7 +21,7 @@ function Footer({ form, label, className }: { form: DraftState; label: React.Rea
       <Button {...saveButtonProps(form)} variant="primary" size="md">
         {label}
       </Button>
-      {form.error && <FormError>{form.error}</FormError>}
+      <SaveFailure form={form} className="text-caption text-ink-danger" />
     </div>
   )
 }

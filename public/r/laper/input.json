@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "registry/ui/laper/input.tsx",
-      "content": "import { Input as BaseInput } from '@base-ui/react/input'\n\nimport type { InputProps } from '../contract/input'\n\n/**\n * What is typed into, and the select and search drawn as one: edged in red once its field\n * finds it wrong, faded while disabled (the field utility).\n */\nexport const FIELD_INPUT = 'field h-9 w-full rounded-xl px-3 text-body text-ink placeholder:text-ink-2'\n\n/** A line of text, labelled by the SettingRow or Field it is in. */\nexport function Input(props: InputProps) {\n  const { className = '', ...rest } = props\n  return <BaseInput {...rest} className={`${FIELD_INPUT} ${className}`} />\n}\n",
+      "content": "import { Input as BaseInput } from '@base-ui/react/input'\n\nimport type { InputProps } from '../contract/input'\n\n/**\n * What is typed into, and the Select, Combobox and Autocomplete fields drawn as one: edged in\n * red once its field finds it wrong, faded while disabled (the field utility).\n */\nexport const FIELD_INPUT = 'field h-9 w-full rounded-xl px-3 text-body text-ink placeholder:text-ink-2'\n\n/** A line of text, labelled by the SettingRow or Field it is in. */\nexport function Input(props: InputProps) {\n  const { className = '', ...rest } = props\n  return <BaseInput {...rest} className={`${FIELD_INPUT} ${className}`} />\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/laper/input.tsx"
     }

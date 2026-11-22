@@ -11,9 +11,10 @@ import { Spinner } from './spinner'
 
 // A line of text with suggestions under it, drawn in the input's shell (styles/wren/components/
 // input.css), and under it the list a select opens (listbox.css), on the raised surface, with
-// autocomplete.css, headed where it is given a heading, each suggestion led by its icon and
-// with its line under it where it has them. A press on the field opens it where there is something to show, its first suggestion
-// lit; a spinner stands at the field's end while the suggestions are on their way.
+// autocomplete.css, headed where it is given a heading, each suggestion led by its icon and with
+// its line under it where it has them. A press on the field opens it where there is something to
+// show, its first suggestion lit; a spinner stands at the field's end while the suggestions are on
+// their way.
 
 /** The contract's Autocomplete, with what may stand at the field's end. */
 export type AutocompleteProps = ContractProps & {
@@ -44,11 +45,7 @@ export function Autocomplete(props: AutocompleteProps) {
       </BaseAutocomplete.InputGroup>
       <BaseAutocomplete.Portal>
         <BaseAutocomplete.Positioner sideOffset={4} className="wren-listbox-positioner">
-          <BaseAutocomplete.Popup
-            aria-busy={searching || undefined}
-            data-searching={searching ? '' : undefined}
-            className="wren-listbox wren-autocomplete-popup"
-          >
+          <BaseAutocomplete.Popup className="wren-listbox wren-autocomplete-popup">
             <BaseAutocomplete.Status className="sr-only">
               <SearchStatus searching={searching} found={options.length} />
             </BaseAutocomplete.Status>
@@ -63,6 +60,7 @@ export function Autocomplete(props: AutocompleteProps) {
             </BaseAutocomplete.Empty>
             <BaseAutocomplete.List
               aria-labelledby={heading && headingId}
+              aria-busy={searching || undefined}
               className="wren-listbox-list wren-autocomplete-list"
             >
               {(option: AutocompleteOption) => (

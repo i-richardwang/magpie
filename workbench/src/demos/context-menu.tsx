@@ -19,6 +19,7 @@ function Area({ children }: { children: React.ReactNode }) {
 
 export default function ContextMenuDemo({ ui }: { ui: Style }) {
   const [chosen, setChosen] = useState('nothing yet')
+  const [open, setOpen] = useState(false)
   return (
     <>
       <Case
@@ -68,6 +69,23 @@ export default function ContextMenuDemo({ ui }: { ui: Style }) {
             <p className="text-caption text-ink-2">Or press and hold it on a touch screen.</p>
           </Area>
         </ui.ContextMenu>
+      </Case>
+      <Case title="Held by the app" note="The page keeps whether it is open, and hears each opening and closing.">
+        <ui.ContextMenu
+          open={open}
+          onOpenChange={setOpen}
+          menu={
+            <>
+              <ui.MenuItem>Rename</ui.MenuItem>
+              <ui.MenuItem>Duplicate</ui.MenuItem>
+            </>
+          }
+        >
+          <Area>
+            <p className="text-body font-medium text-ink">Right-click this panel</p>
+          </Area>
+        </ui.ContextMenu>
+        <p className="text-caption text-ink-2">{open ? 'Open' : 'Closed'}</p>
       </Case>
       <Case title="Disabled" note="A right click shows the browser's own menu.">
         <ui.ContextMenu disabled menu={<ui.MenuItem>Rename</ui.MenuItem>}>

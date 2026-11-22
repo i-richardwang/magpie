@@ -61,15 +61,16 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
 - **Classes** are `wren-<component>`, then `wren-<component>-<part or modifier>`: `wren-button`,
   `wren-button-sm`, `wren-button-icon`. Blocks stand in the order they apply: the box, its
   sizes, its looks, what a prop adds, its parts.
-- **State is read from what Base UI writes**: `[data-disabled]`, `[data-checked]`,
-  `[data-invalid]`, `[data-pressed]`, `[data-open]`, `[data-starting-style]`. A state Base UI
-  does not mark, the component marks the same way (`data-measured` on a measured track,
-  `data-searching` on a list whose options are on their way). Not from `:disabled` or an ARIA
-  attribute, but where that is the state's only source: `aria-current` on a link (a place in
-  the sidebar, a sub-page, a side panel's entry), `aria-disabled` on a pagination step that
-  leads nowhere (the contract's `StepLink`), `aria-pressed` on an IconButton (on a trigger,
-  Base UI's `data-pressed` says its popup is open), and `:disabled` on a native button that
-  is no Base UI part (a sidebar row, a date panel's steps, days and Today).
+- **State is read from what Base UI writes**: `[data-disabled]`, `[data-checked]`, `[data-invalid]`,
+  `[data-pressed]`, `[data-open]`, `[data-starting-style]`. A state Base UI does not mark, the
+  component marks the same way (`data-measured` on a measured track). Not from `:disabled` or an
+  ARIA attribute, but where that is the state's only source: `aria-current` on a link or a step (a
+  place in the sidebar, a sub-page, a side panel's entry, the page in view of a Pagination),
+  `aria-disabled` on a pagination step that leads nowhere (the contract's `StepLink`), `aria-busy`
+  on a list whose options are on their way (the contract's mark on what holds a search's results),
+  `aria-pressed` on an IconButton (on a trigger, Base UI's `data-pressed` says its popup is open),
+  and `:disabled` on a native button that is no Base UI part (a sidebar row, a date panel's steps,
+  days and Today).
 - **Colours are role tokens.** One that changes with the scheme and is not a token is one
   `light-dark()` of its two values; there is no `.dark` selector.
 - **A token one component needs lives in its sheet**, on the component's class, named
@@ -77,25 +78,25 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   role's steps under the pointer and pressed (`brand-hover`, `danger-active`) stand beside the
   role in `tokens.css`, whoever reads them. A role every style has is named as the contract
   names it (`ink`, `line`, `page`).
-- **A drawing more than one component wears has a home of its own**, named for what it is and
-  not for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a
-  Combobox and an Autocomplete open, `choice.css` (`wren-choice-*`) is the label a Checkbox
-  and a Radio hold their words in, `panel.css` (`wren-panel-*`, drawn by `PanelHeader`,
-  `PanelBody` and `PanelFooter` in `ui/wren/panel.tsx`) is the header, body and foot inside a
+- **A drawing more than one component wears has a home of its own**, named for what it is and not
+  for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a Combobox
+  and an Autocomplete open, `choice.css` (`wren-choice-*`) is the label a Checkbox and a Radio hold
+  their words in, `overlay.css` (`ui/wren/overlay.tsx`) is the header, body and foot inside a
   Dialog, a Sheet and a Drawer, and the veil, viewport and motion of a panel on an edge of the
-  screen (`EdgePanel`), `clear-button.css` (`ClearButton` in `ui/wren/clear-button.tsx`) is
-  the cross that empties a Select, a DatePicker, a SearchInput and a Combobox, `resize-edge.css`
+  screen (`EdgePanel`), `clear-button.css` (`ClearButton` in `ui/wren/clear-button.tsx`) is the
+  cross that empties a Select, a DatePicker, a SearchInput and a Combobox, `resize-edge.css`
   (`ResizeEdge`) is the edge the sidebar and a side panel are resized by, `ruled-row.css`
-  (`wren-ruled-row-*`) is the row a group of settings holds, a RowList's and a SettingRow's,
-  and the input's shell (`inputShell` in `ui/wren/input.tsx`) is the field every component
-  that is typed into is drawn in, its look the `field` tokens a Select's field wears too. What
-  one of its wearers draws apart, it sets as the home's custom properties on its own class
-  (`--wren-panel-inset` on `.wren-dialog`, `--wren-input-ground` on a SearchInput's shell).
+  (`wren-ruled-row-*`) is the row a group of settings holds, a RowList's and a SettingRow's, and the
+  input's shell (`inputShell` in `ui/wren/input.tsx`) is the field every component that is typed
+  into is drawn in, its look the `field` tokens a Select's field wears too. What one of its wearers
+  draws apart, it sets as the home's custom properties on its own class (`--wren-overlay-inset` on
+  `.wren-dialog`, `--wren-input-ground` on a SearchInput's shell).
 - **A component drawn as another is** wears that one's classes and keeps only what differs in
   its own sheet: Tabs are a Segmented's track, thumb and options (`tabs.css` adds the shadow,
   the brand colour and the panel), a Page's sub-pages are Tabs' list and tabs (`TABS_LIST`,
   `TAB`), a Combobox's trigger is a Select's, a Meter is a Progress in a tone's hue, and a
-  toolbar's buttons and a CopyButton are a Button's bare icon square (`wren-button-glyph`).
+  toolbar's buttons are a Button's bare icon square (`wren-button-glyph`), and a CopyButton a
+  small IconButton.
 - **Focus** is `@apply focus-ring` on what takes it, or `@apply focus-ring-after` where the
   ring goes round its `::after`, a box it acts for that reaches past it (a card's link), the
   offset set as `--focus-ring-offset`. A component that draws its ring on another element
@@ -113,18 +114,21 @@ share one footing (`styles/wren/components/popover.css` is the smallest whole ex
 - **It portals as Base UI portals it**, with no container given: to the end of `<body>`, or
   into the popup it was opened from, so it comes after that one and goes with it. The app
   keeps its own layers inside its root (`isolation: isolate`, `docs/contract.md`).
-- **One step stacks them all**, `--z-index-popup`, set on the positioner: a later popup covers
-  an earlier one by coming after it in the document.
+- **One step stacks the popups**, `--z-index-popup`, set on the positioner: a later popup
+  covers an earlier one by coming after it in the document. The toasts' viewport stands ten
+  above it, so a toast raised from a dialog or a menu is not under it.
 - **Its surface** is `raised`, edged by a hairline drawn with its shadow:
   `box-shadow: var(--shadow-md), 0 0 0 1px var(--color-raised-line)`. A shadow is a step of
   `--shadow-*` by how large the thing is: `sm` for a tooltip, `md` for a menu, a list of
-  options, a popover and a toast, `lg` for a dialog.
-- **It opens and goes by Base UI's marks**, on the popup: where it comes from and returns to is
-  set under `[data-starting-style]` and `[data-ending-style]`, which side it is on is read from
+  options, a popover and a toast, `lg` for a dialog, the command palette, a date picker's
+  calendar and a chart's readout.
+- **It opens and goes by Base UI's marks**, on the popup: where it comes from and returns to is set
+  under `[data-starting-style]` and `[data-ending-style]`, which side it is on is read from
   `[data-side]` (where it landed, not where it was asked for), it grows from
-  `var(--transform-origin)`, leaves faster than it came on `--ease-accelerate`, and does not
-  move at all under `[data-instant]`. How long one kind takes is its sheet's
-  (`--wren-<component>-enter`, `-exit`).
+  `var(--transform-origin)`, leaves on `--ease-accelerate`, faster than it came or as fast, and does
+  not move at all under `[data-instant]`. How long one kind takes is its sheet's
+  (`--wren-<component>-enter` and `-exit`, or one duration where it leaves as fast as it came, as a
+  menu's `--wren-menu-folding`).
 - **Its width is capped by `--available-width`** on the popup, and any fixed cap goes on an
   element inside it: Base UI sets that variable to `max-content` while it measures.
 - **What opens it is the caller's element**, given to Base UI's trigger as `render`, so it
@@ -152,6 +156,9 @@ share one footing (`styles/wren/components/popover.css` is the smallest whole ex
 Each entry names what the source draws, what wren draws instead, and why. Every entry has the
 owner's approval; a new one waits for it before the code that needs it lands.
 
+An entry's number is fixed, as the parity reports cite it; a removed entry's number is not used
+again, so the numbers skip.
+
 | # | Where | Source | Ours | Why |
 |---|---|---|---|---|
 | D4 | Status at work | A pulsing dot for work under way | No pulse; work under way is the Status's `icon`, a turning ring in the dot's place | No tone of the contract's means work under way |
@@ -161,7 +168,7 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D8 | Password show/hide | Passed over by Tab | A toggle reached after the field, named, pressed while the password shows | The contract's toggle |
 | D9 | Confirm dialog | A close button in its corner | Cancel and the action only | The contract settles a confirmation's two buttons |
 | D10 | Drawer height | Fixed at 378px | As tall as what it holds | The contract's Drawer |
-| D11 | Group folding | Only a boxed group folds | A group under its rule folds too | The contract's `collapsible` |
+| D11 | Group folding | Only a boxed group folds | A group under its rule folds too | FormGroup's `collapsible`, which lets any group fold |
 | D13 | Tabs that do not fit | The tabs past the edge are gathered in a menu at the track's end | The track scrolls sideways | One way for every style's Tabs to outgrow its row |
 | D14 | Copy field, long value | Cut off at the box's edge | Scrolls sideways, its scrollbar hidden | All of what is copied can be read |
 | D15 | Combobox's light | The searching select lights the chosen option as it opens, and none where nothing is chosen | The chosen option lit as it opens, or the first where none is, and the first match as one types | The contract's Combobox: Enter always takes an option |
@@ -178,8 +185,8 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D26 | Save at rest | Enabled in the form's own demo; disabled in the app's save bar | Disabled until the draft has changed and is ready | The contract's rule, as the app's save bar has it |
 | D27 | A save that failed | Not said in the footer: the app raises a toast | The reason at the footer's start, in the danger colour, said as an alert | The contract says a failure where it is saved |
 | D28 | A row lit in a list | The row is itself the tile: 12px in, 8px rounded, rows 2px apart and unruled | A tile 4px inside the ruled row, 8px rounded, filled over 150ms, the text 12px in as the source's | A list keeps the rules of a settings group |
-| D29 | A setting's `width` | One control column | `width` changes nothing | The source has one width |
-| D30 | A setting holding a Segmented | None | The Segmented at its own size at the row's end, stacked under its name on a phone as a switch's row is | A small control is laid out as the switch is |
+| D29 | A setting's `width` | One control column | Every kind of control in the one column; an inline control given no `width` keeps its own size, and given one stands in the column | The source has one width |
+| D30 | A setting holding a Segmented | None | Inline and given no `width`, the Segmented at its own size at the row's end, stacked under its name on a phone as a switch's row is | A small control is laid out as the switch is |
 | D31 | Card | No card of its own: a block's surface, the layout left to the app | The outlined block's surface, 12px rounded as the app's summary card, its edge deepened under the pointer where it opens a page; an icon on a square avatar's tile where the app gives one | The source gives the surface only |
 | D32 | A side panel's entry | Every row acts and leads with an icon, a chat's icon where it is given none | An icon or an Avatar only where the app gives one (the contract's `avatar`); an entry that opens nothing is not lit | A row that opens nothing must not look as if it did; an entry with no mark of its own is not given another's |
 | D33 | What a card or entry cannot show | None | Its reason and a way to put it right: on a card, drawn as a section's failure line (D22); on an entry, in its figure's place at the row's end, the reason quiet before a small Button | An app must say why a reading is missing, and where to fix it |
@@ -194,7 +201,7 @@ owner's approval; a new one waits for it before the code that needs it lands.
 | D42 | A side panel's edge under the pointer | A tab mid-edge to fold it, the line parted round it | The line lit whole, no tab | A SplitPage's side panel does not fold |
 | D43 | A side panel on a narrow window | Opened over the page: a modal below 1280px, or a drawer | Under the main panel, across the card, not resized | The content stays in view; the contract opens no drawer for it |
 | D44 | A one-of toggle group | Keeps one on: pressing it again does nothing | Pressing the one that is on leaves none | The contract's ToggleGroup is things on or off; one always on is a Segmented |
-| D47 | Command palette's foot | "Ask AI" with Tab | Esc | No AI to ask; Esc closes it |
+| D47 | Command palette's field end | "Ask AI" with Tab, once something is typed | Esc, always | No AI to ask; Esc closes it |
 | D48 | Command palette's results | Unnamed in a search | Each group named | The contract's results come in named groups |
 | D49 | A date panel's keys | None: the panel takes no keys | The arrows, Page Up and Down, Home and End, as the contract's | A keyboard reaches every day |
 | D50 | A date picker's trigger | An input a date is typed into | A button that opens the calendar | Typing needs a parser for every language's dates |

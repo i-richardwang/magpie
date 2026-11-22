@@ -1,3 +1,5 @@
+import type { Orientation } from './placement'
+
 // A chart's legend, in every style: the list of what the chart draws, each entry the colour a
 // series is drawn in beside its name, and where given its figure and a word under them. The
 // chart itself is the app's. An entry given `onPressedChange` picks its series out: it is
@@ -10,7 +12,7 @@ export interface LegendProps {
   /** What the series are of, where nothing beside the legend says so. */
   'aria-label'?: string | undefined
   /** `vertical`: entries one under another, beside a chart; `horizontal`: in a row that wraps, over or under one. `vertical` unless given. */
-  orientation?: 'horizontal' | 'vertical' | undefined
+  orientation?: Orientation | undefined
   /** LegendItems. */
   children: React.ReactNode
 }

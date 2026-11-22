@@ -58,6 +58,7 @@
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-card: var(--shadow-card);
   --shadow-inset: var(--shadow-inset);
@@ -124,7 +125,10 @@
     --color-ink: light-dark(var(--ref-grey-900), var(--ref-zinc-50));
     --color-ink-2: light-dark(var(--ref-grey-550), var(--ref-zinc-400));
     --color-ink-3: light-dark(var(--ref-grey-400), var(--ref-zinc-500));
-    /* A scrollbar's thumb, Laper's: the secondary ink at 11%, 20% under the pointer, 28% while dragged. */
+    /*
+     * A scrollbar's thumb, Laper's: the secondary ink at 11%; a scroll area's 20% under the
+     * pointer and 28% while dragged, a native scrollbar's 28% under the pointer.
+     */
     --color-thumb: color-mix(in oklab, var(--color-ink-2) 11%, transparent);
     --color-thumb-hover: color-mix(in oklab, var(--color-ink-2) 20%, transparent);
     --color-thumb-active: color-mix(in oklab, var(--color-ink-2) 28%, transparent);
@@ -230,6 +234,8 @@
     --shadow-sm: 0 2px 4px 0 var(--color-shade), 0 1px 2px -1px var(--color-shade);
     /* Under a tooltip, and a toolbar floating over a drawing. */
     --shadow-md: 0 2px 4px 0 var(--color-shade), 0 2px 4px -1px var(--color-shade);
+    /* Under a popup lifted off the page, and a card's sheets fanned out. */
+    --shadow-lg: 0 2px 4px 0 var(--color-shade), 0 4px 6px -1px var(--color-shade);
     /* Under the colour picker's lens, and the command palette. */
     --shadow-xl: 0 2px 4px 0 var(--color-shade), 0 8px 10px -1px var(--color-shade);
     /* A card resting in its tray: a soft drop over a fainter rim. */
@@ -259,7 +265,7 @@
     --duration-drawer: 250ms;
     /* Something moving to where it goes: the sidebar folding, its pages lighting, a progress bar's fill, a card's sheets fanning (Laper's duration-300). */
     --duration-move: 300ms;
-    /* A figure changing: a meter growing, digits rolling; a toast coming and going (Laper's toast .5s). */
+    /* A figure changing: a meter's fill growing; a toast coming and going (Laper's toast .5s). */
     --duration-figure: 500ms;
 
     /* Layers, from the page up. Use z-(--layer-modal), never a bare number. */

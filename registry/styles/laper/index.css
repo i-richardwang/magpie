@@ -3,9 +3,10 @@
  * role names (../contract/roles.css): Laper's typefaces, served from the app (Montserrat in
  * Laper's static weights, and Noto Sans SC for Chinese in its variable face, every weight in
  * one file per unicode-range slice, so a page loads only the slices its text uses), then the
- * tokens, the base rules that correct them, and the recipes, which stand apart. Every value and
- * base rule they set holds only under <html data-style="laper">, so an app can hold another
- * style's sheets beside them and switch between the two by that attribute.
+ * tokens, the base rules (Laper's global rules and the approved deviations from it), and the
+ * recipes, which stand apart. Every value and base rule they set holds only under
+ * <html data-style="laper">, so an app can hold another style's sheets beside them and switch
+ * between the two by that attribute.
  */
 @import '@fontsource/montserrat/300.css';
 @import '@fontsource/montserrat/400.css';

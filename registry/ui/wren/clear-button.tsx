@@ -1,7 +1,7 @@
 import { clsx } from 'clsx'
 import { X } from 'lucide-react'
 
-import { useLabels } from '../contract/labels'
+import { useClearButtonProps } from '../contract/clearable'
 
 // The button that empties a field, drawn by styles/wren/components/clear-button.css: a
 // Select's beside its trigger, a DatePicker's over its calendar, a SearchInput's in its shell.
@@ -14,19 +14,14 @@ export interface ClearButtonProps {
   className?: string | undefined
 }
 
-/**
- * The cross that empties a field, for a pointer: the keyboard empties the field from its own
- * control, so the button is no stop for Tab, and a press on it leaves the focus where it was.
- */
+/** The cross that empties a field, for a pointer, as the contract's clear button is. */
 export function ClearButton(props: ClearButtonProps) {
   const { onClear, disc = false, className } = props
-  const labels = useLabels()
+  const clearButton = useClearButtonProps()
   return (
     <button
       type="button"
-      tabIndex={-1}
-      aria-label={labels.clear}
-      onMouseDown={(event) => event.preventDefault()}
+      {...clearButton}
       onClick={onClear}
       className={clsx('wren-clear-button', disc && 'wren-clear-button-disc', className)}
     >

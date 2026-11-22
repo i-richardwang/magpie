@@ -18,7 +18,7 @@ const RULES = new Intl.PluralRules('en', { type: 'ordinal' })
 /** A place as English writes it: 1st, 2nd, 3rd, 4th. */
 const ordinal = (place: number) => `${place}${SUFFIXES[RULES.select(place)]}`
 
-export default function IndicatorDemo() {
+export default function MarksDemo() {
   return (
     <>
       <Case

@@ -23,7 +23,7 @@ export function Teams() {
           onValueChange={setTeam}
           placeholder="Every team"
           root="Every team"
-          hint="Search teams"
+          searchPlaceholder="Search teams"
           empty="No team by that name."
         />
       </Section>

@@ -103,6 +103,19 @@ export default function SelectDemo({ ui }: { ui: Style }) {
           ]}
         />
       </Case>
+      <Case title="Small" note="Among small controls: a popover's, a toolbar's, a card's head.">
+        <ui.Select
+          aria-label="Period"
+          size="sm"
+          defaultValue="week"
+          options={[
+            { value: 'week', label: 'This week' },
+            { value: 'month', label: 'This month' },
+            { value: 'quarter', label: 'This quarter' },
+          ]}
+        />
+        <ui.Button size="sm">Export</ui.Button>
+      </Case>
       <Case title="Disabled" layout="stack">
         <ui.Field label="Team">
           <ui.Select className="max-w-64" disabled defaultValue="sales" options={TEAMS} />

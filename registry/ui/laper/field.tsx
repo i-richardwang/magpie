@@ -1,19 +1,7 @@
 import { Field as BaseField } from '@base-ui/react/field'
 
 import type { FieldProps } from '../contract/field'
-import { FieldError, fieldRootProps } from '../contract/field'
-
-/**
- * The name of a field. It is not a native <label>: a click focuses the control
- * without pressing it, so a select does not open and a switch does not flip.
- */
-export function FieldLabel(props: { className: string; children: React.ReactNode }) {
-  return (
-    <BaseField.Label nativeLabel={false} render={<div />} className={props.className}>
-      {props.children}
-    </BaseField.Label>
-  )
-}
+import { FieldError, FieldLabel, fieldRootProps } from '../contract/field'
 
 /** A line of help under a label, set snug as Laper's are (leading-snug). */
 export const HINT_LINE = 'text-caption leading-snug text-ink-2'

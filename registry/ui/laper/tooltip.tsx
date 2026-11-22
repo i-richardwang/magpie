@@ -4,12 +4,12 @@ import { keyShortcuts } from '../contract/kbd'
 import type { TooltipProps } from '../contract/tooltip'
 
 /**
- * A word on what something means, shown above it once the pointer has rested on it for
- * 600ms (UiProvider), as Laper's are: a small card with an arrow at the trigger, 10px off
- * it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just vanishes). On
- * another side with `side`, its arrow turned to the trigger, and on the opposite one wherever
- * the window ends too soon. A shortcut (`keys`) is said by the element alone: Laper's tooltips
- * show none.
+ * A word on what something means, shown above it once the pointer has rested on it for 600ms
+ * (Base UI's wait on the trigger), as Laper's are: a small card with an arrow at the trigger,
+ * 10px off it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just
+ * vanishes). On another side with `side`, its arrow turned to the trigger, and on the opposite
+ * one wherever the window ends too soon. A shortcut (`keys`) is said by the element alone:
+ * Laper's tooltips show none.
  */
 export function Tooltip(props: TooltipProps) {
   return (

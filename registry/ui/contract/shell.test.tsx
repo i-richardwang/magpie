@@ -3,12 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
 import { gone } from '../../../testing/queries'
+import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 
 const Glyph = () => <svg aria-hidden="true" />
-
-/** What a router's link does with a press: it goes to the page itself, rather than let the browser follow it. */
-const ROUTED = { onClick: (event: React.MouseEvent) => event.preventDefault() }
 
 describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   const { AppShell, Sidebar, NavLink, NavButton, SidebarSearch, SidebarAccount, MenuLink, MenuItem } = ui
@@ -172,7 +170,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
       <AppShell
         sidebar={
           <Sidebar logo="Acme">
-            <NavLink icon={<Glyph />} render={<a href="#/runs" {...ROUTED} />}>
+            <NavLink icon={<Glyph />} render={<RouterLink href="#/runs" />}>
               Runs
             </NavLink>
           </Sidebar>
@@ -216,6 +214,19 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
     const panel = await screen.findByRole('dialog', { name: 'Navigation' })
     await user.click(within(panel).getByRole('button', { name: 'New run' }))
     expect(create).toHaveBeenCalledOnce()
+    await gone('dialog')
+  })
+
+  test('closes the panel when a choice is made in the account’s menu in it, after doing what it does', async () => {
+    const user = userEvent.setup()
+    const signOut = vi.fn()
+    render(app({ signOut }))
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    const panel = await screen.findByRole('dialog', { name: 'Navigation' })
+    await user.click(within(panel).getByRole('button', { name: /Test User/ }))
+    const menu = await screen.findByRole('menu')
+    await user.click(within(menu).getByRole('menuitem', { name: 'Sign out' }))
+    expect(signOut).toHaveBeenCalledOnce()
     await gone('dialog')
   })
 

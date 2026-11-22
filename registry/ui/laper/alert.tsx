@@ -1,6 +1,7 @@
 import { Children, isValidElement } from 'react'
 
 import type { AlertProps } from '../contract/alert'
+import { hasContent } from '../contract/content'
 import type { Tone } from '../contract/tone'
 import { NoticeAction } from './button'
 import { AlertIcon, CheckIcon, InfoIcon } from './icons'
@@ -109,7 +110,7 @@ export function Alert(props: AlertProps) {
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0">
           <p>{title}</p>
-          {description && <p>{description}</p>}
+          {hasContent(description) && <p>{description}</p>}
         </div>
         {actions.length > 0 && (
           <div className={`${shape.actions} flex shrink-0 items-center gap-2`}>

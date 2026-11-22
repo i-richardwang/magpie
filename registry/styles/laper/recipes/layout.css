@@ -1,4 +1,4 @@
-/* How pages, sections and lists are laid out and arrive. Owned by the layout (Page, Section, rows, tables, scroll areas) primitives; tokens only this recipe needs are declared here. */
+/* How pages, sections and lists are laid out and arrive. Owned by the layout (the shell and its sidebar, Page, Section, Card, Separator, rows, tables, scroll areas) primitives; tokens only this recipe needs are declared here. */
 @theme inline reference {
   --color-selected-soft: var(--color-selected-soft);
   --color-hover-soft: var(--color-hover-soft);
@@ -143,10 +143,10 @@
 }
 
 /*
- * A scrolling area whose content fades out over the last 1.5rem at an edge with more past it,
- * as far as there is more, so it closes up when the end is reached. Down only; the overflow is
- * Base UI's ScrollArea's own measure, which until the page has run is taken to be more than
- * the fade at the end.
+ * An area that scrolls down, its content fading out over the last 1.5rem at its top or its
+ * bottom while there is more past that edge, as far as there is more, so it closes up when the
+ * end is reached. The overflow is Base UI's ScrollArea's own measure, which until the page has
+ * run is taken to be more than the fade at the end.
  */
 @utility scroll-fade {
   --fade: --spacing(6);
@@ -216,12 +216,11 @@
  */
 @layer base {
   :where(:root[data-style='laper']) {
-    [data-separator] {
+    [data-separator]:not([data-orientation='vertical']) {
       margin-block: --spacing(4);
     }
 
     [data-separator][data-orientation='vertical'] {
-      margin-block: 0;
       margin-inline: --spacing(4);
     }
   }

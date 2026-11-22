@@ -4,7 +4,7 @@ import type { SelectProps as ContractProps } from '../contract/select'
 import { PILL_BUTTON } from './button'
 import { CheckIcon, ChevronDownIcon } from './icons'
 import { FIELD_INPUT } from './input'
-import { OPTION, OPTION_CHECK, OPTION_LIST, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET, TURNING } from './popup'
+import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET, TURNING } from './popup'
 import { Spinner } from './spinner'
 
 /**
@@ -13,7 +13,7 @@ import { Spinner } from './spinner'
  * Laper's select (WN) rests on a fainter edge than its inputs; the field recipe lights it
  * under the pointer and the keys.
  */
-const FIELD_TRIGGERS = {
+export const FIELD_TRIGGERS = {
   md: `${FIELD_INPUT} gap-2 border-line-soft`,
   sm: 'field h-7 w-full gap-2 rounded-xl border-line-soft px-3 text-caption text-ink',
 }
@@ -40,10 +40,53 @@ const SELECT_CHEVRONS = {
   compact: `flex text-ink ${TURNING}`,
 }
 
+type SelectVariant = keyof typeof SELECT_CHEVRONS
+
+/** The list of options in the card, scrolling past 320px or the room the window leaves. */
+const OPTION_LIST = 'max-h-[min(var(--available-height),20rem)] scroll-py-1.5 overflow-y-auto'
+
+/**
+ * An option's row, lit in the hover grey (popup-item-hover), clear on its right of the check
+ * that marks the chosen one (OPTION_CHECK).
+ */
+const OPTION = 'popup-item-hover relative flex items-center py-2 pr-8 pl-2'
+const OPTION_CHECK = 'absolute right-2 flex text-ink'
+
+/**
+ * A trigger drawn as `look` (a select's, or a combobox's field), its value from the start and
+ * its chevron at its end, faded under the not-allowed cursor while disabled. While `loading`
+ * only a field fades, as the field utility fades one busy saving; a pill keeps its strength.
+ */
+export const triggerClass = (look: string, loading: boolean) =>
+  `group flex cursor-default items-center justify-between text-left text-ink select-none ${look} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'}`
+
+/**
+ * What ends a trigger: its chevron, in the part that holds it (`icon`: a Select's or a
+ * Combobox's Icon), or a spinner in its place while `loading`.
+ */
+export function TriggerEnd(props: {
+  variant: SelectVariant
+  loading: boolean
+  icon: React.ComponentType<{ className?: string; children: React.ReactNode }>
+}) {
+  const { variant, icon: Icon } = props
+  if (props.loading)
+    return (
+      <span className="flex shrink-0 text-ink-3">
+        <Spinner />
+      </span>
+    )
+  return (
+    <Icon className={`shrink-0 ${SELECT_CHEVRONS[variant]}`}>
+      <ChevronDownIcon className={variant === 'field' ? 'size-4' : 'size-3.5'} />
+    </Icon>
+  )
+}
+
 /** The contract's Select, with what only Laper's takes. */
 export type SelectProps<Value extends string | null = string> = ContractProps<Value> & {
   /** `field` (FIELD_TRIGGERS) unless given; a `pill` or a `compact` select has the one size, its own. */
-  variant?: keyof typeof SELECT_CHEVRONS | undefined
+  variant?: SelectVariant | undefined
   /** Keeps the chosen option visible with a spinner in place of the chevron. */
   loading?: boolean | undefined
 }
@@ -79,19 +122,11 @@ export function Select<Value extends string | null = string>(props: SelectProps<
     >
       <BaseSelect.Trigger
         aria-label={props['aria-label']}
-        aria-busy={loading}
-        className={`group flex cursor-default items-center justify-between text-left text-ink select-none ${variant === 'field' ? FIELD_TRIGGERS[size] : SELECT_TRIGGERS[variant]} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'} ${className}`}
+        aria-busy={loading || undefined}
+        className={`${triggerClass(variant === 'field' ? FIELD_TRIGGERS[size] : SELECT_TRIGGERS[variant], loading)} ${className}`}
       >
         <BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-ink-2" />
-        {loading ? (
-          <span className="flex shrink-0 text-ink-3">
-            <Spinner />
-          </span>
-        ) : (
-          <BaseSelect.Icon className={`shrink-0 ${SELECT_CHEVRONS[variant]}`}>
-            <ChevronDownIcon className={variant === 'field' ? 'size-4' : 'size-3.5'} />
-          </BaseSelect.Icon>
-        )}
+        <TriggerEnd variant={variant} loading={loading} icon={BaseSelect.Icon} />
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner sideOffset={POPUP_OFFSET} alignItemWithTrigger={false} className={POPUP_LAYER}>
@@ -102,7 +137,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
                   key={String(option.value)}
                   value={option.value}
                   disabled={option.disabled}
-                  className={`popup-item-hover ${OPTION}`}
+                  className={OPTION}
                 >
                   <BaseSelect.ItemText className="min-w-0 truncate">{option.label}</BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className={OPTION_CHECK}>

@@ -3,13 +3,14 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Form as BaseForm } from '@base-ui/react/form'
 import { clsx } from 'clsx'
 import { ChevronDown, Info } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 
+import { hasContent } from '../contract/content'
 import type { DialogFormFooterProps, DraftState, PageFormProps, PageFormSkeletonProps } from '../contract/form'
-import { saveButtonProps } from '../contract/form'
+import { SaveFailure, saveButtonProps } from '../contract/form'
 import { useLabels } from '../contract/labels'
 import { Button } from './button'
-import { PanelFooter } from './panel'
+import { OverlayFooter } from './overlay'
 
 // A form and its sections, drawn by styles/wren/components/form.css: fields stacked 32px
 // apart, and groups of them under ruled headings, 48px apart, one folded away when seldom
@@ -55,11 +56,10 @@ export function FormGroup(props: FormGroupProps) {
   const { title, icon, description, extra, collapsible = false, children } = props
   const titleId = useId()
   const descriptionId = useId()
-  const [open, setOpen] = useState(false)
 
   const naming = {
     'aria-labelledby': titleId,
-    'aria-describedby': description != null ? descriptionId : undefined,
+    'aria-describedby': hasContent(description) ? descriptionId : undefined,
   }
   const heading = (
     <span className="wren-form-group-title">
@@ -70,7 +70,7 @@ export function FormGroup(props: FormGroupProps) {
       )}
       <span>
         <span id={titleId}>{title}</span>
-        {description != null && (
+        {hasContent(description) && (
           <span id={descriptionId} className="wren-form-group-description">
             {description}
           </span>
@@ -78,7 +78,7 @@ export function FormGroup(props: FormGroupProps) {
       </span>
     </span>
   )
-  const command = extra != null && <span className="wren-form-group-extra">{extra}</span>
+  const command = hasContent(extra) && <span className="wren-form-group-extra">{extra}</span>
   const body = <div className="wren-form-group-body">{children}</div>
 
   if (!collapsible) {
@@ -96,7 +96,7 @@ export function FormGroup(props: FormGroupProps) {
   }
 
   return (
-    <Collapsible.Root {...naming} open={open} onOpenChange={setOpen} render={<fieldset />} className="wren-form-group">
+    <Collapsible.Root {...naming} render={<fieldset />} className="wren-form-group">
       <legend className="wren-form-group-header">
         <span className="wren-form-group-row">
           <Collapsible.Trigger {...naming} className="wren-form-group-trigger">
@@ -113,15 +113,6 @@ export function FormGroup(props: FormGroupProps) {
   )
 }
 
-/** Why the last save failed, at the start of the footer, read out as it appears. */
-function SaveFailure({ children }: { children: React.ReactNode }) {
-  return (
-    <span role="alert" className="wren-form-failure">
-      {children}
-    </span>
-  )
-}
-
 /**
  * A page form's footer, at its end: while the draft differs from what was saved, a note that
  * it is unsaved and the way back to what was saved; then Save, pressable once the draft is
@@ -131,7 +122,7 @@ function PageFormFooter({ form }: { form: DraftState }) {
   const labels = useLabels()
   return (
     <div className="wren-form-footer">
-      {form.error && <SaveFailure>{form.error}</SaveFailure>}
+      <SaveFailure form={form} className="wren-form-failure" />
       {form.changed && (
         <>
           <Info aria-hidden="true" size={12} className="wren-form-unsaved-icon" />
@@ -175,14 +166,14 @@ export function PageFormSkeleton({ children }: PageFormSkeletonProps) {
 export function DialogFormFooter({ form, children }: DialogFormFooterProps) {
   const labels = useLabels()
   return (
-    <PanelFooter>
-      {form.error && <SaveFailure>{form.error}</SaveFailure>}
+    <OverlayFooter>
+      <SaveFailure form={form} className="wren-form-failure" />
       <BaseDialog.Close disabled={form.saving} render={<Button />}>
         {labels.cancel}
       </BaseDialog.Close>
       <Button {...saveButtonProps(form)} variant="primary">
         {children ?? labels.save}
       </Button>
-    </PanelFooter>
+    </OverlayFooter>
   )
 }

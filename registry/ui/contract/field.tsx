@@ -47,6 +47,19 @@ export function fieldRootProps<Given extends Omit<FieldProps, 'label' | 'hint' |
 }
 
 /**
+ * The name of a style's field, Base UI's label drawn as a `<div>` rather than a native
+ * `<label>`: a press on it focuses the control without pressing it, so a select does not open
+ * and a switch does not flip.
+ */
+export function FieldLabel(props: { className: string; children: React.ReactNode }) {
+  return (
+    <Field.Label nativeLabel={false} render={<div />} className={props.className}>
+      {props.children}
+    </Field.Label>
+  )
+}
+
+/**
  * Where a style shows what is wrong with the value, under the control: the caller's `error`
  * while it gives one, and otherwise whatever the field's own checks find.
  */

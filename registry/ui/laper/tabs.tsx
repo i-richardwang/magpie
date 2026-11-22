@@ -1,6 +1,7 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 
 import type { TabLinkProps, TabProps, TabsListProps, TabsPanelProps, TabsProps } from '../contract/tabs'
+import { tabLinkProps } from '../contract/tabs'
 
 // Views of one thing side by side, drawn as Laper switches the views of a page (a project's
 // Characters: Overview, Relationships, Casting): its segmented control, the same drawing as
@@ -16,13 +17,18 @@ export function Tabs(props: TabsProps) {
 
 /**
  * The track, as wide as its tabs. Where they outgrow their place it scrolls sideways, its
- * scrollbar hidden as the track's own edge bounds it.
+ * scrollbar hidden as the track's own edge bounds it. The thumb is Base UI's indicator, placed
+ * by the variables it writes, and placed on the server already, so the first frame does not
+ * slide it in from the start.
  */
 export function TabsList(props: TabsListProps) {
   const { children, ...rest } = props
   return (
     <BaseTabs.List {...rest} className="segmented inline-flex max-w-full self-start overflow-x-auto scroll-hidden">
-      <BaseTabs.Indicator className="segment-thumb top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width)" />
+      <BaseTabs.Indicator
+        renderBeforeHydration
+        className="segment-thumb top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width)"
+      />
       {children}
     </BaseTabs.List>
   )
@@ -37,15 +43,7 @@ export function Tab(props: TabProps) {
 
 /** A tab that is a link: an `<a>`, or the router's link given as `render`. */
 export function TabLink(props: TabLinkProps) {
-  const { href, render, ...rest } = props
-  return (
-    <BaseTabs.Tab
-      {...rest}
-      nativeButton={false}
-      render={render ?? ((anchor) => <a {...anchor} href={href} />)}
-      className={TAB}
-    />
-  )
+  return <BaseTabs.Tab {...tabLinkProps(props)} className={TAB} />
 }
 
 export function TabsPanel(props: TabsPanelProps) {

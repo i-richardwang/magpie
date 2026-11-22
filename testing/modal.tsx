@@ -52,7 +52,7 @@ export interface Modal {
 }
 
 /** A page that opens `modal` from a button named Open and closes it when asked, as an app holds one. */
-export function ModalPage({ ui, modal }: { ui: Style; modal: Modal }) {
+function ModalPage({ ui, modal }: { ui: Style; modal: Modal }) {
   const [open, setOpen] = useState(false)
   return (
     <>

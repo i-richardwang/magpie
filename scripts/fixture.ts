@@ -27,22 +27,31 @@ import { THEME_SCRIPT } from '../registry/ui/contract/theme'
 import { STYLES } from '../styles'
 import { entryOf, importOf, ROLES, registryOf } from './places'
 
-/** Where the fixture's components.json looks for the registry. */
-const PORT = 4873
 const PUBLIC = resolve('public')
 const SHADCN = resolve('node_modules/.bin/shadcn')
 
-/** The style the fixture names, in the files that name one. */
+/** The style the fixture names, and the files besides components.json that name it. */
 const WRITTEN_ON = 'laper'
 const NAMES_STYLE = [
-  { file: 'components.json', names: registryOf },
-  { file: 'components.json', names: (style: string) => `/r/${style}/` },
   { file: 'index.html', names: (style: string) => `data-style="${style}"` },
   { file: 'src/components/ui/index.ts', names: (style: string) => `'./${style}/` },
 ]
 
+/** An app's components.json, as far as the fixture's is read and written here. */
+interface Config {
+  registries: Record<string, string>
+}
+
+/** Where public/r is served: where the fixture's components.json looks for its registry, on a port it names. */
+const FIXTURE_CONFIG: Config = await Bun.file('fixture/components.json').json()
+const NAMED = FIXTURE_CONFIG.registries[`@${registryOf(WRITTEN_ON)}`]
+if (!NAMED || !URL.canParse(NAMED) || !new URL(NAMED).port) {
+  throw new Error(`fixture/components.json names no @${registryOf(WRITTEN_ON)} registry on a port`)
+}
+const SERVED = new URL(NAMED)
+
 /** Where a style's registry is served, as components.json names it. */
-const servedAt = (style: string) => `http://localhost:${PORT}/r/${style}/{name}.json`
+const servedAt = (style: string) => `${SERVED.origin}/r/${style}/{name}.json`
 
 /** Puts `scripts` in the head of the app's document, to run before the page paints. */
 async function headScripts(app: string, scripts: string[]) {
@@ -63,9 +72,19 @@ async function copyFor(style: string, label: string) {
   return app
 }
 
+/** Names the registries of `styles` in the app's components.json, in place of the one it was written with. */
+async function installsFrom(app: string, styles: string[]) {
+  const path = join(app, 'components.json')
+  const config: Config = await Bun.file(path).json()
+  delete config.registries[`@${registryOf(WRITTEN_ON)}`]
+  for (const style of styles) config.registries[`@${registryOf(style)}`] = servedAt(style)
+  await Bun.write(path, JSON.stringify(config, null, 2))
+}
+
 /** A copy of the fixture, switched to `style`. */
 async function appOn(style: string) {
   const app = await copyFor(style, style)
+  await installsFrom(app, [style])
   for (const { file, names } of NAMES_STYLE) {
     const path = join(app, file)
     await Bun.write(path, (await Bun.file(path).text()).replaceAll(names(WRITTEN_ON), names(style)))
@@ -74,13 +93,10 @@ async function appOn(style: string) {
   return app
 }
 
-/** A copy of the fixture, as written, naming every style's registry beside its own. */
+/** A copy of the fixture, as written, naming every style's registry. */
 async function appWith(styles: string[]) {
   const app = await copyFor(WRITTEN_ON, 'all')
-  const path = join(app, 'components.json')
-  const config: { registries: Record<string, string> } = await Bun.file(path).json()
-  for (const style of styles) config.registries[`@${registryOf(style)}`] = servedAt(style)
-  await Bun.write(path, JSON.stringify(config, null, 2))
+  await installsFrom(app, styles)
   await choosesAsItRuns(app, styles)
   await headScripts(app, [STYLE_SCRIPT, SIDEBAR_SCRIPT, THEME_SCRIPT])
   return app
@@ -158,7 +174,7 @@ async function install(app: string, styles: string[]) {
 }
 
 const registry = Bun.serve({
-  port: PORT,
+  port: Number(SERVED.port),
   async fetch(request) {
     const file = Bun.file(join(PUBLIC, new URL(request.url).pathname))
     return (await file.exists()) ? new Response(file) : new Response(null, { status: 404 })

@@ -1,4 +1,4 @@
-/* How buttons look and answer. Owned by the button primitives and the segmented ones (Segmented, Tabs); tokens only this recipe needs are declared here. */
+/* How buttons look and answer. Owned by the button primitives, Spinner, the segmented ones (Segmented, Tabs), Toolbar and the format bar's toggles (ToggleGroup); tokens only this recipe needs are declared here. */
 @theme inline reference {
   --color-danger-ink: var(--color-danger-ink);
   --shadow-thumb: var(--shadow-thumb);
@@ -302,10 +302,9 @@
 
 /*
  * Laper's squircle: a superellipse corner (corner-shape: squircle, which computes to
- * superellipse(2)) at its control radius, 24px, as it draws its buttons, icon buttons,
- * segmented tracks and their thumbs, and the bars that float over a drawing. Where the
- * browser draws no squircle, the radius steps down to Laper's round fallback (tokens.css),
- * which reads the same size.
+ * superellipse(2)) at its control radius, 24px, as it draws its buttons, segmented tracks and
+ * their thumbs, and the bars that float over a drawing. Where the browser draws no squircle,
+ * the radius steps down to Laper's round fallback (tokens.css), which reads the same size.
  */
 @utility squircle {
   border-radius: var(--radius-2xl);
@@ -363,16 +362,14 @@
  * saturating what is behind it. A ToggleGroup is drawn with it.
  */
 @utility format-bar-shadow {
-  @apply pointer-events-none absolute inset-0;
-  border-radius: calc(infinity * 1px);
+  @apply pointer-events-none absolute inset-0 rounded-full;
   box-shadow:
     0 6px 16px rgb(0 0 0 / 0.1),
     0 2px 4px rgb(0 0 0 / 0.06);
 }
 
 @utility format-bar-glass {
-  @apply relative overflow-hidden;
-  border-radius: calc(infinity * 1px);
+  @apply relative overflow-hidden rounded-full;
   background: light-dark(color-mix(in srgb, var(--color-card) 38%, transparent), rgb(0 0 0 / 0.3));
   backdrop-filter: blur(12px) saturate(150%);
 }
@@ -387,8 +384,7 @@
 }
 
 @utility format-bar-depth {
-  @apply pointer-events-none absolute inset-0;
-  border-radius: calc(infinity * 1px);
+  @apply pointer-events-none absolute inset-0 rounded-full;
   box-shadow:
     inset 0 1px 1px light-dark(rgb(255 255 255 / 0.72), transparent),
     inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.05)),
@@ -396,8 +392,7 @@
 }
 
 @utility format-bar-edge {
-  @apply pointer-events-none absolute inset-0 border;
-  border-radius: calc(infinity * 1px);
+  @apply pointer-events-none absolute inset-0 rounded-full border;
   border-color: light-dark(color-mix(in srgb, var(--color-line) 60%, transparent), rgb(255 255 255 / 0.08));
 }
 
@@ -409,8 +404,7 @@
  * disabled one is faded to 40%.
  */
 @utility format-toggle {
-  @apply relative flex min-w-[66px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-ink transition-colors duration-(--duration-fast) ease-standard select-none;
-  border-radius: calc(infinity * 1px);
+  @apply relative flex min-w-[66px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-ink transition-colors duration-(--duration-fast) ease-standard select-none;
 
   & > [data-slot='label'] {
     @apply max-w-full truncate text-micro whitespace-nowrap;
@@ -443,8 +437,7 @@
 
 /* The mark under the format chosen: a 2px line of the brand fading out to each end, blurred, sliding on Laper's layout spring. */
 @utility format-mark {
-  @apply pointer-events-none absolute h-0.5 transition-[left,top,width] duration-(--duration-spring) ease-layout;
-  border-radius: calc(infinity * 1px);
+  @apply pointer-events-none absolute h-0.5 rounded-full transition-[left,top,width] duration-(--duration-spring) ease-layout;
   background-image: linear-gradient(to right in oklab, transparent, var(--color-brand), transparent);
   filter: blur(1px);
 }

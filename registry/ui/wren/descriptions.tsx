@@ -2,10 +2,10 @@ import { clsx } from 'clsx'
 
 import { Skeleton } from './skeleton'
 
-// What one thing is, property by property, drawn by styles/wren/components/descriptions.css: a
-// list of terms and their values as wide as they are, each name in the hint's grey before its
-// value, in as many columns as asked, under a title where it has one. A list of numbers sets its values at the
-// end; a boxed list draws each pair in a cell of a table, its names on a faint ground.
+// What one thing is, property by property, drawn by styles/wren/components/descriptions.css: a list
+// of terms and their values as wide as they are, each name in the hint's grey before its value, in
+// as many columns as asked, under a title where it has one. A list of numbers sets its values at
+// the end; a boxed list draws each pair in a cell of a table, its names on a faint ground.
 
 /** One property: what it is called, and its value. */
 export interface DescriptionsItem {

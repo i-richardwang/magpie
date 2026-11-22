@@ -45,15 +45,8 @@
   }
 }
 
+/* The dot, before the words or alone. */
 .wren-status-dot {
-  flex-shrink: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentcolor;
-}
-
-.wren-status-dot-alone {
   display: inline-block;
   flex: none;
   width: 6px;

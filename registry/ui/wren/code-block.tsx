@@ -4,12 +4,12 @@ import { CopyButton } from './copy-button'
 import { Tag } from './tag'
 
 // Code or a command shown as it is written, drawn by styles/wren/components/code-block.css: the
-// text in the code face at the small size, line under line, on the faintest fill 8px rounded,
-// its words coloured by what they are where its language is one it reads (a script, JSON, a
-// shell's commands) and in the ink otherwise. While the pointer or the focus is in it, the button that
-// copies it shows in its top corner and the name of its language in its bottom corner, each
-// on a blur of what is under it. A line too long for the block scrolls it sideways unless it
-// wraps. What it copies is what it shows: the code without the blank lines round it.
+// text in the code face at the small size, line under line, on the faintest fill 8px rounded, its
+// words coloured by what they are where its language is one it reads (a script, JSON, a shell's
+// commands) and in the ink otherwise. While the pointer or the focus is in it, the button that
+// copies it shows in its top corner and the name of its language in its bottom corner, each on a
+// blur of what is under it. A line too long for the block scrolls it sideways unless it wraps. What
+// it copies is what it shows: the code without the blank lines round it.
 
 const VARIANTS = {
   filled: 'wren-code-block-filled',

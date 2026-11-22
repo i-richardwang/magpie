@@ -40,17 +40,17 @@ function Steps(props: { calendar: ReturnType<typeof useCalendar>; side: 'back' |
 function Caption(props: { calendar: ReturnType<typeof useCalendar> }) {
   const { calendar } = props
   const labels = useLabels()
-  const parts = new Intl.DateTimeFormat(labels.locale, { year: 'numeric', month: 'short', timeZone: 'UTC' })
-    .formatToParts(new Date(Date.UTC(2000, Number(calendar.page.slice(5)) - 1, 15)))
-    .filter((part) => part.type === 'year' || part.type === 'month')
   const words = dateWords(labels.locale)
   const first = `${calendar.page}-01`
+  const parts = words
+    .parts(first, { year: 'numeric', month: 'short' })
+    .filter((part) => part.type === 'year' || part.type === 'month')
   return (
     <div className="wren-date-picker-caption">
       <span className="sr-only" {...calendar.caption} />
       {parts.map((part) => (
         <span key={part.type} aria-hidden="true" className="wren-date-picker-caption-part">
-          {part.type === 'year' ? words.short(first, { year: 'numeric' }) : words.short(first, { month: 'short' })}
+          {words.format(first, part.type === 'year' ? { year: 'numeric' } : { month: 'short' })}
         </span>
       ))}
     </div>
@@ -70,7 +70,7 @@ function Card(props: { picker: ReturnType<typeof useDatePicker>; min?: string | 
     fixed: true,
   })
   return (
-    <BasePopover.Popup aria-label={labels.pickDate} initialFocus={calendar.focusRef} className="wren-date-picker-popup">
+    <BasePopover.Popup {...calendar.popup} className="wren-date-picker-popup">
       <div className="wren-date-picker-head">
         <Steps calendar={calendar} side="back" />
         <Caption calendar={calendar} />
@@ -117,8 +117,7 @@ function Card(props: { picker: ReturnType<typeof useDatePicker>; min?: string | 
 
 /** The contract's DatePicker, drawn as wren's. */
 export function DatePicker(props: DatePickerProps) {
-  const { min, max, disabled = false, placeholder, name, className } = props
-  const labels = useLabels()
+  const { min, max, disabled = false, name, className } = props
   const picker = useDatePicker(props)
   return (
     <span className={clsx('wren-date-picker', picker.canClear && 'wren-date-picker-clearable', className)}>
@@ -131,7 +130,7 @@ export function DatePicker(props: DatePickerProps) {
           className="wren-date-picker-trigger"
         >
           <span className="wren-date-picker-value" data-placeholder={picker.chosen === null || undefined}>
-            {picker.chosen ?? placeholder ?? labels.pickDate}
+            {picker.chosen ?? picker.placeholder}
           </span>
           <Calendar aria-hidden="true" size={14} className="wren-date-picker-icon" />
         </DatePickerTrigger>

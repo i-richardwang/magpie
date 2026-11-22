@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 
-import { announced } from '../../../testing/queries'
+import { announced, scrollNameOf } from '../../../testing/queries'
 import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { CommandGroup } from './command'
@@ -40,15 +40,7 @@ const groupsFor = (term: string, followed: (id: number) => void): CommandGroup[]
                 key: String(each.id),
                 title: each.name,
                 description: each.detail,
-                render: (
-                  <RouterLink
-                    href={`/things/${each.id}`}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      followed(each.id)
-                    }}
-                  />
-                ),
+                render: <RouterLink href={`/things/${each.id}`} onFollow={() => followed(each.id)} />,
               },
       ),
     }))
@@ -81,8 +73,7 @@ function Palette(props: { ui: Style; searching?: boolean; followed?: (id: number
 
 const isOpen = () => screen.getByTestId('open').textContent === 'true'
 const field = () => screen.findByRole('combobox', { name: 'Find' })
-const highlighted = () =>
-  screen.getAllByRole('option').find((each) => each.hasAttribute('data-highlighted'))?.textContent
+const litTitle = () => screen.getAllByRole('option').find((each) => each.hasAttribute('data-highlighted'))?.textContent
 
 describe.each(EACH_STYLE)('a CommandPalette drawn by %s', (_, ui) => {
   test('opens and closes on Ctrl+K, its field focused, saying what it finds before anything is typed', async () => {
@@ -107,7 +98,7 @@ describe.each(EACH_STYLE)('a CommandPalette drawn by %s', (_, ui) => {
     const apple = screen.getByRole('option', { name: /Apple/ })
     expect(apple.tagName).toBe('A')
     expect(apple.getAttribute('href')).toBe('/things/1')
-    expect(highlighted()).toMatch(/^Apple/)
+    expect(litTitle()).toMatch(/^Apple/)
     expect(announced()).toEqual(['2 results'])
   })
 
@@ -132,7 +123,7 @@ describe.each(EACH_STYLE)('a CommandPalette drawn by %s', (_, ui) => {
     const axe = await screen.findByRole('option', { name: /Axe/ })
     expect(axe.hasAttribute('data-router')).toBe(true)
     await user.keyboard('{ArrowDown}{ArrowDown}')
-    expect(highlighted()).toMatch(/^Axe/)
+    expect(litTitle()).toMatch(/^Axe/)
 
     await user.keyboard('{Enter}')
     expect(followed).toHaveBeenCalledWith(3)
@@ -154,12 +145,21 @@ describe.each(EACH_STYLE)('a CommandPalette drawn by %s', (_, ui) => {
     expect(isOpen()).toBe(true)
   })
 
-  test('says it is searching, and once that nothing was found', async () => {
+  test('scrolls its results under a name of its own for the router', async () => {
+    const user = userEvent.setup()
+    render(<Palette ui={ui} />)
+    await user.keyboard('{Control>}k{/Control}')
+    await user.type(await field(), 'ap')
+    expect(scrollNameOf(await screen.findByRole('listbox'))).toBeTruthy()
+  })
+
+  test('says it is searching, its results busy, and once that nothing was found', async () => {
     const user = userEvent.setup()
     render(<Palette ui={ui} searching />)
     await user.keyboard('{Control>}k{/Control}')
     await user.type(await field(), 'ap')
     expect(announced()[0]).toBe('Searching')
+    expect(screen.getByRole('listbox').getAttribute('aria-busy')).toBe('true')
     cleanup()
 
     render(<Palette ui={ui} />)

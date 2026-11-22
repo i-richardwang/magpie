@@ -1,4 +1,5 @@
 import type { useRender } from '@base-ui/react/use-render'
+import { useId, useRef } from 'react'
 
 // The frame an app's pages are shown in, in every style: the sidebar its places are listed in,
 // beside the page in view. An app writes it once, round its routes (`AppShell` with a `Sidebar`
@@ -10,8 +11,9 @@ import type { useRender } from '@base-ui/react/use-render'
 // (to its icons, or out of sight), and so is whether it can be made wider; what it was left at
 // is kept for the next visit and restored before the page paints (sidebar.ts). Where the window
 // is too narrow for it beside the page, the style draws a bar over the page instead, with the
-// logo and a button that opens the same sidebar as a panel over the whole page: one list of
-// places for every width, so the app writes it once. A place pressed in the panel closes it.
+// logo and a button that opens the same sidebar as a panel over the page: one list of places
+// for every width, so the app writes it once. A place pressed in the panel closes it, and
+// so does a choice in the account's menu.
 
 /**
  * The frame: the sidebar beside the page, or the bar over it on a narrow window, and the
@@ -28,11 +30,31 @@ export interface AppShellProps {
 }
 
 /**
+ * What a style's AppShell gives the link that skips to the page, and the page's `main`. The
+ * link moves the focus to the page rather than to its address, which is the router's: a router
+ * that keeps the page in the address's fragment is not sent elsewhere.
+ */
+export function useSkipLink() {
+  const id = useId()
+  const ref = useRef<HTMLElement>(null)
+  return {
+    link: {
+      href: `#${id}`,
+      onClick: (event: React.MouseEvent) => {
+        event.preventDefault()
+        ref.current?.focus()
+      },
+    },
+    main: { id, tabIndex: -1, ref },
+  }
+}
+
+/**
  * The places of an app, its navigation landmark (`Labels.navigation`): its logo, a search over
  * everything where it has one, the places, the rows kept apart from them at its foot, and who
  * is signed in. Its button folds it (`Labels.collapseSidebar`) and opens it again
- * (`Labels.expandSidebar`), and says whether it is open. Where the style draws the account
- * (by the logo, or at the foot) is the style's.
+ * (`Labels.expandSidebar`), and says whether it is open. Where the style draws the account is
+ * the style's: at the foot, or heading the sidebar in the logo's place where one is given.
  */
 export interface SidebarProps {
   /** The app's logo, usually a link to its home; drawn by the app, at the height of a row. */
@@ -82,9 +104,9 @@ export const SEARCH_KEYS = ['mod', 'K'] as const
 
 /**
  * The way into an app's search over everything (a command palette the app opens): a button
- * in the sidebar showing the keys that open it from anywhere (`SEARCH_KEYS`), which it names
- * to assistive technology (`aria-keyshortcuts`, `keyShortcuts`). Listening for those keys is
- * the app's.
+ * in the sidebar that names the keys that open it from anywhere (`SEARCH_KEYS`) to assistive
+ * technology (`aria-keyshortcuts`, `keyShortcuts`); whether it shows them too is the style's.
+ * Listening for those keys is the app's.
  */
 export interface SidebarSearchProps extends Omit<React.ComponentProps<'button'>, 'className' | 'style' | 'children'> {
   /** What it is called: its words, and its name to a screen reader. */
@@ -97,9 +119,9 @@ export interface SidebarSearchProps extends Omit<React.ComponentProps<'button'>,
  * shows.
  */
 export interface SidebarAccountProps {
-  /** Their name, from which the avatar's initials are drawn. */
+  /** Their name, from which their Avatar is drawn. */
   name: string
-  /** Drawn in the initials' place: their picture, the mark of their workspace. */
+  /** Drawn in the Avatar's place: their picture, the mark of their workspace. */
   avatar?: React.ReactNode | undefined
   /** A line on the account under the name: a plan, a workspace, an address. */
   detail?: string | undefined

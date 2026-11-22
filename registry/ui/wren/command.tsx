@@ -7,6 +7,7 @@ import type { CommandGroup, CommandItem, CommandPaletteProps } from '../contract
 import { CommandPaletteRoot, openInTab, resultCount, resultProps } from '../contract/command'
 import { useLabels } from '../contract/labels'
 import { overlayParts } from '../contract/overlay'
+import { useScrollName } from '../contract/scroll-area'
 import { SearchStatus } from '../contract/search'
 import { Tag } from './tag'
 
@@ -42,6 +43,7 @@ export function CommandPalette(props: CommandPaletteProps) {
   const input = useRef<HTMLInputElement>(null)
   const typed = term.trim() !== ''
   const found = resultCount(groups)
+  const scrollName = useScrollName()
 
   return (
     <BaseDialog.Root {...overlayParts(props).root}>
@@ -62,7 +64,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                 />
                 <Tag aria-hidden="true">ESC</Tag>
               </div>
-              <div className="wren-command-list">
+              <div {...scrollName} className="wren-command-list">
                 <Autocomplete.Status className="sr-only">
                   <SearchStatus searching={searching} found={found} />
                 </Autocomplete.Status>
@@ -73,7 +75,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                     <p className="wren-command-empty">{typed ? props.empty : props.hint}</p>
                   )}
                 </Autocomplete.Empty>
-                <Autocomplete.List className="wren-command-groups">
+                <Autocomplete.List aria-busy={searching || undefined} className="wren-command-groups">
                   {(group: CommandGroup) => (
                     <Autocomplete.Group key={group.key} items={group.items}>
                       <Autocomplete.GroupLabel className="wren-command-heading">{group.label}</Autocomplete.GroupLabel>

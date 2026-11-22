@@ -43,7 +43,7 @@ export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>
       <BaseToggleGroup<Value>
         aria-label={label}
         value={value}
-        onValueChange={(next) => onValueChange(next)}
+        onValueChange={onValueChange}
         multiple={multiple}
         disabled={disabled}
         className={clsx(

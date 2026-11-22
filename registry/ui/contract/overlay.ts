@@ -56,6 +56,23 @@ export interface OverlayFooterProps {
 }
 
 /**
+ * The parts of the Base UI component a dialog, a sheet or a drawer is drawn on (Dialog's, or
+ * Drawer's) that a style's header draws them with: the title, the line under it, and the close
+ * button.
+ */
+export interface OverlayHeaderParts {
+  Title: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
+  Description: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
+  Close: React.ComponentType<{
+    disabled?: boolean | undefined
+    'aria-label'?: string | undefined
+    className?: string | undefined
+    render?: React.ReactElement | undefined
+    children?: React.ReactNode | undefined
+  }>
+}
+
+/**
  * Keeps the focus inside when a press outside lands on the layer round the panel: the browser
  * would move it to the page under the press, and Base UI, which keeps the focus inside while
  * the keyboard moves it, does not take it back from a press it refuses. A press that started
@@ -66,12 +83,12 @@ function keepFocus(event: React.MouseEvent) {
 }
 
 /**
- * What a style gives Base UI's parts for a confirm (AlertDialog), and the base of
- * `dismissibleParts`: `root` for the Root, `outside` for the layer a press outside lands on
- * (the viewport the panel is laid in, or the backdrop where there is none). A change asked
- * while it is busy is cancelled, so Base UI keeps it open as it was, and a panel swiped away
- * springs back; any other is passed to the app. Once it has closed and its movement has
- * ended, the app hears `onClosed`.
+ * What a style gives Base UI's parts for a confirm (AlertDialog) and the command palette, and
+ * the base of `dismissibleParts`: `root` for the Root, `outside` for the layer a press outside
+ * lands on (the viewport the panel is laid in, or the backdrop where there is none); the
+ * palette takes `root` alone. A change asked while it is busy is cancelled, so Base UI keeps
+ * it open as it was, and a panel swiped away springs back; any other is passed to the app.
+ * Once it has closed and its movement has ended, the app hears `onClosed`.
  */
 export function overlayParts({ open, onOpenChange, onClosed, busy = false }: OverlayControl) {
   return {
@@ -90,8 +107,9 @@ export function overlayParts({ open, onOpenChange, onClosed, busy = false }: Ove
 }
 
 /**
- * What a style gives Base UI's parts for a dialog, a sheet or a drawer: `overlayParts`', with
- * the Root told to refuse a press outside while it is busy as well as where the caller asks.
+ * What a style gives Base UI's parts for a sheet or a drawer (a Dialog's, through
+ * `useDialogParts`): `overlayParts`', with the Root told to refuse a press outside while it is
+ * busy as well as where the caller asks.
  * A style reads `root.disablePointerDismissal` to show where a press outside would close it.
  */
 export function dismissibleParts(props: OverlayControl & Pick<OverlayProps, 'disablePointerDismissal'>) {

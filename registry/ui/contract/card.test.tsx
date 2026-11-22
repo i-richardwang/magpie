@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
+import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 
 describe.each(EACH_STYLE)('a CardGrid drawn by %s', (_, { CardGrid, Card, CardLink, CardSkeleton, ButtonLink }) => {
@@ -54,7 +55,7 @@ describe.each(EACH_STYLE)('a CardGrid drawn by %s', (_, { CardGrid, Card, CardLi
   test('takes the router’s link in place of an <a>', () => {
     render(
       <CardGrid>
-        <Card title={<CardLink render={<a href="#/models/counter" data-router="" />}>Counter</CardLink>} />
+        <Card title={<CardLink render={<RouterLink href="#/models/counter" />}>Counter</CardLink>} />
       </CardGrid>,
     )
     const link = screen.getByRole('link', { name: 'Counter' })

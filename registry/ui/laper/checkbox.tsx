@@ -17,11 +17,7 @@ export function Checkbox(props: CheckboxProps) {
   const { children, ...rest } = props
   const { labelled, control, words } = useLabelledByChildren(children)
   const mark = (
-    <BaseCheckbox.Root
-      {...control}
-      {...rest}
-      className={`option-mark rounded-full${labelled ? '' : ' data-disabled:opacity-60'}`}
-    >
+    <BaseCheckbox.Root {...control} {...rest} className="option-mark">
       <BaseCheckbox.Indicator
         className="flex"
         render={(indicator, { indeterminate }) => (

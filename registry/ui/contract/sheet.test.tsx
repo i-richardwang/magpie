@@ -1,10 +1,8 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 
 import type { Modal } from '../../../testing/modal'
-import { ModalPage, testModal } from '../../../testing/modal'
-import { gone } from '../../../testing/queries'
+import { testModal } from '../../../testing/modal'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { SheetSide } from './sheet'
 
@@ -39,12 +37,8 @@ describe.each(EACH_STYLE)('a Sheet drawn by %s', (_, ui) => {
 
   testModal(ui, details())
 
-  test.each<SheetSide>(['left', 'right'])('slides in from the %s edge as the same dialog', async (side) => {
-    const user = userEvent.setup()
-    render(<ModalPage ui={ui} modal={details(side)} />)
-    await user.click(screen.getByRole('button', { name: 'Open' }))
-    expect(screen.getByRole('dialog', { name: 'Order details' })).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: 'Close' }))
-    await gone('dialog')
+  test.each<SheetSide>(['left', 'right'])('is laid against the %s edge, and swiped back to it', (side) => {
+    render(details(side).draw())
+    expect(screen.getByRole('dialog', { name: 'Order details' }).dataset.swipeDirection).toBe(side)
   })
 })

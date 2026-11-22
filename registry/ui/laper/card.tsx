@@ -1,6 +1,5 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { isValidElement } from 'react'
 
 import type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'
 import { InTurn, useArrival } from './arrival'
@@ -26,14 +25,14 @@ export function CardGrid(props: CardGridProps) {
 const SHEET =
   'absolute inset-0 rounded-sm border border-line bg-card shadow-sm transition-all duration-(--duration-move) ease-out'
 
-/** The sheets under a card that opens nothing, and under one that opens its page (Laper's script card, 300ms ease-out). */
-const SHEETS = {
-  still: ['[transform:rotate(-1.5deg)]', '[transform:rotate(0.8deg)]'],
-  opens: [
-    '[transform:rotate(-1.5deg)] group-hover/card:rotate-[-4deg] group-hover/card:shadow-lg',
-    '[transform:rotate(0.8deg)] group-hover/card:rotate-[3deg] group-hover/card:shadow-md',
-  ],
-}
+/**
+ * The two sheets, each at its tilt; under a card that opens its page (it holds a CardLink),
+ * fanned further and lifted while it is under the pointer (Laper's script card, 300ms ease-out).
+ */
+const SHEETS = [
+  '[transform:rotate(-1.5deg)] group-has-[[data-card-link]]/card:group-hover/card:rotate-[-4deg] group-has-[[data-card-link]]/card:group-hover/card:shadow-lg',
+  '[transform:rotate(0.8deg)] group-has-[[data-card-link]]/card:group-hover/card:rotate-[3deg] group-has-[[data-card-link]]/card:group-hover/card:shadow-md',
+]
 
 /**
  * A card as Laper's script card: a sheet 180px wide (--container-paper) and at least as tall as
@@ -46,10 +45,8 @@ const SHEETS = {
  * still (D24).
  */
 export function Card(props: CardProps) {
-  const opens = isValidElement(props.title) && props.title.type === CardLink
   return (
     <CardSheet
-      opens={opens}
       title={props.title}
       description={
         props.description && (
@@ -67,21 +64,19 @@ export function Card(props: CardProps) {
 }
 
 function CardSheet(props: {
-  opens: boolean
   hidden?: boolean | undefined
   title: React.ReactNode
   description: React.ReactNode
   children: React.ReactNode
 }) {
-  const sheets = SHEETS[props.opens ? 'opens' : 'still']
   return (
     <li
       aria-hidden={props.hidden ? true : undefined}
       style={useArrival()}
-      className={`rise group/card relative flex min-h-[calc(var(--container-paper)*1.41421)] w-paper flex-col ${props.opens ? 'transition-transform duration-(--duration-quick) ease-out hover:scale-[1.02] active:scale-[0.98]' : ''}`}
+      className="rise group/card relative flex min-h-[calc(var(--container-paper)*1.41421)] w-paper flex-col has-[[data-card-link]]:transition-transform has-[[data-card-link]]:duration-(--duration-quick) has-[[data-card-link]]:ease-out has-[[data-card-link]]:hover:scale-[1.02] has-[[data-card-link]]:active:scale-[0.98]"
     >
-      <div aria-hidden="true" className={`${SHEET} ${sheets[0]}`} />
-      <div aria-hidden="true" className={`${SHEET} ${sheets[1]}`} />
+      <div aria-hidden="true" className={`${SHEET} ${SHEETS[0]}`} />
+      <div aria-hidden="true" className={`${SHEET} ${SHEETS[1]}`} />
       <div className="relative flex flex-1 flex-col overflow-hidden rounded-sm border border-line bg-card p-4 pl-8">
         <div aria-hidden="true" className="absolute inset-y-0 left-0 w-6 border-r border-dashed border-line" />
         <h3 className="line-clamp-2 text-title leading-snug font-semibold">{props.title}</h3>
@@ -100,13 +95,17 @@ function CardSheet(props: {
 export const COVERING_LINK =
   'cursor-default outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring'
 
-/** The way to the page a card stands for, as its title (COVERING_LINK), its ring on the card's corners, as Laper's card is a button. */
+/**
+ * The way to the page a card stands for, as its title (COVERING_LINK), its ring on the card's
+ * corners, as Laper's card is a button. The card holding it moves under the pointer
+ * (data-card-link).
+ */
 export function CardLink(props: CardLinkProps) {
   const { render, ...rest } = props
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>({ className: `${COVERING_LINK} after:rounded-sm` }, rest),
+    props: { 'data-card-link': '', ...mergeProps<'a'>({ className: `${COVERING_LINK} after:rounded-sm` }, rest) },
   })
 }
 
@@ -118,7 +117,6 @@ export function CardLink(props: CardLinkProps) {
 export function CardSkeleton(props: CardSkeletonProps) {
   return (
     <CardSheet
-      opens={false}
       hidden
       title={
         <span className="flex flex-col gap-2">

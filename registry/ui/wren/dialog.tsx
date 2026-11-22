@@ -4,16 +4,17 @@ import { clsx } from 'clsx'
 import { useRef, useState } from 'react'
 
 import type { ConfirmDialogProps, DialogProps, DialogSize } from '../contract/dialog'
+import { DraftsScope, useDialogParts } from '../contract/dialog'
 import type { DialogFormProps } from '../contract/form'
-import { DialogFormRoot, DraftsScope } from '../contract/form'
+import { DialogFormRoot } from '../contract/form'
 import { useLabels } from '../contract/labels'
-import { dismissibleParts, overlayParts } from '../contract/overlay'
+import { overlayParts } from '../contract/overlay'
 import { Button } from './button'
-import { PanelBody, PanelFooter, PanelHeader } from './panel'
+import { OverlayBody, OverlayFooter, OverlayHeader } from './overlay'
 
 // Dialogs, drawn by styles/wren/components/dialog.css: a panel on the raised surface, centred
 // over a veil of the page's own colour, that grows into place as it opens and shrinks a little
-// faster as it goes. It holds a panel's header, body and foot (panel.tsx): the body scrolls
+// faster as it goes. It holds a panel's header, body and foot (overlay.tsx): the body scrolls
 // between the header and the foot.
 
 const SIZES: Record<DialogSize, string | undefined> = {
@@ -53,9 +54,8 @@ function useRefusal(refused: boolean) {
  * DialogForm, shakes the panel.
  */
 export function Dialog(props: DialogProps) {
-  const { title, description, size = 'md', busy = false, disablePointerDismissal = false, children } = props
-  const [drafts, setDrafts] = useState(false)
-  const { root, outside } = dismissibleParts({ ...props, disablePointerDismissal: disablePointerDismissal || drafts })
+  const { title, description, size = 'md', busy = false, children } = props
+  const { root, outside, drafts } = useDialogParts(props)
   const refusal = useRefusal(root.disablePointerDismissal)
   return (
     <BaseDialog.Root {...root}>
@@ -66,8 +66,8 @@ export function Dialog(props: DialogProps) {
             className={clsx('wren-dialog', SIZES[size], refusal.className)}
             onAnimationEnd={refusal.onAnimationEnd}
           >
-            <PanelHeader parts={BaseDialog} title={title} description={description} busy={busy} />
-            <DraftsScope onHeld={setDrafts}>{children}</DraftsScope>
+            <OverlayHeader parts={BaseDialog} title={title} description={description} busy={busy} />
+            <DraftsScope {...drafts}>{children}</DraftsScope>
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
@@ -76,17 +76,17 @@ export function Dialog(props: DialogProps) {
 }
 
 /** What a dialog shows, a panel's body: it takes the height the panel has left, and scrolls inside it. */
-export const DialogBody = PanelBody
+export const DialogBody = OverlayBody
 
 /** The dialog's foot, a panel's: the caller's buttons, at its end. */
-export const DialogFooter = PanelFooter
+export const DialogFooter = OverlayFooter
 
 /**
  * A dialog's form, its body and its foot (DialogFormFooter, form.tsx), laid in the panel as
  * they are without one, so the body still scrolls between the header and the foot.
  */
 export function DialogForm(props: DialogFormProps) {
-  return <DialogFormRoot {...props} className="wren-dialog-form" />
+  return <DialogFormRoot {...props} className="wren-overlay-content" />
 }
 
 /**
@@ -111,22 +111,22 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             className={clsx('wren-dialog wren-dialog-confirm', refusal.className)}
             onAnimationEnd={refusal.onAnimationEnd}
           >
-            <div className="wren-panel-header">
-              <AlertDialog.Title className="wren-panel-title">{title}</AlertDialog.Title>
+            <div className="wren-overlay-header">
+              <AlertDialog.Title className="wren-overlay-title">{title}</AlertDialog.Title>
             </div>
             {description && (
               <AlertDialog.Description className="wren-dialog-confirm-description">
                 {description}
               </AlertDialog.Description>
             )}
-            <PanelFooter>
+            <OverlayFooter>
               <AlertDialog.Close ref={cancel} disabled={busy} render={<Button />}>
                 {labels.cancel}
               </AlertDialog.Close>
               <Button variant={variant} loading={busy} onClick={onConfirm}>
                 {confirmLabel}
               </Button>
-            </PanelFooter>
+            </OverlayFooter>
           </AlertDialog.Popup>
         </AlertDialog.Viewport>
       </AlertDialog.Portal>

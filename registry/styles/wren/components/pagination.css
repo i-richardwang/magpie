@@ -32,9 +32,6 @@
 
 /* A step: the secondary ink at rest, the ink on a faint fill under the pointer. */
 .wren-pagination-item {
-  /* How long its ground takes to follow the pointer. */
-  --wren-pagination-fade: 150ms;
-
   cursor: pointer;
   display: inline-flex;
   flex: none;
@@ -42,22 +39,22 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-inline-size: 28px;
-  block-size: 28px;
+  min-width: 28px;
+  height: 28px;
   padding: 1px 6px;
   border: none;
   border-radius: var(--radius-md);
   font: inherit;
   font-size: var(--text-control);
   font-weight: 500;
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink-2);
   background: transparent;
-  transition: background-color var(--wren-pagination-fade) var(--ease-standard);
+  transition: background-color var(--duration-hover) var(--ease-standard);
 
   @apply focus-ring;
 
-  &:hover:not([data-disabled], [aria-disabled='true'], .wren-pagination-current, .wren-pagination-jump) {
+  &:hover:not([data-disabled], [aria-disabled='true'], [aria-current='page'], .wren-pagination-jump) {
     color: var(--color-ink);
     background: var(--color-fill-tertiary);
   }
@@ -67,14 +64,14 @@
     cursor: not-allowed;
     color: var(--color-ink-4);
   }
-}
 
-/* The page in view, filled and set in the ink, a little bolder. */
-.wren-pagination-current {
-  cursor: default;
-  font-weight: 600;
-  color: var(--color-ink);
-  background: var(--color-fill-secondary);
+  /* The page in view, filled and set in the ink, a little bolder. */
+  &[aria-current='page'] {
+    cursor: default;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-fill-secondary);
+  }
 }
 
 .wren-pagination-dots {

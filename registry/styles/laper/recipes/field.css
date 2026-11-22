@@ -136,11 +136,16 @@
 /*
  * The mark of an option, Laper's: 16px, edged 2px in the secondary ink at half on the page's
  * colour, filled and edged in the brand when chosen, with the tick colour on it; its colours
- * ease over 150ms. Red-edged while its field finds it wrong and nothing is chosen. The radio
- * and the checkbox share it, round, as Laper's single and multiple choices do.
+ * ease over 150ms. Red-edged while its field finds it wrong and nothing is chosen. Disabled
+ * and alone, it fades to 60%; in an option row, the row fades instead. The radio and the
+ * checkbox share it, round, as Laper's single and multiple choices do.
  */
 @utility option-mark {
-  @apply flex size-4 shrink-0 items-center justify-center border-2 border-ink-2/50 bg-page text-tick transition-colors duration-(--duration-fast) ease-standard;
+  @apply flex size-4 shrink-0 items-center justify-center rounded-full border-2 border-ink-2/50 bg-page text-tick transition-colors duration-(--duration-fast) ease-standard;
+
+  &[data-disabled]:not(.option-row > *) {
+    opacity: 0.6;
+  }
 
   &:is([data-checked], [data-indeterminate]) {
     border-color: var(--color-brand);

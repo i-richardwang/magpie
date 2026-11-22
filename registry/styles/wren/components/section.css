@@ -33,7 +33,7 @@
   margin: 0;
   font-size: var(--text-heading);
   font-weight: 700;
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink);
 }
 
@@ -45,7 +45,7 @@
 .wren-section-description {
   margin: 0;
   font-size: var(--text-caption);
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink-hint);
 }
 

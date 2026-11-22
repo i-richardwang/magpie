@@ -43,9 +43,6 @@
 }
 
 .wren-scroll-area {
-  /* How long the scrollbar takes to show, and to widen under the pointer. */
-  --wren-scroll-area-show: 150ms;
-
   position: relative;
   display: flex;
   flex-direction: column;
@@ -62,9 +59,12 @@
 
   @apply focus-ring;
 
-  /* The ring is drawn inside: a viewport fills a box that often cuts off what overflows it. */
+  /*
+   * The ring is drawn inside: a viewport fills a box that often cuts off what overflows it. Set
+   * only while it is focused, so what it holds keeps its own rings' offset.
+   */
   &:focus-visible {
-    outline-offset: -2px;
+    --focus-ring-offset: -2px;
   }
 }
 
@@ -109,9 +109,9 @@
   opacity: 0;
   background: transparent;
   transition:
-    opacity var(--wren-scroll-area-show) var(--ease-standard),
-    width var(--wren-scroll-area-show) var(--ease-standard),
-    height var(--wren-scroll-area-show) var(--ease-standard);
+    opacity var(--duration-hover) var(--ease-standard),
+    width var(--duration-hover) var(--ease-standard),
+    height var(--duration-hover) var(--ease-standard);
 
   /* Where the pointer finds it: 16px across, centred on the bar. */
   &::before {
@@ -121,7 +121,7 @@
 
   /* It shows at once when scrolled, and fades as the pointer comes. */
   &[data-scrolling] {
-    transition-duration: 0ms, var(--wren-scroll-area-show), var(--wren-scroll-area-show);
+    transition-duration: 0ms, var(--duration-hover), var(--duration-hover);
   }
 
   &[data-hovering],

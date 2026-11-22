@@ -73,7 +73,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                   )}
                 </Autocomplete.Empty>
                 <Autocomplete.List
-                  aria-busy={searching}
+                  aria-busy={searching || undefined}
                   className="transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
                 >
                   {(group: CommandGroup) => (

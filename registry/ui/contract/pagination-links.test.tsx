@@ -39,15 +39,7 @@ describe.each(EACH_STYLE)('a PaginationLinks drawn by %s', (_, { PaginationLinks
         page={3}
         pageSize={10}
         total={95}
-        render={(page) => (
-          <RouterLink
-            href={href(page)}
-            onClick={(event) => {
-              event.preventDefault()
-              followed(page)
-            }}
-          />
-        )}
+        render={(page) => <RouterLink href={href(page)} onFollow={() => followed(page)} />}
       />,
     )
     const next = steps().getByRole('link', { name: 'Next page' })
