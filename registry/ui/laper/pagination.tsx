@@ -28,7 +28,10 @@ import { Select } from './select'
 const JOINED =
   'relative -ml-px h-8 bg-page text-ink shadow-xs ring ring-line first:ml-0 first:rounded-l-lg last:rounded-r-lg focus-visible:z-(--layer-raised) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
-/** What a step to another page is given: its name, the page it goes to, and whether there is none that way. */
+/**
+ * What a step to another page is given: its name, the page it goes to, whether there is none
+ * that way, and what it shows.
+ */
 export interface StepProps {
   label: string
   page: number
@@ -97,19 +100,17 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
 
 /**
  * The joined steps, named `label`: first, previous, the page's number, next, last. Each step is
- * drawn by `step`, a button that pages in place unless given another; the typed number is
- * taken by `onPage`.
+ * drawn by `step`, a button's or a link's; the typed number is taken by `onPage`.
  */
 export function PaginationSteps(props: {
   page: number
   last: number
   onPage: (page: number) => void
   label?: string | undefined
-  step?: ((step: StepProps) => React.ReactNode) | undefined
+  step: (step: StepProps) => React.ReactNode
 }) {
   const labels = useLabels()
-  const { page, last, onPage, label } = props
-  const step = props.step ?? ((given: StepProps) => <ButtonStep {...given} onPage={onPage} />)
+  const { page, last, onPage, label, step } = props
   return (
     <nav aria-label={label ?? labels.pagination} className="inline-flex items-center">
       {step({ label: labels.firstPage, page: 1, disabled: page <= 1, children: <DoubleChevronLeftIcon /> })}
@@ -161,7 +162,13 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
   const { page, pageSize, total, onPageChange, onPageSizeChange, pageSizes, className } = props
   const last = pageCount(total, pageSize)
   const steps = last > 1 && (
-    <PaginationSteps label={props['aria-label']} page={page} last={last} onPage={onPageChange} />
+    <PaginationSteps
+      label={props['aria-label']}
+      page={page}
+      last={last}
+      onPage={onPageChange}
+      step={(given) => <ButtonStep {...given} onPage={onPageChange} />}
+    />
   )
   return (
     <PaginationFoot page={page} pageSize={pageSize} total={total} className={className}>

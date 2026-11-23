@@ -4,29 +4,28 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { useRef } from 'react'
 
-import { useLabels } from '../contract/labels'
+import { useClearButtonProps } from '../contract/clearable'
 import type { SearchInputProps } from '../contract/search'
+import { clearOnEscape } from '../contract/search'
 import { CloseIcon, SearchIcon } from './icons'
-import { POPUP_HEAD } from './popup'
 import { Skeleton } from './skeleton'
 import { Spinner } from './spinner'
+import { termWords } from './tree'
 
 // What is typed to search with: the field typed into, and at its end what the search is doing
-// (searching, or a button that empties it). In a palette or a popup's head it is Laper's
-// command palette's row (EP), the magnifying glass before the field; on a page it is Laper's
-// own search field (its gallery's icon search), with no glass. It is built on shadcn's input
-// group: the edge, the ring and the padding belong to the row, and the input inside it has
-// none. Base UI's Autocomplete or Combobox renders the input where one drives it.
+// (searching, or a button that empties it). In the command palette it is Laper's command
+// palette's row (EP), the magnifying glass before the field; on a page it is Laper's own search
+// field (its gallery's icon search), with no glass. The edge, the ring and the padding belong to
+// the row; the input inside it has none.
 
 /**
  * How a search's row sits:
  * - `field`: on its own on a page, Laper's gallery search with no glass: the page's colour inside a
  *   hairline on 6px corners, 12px words, its placeholder the ink at half strength, and in focus a
  *   1px ring of the brand round its edge, nothing under the pointer;
- * - `palette`: the head of the command palette, a line under it, as Laper's;
- * - `popup`: the head of a popup's list, edge to edge across its card, a line under it.
+ * - `palette`: the head of the command palette, a line under it, as Laper's.
  */
-export type SearchLook = 'field' | 'palette' | 'popup'
+type SearchLook = 'field' | 'palette'
 
 const LOOKS: Record<SearchLook, { row: string; icon: string | null; input?: string; end?: string }> = {
   // As tall as its 12px line and 8px over and under, what stands at its end overhanging that
@@ -39,14 +38,12 @@ const LOOKS: Record<SearchLook, { row: string; icon: string | null; input?: stri
   },
   // The glass in ink, as Laper's palette draws it (its colour is the row's own).
   palette: { row: 'w-full gap-3 px-4 py-3 text-body', icon: 'size-4 text-ink' },
-  // Its width the card's own, as wide as its margins reach past the padding: a full width would stop short of the edge.
-  popup: { row: `${POPUP_HEAD} h-10 gap-2 px-3.5 text-caption`, icon: 'size-3.5 text-ink-2' },
 }
 
 /**
- * A search's row. `input` is what renders the field (Base UI's Autocomplete.Input or
- * Combobox.Input; a plain Input by default), and `end` what stands at its end. A press anywhere
- * on the row but on a button there puts the caret in the field.
+ * A search's row. `input` is what renders the field (the palette's Autocomplete.Input; a plain
+ * Input by default), and `end` what stands at its end. A press anywhere on the row but on a
+ * button there puts the caret in the field.
  */
 export function SearchField(props: {
   look?: SearchLook | undefined
@@ -95,16 +92,15 @@ export function SearchField(props: {
 }
 
 /** The round button at a search's end that empties it: 28px, grey, ink under the pointer. Render it through the part that clears (Combobox.Clear) where one does. */
-export function SearchClear(
+export function ClearButton(
   props: Omit<React.ComponentProps<'button'>, 'children'> & { render?: useRender.RenderProp | undefined },
 ) {
-  const labels = useLabels()
   const { render, ...rest } = props
   return useRender({
     render: render ?? <BaseButton />,
     props: mergeProps<'button'>(
+      useClearButtonProps(),
       {
-        'aria-label': labels.clear,
         className:
           'flex size-7 cursor-pointer items-center justify-center rounded-lg transition-colors duration-(--duration-fast) ease-standard hover:text-ink',
         children: <CloseIcon className="size-3.5" />,
@@ -154,14 +150,9 @@ export function SearchInput(props: SearchInputProps) {
         placeholder: props.placeholder,
         value,
         onChange: (event) => onValueChange(event.target.value),
-        onKeyDown: (event) => {
-          if (event.key === 'Escape' && value) {
-            event.preventDefault()
-            onValueChange('')
-          }
-        },
+        onKeyDown: clearOnEscape(value, () => onValueChange('')),
       }}
-      end={searching ? <SearchSpinner /> : value && <SearchClear onClick={() => onValueChange('')} />}
+      end={searching ? <SearchSpinner /> : value && <ClearButton onClick={() => onValueChange('')} />}
     />
   )
 }
@@ -192,7 +183,7 @@ export function Highlight({ text, term }: { text: string; term: string }) {
 export function matchedSpans(text: string, term: string): [number, number][] {
   const lower = text.toLowerCase()
   const found: [number, number][] = []
-  for (const word of term.toLowerCase().split(/\s+/).filter(Boolean)) {
+  for (const word of termWords(term)) {
     for (let at = lower.indexOf(word); at !== -1; at = lower.indexOf(word, at + word.length))
       found.push([at, at + word.length])
   }

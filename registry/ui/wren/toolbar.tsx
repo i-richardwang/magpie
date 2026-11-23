@@ -19,9 +19,9 @@ export function Toolbar(props: ToolbarProps) {
 }
 
 /**
- * wren's bare icon square (button.css): a borderless square of 24px with a 14px icon, its name
- * in the toolbar's tooltip above it, giving under a press on the spring a Button gives on. The tooltip's trigger is drawn as the
- * toolbar's button, as Base UI asks of a tooltip in a toolbar.
+ * wren's bare icon square (button.css): a borderless square of 24px with a 14px icon, its name in
+ * the toolbar's tooltip above it, giving under a press on the spring a Button gives on. The
+ * tooltip's trigger is drawn as the toolbar's button, as Base UI asks of a tooltip in a toolbar.
  */
 export function ToolbarButton(props: ToolbarButtonProps) {
   const { label, icon, keys, type = 'button', ...rest } = props

@@ -1,6 +1,7 @@
 import { Form } from '@base-ui/react/form'
-import { createContext, use, useLayoutEffect, useState } from 'react'
+import { use, useLayoutEffect, useState } from 'react'
 
+import { DialogDrafts } from './dialog'
 import { useExplain } from './explain'
 import { useToast } from './toast'
 
@@ -69,6 +70,18 @@ export const saveButtonProps = (form: DraftState) => ({
   loading: form.saving,
   disabled: !form.saving && !form.ready,
 })
+
+/**
+ * Why the draft's last action failed (`form.error`), beside a style's Save, read out as it
+ * appears; nothing while none has. Where it stands and how it looks are the style's.
+ */
+export function SaveFailure({ form, className }: { form: DraftState; className: string }) {
+  return form.error ? (
+    <span role="alert" className={className}>
+      {form.error}
+    </span>
+  ) : null
+}
 
 /** Two drafts of plain data are the same when they write out the same. */
 const sameDraft = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b)
@@ -153,17 +166,6 @@ export function useDraft<D, K extends string = never>(
     run,
     reset: () => set(saved),
   }
-}
-
-/** Lets a DialogForm tell the dialog round it that it holds drafts. */
-const DialogDrafts = createContext<((held: boolean) => void) | null>(null)
-
-/**
- * Round what a dialog holds, in each style's Dialog: `onHeld` hears whether a DialogForm in it
- * holds drafts, for the dialog to refuse a press outside while it does.
- */
-export function DraftsScope(props: { onHeld: (held: boolean) => void; children: React.ReactNode }) {
-  return <DialogDrafts value={props.onHeld}>{props.children}</DialogDrafts>
 }
 
 /**

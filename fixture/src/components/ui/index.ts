@@ -1,8 +1,5 @@
-// What this app uses of Magpie, drawn by the style it chose: the one module that names it, so
-// its pages name none. The style is also named by the registry it installs from
-// (components.json), the sheet its stylesheet imports and its root (`data-style` in
-// index.html); to be drawn by another, an app changes the registry, this index and its root,
-// removes the old style's import and folders, and installs again.
+// What this app uses of Magpie, drawn by the style it chose: the one module of its own that
+// names the style, so its pages name none.
 
 export { useCommandShortcut } from './contract/command'
 export { useDraft } from './contract/form'
@@ -44,6 +41,7 @@ export { Popover } from './laper/popover'
 export { Progress } from './laper/progress'
 export { UiProvider } from './laper/provider'
 export { Radio, RadioGroup } from './laper/radio'
+export { Readout } from './laper/readout'
 export { Row, RowButton, RowLink, RowList, RowListSkeleton } from './laper/row-list'
 export { ScrollArea } from './laper/scroll-area'
 export { SearchInput } from './laper/search'

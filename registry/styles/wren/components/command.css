@@ -126,8 +126,6 @@
 
 /* A result: its icon, then its title over the line on it; the highlighted one, and the one under the pointer, on a faint fill. */
 .wren-command-item {
-  --wren-command-item-fill: 150ms;
-
   cursor: pointer;
   user-select: none;
   display: flex;
@@ -138,7 +136,7 @@
   color: var(--color-ink);
   text-decoration: none;
   outline: none;
-  transition: background-color var(--wren-command-item-fill) var(--ease-standard);
+  transition: background-color var(--duration-hover) var(--ease-standard);
 
   &[data-highlighted],
   &:hover {

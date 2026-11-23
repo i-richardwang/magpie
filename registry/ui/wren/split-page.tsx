@@ -3,7 +3,8 @@ import { useId, useState } from 'react'
 import { useLabels } from '../contract/labels'
 import type { PanelEmptyProps, SplitPageProps, SplitPane } from '../contract/split-page'
 import { setSidePanelWidth, useSidePanelWidth } from '../contract/split-page'
-import { ResizeEdge } from './resize-edge'
+import type { PanelBounds } from './resize-edge'
+import { ResizeEdge, widthWithin } from './resize-edge'
 import { ScrollArea } from './scroll-area'
 
 // A page in two panels, drawn by styles/wren/components/split-page.css: the main one, then the
@@ -15,14 +16,12 @@ import { ScrollArea } from './scroll-area'
 // one, across the card, and is not resized.
 
 /** How wide the side panel may be made, and how wide it is until it is made otherwise. */
-const WIDTH = { min: 300, max: 600, initial: 360 }
-
-const clampWidth = (px: number) => Math.min(WIDTH.max, Math.max(WIDTH.min, px))
+const WIDTH: PanelBounds = { min: 300, max: 600, initial: 360 }
 
 export function SplitPage(props: SplitPageProps) {
   const labels = useLabels()
   const made = useSidePanelWidth()
-  const width = clampWidth(made ?? WIDTH.initial)
+  const width = widthWithin(WIDTH, made)
   const [resizing, setResizing] = useState(false)
   return (
     <div className="wren-split-page" data-resizing={resizing || undefined}>
@@ -36,9 +35,8 @@ export function SplitPage(props: SplitPageProps) {
           <ResizeEdge
             label={labels.resizePanel(props.side.title)}
             controls={controls}
-            width={width}
-            min={WIDTH.min}
-            max={WIDTH.max}
+            made={made}
+            bounds={WIDTH}
             heldIn
             grows="start"
             onResize={setSidePanelWidth}
@@ -82,7 +80,7 @@ function SplitPanel(props: {
         {pane.actions && <div className="wren-page-actions">{pane.actions}</div>}
       </header>
       <div id={bodyId} className="wren-split-body">
-        <ScrollArea className="wren-split-scroll">
+        <ScrollArea scrollRestoration className="wren-split-scroll">
           <div className="wren-split-content">{pane.children}</div>
         </ScrollArea>
       </div>

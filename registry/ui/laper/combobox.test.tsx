@@ -24,7 +24,7 @@ function Owner({ pill = false }: { pill?: boolean }) {
     'aria-label': 'Tree',
     value: chosen === null ? null : { value: chosen, label: chosen },
     options: found.map((tree) => ({ value: tree, label: tree })),
-    onSearch: setTerm,
+    onTermChange: setTerm,
     onValueChange: (next: ComboboxOption | null) => {
       setChosen(next?.value ?? null)
       setSaves((count) => count + 1)
@@ -55,27 +55,20 @@ const listed = async (first: string) => {
 const searchBox = () => screen.findByRole<HTMLInputElement>('combobox', { name: 'Search Tree' })
 
 describe('a laper Combobox', () => {
-  test('opens on the keys under its search, what was found under them, no row marked as chosen', async () => {
+  test('opens on its search, the key that takes the highlighted option under it, then what was found, no tick on the chosen row', async () => {
     const user = userEvent.setup()
     render(<Owner />)
     await user.click(screen.getByRole('combobox', { name: 'Tree' }))
     expect((await searchBox()).placeholder).toBe('Name')
     expect(screen.getByText('Select')).toBeTruthy()
     expect(await listed('Maple')).toEqual(['Maple', 'Magnolia', 'Oak'])
-    expect(document.querySelector('mark')).toBeNull()
-  })
-
-  test('empties the choice with the button by its trigger', async () => {
-    const user = userEvent.setup()
-    render(<Owner />)
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(saved()).toBe('none (1)')
-    expect(screen.getByRole('combobox', { name: 'Tree' }).textContent).toBe('Any tree')
+    const chosen = screen.getByRole('option', { name: 'Oak', selected: true })
+    expect(chosen.querySelector('svg, [aria-hidden="true"]')).toBeNull()
   })
 })
 
 describe('a laper Combobox drawn as a pill', () => {
-  test('names the choice, and searches through its owner', async () => {
+  test('is named by what it chooses and the choice, and searches through its owner', async () => {
     const user = userEvent.setup()
     render(<Owner pill />)
     await user.click(screen.getByRole('combobox', { name: 'Tree: Oak' }))
@@ -121,7 +114,7 @@ function AreaOwner(props: { initial?: string | null; options?: TreeOption[] }) {
         onValueChange={setValue}
         placeholder="Everywhere"
         root="All"
-        hint="Search areas"
+        searchPlaceholder="Search areas"
         empty="Nothing found"
       />
       <span data-testid="value">{value ?? 'none'}</span>

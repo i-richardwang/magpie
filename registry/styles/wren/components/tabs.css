@@ -23,16 +23,20 @@
   scrollbar-width: none;
 }
 
+/* The thumb, Tabs' indicator or the one under a Page's sub-page in view, stands off the track. */
+.wren-tabs-list > .wren-segmented-thumb {
+  box-shadow: var(--shadow-sm);
+}
+
 /* Base UI places it on the server already, so it is shown from the first frame, not slid in. */
 .wren-tabs-indicator {
-  --wren-segmented-left: var(--active-tab-left);
-  --wren-segmented-right: var(--active-tab-right);
-  --wren-segmented-top: var(--active-tab-top);
-  --wren-segmented-width: var(--active-tab-width);
-  --wren-segmented-height: var(--active-tab-height);
+  --wren-segmented-thumb-left: var(--active-tab-left);
+  --wren-segmented-thumb-right: var(--active-tab-right);
+  --wren-segmented-thumb-top: var(--active-tab-top);
+  --wren-segmented-thumb-width: var(--active-tab-width);
+  --wren-segmented-thumb-height: var(--active-tab-height);
 
   display: block;
-  box-shadow: var(--shadow-sm);
 }
 
 /*
@@ -47,8 +51,11 @@
   text-decoration: none;
   background: transparent;
 
-  /* The pointer darkens the selected tab to the ink, as it does the others. */
-  &[data-active]:not(:hover, [data-disabled]) {
+  /*
+   * The selected tab, or the link to the page in view, is in the brand colour, until the pointer
+   * darkens it to the ink, as it does the others.
+   */
+  &:is([data-active], [aria-current='page']):not(:hover, [data-disabled]) {
     color: var(--color-brand);
   }
 

@@ -2,8 +2,8 @@ import { Field as BaseField } from '@base-ui/react/field'
 import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
 import { clsx } from 'clsx'
 
-import { fieldRootProps } from '../contract/field'
-import type { FieldGroupProps, SettingRowProps } from '../contract/setting-row'
+import { FieldLabel, fieldRootProps } from '../contract/field'
+import type { FieldGroupProps, SettingRowProps, SettingWidth } from '../contract/setting-row'
 import { SettingError } from '../contract/setting-row'
 
 // A setting, drawn by styles/wren/components/setting-row.css as a Field laid out in a row
@@ -13,9 +13,16 @@ import { SettingError } from '../contract/setting-row'
 // form lays out every field there.
 
 /**
- * The label is not a native <label>: a press on it focuses the control without pressing it,
- * so a select does not open and a switch does not flip. Every kind of control stands in the
- * one column, whatever its `width`; an inline control given none keeps its own size.
+ * Whether a row keeps its control at the control's own size at its end, in a SettingRow and a
+ * Row alike: an inline control given no width does; any other stands in the column, whatever
+ * its `width`.
+ */
+export const keepsOwnSize = (inline: boolean, width: SettingWidth | undefined) => inline && width === undefined
+
+/**
+ * A press on the label focuses the control without pressing it (FieldLabel). Every kind of
+ * control stands in the one column, whatever its `width`; an inline control given none keeps
+ * its own size.
  */
 export function SettingRow(props: SettingRowProps) {
   const { label, hint, missing, width, inline = false, children, ...rest } = props
@@ -24,13 +31,11 @@ export function SettingRow(props: SettingRowProps) {
       {...fieldRootProps(rest)}
       className={clsx(
         'wren-field wren-field-horizontal wren-ruled-row wren-ruled-row-stacks wren-setting-row',
-        inline && width === undefined && 'wren-ruled-row-own',
+        keepsOwnSize(inline, width) && 'wren-ruled-row-own',
       )}
     >
       <div className="wren-field-title">
-        <BaseField.Label nativeLabel={false} render={<div />} className="wren-field-label">
-          {label}
-        </BaseField.Label>
+        <FieldLabel className="wren-field-label">{label}</FieldLabel>
         {hint && <BaseField.Description className="wren-field-hint">{hint}</BaseField.Description>}
       </div>
       <div className="wren-field-control wren-ruled-row-end">

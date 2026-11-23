@@ -48,7 +48,14 @@ export default function LegendDemo({ ui }: { ui: Style }) {
         <div className="w-72">
           <ui.Legend aria-label="Regions at rest">
             {PARTS.map((part) => (
-              <ui.LegendItem key={part.id} {...part} onPressedChange={() => {}} />
+              <ui.LegendItem
+                key={part.id}
+                color={part.color}
+                label={part.label}
+                value={part.value}
+                detail={part.detail}
+                onPressedChange={() => {}}
+              />
             ))}
           </ui.Legend>
         </div>
@@ -69,7 +76,7 @@ export default function LegendDemo({ ui }: { ui: Style }) {
       <Case title="Names only" note="A legend that only says which colour is which: nothing to press.">
         <ui.Legend aria-label="Regions" orientation="horizontal">
           {PARTS.map((part) => (
-            <ui.LegendItem key={part.id} color={part.color} label={part.label} value={part.value} />
+            <ui.LegendItem key={part.id} color={part.color} label={part.label} />
           ))}
         </ui.Legend>
       </Case>

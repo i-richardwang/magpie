@@ -3,7 +3,6 @@ import { useId } from 'react'
 
 import { useCopy } from '../contract/copy'
 import type { CopyFieldProps } from '../contract/copy-field'
-import { useLabels } from '../contract/labels'
 import { CopyIcon } from './icons'
 
 /**
@@ -27,19 +26,17 @@ function shownValue(value: string): { lead: string; mark: string } {
  * the whole value, so a screen reader hears both.
  */
 export function CopyField({ label, value, className = '' }: CopyFieldProps) {
-  const labels = useLabels()
-  const { copied, copy } = useCopy(value, label)
+  const { copied, name, control } = useCopy(value, label)
   const valueId = useId()
   const { lead, mark } = shownValue(value)
   // Where the pill shows the value whole, it is what describes the button; else the value is said in full out of sight.
   const whole = lead + mark === value
   return (
     <BaseButton
-      aria-label={labels.copy(label)}
+      {...control}
+      aria-label={name}
       aria-describedby={valueId}
       title={value}
-      data-copied={copied || undefined}
-      onClick={() => void copy()}
       className={`flex w-fit max-w-[min(var(--container-md),100%)] min-w-0 items-center gap-2.5 rounded-full border border-line bg-page px-3 py-1.5 shadow-sm transition-colors duration-(--duration-fast) ease-standard hover:bg-hover/50 ${className}`}
     >
       <span id={whole ? valueId : undefined} className="min-w-0 flex-1 truncate text-left text-caption font-medium">

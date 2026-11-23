@@ -1,7 +1,7 @@
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'
-import { useId } from 'react'
 
-import type { ScrollAreaProps as ContractProps } from '../contract/scroll-area'
+import type { ScrollAreaProps } from '../contract/scroll-area'
+import { useScrollName } from '../contract/scroll-area'
 
 // Where content scrolls inside the page: the panel under a page's header, a dialog's body, a
 // list in a card, a table wider than its card. Its scrollbar is Laper's (OverlayScrollbars,
@@ -27,38 +27,26 @@ const SCROLLBAR =
 const THUMB =
   "relative rounded-full bg-thumb transition-colors duration-(--duration-fast) ease-standard hover:bg-thumb-hover active:bg-thumb-active before:absolute before:content-['']"
 const THUMB_REACH = {
-  y: 'w-full before:inset-y-0 before:-right-0.5 before:-left-1.5',
-  x: 'h-full before:inset-x-0 before:-top-1.5 before:-bottom-0.5',
+  vertical: 'w-full before:inset-y-0 before:-right-0.5 before:-left-1.5',
+  horizontal: 'h-full before:inset-x-0 before:-top-1.5 before:-bottom-0.5',
 }
 
-/** The contract's ScrollArea, which names itself for the app's router where asked. */
-export type ScrollAreaProps = ContractProps & {
-  /**
-   * An app's router may keep the place of whatever scrolls. A scroller it has no name for it
-   * knows by where it lies in the document, and one lying there on the next page is taken for
-   * the same one and opens where the last was left. Asked to be named, a scroller takes a name
-   * no other scroller and no later page has, so it opens where its content starts: a page's
-   * content (PanelScroll), the command palette's results. Unless asked, it writes nothing a
-   * router reads, and works the same with no router at all.
-   */
-  scrollRestoration?: boolean | undefined
-}
-
+/** The contract's ScrollArea. */
 export function ScrollArea(props: ScrollAreaProps) {
-  const { axis = 'y', fade = false, className = '', scrollRestoration = false, children } = props
-  const vertical = axis === 'y'
-  const name = useId()
+  const { orientation = 'vertical', fade = false, className = '', scrollRestoration = false, children } = props
+  const vertical = orientation === 'vertical'
+  const scrollName = useScrollName()
   return (
     // Down, the viewport fills what the root is given, so a root sized by flex (flex-1 min-h-0) bounds it.
     <BaseScrollArea.Root className={`${vertical ? 'flex min-h-0 flex-col' : 'min-w-0'} ${className}`}>
       <BaseScrollArea.Viewport
-        data-scroll-restoration-id={scrollRestoration ? name : undefined}
+        {...(scrollRestoration ? scrollName : undefined)}
         className={`relative focus-visible:-outline-offset-2 ${vertical ? 'min-h-0 flex-1 overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : ''}`}
       >
         {children}
       </BaseScrollArea.Viewport>
-      <BaseScrollArea.Scrollbar orientation={vertical ? 'vertical' : 'horizontal'} className={SCROLLBAR}>
-        <BaseScrollArea.Thumb className={`${THUMB} ${THUMB_REACH[axis]}`} />
+      <BaseScrollArea.Scrollbar orientation={orientation} className={SCROLLBAR}>
+        <BaseScrollArea.Thumb className={`${THUMB} ${THUMB_REACH[orientation]}`} />
       </BaseScrollArea.Scrollbar>
     </BaseScrollArea.Root>
   )

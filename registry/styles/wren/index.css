@@ -13,7 +13,9 @@
 @import './tokens.css';
 @import './base.css';
 
+@import './components/spinner.css' layer(components);
 @import './components/button.css' layer(components);
+@import './components/icon-button.css' layer(components);
 @import './components/choice.css' layer(components);
 @import './components/clear-button.css' layer(components);
 @import './components/field.css' layer(components);
@@ -25,7 +27,7 @@
 @import './components/ruled-row.css' layer(components);
 @import './components/skeleton.css' layer(components);
 @import './components/scroll-area.css' layer(components);
-@import './components/panel.css' layer(components);
+@import './components/overlay.css' layer(components);
 @import './components/segmented.css' layer(components);
 @import './components/tabs.css' layer(components);
 @import './components/select.css' layer(components);
@@ -55,7 +57,6 @@
 @import './components/empty.css' layer(components);
 @import './components/filter-chips.css' layer(components);
 @import './components/form.css' layer(components);
-@import './components/icon-button.css' layer(components);
 @import './components/kbd.css' layer(components);
 @import './components/legend.css' layer(components);
 @import './components/meter.css' layer(components);
@@ -74,7 +75,6 @@
 @import './components/setting-row.css' layer(components);
 @import './components/sheet.css' layer(components);
 @import './components/shell.css' layer(components);
-@import './components/spinner.css' layer(components);
 @import './components/split-page.css' layer(components);
 @import './components/statistic.css' layer(components);
 @import './components/status.css' layer(components);

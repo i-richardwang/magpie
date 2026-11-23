@@ -1,12 +1,16 @@
+import { createContext, useState } from 'react'
+
 import type { ButtonVariant } from './button'
 import type { OverlayBodyProps, OverlayControl, OverlayFooterProps, OverlayProps } from './overlay'
+import { dismissibleParts } from './overlay'
 
 // What a dialog is in every style: Base UI's Dialog, a window over the page that holds the
 // keyboard's focus while it is open and leaves what is behind it inert, with its title, a
 // close button named by `Labels.close`, and what the caller puts in it: a body, and a foot of
 // the caller's own Buttons where it has actions. A confirm, the one question that must be
 // answered before something goes ahead, is Base UI's AlertDialog, given as one set of props.
-// Each is controlled, as every overlay is (`overlay.ts`).
+// Each is controlled, as every overlay is (`overlay.ts`). A dialog holding a DialogForm
+// (`form.tsx`) refuses a press outside while the form is in it.
 
 /** How wide a dialog is: a form in one column or a few rows (`md`), a table, figures or two columns (`lg`). */
 export type DialogSize = 'md' | 'lg'
@@ -47,4 +51,29 @@ export interface ConfirmDialogProps extends OverlayControl {
   onConfirm: () => void
   /** `primary` unless given. */
   variant?: ConfirmDialogVariant | undefined
+}
+
+/** Lets a DialogForm tell the dialog round it that it holds drafts. */
+export const DialogDrafts = createContext<((held: boolean) => void) | null>(null)
+
+/**
+ * Round what a dialog holds, in each style's Dialog: `onHeld` hears whether a DialogForm in it
+ * holds drafts, for the dialog to refuse a press outside while it does.
+ */
+export function DraftsScope(props: { onHeld: (held: boolean) => void; children: React.ReactNode }) {
+  return <DialogDrafts value={props.onHeld}>{props.children}</DialogDrafts>
+}
+
+/**
+ * What a style's Dialog gives Base UI's parts: `dismissibleParts`', the Root refusing a press
+ * outside while a DialogForm in it holds drafts as well, and `drafts` for the DraftsScope round
+ * what it holds.
+ */
+export function useDialogParts(props: OverlayControl & Pick<OverlayProps, 'disablePointerDismissal'>) {
+  const [held, setHeld] = useState(false)
+  const { root, outside } = dismissibleParts({
+    ...props,
+    disablePointerDismissal: props.disablePointerDismissal === true || held,
+  })
+  return { root, outside, drafts: { onHeld: setHeld } }
 }

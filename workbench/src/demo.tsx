@@ -17,9 +17,9 @@ export interface Demo {
 }
 
 /**
- * What a file in `own/<style>/` gives: a component the contract does not name, which that
- * style alone draws (docs/contract.md, What a style may add). Its page takes the style's own
- * component from its folder, so it is shown only while that style draws the workbench.
+ * What a file in `own/<style>/` gives: what the style alone draws, its own components and its
+ * own looks or props on the contract's (docs/contract.md, What a style may add). Its page takes
+ * them from the style's folder, so it is shown only while that style draws the workbench.
  */
 export interface OwnDemo {
   title: string

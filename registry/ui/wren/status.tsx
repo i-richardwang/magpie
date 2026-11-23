@@ -13,7 +13,7 @@ export function Status(props: StatusProps) {
   if (children === undefined) {
     return (
       <Tooltip content={rest['aria-label']}>
-        <span {...rest} role="img" className={clsx('wren-status-dot-alone', `wren-status-${tone}`, className)} />
+        <span {...rest} role="img" className={clsx('wren-status-dot', `wren-status-${tone}`, className)} />
       </Tooltip>
     )
   }

@@ -34,7 +34,7 @@
   border-radius: var(--radius-md);
 
   font-size: var(--text-caption);
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink-hint);
   text-align: start;
   white-space: nowrap;
@@ -64,9 +64,7 @@
     background: var(--color-fill-tertiary);
   }
 
-  &:focus-visible {
-    @apply focus-ring;
-  }
+  @apply focus-ring;
 }
 
 /* While one is pressed, the others' dots and words are pushed back. */
@@ -74,7 +72,8 @@
   opacity: 0.4;
 }
 
-.wren-legend-dot {
+/* A series' dot, in a legend and a readout. */
+.wren-series-dot {
   flex: none;
   width: 10px;
   height: 10px;

@@ -80,7 +80,7 @@
 .wren-empty-description {
   margin: 0;
   font-size: var(--text-control);
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink-hint);
 
   /* A line kept to a reading measure: 34 characters under a column, 52 beside a pane's icon. */

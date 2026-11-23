@@ -30,10 +30,10 @@ const VARIANTS: Record<Variant, string> = {
   ghost: 'cursor-pointer text-ink not-data-disabled:hover:bg-hover data-popup-open:bg-hover',
   /** Filled in Laper's destructive red. */
   danger: 'emphasis emphasis-danger press cursor-pointer',
-  /** In a page's header, as Laper's are: the pill recipe, and the arrow kept over it. */
-  pill: 'pill',
+  /** In a page's header, as Laper's are: the pill recipe, the arrow kept over it, held darker while its popup is open. */
+  pill: 'pill data-popup-open:bg-selected',
   /** A notice's way forward as words (Laper's hint link): semibold, underlined, in the notice's ink, fading a little under the pointer. */
-  link: 'cursor-pointer font-semibold text-(--notice-ink) underline underline-offset-2 transition-opacity not-data-disabled:hover:opacity-80',
+  link: 'cursor-pointer font-semibold text-(--notice-ink) underline underline-offset-2 transition-opacity duration-(--duration-fast) ease-standard not-data-disabled:hover:opacity-80',
 }
 
 /**
@@ -104,9 +104,6 @@ const PILL: Geometry = {
   spinner: 16,
 }
 
-/** A header pill's box, look and motion, held darker while its popup is open: the pill select's, a pill trigger's. */
-export const PILL_BUTTON = `${PILL.box} ${PILL.pad} rounded-full font-medium button-motion ${VARIANTS.pill} data-popup-open:bg-selected`
-
 /** The contract's looks in their sizes, or Laper's header pill, which has one size of its own. */
 type Look = { variant?: ButtonVariant | undefined; size?: ButtonSize | undefined } | { variant: 'pill'; size?: never }
 
@@ -116,8 +113,11 @@ type Drawn = { variant?: Variant | undefined; size?: ButtonSize | undefined }
 /** What a button holds, which sets its padding: words alone, an icon before them, or an icon alone. */
 type Content = 'words' | 'icon' | 'alone'
 
-/** A look's geometry, and the classes that draw it, padded for what it holds. */
-function drawLook(look: Drawn, content: Content) {
+/**
+ * A look's geometry, and the classes that draw its face: its shape, weight, motion, box,
+ * padding for what it holds, and colours.
+ */
+function faceOf(look: Drawn, content: Content) {
   const variant = look.variant ?? 'secondary'
   const geometry = look.variant === 'pill' ? PILL : SIZES[look.size ?? 'md']
   const pad =
@@ -125,9 +125,20 @@ function drawLook(look: Drawn, content: Content) {
   const shape = variant === 'pill' ? 'rounded-full' : 'squircle'
   // A link's words fade under the pointer by their own transition (VARIANTS.link).
   const [weight, motion] = variant === 'link' ? ['', ''] : ['font-medium', 'button-motion']
-  const className = `relative inline-flex shrink-0 items-center justify-center ${shape} ${weight} whitespace-nowrap ${motion} select-none ${geometry.box} ${pad} ${VARIANTS[variant]}`
-  return { geometry, className }
+  return { geometry, className: `${shape} ${weight} ${motion} ${geometry.box} ${pad} ${VARIANTS[variant]}` }
 }
+
+/** A look's geometry, and the classes that draw it: its face, what it holds in a row on one line. */
+function drawLook(look: Drawn, content: Content) {
+  const { geometry, className } = faceOf(look, content)
+  return {
+    geometry,
+    className: `relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none ${className}`,
+  }
+}
+
+/** A header pill's face, for a control laid out by its owner: the pill select's, a pill trigger's. */
+export const PILL_BUTTON = faceOf({ variant: 'pill' }, 'words').className
 
 export type ButtonProps = Omit<ContractProps, 'variant' | 'size'> & Look
 

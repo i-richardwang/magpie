@@ -11,7 +11,7 @@ import type { Align, Side } from './placement'
  * and focus returns to the trigger. The page behind stays usable while it is open. What only
  * labels something, and never holds a control, is a Tooltip.
  */
-export interface PopoverProps extends Pick<Popover.Root.Props, 'open' | 'defaultOpen' | 'onOpenChange'> {
+export interface PopoverProps {
   /**
    * The one button that opens it, which keeps its own role and name and is marked while the
    * popover is open: a style's Button, or a `<button>`. A component given here passes on the
@@ -26,4 +26,8 @@ export interface PopoverProps extends Pick<Popover.Root.Props, 'open' | 'default
   side?: Side | undefined
   /** Where the style's original lines a popover up with its trigger, unless given. */
   align?: Align | undefined
+  /** Whether it is open, where the app holds that; it opens and closes by itself unless given. */
+  open?: boolean | undefined
+  /** It was opened or closed, by its trigger, Escape or a press outside: whether it is open now. */
+  onOpenChange?: Popover.Root.Props['onOpenChange'] | undefined
 }

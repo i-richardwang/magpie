@@ -16,19 +16,21 @@ import type {
   SidebarProps,
   SidebarSearchProps,
 } from '../contract/shell'
-import { SEARCH_KEYS } from '../contract/shell'
-import type { SidebarPlace } from '../contract/sidebar'
+import { SEARCH_KEYS, useSkipLink } from '../contract/shell'
 import {
   SIDEBAR_PLACE,
   setSidebarCollapsed,
   setSidebarWidth,
   useSidebarCollapsed,
+  useSidebarMenuChange,
+  useSidebarPanel,
   useSidebarPress,
   useSidebarWidth,
 } from '../contract/sidebar'
 import { Avatar } from './avatar'
 import { usePressScale } from './button'
 import { Menu } from './menu'
+import type { PanelBounds } from './resize-edge'
 import { ResizeEdge } from './resize-edge'
 import { Tooltip } from './tooltip'
 
@@ -40,12 +42,10 @@ import { Tooltip } from './tooltip'
 // bar over the page opens the same sidebar as a panel from the left edge.
 
 /** How wide the sidebar may be made, and how wide it is until it is made otherwise. */
-const WIDTH = { min: 240, max: 400, initial: 280 }
+const WIDTH: PanelBounds = { min: 240, max: 400, initial: 280 }
 
 /** The window too narrow for the sidebar beside the page, as the stylesheet's breakpoint says it. */
 const NARROW = '(width < 992px)'
-
-const clampWidth = (px: number) => Math.min(WIDTH.max, Math.max(WIDTH.min, px))
 
 /** The page is in a field where Mod+[ means something of its own. */
 function typingIn(target: EventTarget | null) {
@@ -124,19 +124,11 @@ function FoldButton() {
 export function AppShell(props: AppShellProps) {
   const { sidebar, children, className } = props
   const labels = useLabels()
-  const mainId = useId()
+  const skip = useSkipLink()
   const folded = useSidebarCollapsed()
   return (
     <div className={clsx('wren-shell', className)}>
-      <a
-        href={`#${mainId}`}
-        className="wren-shell-skip"
-        // The page's address is the router's: the link moves the focus without changing it.
-        onClick={(event) => {
-          event.preventDefault()
-          document.getElementById(mainId)?.focus()
-        }}
-      >
+      <a {...skip.link} className="wren-shell-skip">
         {labels.skipToContent}
       </a>
       {sidebar}
@@ -150,7 +142,7 @@ export function AppShell(props: AppShellProps) {
             className="wren-shell-open"
           />
         )}
-        <main id={mainId} tabIndex={-1} className="wren-shell-main">
+        <main {...skip.main} className="wren-shell-main">
           {children}
         </main>
       </div>
@@ -168,9 +160,8 @@ function SidebarEdge({ nav, onResizing }: { nav: string; onResizing: (resizing: 
     <ResizeEdge
       label={labels.resizePanel(labels.navigation)}
       controls={nav}
-      width={clampWidth(useSidebarWidth() ?? WIDTH.initial)}
-      min={WIDTH.min}
-      max={WIDTH.max}
+      made={useSidebarWidth()}
+      bounds={WIDTH}
       grows="end"
       onResize={setSidebarWidth}
       onResizing={onResizing}
@@ -211,9 +202,7 @@ export function Sidebar(props: SidebarProps) {
   const folded = useSidebarCollapsed()
   const navId = useId()
   const [resizing, setResizing] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [column] = useState<SidebarPlace>(() => ({ place: 'column', close: () => {} }))
-  const [panel] = useState<SidebarPlace>(() => ({ place: 'panel', close: () => setOpen(false) }))
+  const { open, setOpen, place } = useSidebarPanel()
   useFoldKey()
 
   return (
@@ -227,9 +216,7 @@ export function Sidebar(props: SidebarProps) {
             aria-hidden={folded || undefined}
             className="wren-sidebar-column"
           >
-            <SIDEBAR_PLACE value={column}>
-              <SidebarContent {...props} end={<FoldButton />} />
-            </SIDEBAR_PLACE>
+            <SidebarContent {...props} end={<FoldButton />} />
           </nav>
         </div>
         {!folded && <SidebarEdge nav={navId} onResizing={setResizing} />}
@@ -245,11 +232,11 @@ export function Sidebar(props: SidebarProps) {
           <span className="wren-sidebar-bar-logo">{props.logo}</span>
         </header>
         <BaseDrawer.Portal>
-          <BaseDrawer.Backdrop className="wren-panel-edge-backdrop" />
-          <BaseDrawer.Viewport className="wren-panel-edge-viewport">
-            <BaseDrawer.Popup className="wren-panel-edge wren-sidebar-panel">
+          <BaseDrawer.Backdrop className="wren-overlay-edge-backdrop" />
+          <BaseDrawer.Viewport className="wren-overlay-edge-viewport">
+            <BaseDrawer.Popup className="wren-overlay-edge wren-sidebar-panel">
               <BaseDrawer.Title className="sr-only">{labels.navigation}</BaseDrawer.Title>
-              <SIDEBAR_PLACE value={panel}>
+              <SIDEBAR_PLACE value={place}>
                 <SidebarContent
                   {...props}
                   end={
@@ -335,12 +322,14 @@ export function SidebarSearch(props: SidebarSearchProps) {
 /**
  * Who is signed in, at the head of the sidebar: their avatar and name on a borderless row that
  * the pointer lights, a chevron after the name while the pointer or the focus is in the
- * sidebar, and their menu under it.
+ * sidebar, and their menu under it, a choice in which closes the panel it is in.
  */
 export function SidebarAccount(props: SidebarAccountProps) {
   const { name, avatar, detail, children } = props
+  const onOpenChange = useSidebarMenuChange()
   return (
     <Menu
+      onOpenChange={onOpenChange}
       trigger={
         <button type="button" className="wren-sidebar-account">
           <Avatar name={name}>{avatar}</Avatar>

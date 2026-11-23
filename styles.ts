@@ -1,5 +1,3 @@
-import type { ComponentProps } from 'react'
-
 import type { Contract, Style } from './registry/ui/contract/components'
 import { Alert as LaperAlert } from './registry/ui/laper/alert'
 import { Autocomplete as LaperAutocomplete } from './registry/ui/laper/autocomplete'
@@ -249,9 +247,9 @@ import { Tooltip as WrenTooltip } from './registry/ui/wren/tooltip'
  * one out. What a style takes beyond the contract is its own.
  */
 type Conforming<Given extends Style> = {
-  [Name in keyof Contract]: Exclude<keyof Contract[Name], keyof ComponentProps<Given[Name]>> extends never
+  [Name in keyof Contract]: Exclude<keyof Contract[Name], keyof React.ComponentProps<Given[Name]>> extends never
     ? Given[Name]
-    : { leavesOut: Exclude<keyof Contract[Name], keyof ComponentProps<Given[Name]>> }
+    : { leavesOut: Exclude<keyof Contract[Name], keyof React.ComponentProps<Given[Name]>> }
 }
 
 const style = <Given extends Style>(given: Given & Conforming<Given>): Style => given

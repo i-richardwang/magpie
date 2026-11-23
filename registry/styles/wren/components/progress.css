@@ -9,7 +9,7 @@
   --wren-progress-fill: var(--color-brand);
 
   display: block;
-  min-inline-size: 0;
+  min-width: 0;
 }
 
 .wren-progress-md {

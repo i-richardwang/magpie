@@ -1,5 +1,3 @@
-import type { Field } from '@base-ui/react/field'
-
 /**
  * Text of several lines, in every style: a `<textarea>` that takes part in the Base UI field
  * it is in as an Input does (Base UI's field control, rendered as one), so it is named by the
@@ -13,7 +11,7 @@ export interface TextareaProps
   value?: string | undefined
   defaultValue?: string | undefined
   /** What is typed into it, as it is typed. */
-  onValueChange?: ((value: string, eventDetails: Field.Control.ChangeEventDetails) => void) | undefined
+  onValueChange?: ((value: string) => void) | undefined
   /** How many lines tall it is drawn; given none, it is as tall as the style draws an empty one. */
   rows?: number | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */

@@ -55,7 +55,7 @@ export function Autocomplete(props: AutocompleteProps) {
       </BaseAutocomplete.InputGroup>
       <BaseAutocomplete.Portal>
         <BaseAutocomplete.Positioner sideOffset={POPUP_OFFSET} align="start" className={POPUP_LAYER}>
-          <BaseAutocomplete.Popup aria-busy={searching} className={`${POPUP_CARD} w-72`}>
+          <BaseAutocomplete.Popup className={`${POPUP_CARD} w-72`}>
             <BaseAutocomplete.Status className="sr-only">
               <SearchStatus searching={searching} found={options.length} />
             </BaseAutocomplete.Status>
@@ -69,7 +69,7 @@ export function Autocomplete(props: AutocompleteProps) {
             </BaseAutocomplete.Empty>
             <BaseAutocomplete.List
               aria-labelledby={heading && headingId}
-              aria-busy={searching}
+              aria-busy={searching || undefined}
               className="max-h-[min(var(--available-height),13rem)] scroll-py-1.5 overflow-y-auto scroll-hidden transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60"
             >
               {(option: AutocompleteOption) => (

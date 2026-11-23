@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case } from '../demo'
-import { AppFrame, AppWindow, useFramePath } from '../frame'
+import { AppFrame, AppWindow, PAGES, useFramePath } from '../frame'
 
 export const title = 'Page'
 export const group = 'Layout'
@@ -18,7 +18,7 @@ function WithSubpages({ ui }: { ui: Style }) {
   const path = useFramePath()
   const here = SUBPAGES.find((each) => each.to === path) ?? SUBPAGES[0]
   return (
-    <AppFrame ui={ui} className="h-130">
+    <AppFrame ui={ui} className="h-130" pages={PAGES}>
       <ui.Page
         title="Schedules"
         status={<ui.Tag tone="success">Running</ui.Tag>}

@@ -5,12 +5,12 @@
     "@magpie-wren/lock",
     "@magpie-wren/styles",
     "@magpie-wren/contract-sheet",
-    "@magpie-wren/panel"
+    "@magpie-wren/overlay"
   ],
   "files": [
     {
       "path": "registry/ui/wren/sheet.tsx",
-      "content": "import type { SheetProps } from '../contract/sheet'\nimport { EdgePanel, PanelBody, PanelFooter } from './panel'\n\n// Sheets, drawn by styles/wren/components/sheet.css: a full-height panel on the page's surface\n// along one edge of the screen, lined where it meets the page, over a veil that darkens it. It\n// slides in from its edge, follows a finger or a pointer that drags it back, and leaves faster\n// than it came. It holds a panel's header, over a hairline, body and foot (panel.tsx).\n\n/** A modal panel at the screen's `side`, which a swipe towards that edge asks to close. */\nexport function Sheet(props: SheetProps) {\n  const { side = 'right', ...rest } = props\n  return <EdgePanel {...rest} edge={side} className=\"wren-sheet\" />\n}\n\n/** What a sheet shows, a panel's body: it takes the height the panel has left, and scrolls inside it. */\nexport const SheetBody = PanelBody\n\n/** The sheet's foot, a panel's, over a hairline: the caller's buttons, at its end. */\nexport const SheetFooter = PanelFooter\n",
+      "content": "import type { SheetProps } from '../contract/sheet'\nimport { EdgePanel, OverlayBody, OverlayFooter } from './overlay'\n\n// Sheets, drawn by styles/wren/components/sheet.css: a full-height panel on the page's surface\n// along one edge of the screen, lined where it meets the page, over a veil that darkens it. It\n// slides in from its edge, follows a finger or a pointer that drags it back, and leaves faster\n// than it came. It holds a panel's header, over a hairline, body and foot (overlay.tsx).\n\n/** A modal panel at the screen's `side`, which a swipe towards that edge asks to close. */\nexport function Sheet(props: SheetProps) {\n  const { side = 'right', ...rest } = props\n  return <EdgePanel {...rest} edge={side} className=\"wren-sheet\" />\n}\n\n/** What a sheet shows, a panel's body: it takes the height the panel has left, and scrolls inside it. */\nexport const SheetBody = OverlayBody\n\n/** The sheet's foot, a panel's, over a hairline: the caller's buttons, at its end. */\nexport const SheetFooter = OverlayFooter\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/sheet.tsx"
     }

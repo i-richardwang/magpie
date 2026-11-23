@@ -1,5 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 
+import { refuseStorage, runInHead } from '../../../testing/page'
+
 const root = document.documentElement
 
 /** The module as a page starts with it, before its index has loaded a style. */
@@ -22,10 +24,10 @@ describe('the style chosen as an app runs', () => {
   test('is named on the root before the page paints, which keeps the HTML’s on a first visit', async () => {
     const { STYLE_SCRIPT } = await page()
     root.dataset.style = 'laper'
-    new Function(STYLE_SCRIPT)()
+    runInHead(STYLE_SCRIPT)
     expect(root.dataset.style).toBe('laper')
     localStorage.setItem('ui.style', 'wren')
-    new Function(STYLE_SCRIPT)()
+    runInHead(STYLE_SCRIPT)
     expect(root.dataset.style).toBe('wren')
   })
 
@@ -61,9 +63,7 @@ describe('the style chosen as an app runs', () => {
   })
 
   test('is the first given where the browser keeps nothing', async () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('storage refused')
-    })
+    refuseStorage('getItem')
     const { loadStyle } = await page()
     const { fetched, given } = lists()
     await loadStyle(given)
@@ -96,9 +96,7 @@ describe('the style chosen as an app runs', () => {
     vi.stubGlobal('location', { reload })
     const { loadStyle, setStyle } = await page()
     await loadStyle(lists().given)
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('storage refused')
-    })
+    refuseStorage('setItem')
     expect(setStyle('wren')).toBe(false)
     expect(reload).not.toHaveBeenCalled()
   })

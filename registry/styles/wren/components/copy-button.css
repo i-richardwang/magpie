@@ -1,6 +1,6 @@
 /*
- * CopyButton (ui/wren/copy-button.tsx): wren's bare icon square (`wren-button-glyph`,
- * button.css), its icon in ink while pressed.
+ * CopyButton (ui/wren/copy-button.tsx): a small IconButton (icon-button.css), its icon in ink
+ * while pressed.
  */
 .wren-copy-button {
   &:active:not([data-disabled]) {

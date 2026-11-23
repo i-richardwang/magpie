@@ -103,10 +103,10 @@ Rules:
 ### Searching
 
 - A search is drawn one way wherever it is (SearchField): the field and at its end what the
-  search is doing, a spinner while it searches, or the button that empties it; in a palette or
-  a popup's head the magnifying glass before the field, on a page none, as Laper's own search
-  field. The one other is a combobox's card, Laper's selector card, whose search is a bare line at
-  its head with no glass, as Laper's is (D50).
+  search is doing, a spinner while it searches, or the button that empties it; in the command
+  palette the magnifying glass before the field, on a page none, as Laper's own search field.
+  The one other is a combobox's card, Laper's selector card, whose search is a bare line at its
+  head with no glass, as Laper's is (D50).
 - What a search found last stays, faded, until the next results come (D33); while the first
   are on their way, skeleton rows stand where they will be. What the search matched is marked
   in each result.
@@ -178,12 +178,20 @@ Rules:
   shown. A new entry would move every page's numbers along, so it has none to link to.
 - The **phone menu** is the sidebar on a narrow window: the same search, places and foot rows,
   and at its end the account (avatar and name), which opens the same account menu (D75, D77).
+- **Views that take one place by turns** (Alternates, laper's own), all of them given at once:
+  the place is always as tall as the tallest, so changing which is shown moves nothing below
+  it, and those not shown keep their room, out of sight and out of reach. Where what a part
+  shows is replaced rather than known in advance, the contract's `useSteadyHeight` holds it as
+  tall as it was only until the room it keeps is out of view.
 
 ## Deviation register
 
 Each entry names what Laper does, what we do instead, and why. Every entry has the owner's
 approval; a new one waits for it before the code that needs it lands. D16 and D22 settle how an
 app draws its charts: the style itself draws none.
+
+An entry's number is fixed, as the parity reports cite it; a removed entry's number is not used
+again, so the numbers skip.
 
 | # | Where | Laper | Ours | Why |
 |---|---|---|---|---|

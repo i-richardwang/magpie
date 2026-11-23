@@ -1,6 +1,6 @@
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
 
-import type { OverlayBodyProps, OverlayFooterProps, OverlayProps } from '../contract/overlay'
+import type { OverlayBodyProps, OverlayFooterProps, OverlayHeaderParts, OverlayProps } from '../contract/overlay'
 import { dismissibleParts } from '../contract/overlay'
 import { CloseButton } from './close-button'
 import { ScrollArea } from './scroll-area'
@@ -21,19 +21,12 @@ export const OVERLAY_CARD =
 export const OVERLAY_TITLE = 'text-headline'
 export const OVERLAY_DESCRIPTION = 'mt-2 text-caption text-ink-2'
 
-/** The title, the description and the close button of the Base UI component the card is in (Dialog's, or Drawer's). */
-interface HeaderParts {
-  Title: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
-  Description: React.ComponentType<{ className?: string | undefined; children?: React.ReactNode | undefined }>
-  Close: React.ComponentType<{ disabled?: boolean | undefined; render?: React.ReactElement | undefined }>
-}
-
 /**
  * The card's head: its title and the line under it, clear of the round close button, which
  * sits in the corner over it and does nothing while the card is busy.
  */
 export function OverlayHeader(props: {
-  parts: HeaderParts
+  parts: OverlayHeaderParts
   title: React.ReactNode
   description?: React.ReactNode | undefined
   busy: boolean

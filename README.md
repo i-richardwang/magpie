@@ -12,14 +12,15 @@ written against the contract, so its pages are drawn by whichever style it insta
 | Style | What it is |
 |---|---|
 | `laper` | A 1:1 copy of Laper's logged-in app (`docs/laper.md` is its standard) |
-| `wren` | A quiet, neutral style: a near-black brand, system typefaces, springs under a press, drawing every component of the contract (`docs/wren.md` is its standard) |
+| `wren` | A quiet, neutral style: a near-black brand, system typefaces, springs under a press (`docs/wren.md` is its standard) |
 
 ## Installing into an app
 
-The app needs React 19, Tailwind CSS v4, Vitest with Node's types, and a `components.json`
-(`fixture/components.json` is a whole one, reading the registry served locally). Name the
+The app needs React 19, Tailwind CSS v4, Vitest, `node` named in its tsconfig's `types` (the
+lock's test brings `@types/node` with it), and a `components.json` (`fixture/components.json`
+is a whole one, reading the registry served locally). Name the
 registry in the `components.json`, by the style that draws the app and the release it takes,
-`vX.Y.Z` for the newest heading in `CHANGELOG.md`:
+`vX.Y.Z` for the newest release in `CHANGELOG.md`:
 
 ```json
 {
@@ -69,18 +70,8 @@ around itself:
 
 ## Switching style
 
-An app names its style in four places: the registry in `components.json`, the folder in its
-`index.ts`, the `@import` line in its stylesheet and `data-style` on its root. To be drawn by
-another it changes the first two and the last, removes the third along with the old style's
-folders, and installs again. The type-checker then names every place the app used what only
-the old style has; what keeps to the contract is drawn as it stands, its own pages too, where
-they are styled with the contract's role tokens.
-
-Every style can also be installed into one app, each registry named in `components.json`, and
-their sheets built together; the root's `data-style` says whose sheets draw the page, and the
-index whose components. Such an app can let its viewer choose as it runs: it writes its index's
-list for each style (`index.laper.ts`, `index.wren.ts`) and its index loads the one chosen with
-`loadStyle`, as "Choosing as it runs" in `docs/contract.md` shows.
+How an app is switched to another style, holds every style side by side, and lets its viewer
+choose between them as it runs is in `docs/contract.md`, "What an app does".
 
 ## Updating an app
 
@@ -118,10 +109,12 @@ registry/lock/             the test an app runs against the locks
 styles.ts                  the style table: every style by what it gives for the contract, which the build,
                            the tests, the fixture and the workbench read
 testing/                   what the tests share: each style as a test's case, the document jsdom draws,
-                           the test's clock, and what a dialog, a sheet and a drawer each promise
+                           the test's clock, what a dialog, a sheet and a drawer each promise, the queries
+                           the tests ask, the page round what they draw, and a router's link
 scripts/registry.ts        writes each style's lock and builds its registry from the sources
 public/r/<style>/          what the CLI reads
-fixture/                   an app before it installs Magpie, written against the contract alone
+fixture/                   an app before it installs Magpie, written against the contract, and in
+                           src/own/<style>.tsx what it has of each style alone
 scripts/fixture.ts         installs each style into a copy of the fixture, then every style into one, and checks it there
 scripts/places.ts          where what is built lands in an app, which both scripts read
 workbench/                 every component of the contract on a page of its own, drawn by either style
@@ -148,8 +141,7 @@ strictly as an app may set them: `strict`, `noUncheckedIndexedAccess` and
 
 A component both styles have is the contract's: `docs/contract.md` says how one is brought into
 it. A new style is a folder in `registry/ui/` and one in `registry/styles/`, and a row in
-`styles.ts`; the build, the tests and the fixture find it from there, and the workbench once
-its sheet imports the style's.
+`styles.ts`; the build, the tests and the fixture find it from there.
 
 The workbench reads the sources as they are, so a change shows as it is saved. It is itself
 an app of the contract, drawn by the style it shows: that style's AppShell, a Sidebar of the

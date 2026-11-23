@@ -16,9 +16,9 @@ const DAYS = Array.from({ length: 30 }, (_, index) => {
 
 /** Three series of one moment, for a readout with several rows. */
 const SERIES = [
-  { id: 'north', label: 'North', color: 'var(--color-success)', value: '84,210' },
-  { id: 'south', label: 'South', color: 'var(--color-info)', value: '41,903' },
-  { id: 'west', label: 'West', color: 'var(--color-warning)', value: '12,488' },
+  { id: 'north', label: 'North', color: 'var(--color-chart-1)', value: '84,210' },
+  { id: 'south', label: 'South', color: 'var(--color-chart-2)', value: '41,903' },
+  { id: 'west', label: 'West', color: 'var(--color-chart-3)', value: '12,488' },
 ]
 
 /** A box the size of a small chart, with a mark at the anchor, for a readout held open over it. */
@@ -26,7 +26,7 @@ function Plot(props: { children: React.ReactNode; mark: { x: number; y: number }
   return (
     <div className="relative w-full max-w-xl border-b border-line" style={{ height: props.height ?? 150 }}>
       <span
-        className="absolute size-1.5 -translate-1/2 rounded-full bg-success"
+        className="absolute size-1.5 -translate-1/2 rounded-full bg-chart-1"
         style={{ left: props.mark.x, top: props.mark.y }}
       />
       {props.children}
@@ -55,7 +55,7 @@ function Following({ ui }: { ui: Style }) {
             width={`${step * 0.7}%`}
             y={`${100 - (each.value / max) * 90}%`}
             height={`${(each.value / max) * 90}%`}
-            fill="var(--color-success)"
+            fill="var(--color-chart-1)"
             fillOpacity={shown === null || shown.index === index ? 1 : 0.4}
           />
         ))}
@@ -65,7 +65,7 @@ function Following({ ui }: { ui: Style }) {
         anchor={{ x: ((at.index + 0.5) / DAYS.length) * at.width, y: at.height * (1 - (day.value / max) * 0.9) }}
         title={day.label}
         rows={[
-          { id: 'tokens', label: 'Tokens', color: 'var(--color-success)', value: day.value.toLocaleString('en-US') },
+          { id: 'tokens', label: 'Tokens', color: 'var(--color-chart-1)', value: day.value.toLocaleString('en-US') },
         ]}
       />
     </div>
@@ -81,7 +81,7 @@ export default function ReadoutDemo({ ui }: { ui: Style }) {
             open
             anchor={{ x: 288, y: 100 }}
             title="11-02"
-            rows={[{ id: 'tokens', label: 'Tokens', color: 'var(--color-success)', value: '152,551' }]}
+            rows={[{ id: 'tokens', label: 'Tokens', color: 'var(--color-chart-1)', value: '152,551' }]}
           />
         </Plot>
       </Case>
@@ -114,7 +114,7 @@ export default function ReadoutDemo({ ui }: { ui: Style }) {
             open
             anchor={{ x: 288, y: 16, below: 4 }}
             title="11-02"
-            rows={[{ id: 'tokens', label: 'Tokens', color: 'var(--color-success)', value: '152,551' }]}
+            rows={[{ id: 'tokens', label: 'Tokens', color: 'var(--color-chart-1)', value: '152,551' }]}
           />
         </Plot>
       </Case>

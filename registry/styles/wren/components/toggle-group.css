@@ -48,7 +48,7 @@
   border-radius: var(--radius-md);
   font: inherit;
   font-size: var(--text-caption);
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink-hint);
   white-space: nowrap;
   background: transparent;
@@ -106,16 +106,14 @@
 /* On the segmented track: a Segmented's option, the one that is on lifted on the raised ground, which takes the pointer too. */
 .wren-segmented > .wren-segmented-option {
   &[data-pressed] {
-    color: var(--color-ink);
     background: var(--color-raised);
+
+    &:not([data-disabled]) {
+      color: var(--color-ink);
+    }
   }
 
   &:hover:not([data-disabled]) {
     background: var(--color-raised);
-  }
-
-  &[data-disabled] {
-    cursor: not-allowed;
-    color: var(--color-ink-4);
   }
 }

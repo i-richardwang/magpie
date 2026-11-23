@@ -24,7 +24,7 @@ export interface TabsProps
   /** The tab selected at first, where the app leaves it to the tabs. */
   defaultValue?: string | undefined
   /** Another tab was selected, by a press or the keyboard: its value. */
-  onValueChange?: ((value: string, eventDetails: BaseTabs.Root.ChangeEventDetails) => void) | undefined
+  onValueChange?: ((value: string) => void) | undefined
   /** Its list and its panels. */
   children: React.ReactNode
   /** Where it sits in a layout (a width, a margin), never how it looks. */
@@ -65,6 +65,15 @@ export interface TabLinkProps extends Omit<BaseTabs.Tab.Props, 'className' | 'st
   href?: string | undefined
   /** What it is called, shown on it and its name to a screen reader. */
   children: React.ReactNode
+}
+
+/**
+ * What Base UI's Tabs.Tab is handed for a TabLink in every style: no button of its own, and an
+ * `<a>` to its `href` unless the router's link is given as `render`.
+ */
+export function tabLinkProps(props: TabLinkProps): BaseTabs.Tab.Props {
+  const { href, render, ...rest } = props
+  return { ...rest, nativeButton: false, render: render ?? ((anchor) => <a {...anchor} href={href} />) }
 }
 
 /**

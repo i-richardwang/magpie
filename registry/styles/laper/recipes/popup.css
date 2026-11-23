@@ -1,13 +1,10 @@
-/* What opens from a control. Owned by the select, combobox, autocomplete, command palette, popover, menu and colour picker primitives; tokens only this recipe needs are declared here. */
+/* What opens from a control. Owned by the select, combobox, autocomplete, date picker, command palette, popover, menu, context menu and colour picker primitives; tokens only this recipe needs are declared here. */
 @theme inline reference {
-  --shadow-lg: var(--shadow-lg);
   --color-lens: var(--color-lens);
 }
 
 @layer theme {
   :root[data-style='laper'] {
-    /* Laper's shadow-lg, lifting a popup off the page. */
-    --shadow-lg: 0 2px 4px 0 var(--color-shade), 0 4px 6px -1px var(--color-shade);
     /* The colour picker's lens: Laper's bg-black, in either scheme, for the colours to glow on. */
     --color-lens: #000;
 
@@ -81,7 +78,7 @@
  */
 @utility color-lens {
   position: relative;
-  border-radius: calc(infinity * 1px);
+  @apply rounded-full;
   background-color: var(--color-lens);
   box-shadow: var(--shadow-xl);
   outline: none;
@@ -131,7 +128,7 @@
   height: 52px;
   translate: -50% -50%;
   cursor: pointer;
-  border-radius: calc(infinity * 1px);
+  @apply rounded-full;
   animation: color-appear var(--duration-color-appear) var(--ease-settle) var(--appear-delay) both;
 
   & > span {
@@ -147,14 +144,14 @@
   & > span > span {
     width: var(--ball-size, 40px);
     height: var(--ball-size, 40px);
-    border-radius: calc(infinity * 1px);
+    @apply rounded-full;
     background-color: var(--ball);
     box-shadow:
       0 0 12px 3px color-mix(in srgb, var(--ball) 40%, transparent),
       0 0 6px 1.5px color-mix(in srgb, var(--ball) 27%, transparent);
     transition-property: width, height;
     transition-duration: var(--duration-color-grow);
-    transition-timing-function: ease-out;
+    transition-timing-function: var(--ease-appear);
   }
 
   @media (hover: hover) {

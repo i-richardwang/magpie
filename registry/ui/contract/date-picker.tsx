@@ -69,10 +69,11 @@ export interface DatePickerProps {
 /**
  * The day a picker holds and whether its calendar is open: the app's day where it holds one,
  * else its own, which a choice changes and reports. A choice closes the calendar; a disabled
- * picker opens nothing.
+ * picker opens nothing. `placeholder` is what the trigger shows while no day is chosen.
  */
 export function useDatePicker(props: DatePickerProps) {
   const { value, defaultValue = null, onValueChange, disabled = false, clearable = false } = props
+  const labels = useLabels()
   const [held, setHeld] = useState<CalendarDate | null>(defaultValue)
   const [open, setOpen] = useState(false)
   const chosen = value === undefined ? held : value
@@ -87,6 +88,7 @@ export function useDatePicker(props: DatePickerProps) {
     open,
     setOpen: (next: boolean) => setOpen(next && !disabled),
     canClear: clearable && chosen !== null && !disabled,
+    placeholder: props.placeholder ?? labels.pickDate,
   }
 }
 
@@ -161,8 +163,8 @@ export interface CalendarDay {
  * button (`data-selected` on the day chosen, for the style's sheets), its `caption` naming the
  * grid, and the steps as buttons; it may ask for six weeks always (`fixed`). Each time the
  * calendar opens, the keyboard is put back on the day chosen, or today; the focus follows it to
- * the day it moves to, and lands on it as the calendar opens (`focusRef`, the Popover's
- * `initialFocus`).
+ * the day it moves to, and lands on it as the calendar opens. `popup` is for the Popover's
+ * popup the calendar is drawn in: it names it (`Labels.pickDate`) and puts the focus there.
  */
 export function useCalendar(options: {
   /** Whether the calendar is open: it stays drawn while it closes, and may be opened again then. */
@@ -239,7 +241,7 @@ export function useCalendar(options: {
     nextMonth: step(1, labels.nextMonth),
     previousYear: step(-12, labels.previousYear),
     nextYear: step(12, labels.nextYear),
-    focusRef,
+    popup: { 'aria-label': labels.pickDate, initialFocus: focusRef },
     /** Today, where it may be chosen. */
     today: { disabled: !isWithin(today, min, max), onClick: () => onChoose(today) },
     grid: {

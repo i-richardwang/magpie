@@ -1,6 +1,9 @@
 // Options that lie within one another, as a TreeSelect offers them: each under its parent,
 // the roots under none. Browsed, a level at a time; searched, all at once.
 
+/** The words of `term`, in lower case: what a search looks for, each of them. */
+export const termWords = (term: string) => term.toLowerCase().split(/\s+/).filter(Boolean)
+
 /** An option and the one it lies in (null for a root). */
 export interface TreeOption {
   value: string
@@ -17,7 +20,11 @@ export interface Tree {
 export function treeOf(options: readonly TreeOption[]): Tree {
   const byValue = new Map(options.map((option) => [option.value, option]))
   const children = new Map<string | null, TreeOption[]>()
-  for (const option of options) children.set(option.parent, [...(children.get(option.parent) ?? []), option])
+  for (const option of options) {
+    const siblings = children.get(option.parent)
+    if (siblings) siblings.push(option)
+    else children.set(option.parent, [option])
+  }
   return { byValue, children }
 }
 
@@ -38,7 +45,7 @@ export function browsedLevel(tree: Tree, value: string | null): string | null {
 
 /** The options whose label holds every word of `term`, whatever its case, the shallowest first. */
 export function searchTree(tree: Tree, term: string): TreeOption[] {
-  const words = term.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = termWords(term)
   const depth = (option: TreeOption) => pathTo(tree, option.value).length
   return [...tree.byValue.values()]
     .filter((option) => words.every((word) => option.label.toLowerCase().includes(word)))

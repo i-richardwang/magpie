@@ -3,7 +3,14 @@ import { clsx } from 'clsx'
 import { ArrowDownFromLine, ArrowUpDown, ArrowUpToLine } from 'lucide-react'
 
 import { hasNoChildren } from '../contract/content'
-import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
+import type {
+  TableCellProps,
+  TableHeadProps,
+  TableProps,
+  TableRowProps,
+  TableSkeletonProps,
+  TableSort,
+} from '../contract/table'
 import { isSortable, SKELETON_ROWS } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 
@@ -35,7 +42,7 @@ export function Table(props: TableProps) {
   }
   return (
     <div className="wren-table">
-      <ScrollArea axis="x">
+      <ScrollArea orientation="horizontal">
         <table {...name} className={clsx('wren-table-grid', className)}>
           <thead>
             <tr>{head}</tr>
@@ -105,10 +112,10 @@ export function TableHead({ numeric = false, className, children, sort, onSort }
 const SORT_ICON = { none: ArrowUpDown, ascending: ArrowUpToLine, descending: ArrowDownFromLine }
 
 /** The sorter: a 24px square round a 14px icon of the order in force. */
-function Sorter({ sort }: { sort: NonNullable<TableHeadProps['sort']> }) {
+function Sorter({ sort }: { sort: TableSort }) {
   const Icon = SORT_ICON[sort]
   return (
-    <span aria-hidden="true" className="wren-table-sorter" data-sorted={sort === 'none' ? undefined : ''}>
+    <span aria-hidden="true" className="wren-table-sorter" data-sorted={sort !== 'none' || undefined}>
       <Icon />
     </span>
   )

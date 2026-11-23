@@ -6,7 +6,6 @@
 
 .wren-field {
   display: flex;
-  gap: 12px;
   box-sizing: border-box;
   width: 100%;
   padding-block: 16px;
@@ -23,11 +22,11 @@ fieldset.wren-field {
 .wren-field-vertical {
   flex-direction: column;
   gap: 8px;
-  align-items: stretch;
 }
 
 .wren-field-horizontal {
   flex-direction: row;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
 }

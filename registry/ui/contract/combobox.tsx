@@ -1,17 +1,17 @@
 import { Combobox } from '@base-ui/react/combobox'
 
-// One choice from many, found by a search, in every style: Base UI's Combobox with its input
-// inside the popup, which a style dresses. To a keyboard and a screen reader the trigger is a
-// combobox, named by the label of the field it is in or by `aria-label`, reading as the chosen
-// option's label, or the placeholder while nothing is chosen. Pressed, or given an arrow key,
-// it opens a popup whose head is the search, the focus in it, and under it what the search
-// found. What is typed there is a search, which the owner answers with the options it found
-// (Base UI's async search): nothing is filtered here. As the popup opens, the chosen option is
-// highlighted, or the first where none is, and as the search changes, the first option found,
-// so Enter always takes one; the arrow keys move through them, Enter or a press chooses one
-// and closes the popup, and Escape closes it with nothing changed. Either way the
-// focus is back on the trigger. While the options are on their way it says it is searching,
-// and where none were found it says `empty`, both politely to assistive technology. A letter
+// One choice from many, found by a search, in every style: Base UI's Combobox with its input inside
+// the popup, which a style dresses. To a keyboard and a screen reader the trigger is a combobox,
+// named by the label of the field it is in or by `aria-label`, reading as the chosen option's
+// label, or the placeholder while nothing is chosen. Pressed, or given an arrow key, it opens a
+// popup whose head is the search, the focus in it, and under it what the search found. What is
+// typed there is a search, which the owner answers with the options it found (Base UI's async
+// search): nothing is filtered here. As the popup opens, the chosen option is highlighted, or the
+// first where none is, and as the search changes, the first option found, so Enter always takes
+// one; the arrow keys move through them, Enter or a press chooses one and closes the popup, and
+// Escape closes it with nothing changed. Either way the focus is back on the trigger. While the
+// options are on their way it says it is searching, politely to assistive technology, and the list
+// that holds them is `aria-busy`; where none were found it says `empty`, politely too. A letter
 // typed on the shut trigger moves the choice to the option whose label begins with it, as a
 // select's trigger does. Inside a Base UI field it takes part in it.
 
@@ -33,12 +33,12 @@ export interface ComboboxProps {
   /** An option was chosen from the list, or the choice was emptied (`null`). */
   onValueChange: (value: ComboboxOption | null) => void
   /**
-   * What the search holds, to search for. It is asked as each key is typed into it, and with
-   * `''` as the search is emptied: once the popup has closed on one, so it opens on a fresh one
-   * next time, and as the choice is cleared. Opening asks nothing: the owner's `options` for
-   * `''` are what the popup opens on.
+   * Each change to what the search holds, for the owner to search for: as each key is typed
+   * into it, and `''` as the search is emptied, once the popup has closed on one, so it opens on
+   * a fresh one next time, and as the choice is cleared. Opening changes nothing: the owner's
+   * `options` for `''` are what the popup opens on.
    */
-  onSearch: (term: string) => void
+  onTermChange: (term: string) => void
   /** While the options for the search are on their way. */
   searching?: boolean | undefined
   /** What the list says where the search found nothing ("No one by that name"). */
@@ -81,18 +81,18 @@ const LIT_AS_IT_OPENS = { autoHighlight: 'always' } as unknown as Pick<
  * closes.
  */
 export function ComboboxRoot(
-  props: Pick<ComboboxProps, 'options' | 'value' | 'onValueChange' | 'onSearch' | 'disabled' | 'name'> & {
+  props: Pick<ComboboxProps, 'options' | 'value' | 'onValueChange' | 'onTermChange' | 'disabled' | 'name'> & {
     children: React.ReactNode
   },
 ) {
-  const { options, value, onValueChange, onSearch, disabled, name, children } = props
+  const { options, value, onValueChange, onTermChange, disabled, name, children } = props
   return (
     <Combobox.Root
       items={options}
       value={value}
       onValueChange={(next) => onValueChange(next)}
       onInputValueChange={(typed, { reason }) => {
-        if (reason === 'input-change' || reason === 'input-clear' || reason === 'clear-press') onSearch(typed)
+        if (reason === 'input-change' || reason === 'input-clear' || reason === 'clear-press') onTermChange(typed)
       }}
       itemToStringLabel={(option: ComboboxOption) => option.label}
       itemToStringValue={(option: ComboboxOption) => option.value}

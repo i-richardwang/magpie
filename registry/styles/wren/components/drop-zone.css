@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  inline-size: 100%;
+  width: 100%;
 }
 
 /*
@@ -19,8 +19,6 @@
  * nothing.
  */
 .wren-drop-zone-area {
-  --wren-drop-zone-fade: 150ms;
-
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -31,13 +29,13 @@
   border: 1px dashed var(--color-line);
   border-radius: var(--radius-lg);
   font: inherit;
-  line-height: calc(22 / 14);
+  line-height: var(--leading-page);
   color: var(--color-ink);
   text-align: center;
   background-color: var(--color-fill-quaternary);
   transition:
-    border-color var(--wren-drop-zone-fade) var(--ease-standard),
-    background-color var(--wren-drop-zone-fade) var(--ease-standard);
+    border-color var(--duration-hover) var(--ease-standard),
+    background-color var(--duration-hover) var(--ease-standard);
 
   @apply focus-ring;
 
@@ -58,8 +56,8 @@
   color: var(--color-ink-3);
 
   > svg {
-    inline-size: 24px;
-    block-size: 24px;
+    width: 24px;
+    height: 24px;
   }
 }
 
@@ -96,8 +94,8 @@
 /* Its kind, the extension in bold capitals across the foot of a 36px folded sheet. */
 .wren-drop-zone-file-kind {
   flex: none;
-  inline-size: 36px;
-  block-size: 36px;
+  width: 36px;
+  height: 36px;
   font-family: var(--font-sans);
   font-weight: 700;
 }
@@ -113,7 +111,7 @@
   flex: 1;
   flex-direction: column;
   gap: 2px;
-  min-inline-size: 0;
+  min-width: 0;
 }
 
 /* Its name in the control's type, cut short with an ellipsis where it does not fit. */
@@ -135,14 +133,13 @@
   color: var(--color-ink-hint);
   white-space: nowrap;
 
-  > span {
+  > span:not(.wren-drop-zone-file-note) {
     flex: none;
   }
 
   > .wren-drop-zone-file-note {
     overflow: hidden;
-    flex: 0 1 auto;
-    min-inline-size: 0;
+    min-width: 0;
     text-overflow: ellipsis;
   }
 }

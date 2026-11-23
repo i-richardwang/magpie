@@ -2,8 +2,6 @@
 // (docs/contract.md). Magpie holds each style to it, and an app that chooses its style as it
 // runs is typed by it (style.ts).
 
-import type { ComponentType, ReactNode } from 'react'
-
 import type { AlertProps } from './alert'
 import type { AutocompleteProps } from './autocomplete'
 import type { AvatarProps } from './avatar'
@@ -189,17 +187,17 @@ export interface Contract {
  * the contract's type is.
  */
 interface Generic {
-  ColorPicker: <Value extends string>(props: ColorPickerProps<Value>) => ReactNode
-  Pagination: <Size extends number = PageSize>(props: PaginationProps<Size>) => ReactNode
-  Radio: <Value>(props: RadioProps<Value>) => ReactNode
-  RadioGroup: <Value>(props: RadioGroupProps<Value>) => ReactNode
-  Segmented: <Value extends string>(props: SegmentedProps<Value>) => ReactNode
-  Select: <Value extends string | null = string>(props: SelectProps<Value>) => ReactNode
-  Toggle: <Value extends string>(props: ToggleProps<Value>) => ReactNode
-  ToggleGroup: <Value extends string>(props: ToggleGroupProps<Value>) => ReactNode
+  ColorPicker: <Value extends string>(props: ColorPickerProps<Value>) => React.ReactNode
+  Pagination: <Size extends number = PageSize>(props: PaginationProps<Size>) => React.ReactNode
+  Radio: <Value>(props: RadioProps<Value>) => React.ReactNode
+  RadioGroup: <Value>(props: RadioGroupProps<Value>) => React.ReactNode
+  Segmented: <Value extends string>(props: SegmentedProps<Value>) => React.ReactNode
+  Select: <Value extends string | null = string>(props: SelectProps<Value>) => React.ReactNode
+  Toggle: <Value extends string>(props: ToggleProps<Value>) => React.ReactNode
+  ToggleGroup: <Value extends string>(props: ToggleGroupProps<Value>) => React.ReactNode
 }
 
 /** What a style gives: a component to each of the contract's, to which all the contract says can be passed. */
 export type Style = Generic & {
-  [Name in Exclude<keyof Contract, keyof Generic>]: ComponentType<Contract[Name]>
+  [Name in Exclude<keyof Contract, keyof Generic>]: React.ComponentType<Contract[Name]>
 }

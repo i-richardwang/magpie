@@ -117,19 +117,20 @@ export const todayDate = (now = new Date()): CalendarDate =>
 /**
  * A day or a month in words, by `Intl` in the language given (Labels.locale): `month` names a
  * month's page ("November 2026", "2026年11月"), `weekday` a weekday in full (a column's name
- * to a screen reader), `day` a day in full (a day's name), and `short` with `options` any
- * other way a style writes one.
+ * to a screen reader), `day` a day in full (a day's name); `format` writes a day any other way
+ * a style writes one, by `options`, and `parts` the same in its parts, in the language's order.
  */
 export function dateWords(locale: string) {
-  const format = (options: Intl.DateTimeFormatOptions) =>
+  const formatter = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
-  const month = format({ year: 'numeric', month: 'long' })
-  const weekday = format({ weekday: 'long' })
-  const day = format({ dateStyle: 'full' })
+  const month = formatter({ year: 'numeric', month: 'long' })
+  const weekday = formatter({ weekday: 'long' })
+  const day = formatter({ dateStyle: 'full' })
   return {
     month: (page: CalendarMonth) => month.format(utcOf(`${page}-01`)),
     weekday: (date: CalendarDate) => weekday.format(utcOf(date)),
     day: (date: CalendarDate) => day.format(utcOf(date)),
-    short: (date: CalendarDate, options: Intl.DateTimeFormatOptions) => format(options).format(utcOf(date)),
+    format: (date: CalendarDate, options: Intl.DateTimeFormatOptions) => formatter(options).format(utcOf(date)),
+    parts: (date: CalendarDate, options: Intl.DateTimeFormatOptions) => formatter(options).formatToParts(utcOf(date)),
   }
 }

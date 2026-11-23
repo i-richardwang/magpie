@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { CircleCheckBig, CircleX, Info, TriangleAlert } from 'lucide-react'
 
 import type { AlertProps } from '../contract/alert'
+import { hasContent } from '../contract/content'
 import type { Tone } from '../contract/tone'
 
 // A notice in the page, drawn by styles/wren/components/alert.css: a band on a faint tint of
@@ -23,7 +24,7 @@ const MARKS = {
 export function Alert(props: AlertProps) {
   const { tone = 'info', title, description, role, className, children } = props
   const Mark = MARKS[tone]
-  const detailed = description !== undefined && description !== null
+  const detailed = hasContent(description)
   return (
     <div role={role} className={clsx('wren-alert', `wren-alert-${tone}`, detailed && 'wren-alert-detailed', className)}>
       <span aria-hidden="true" className="wren-alert-mark">
@@ -33,7 +34,7 @@ export function Alert(props: AlertProps) {
         <div className="wren-alert-title">{title}</div>
         {detailed && <div className="wren-alert-description">{description}</div>}
       </div>
-      {children && <div className="wren-alert-action">{children}</div>}
+      {hasContent(children) && <div className="wren-alert-action">{children}</div>}
     </div>
   )
 }

@@ -51,8 +51,9 @@ function SplitPanel({ pane, place }: { pane: SplitPane; place: 'main' | 'side' }
  * its panels: one line in ink, centred under the room Laper's drawing takes, in a stack at
  * least 208px tall that rises into place. In the main panel it keeps the panel's gutter and
  * has the larger size (a 256px by 192px room, 14px words); in the side one it runs to the
- * edges and has the smaller (176px by 132px, 13px). The room stays blank, as the side panel's
- * is in Laper: its drawing is Laper's artwork (D39).
+ * edges and has the smaller (176px by 132px, 13px). The room stays blank: Laper draws there a
+ * spot made for what the panel holds (a little library for the shared scripts, a scoreboard for
+ * the ranks), and a panel here names nothing to draw for (D39).
  */
 export function PanelEmpty({ children }: PanelEmptyProps) {
   return (

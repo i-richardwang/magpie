@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
+import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 
@@ -116,9 +117,9 @@ describe.each(EACH_STYLE)('a ButtonLink drawn by %s', (_, { ButtonLink }) => {
 
   test("is the router's link where one is given, in its place and with what it was given", async () => {
     const user = userEvent.setup()
-    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault())
+    const onClick = vi.fn()
     render(
-      <ButtonLink render={<a href="/reports" data-router="" />} onClick={onClick}>
+      <ButtonLink render={<RouterLink href="/reports" />} onClick={onClick}>
         Reports
       </ButtonLink>,
     )

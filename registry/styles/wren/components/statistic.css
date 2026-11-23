@@ -1,8 +1,8 @@
 /*
- * Statistic (ui/wren/statistic.tsx): a name over a figure, 4px apart. The name is 14px and
- * grey, the figure heavy in tabular digits on its own line, its unit 14px in the secondary ink
- * after it on its baseline, 4px off, and a currency's sign as small before it. Under them, 13px, the change in its tone's words and the
- * hint in the secondary ink, 8px apart.
+ * Statistic (ui/wren/statistic.tsx): a name over a figure, 4px apart. The name is 14px and grey,
+ * the figure heavy in tabular digits on its own line, its unit 14px in the secondary ink after it
+ * on its baseline, 4px off, and a currency's sign as small before it. Under them, 13px, the change
+ * in its tone's words and the hint in the secondary ink, 8px apart.
  */
 
 .wren-statistic {
@@ -105,7 +105,6 @@
   line-height: var(--text-body--line-height);
 
   .wren-statistic-label {
-    display: block;
     line-height: inherit;
     color: var(--color-ink-2);
   }

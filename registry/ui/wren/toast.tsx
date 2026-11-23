@@ -3,7 +3,7 @@ import { Bell, CircleCheckBig, CircleX, Info, X } from 'lucide-react'
 
 import { useLabels } from '../contract/labels'
 import type { ToastMessage as ContractMessage } from '../contract/toast'
-import { TOAST_LIMIT, TOAST_MS, ToastScope, URGENCY } from '../contract/toast'
+import { ToastRoot, toastOptions } from '../contract/toast'
 import type { Tone } from '../contract/tone'
 
 // Toasts, drawn by styles/wren/components/toast.css: cards stacked at the bottom end of the
@@ -27,18 +27,6 @@ const MARKS: Record<Tone, typeof Info> = {
 }
 
 /**
- * What Base UI's manager is given for a message `toast()` raises: as the contract's
- * `ToastScope` gives it, the tone as the toast's type and told with the contract's urgency for
- * its two tones, and politely for the others.
- */
-const toToast = ({ tone = 'success', title, description }: ToastMessage) => ({
-  type: tone,
-  priority: tone === 'success' || tone === 'danger' ? URGENCY[tone] : 'low',
-  title,
-  description,
-})
-
-/**
  * The app's one manager, which dispatches to the stack UiProvider shows. It keeps no toasts
  * itself: the stack holds them, whether raised through it or through `useToast()`.
  */
@@ -50,20 +38,20 @@ const manager = BaseToast.createToastManager()
  * mounted, and is lost where none is; a component asks through `useToast()`, which is sure of
  * one.
  */
-export const toast = (message: ToastMessage) => void manager.add(toToast(message))
+export const toast = (message: ToastMessage) => void manager.add(toastOptions(message))
 
 /** Where toasts are shown, around everything that raises one. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const labels = useLabels()
   return (
-    <BaseToast.Provider timeout={TOAST_MS} limit={TOAST_LIMIT} toastManager={manager}>
-      <ToastScope>{children}</ToastScope>
+    <ToastRoot toastManager={manager}>
+      {children}
       <BaseToast.Portal>
         <BaseToast.Viewport aria-label={labels.notifications} className="wren-toast-viewport">
           <ToastStack />
         </BaseToast.Viewport>
       </BaseToast.Portal>
-    </BaseToast.Provider>
+    </ToastRoot>
   )
 }
 

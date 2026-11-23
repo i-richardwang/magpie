@@ -98,8 +98,9 @@
         /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
         animation-duration: 0.01ms !important;
         animation-delay: 0s !important;
+        transition-delay: 0s !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0s !important;
+        transition-duration: 0.01ms !important;
         /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */
       }
     }

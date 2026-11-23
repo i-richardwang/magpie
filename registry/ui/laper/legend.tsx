@@ -2,11 +2,12 @@ import { Toggle } from '@base-ui/react/toggle'
 import { createContext, use } from 'react'
 
 import type { LegendItemProps, LegendProps } from '../contract/legend'
+import type { Orientation } from '../contract/placement'
 import { Swatch } from './color'
 import { READOUT_ROW } from './readout'
 
 /** How the legend lays its entries out, which each entry is drawn for. */
-const ORIENTATION = createContext<'horizontal' | 'vertical'>('vertical')
+const ORIENTATION = createContext<Orientation>('vertical')
 
 /**
  * Each way of laying the entries out. Beside a chart they stand in columns, as many as fit at

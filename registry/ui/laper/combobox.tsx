@@ -6,13 +6,12 @@ import type { ComboboxOption, ComboboxProps as ContractProps } from '../contract
 import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
-import { ChevronDownIcon, ChevronRightIcon } from './icons'
-import { FIELD_INPUT } from './input'
+import { ChevronRightIcon } from './icons'
 import { Kbd } from './kbd'
 import { PILL_TRIGGER, PillFace } from './pill'
-import { OPTION_OPENS, POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
-import { SearchClear, SearchSkeleton, SearchSpinner } from './search'
-import { Spinner } from './spinner'
+import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
+import { ClearButton, SearchSkeleton, SearchSpinner } from './search'
+import { FIELD_TRIGGERS, TriggerEnd, triggerClass } from './select'
 import type { TreeOption } from './tree'
 import { browsedLevel, hasChildren, pathTo, searchTree, treeOf } from './tree'
 
@@ -44,13 +43,6 @@ interface PillProps extends ContractProps {
 
 /** The contract's Combobox, its trigger a field or a pill. */
 export type ComboboxProps = FieldProps | PillProps
-
-/**
- * The trigger in a form: Laper's select's (WN), resting on a fainter edge than its inputs,
- * its chevron 16px in the ink at half strength. Room is kept before the chevron for the
- * button that empties a clearable choice.
- */
-const FIELD_TRIGGER = `group flex cursor-default items-center justify-between gap-2 text-left text-ink select-none ${FIELD_INPUT} border-line-soft`
 
 /**
  * An option, as the selector's rows are (ln): 12px on 8px corners, its label in medium weight
@@ -88,24 +80,24 @@ function SelectorKey() {
 
 /**
  * A choice from a search. The trigger shows the chosen option; pressed, it opens Laper's
- * selector card with the focus in its search, which searches through `onSearch`, its owner
+ * selector card with the focus in its search, whose text goes to `onTermChange`, its owner
  * answering with `options`, `searching` while they are on their way.
  */
 export function Combobox(props: ComboboxProps) {
   const labels = useLabels()
-  const { value, options, onSearch, onValueChange, searching = false, clearable = false, disabled = false } = props
+  const { value, options, onTermChange, onValueChange, searching = false, clearable = false, disabled = false } = props
   const loading = props.variant !== 'pill' && (props.loading ?? false)
   const pill = props.variant === 'pill'
   const canClear = clearable && value !== null && !disabled && !loading
   const label = props['aria-label']
   const clearOnKeys = clearKeys(canClear, () => onValueChange(null))
-  const clear = <SearchClear render={<BaseCombobox.Clear />} />
+  const clear = <ClearButton render={<BaseCombobox.Clear />} />
   return (
     <ComboboxRoot
       options={options}
       value={value}
       onValueChange={onValueChange}
-      onSearch={onSearch}
+      onTermChange={onTermChange}
       disabled={disabled || loading}
       name={props.name}
     >
@@ -117,20 +109,13 @@ export function Combobox(props: ComboboxProps) {
             aria-label={label}
             aria-busy={loading || undefined}
             {...clearOnKeys}
-            className={`${FIELD_TRIGGER} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'}`}
+            className={triggerClass(FIELD_TRIGGERS.md, loading)}
           >
+            {/* Room is kept before the chevron for the button that empties a clearable choice. */}
             <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-ink-2'} ${canClear ? 'mr-7' : ''}`}>
               <BaseCombobox.Value placeholder={props.placeholder} />
             </span>
-            {loading ? (
-              <span className="flex shrink-0 text-ink-3">
-                <Spinner />
-              </span>
-            ) : (
-              <BaseCombobox.Icon className="flex shrink-0 opacity-50">
-                <ChevronDownIcon className="size-4" />
-              </BaseCombobox.Icon>
-            )}
+            <TriggerEnd variant="field" loading={loading} icon={BaseCombobox.Icon} />
           </BaseCombobox.Trigger>
         )}
         {/* Beside the trigger, as a button may not hold another: for a pointer; the keyboard clears from the trigger. */}
@@ -138,7 +123,7 @@ export function Combobox(props: ComboboxProps) {
       </span>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align={pill ? 'end' : 'start'} className={POPUP_LAYER}>
-          <BaseCombobox.Popup aria-label={label} aria-busy={searching || undefined} className={`${SELECTOR_CARD} w-56`}>
+          <BaseCombobox.Popup aria-label={label} className={`${SELECTOR_CARD} w-56`}>
             <div className={SELECTOR_SEARCH}>
               <BaseCombobox.Input
                 aria-label={label && labels.searchFor(label)}
@@ -154,7 +139,7 @@ export function Combobox(props: ComboboxProps) {
             <BaseCombobox.Empty>
               {searching ? <SearchSkeleton /> : <p className="px-2.5 py-2 text-ink-2">{props.empty}</p>}
             </BaseCombobox.Empty>
-            <BaseCombobox.List aria-busy={searching} className={SELECTOR_LIST}>
+            <BaseCombobox.List aria-busy={searching || undefined} className={SELECTOR_LIST}>
               {(option: ComboboxOption) => (
                 <BaseCombobox.Item key={option.value} value={option} className={SELECTOR_OPTION}>
                   <span className="max-w-full truncate font-medium text-ink">{option.label}</span>
@@ -192,12 +177,12 @@ export function TreeSelect(props: {
   placeholder: string
   /** The first step of every path: everything, chosen by choosing nothing. */
   root: string
-  /** The search's placeholder: what to search by. */
-  hint: string
+  /** What the empty search shows: what to search by. */
+  searchPlaceholder: string
   /** What the list says in place of options it does not have: that the search found nothing, or that they could not be read. */
   empty: string
   /** While the options are on their way: skeletons in their place. */
-  pending?: boolean | undefined
+  searching?: boolean | undefined
 }) {
   const labels = useLabels()
   const { options, value, onValueChange } = props
@@ -261,13 +246,13 @@ export function TreeSelect(props: {
             <div className={SELECTOR_SEARCH}>
               <BaseCombobox.Input
                 aria-label={labels.searchFor(props['aria-label'])}
-                placeholder={props.hint}
+                placeholder={props.searchPlaceholder}
                 onKeyDown={(event) => {
                   if (event.key === 'Backspace' && term === '' && chosen) choose(chosen.parent)
                 }}
                 className={SELECTOR_INPUT}
               />
-              {value !== null && <SearchClear render={<BaseCombobox.Clear />} />}
+              {value !== null && <ClearButton render={<BaseCombobox.Clear />} />}
             </div>
             <SelectorKey />
             {!typed && level !== null && (
@@ -302,12 +287,18 @@ export function TreeSelect(props: {
               </nav>
             )}
             <BaseCombobox.Status className="sr-only">
-              {typed && <SearchStatus found={items.length} listed={Math.min(items.length, FOUND_SHOWN)} />}
+              {(typed || props.searching) && (
+                <SearchStatus
+                  searching={props.searching}
+                  found={items.length}
+                  listed={Math.min(items.length, FOUND_SHOWN)}
+                />
+              )}
             </BaseCombobox.Status>
             <BaseCombobox.Empty>
-              {props.pending ? <SearchSkeleton /> : <p className="px-2.5 py-2 text-ink-2">{props.empty}</p>}
+              {props.searching ? <SearchSkeleton /> : <p className="px-2.5 py-2 text-ink-2">{props.empty}</p>}
             </BaseCombobox.Empty>
-            <BaseCombobox.List className={SELECTOR_LIST}>
+            <BaseCombobox.List aria-busy={props.searching || undefined} className={SELECTOR_LIST}>
               {(option: TreeOption) => (
                 <BaseCombobox.Item key={option.value} value={option} className={`relative ${SELECTOR_OPTION} pr-8`}>
                   {/* Its path read first, as the pill names a choice; drawn under its label, as the selector's line. */}
@@ -325,7 +316,7 @@ export function TreeSelect(props: {
                     <span className="max-w-full truncate font-medium text-ink">{option.label}</span>
                   </span>
                   {hasChildren(tree, option.value) && (
-                    <span className={`${OPTION_OPENS} top-1/2 -translate-y-1/2`}>
+                    <span className="absolute top-1/2 right-2 flex -translate-y-1/2 text-ink-3">
                       <ChevronRightIcon className="size-4" />
                     </span>
                   )}

@@ -5,12 +5,12 @@
     "@magpie-wren/lock",
     "@magpie-wren/styles",
     "@magpie-wren/contract-drawer",
-    "@magpie-wren/panel"
+    "@magpie-wren/overlay"
   ],
   "files": [
     {
       "path": "registry/ui/wren/drawer.tsx",
-      "content": "import type { DrawerProps } from '../contract/drawer'\nimport { EdgePanel, PanelBody, PanelFooter } from './panel'\n\n// Drawers, drawn by styles/wren/components/drawer.css: a panel on the page's surface along the\n// bottom edge of the screen, as wide as the screen, lined where it meets the page, over a veil\n// that darkens it. It rises from the edge as tall as what it holds, follows a finger or a\n// pointer that drags it down, and leaves faster than it came. It holds a panel's header, over a\n// hairline, body and foot (panel.tsx).\n\n/** A modal panel at the bottom of the screen, which a swipe down asks to close. */\nexport function Drawer(props: DrawerProps) {\n  return <EdgePanel {...props} edge=\"down\" className=\"wren-drawer\" />\n}\n\n/** What a drawer shows, a panel's body: it takes the height the panel has, and scrolls inside it once the panel can rise no higher. */\nexport const DrawerBody = PanelBody\n\n/** The drawer's foot, a panel's, over a hairline: the caller's buttons, at its end. */\nexport const DrawerFooter = PanelFooter\n",
+      "content": "import type { DrawerProps } from '../contract/drawer'\nimport { EdgePanel, OverlayBody, OverlayFooter } from './overlay'\n\n// Drawers, drawn by styles/wren/components/drawer.css: a panel on the page's surface along the\n// bottom edge of the screen, as wide as the screen, lined where it meets the page, over a veil\n// that darkens it. It rises from the edge as tall as what it holds, follows a finger or a\n// pointer that drags it down, and leaves faster than it came. It holds a panel's header, over a\n// hairline, body and foot (overlay.tsx).\n\n/** A modal panel at the bottom of the screen, which a swipe down asks to close. */\nexport function Drawer(props: DrawerProps) {\n  return <EdgePanel {...props} edge=\"down\" className=\"wren-drawer\" />\n}\n\n/** What a drawer shows, a panel's body: it takes the height the panel has, and scrolls inside it once the panel can rise no higher. */\nexport const DrawerBody = OverlayBody\n\n/** The drawer's foot, a panel's, over a hairline: the caller's buttons, at its end. */\nexport const DrawerFooter = OverlayFooter\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/drawer.tsx"
     }

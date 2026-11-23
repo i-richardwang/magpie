@@ -28,7 +28,6 @@ describe('a wren Accordion', () => {
     expect(advanced.getAttribute('aria-expanded')).toBe('true')
     const panel = document.getElementById(advanced.getAttribute('aria-controls') ?? '')
     expect(panel?.textContent).toBe('Retries and timeouts')
-    expect(screen.getByText('Retries and timeouts')).toBeTruthy()
   })
 
   test('keeps more than one section open, unless told otherwise', async () => {

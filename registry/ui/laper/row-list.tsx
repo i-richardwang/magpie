@@ -5,7 +5,7 @@ import { useRender } from '@base-ui/react/use-render'
 import type { RowButtonProps, RowLinkProps, RowListProps, RowListSkeletonProps, RowProps } from '../contract/row-list'
 import { RowListRoot } from '../contract/row-list'
 import { SectionEmpty } from './section'
-import { CONTROL_WIDTH } from './setting-row'
+import { controlWidth } from './setting-row'
 
 /**
  * The rows of a list in a card, a line between each two and none after the last, as
@@ -14,11 +14,6 @@ import { CONTROL_WIDTH } from './setting-row'
  */
 export function RowList(props: RowListProps) {
   return <RowListRoot {...props} className="divide-y divide-line" Empty={SectionEmpty} />
-}
-
-/** How laper lays a Row out beyond the contract: by `className`, which sets what the row holds side by side or stacked. */
-interface RowLayout {
-  className?: string | undefined
 }
 
 /** A Row's name and its control: side by side, centred, whenever the card has room for both (@sm, as a SettingRow), stacked on a phone's. */
@@ -34,18 +29,20 @@ const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justi
  */
 const FACT_ROW = 'flex justify-between gap-20 py-6'
 
-/** A Row's name and a small control at its own size (`inline`): side by side at every width, centred, as Laper's settings rows set a button. */
+/** A Row's name and a small control (`inline`): side by side at every width, centred, as Laper's settings rows set a button. */
 const INLINE_ROW = 'flex items-center justify-between gap-6'
 
 /**
  * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, lit as
  * a row of data is. It is there at once, as Laper's list rows are; only cards arrive in turn.
  * A fact sets its name and value apart on one line; with a `control`, what the row holds is
- * its name, the control beside it at a SettingRow's width, or at its own (`inline`, a danger
- * zone's button); a fact's control comes just before what it is, at its own width.
+ * its name, the control beside it placed as a SettingRow's (controlWidth): at its width, or at
+ * its own where it is inline and given none (a danger zone's button); a fact's control comes
+ * just before what it is, at its own width. Beyond the contract it takes `className`, more
+ * classes for the row, which lay out what it holds.
  */
-export function Row(props: RowProps & RowLayout) {
-  const { className = '', label, control, width = 'input', inline = false, children } = props
+export function Row(props: RowProps & { className?: string | undefined }) {
+  const { className = '', label, control, width, inline = false, children } = props
   const layout =
     label !== undefined
       ? `${FACT_ROW} ${control ? 'items-center' : 'items-start'}`
@@ -65,7 +62,7 @@ export function Row(props: RowProps & RowLayout) {
       ) : (
         <>
           {children}
-          {control && <div className={inline ? 'shrink-0' : `min-w-0 ${CONTROL_WIDTH[width].beside}`}>{control}</div>}
+          {control && <div className={`min-w-0 ${controlWidth(width, inline)}`}>{control}</div>}
         </>
       )}
     </li>
@@ -94,8 +91,12 @@ export function RowListSkeleton(props: RowListSkeletonProps & { rowClassName?: s
 /** What a row's way in is drawn as: its words as they are, its hit area stretched over the row, which lights while it has the keyboard. */
 const ROW_TARGET = 'cursor-default text-left outline-none after:absolute after:inset-0'
 
-/** The way into what a row opens: a button whose hit area is stretched over the whole Row, which lights while it has the keyboard. */
-export function RowButton(props: RowButtonProps & RowLayout) {
+/**
+ * The way into what a row opens: a button whose hit area is stretched over the whole Row, which
+ * lights while it has the keyboard. Beyond the contract it takes `className`, more classes for
+ * the button, where it sits among what the row holds.
+ */
+export function RowButton(props: RowButtonProps & { className?: string | undefined }) {
   const { className = '', ...rest } = props
   return <BaseButton {...rest} className={`${ROW_TARGET} ${className}`} />
 }

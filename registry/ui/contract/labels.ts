@@ -18,7 +18,7 @@ export interface Labels {
   notifications: string
   /** A button that empties a field or a choice. */
   clear: string
-  /** The way out of a confirm that changes nothing. */
+  /** The way out of a confirm, or of a dialog's form, that changes nothing. */
   cancel: string
   /** What the button copying a value is called, given the value's name. */
   copy: (what: string) => string

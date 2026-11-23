@@ -14,7 +14,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  inline-size: fit-content;
+  width: fit-content;
   margin-inline: -8px;
   padding: 4px 8px;
   border: none;
@@ -34,10 +34,10 @@
 /* A solid triangle in an 18px box, pointing at the words while closed and down while open. */
 .wren-collapsible-arrow {
   flex: none;
-  inline-size: 18px;
-  block-size: 18px;
+  width: 18px;
+  height: 18px;
   color: var(--color-ink-3);
-  transition: rotate var(--duration-slow);
+  transition: rotate var(--duration-slow) var(--ease-standard);
 
   [data-panel-open] > & {
     rotate: 90deg;
@@ -51,14 +51,14 @@
  */
 .wren-collapsible-panel {
   overflow: hidden;
-  block-size: auto;
-  transition: block-size var(--duration-slow) var(--ease-out);
+  height: auto;
+  transition: height var(--duration-slow) var(--ease-out);
 
   interpolate-size: allow-keywords;
 
   &[data-starting-style]:not([style*='animation-name: none']),
   &[data-ending-style] {
-    block-size: 0;
+    height: 0;
   }
 }
 

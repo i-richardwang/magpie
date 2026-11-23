@@ -14,9 +14,10 @@ import type { Align, Side } from './placement'
 
 export interface MenuProps {
   /**
-   * The one button that opens it, which keeps its own role, name and look and gains what says
-   * it opens a menu: a style's Button, or a `<button>`. It must draw a native `<button>`, and a
-   * component given here passes on the props and the ref it is handed to it.
+   * The one button that opens it, which keeps its own role and name, gains what says it opens a
+   * menu, and is marked while the menu is open: a style's Button, or a `<button>`. It must draw
+   * a native `<button>`, and a component given here passes on the props and the ref it is
+   * handed to it.
    */
   trigger: React.ReactElement
   /** Its rows: MenuItem, MenuLink, MenuSeparator, and what the style adds. */

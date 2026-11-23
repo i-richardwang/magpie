@@ -3,7 +3,7 @@ import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
 import { clsx } from 'clsx'
 
 import type { FieldProps as ContractProps } from '../contract/field'
-import { FieldError, fieldRootProps } from '../contract/field'
+import { FieldError, FieldLabel, fieldRootProps } from '../contract/field'
 
 // A labelled control, drawn by styles/wren/components/field.css: the label, with its hint
 // under it, then the control, with what is wrong with it under that. Stacked unless laid out
@@ -36,8 +36,7 @@ export type FieldProps = ContractProps & {
  * The error the caller gives is shown and read out while it stands; without one, the field
  * shows what its own checks find (the browser's constraints, `validate`) as the control is
  * left, unless told to check at another time, or what the form it is in was told about it by
- * its `name`. The label is not a native <label>: a press on it focuses the control without
- * pressing it, so a select does not open and a switch does not flip.
+ * its `name`. A press on the label focuses the control without pressing it (FieldLabel).
  */
 export function Field(props: FieldProps) {
   const {
@@ -69,10 +68,10 @@ export function Field(props: FieldProps) {
             {label}
           </BaseFieldset.Legend>
         ) : (
-          <BaseField.Label nativeLabel={false} render={<div />} className="wren-field-label">
+          <FieldLabel className="wren-field-label">
             {mark}
             {label}
-          </BaseField.Label>
+          </FieldLabel>
         )}
         {hint && <BaseField.Description className="wren-field-hint">{hint}</BaseField.Description>}
       </div>

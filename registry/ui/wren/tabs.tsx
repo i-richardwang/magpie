@@ -2,6 +2,7 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 import { clsx } from 'clsx'
 
 import type { TabLinkProps, TabProps, TabsListProps, TabsPanelProps, TabsProps } from '../contract/tabs'
+import { tabLinkProps } from '../contract/tabs'
 
 // Views of one thing side by side, drawn as a Segmented is (styles/wren/components/segmented.css,
 // with what differs in tabs.css): the tabs on a faint track, the selected one in the brand
@@ -38,15 +39,7 @@ export function Tab(props: TabProps) {
 
 /** A tab that is a link: an `<a>`, or the router's link given as `render`. */
 export function TabLink(props: TabLinkProps) {
-  const { href, render, ...rest } = props
-  return (
-    <BaseTabs.Tab
-      {...rest}
-      nativeButton={false}
-      render={render ?? ((anchor) => <a {...anchor} href={href} />)}
-      className={TAB}
-    />
-  )
+  return <BaseTabs.Tab {...tabLinkProps(props)} className={TAB} />
 }
 
 export function TabsPanel(props: TabsPanelProps) {

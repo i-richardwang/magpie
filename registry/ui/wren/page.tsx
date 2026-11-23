@@ -1,10 +1,12 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { useEffect, useRef } from 'react'
+import { clsx } from 'clsx'
+import { useRef } from 'react'
 
 import { currentPageProps } from '../contract/current'
 import type { PageLinkProps, PageProps } from '../contract/page'
-import { placeThumb } from './segmented'
+import { useScrollName } from '../contract/scroll-area'
+import { useThumb } from './segmented'
 import { TAB, TABS_LIST } from './tabs'
 
 // A page, drawn by styles/wren/components/page.css: a low header with the title at its start
@@ -12,36 +14,14 @@ import { TAB, TABS_LIST } from './tabs'
 // holds in one centred column that scrolls. Its sub-pages are listed at the head of the column
 // as Tabs are drawn, the one in view lifted on a thumb that slides to the next.
 
-/**
- * Keeps the thumb under the sub-page in view: as the track changes size, and as the link that
- * says it is in view changes, which a router's links say themselves without the page drawing
- * again.
- */
-function useSubpageThumb() {
-  const track = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const element = track.current
-    if (!element) return
-    const place = () => placeThumb(element, element.querySelector<HTMLElement>(':scope > [aria-current="page"]'))
-    place()
-    const resized = new ResizeObserver(place)
-    resized.observe(element)
-    const changed = new MutationObserver(place)
-    changed.observe(element, { subtree: true, childList: true, attributeFilter: ['aria-current'] })
-    return () => {
-      resized.disconnect()
-      changed.disconnect()
-    }
-  }, [])
-  return track
-}
-
+/** The sub-pages, the thumb under the one whose link says it is in view (`aria-current`). */
 function Subpages({ title, children }: { title: string; children: React.ReactNode }) {
-  const track = useSubpageThumb()
+  const track = useRef<HTMLDivElement>(null)
+  const thumb = useThumb(track, 'aria-current')
   return (
     <nav aria-label={title} className="wren-page-subpages">
-      <div ref={track} className={TABS_LIST}>
-        <span aria-hidden="true" className="wren-segmented-thumb wren-page-thumb" />
+      <div ref={track} {...thumb} className={TABS_LIST}>
+        <span aria-hidden="true" className="wren-segmented-thumb" />
         {children}
       </div>
     </nav>
@@ -54,6 +34,7 @@ function Subpages({ title, children }: { title: string; children: React.ReactNod
  */
 export function Page(props: PageProps) {
   const { title, status, actions, subpages, children } = props
+  const scrollName = useScrollName()
   return (
     <div className="wren-page">
       <header className="wren-page-header">
@@ -63,7 +44,7 @@ export function Page(props: PageProps) {
         </div>
         {actions && <div className="wren-page-actions">{actions}</div>}
       </header>
-      <div className="wren-page-body">
+      <div {...scrollName} className="wren-page-body">
         <div className="wren-page-content">
           {subpages && <Subpages title={title}>{subpages}</Subpages>}
           {children}
@@ -79,6 +60,6 @@ export function PageLink(props: PageLinkProps) {
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>({ className: `${TAB} wren-page-link` }, currentPageProps(current), rest),
+    props: mergeProps<'a'>({ className: clsx(TAB, 'wren-page-link') }, currentPageProps(current), rest),
   })
 }

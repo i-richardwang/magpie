@@ -15,11 +15,18 @@ import { useToast } from './toast'
 export const COPIED_MS = 2000
 
 /**
- * Copies `value`, named by `label` in the toast that says how it went ("Copied", then "Install
- * command"). It needs the style's UiProvider around it, as `useToast` does. A press while the
- * copy is fresh copies again and holds `copied` for its whole time from then.
+ * What a style's control that copies `value` is made of: `copied`, while the copy is fresh;
+ * `name`, the control's name ("Copy Install command"); and `control`, for the element pressed,
+ * which carries `data-copied` while the copy is fresh and, once its caller's own `onClick` has
+ * run, copies. The toast that says how it went names the value by `label` ("Copied", then
+ * "Install command"). It needs the style's UiProvider around it, as `useToast` does. A press
+ * while the copy is fresh copies again and holds `copied` for its whole time from then.
  */
-export function useCopy(value: string, label: string) {
+export function useCopy<Event extends React.MouseEvent = React.MouseEvent>(
+  value: string,
+  label: string,
+  onClick?: ((event: Event) => void) | undefined,
+) {
   const labels = useLabels()
   const toast = useToast()
   const [copied, setCopied] = useState(false)
@@ -41,5 +48,15 @@ export function useCopy(value: string, label: string) {
     toast({ title: labels.copied, description: label })
   }
 
-  return { copied, copy }
+  return {
+    copied,
+    name: labels.copy(label),
+    control: {
+      'data-copied': copied || undefined,
+      onClick: (event: Event) => {
+        onClick?.(event)
+        void copy()
+      },
+    },
+  }
 }

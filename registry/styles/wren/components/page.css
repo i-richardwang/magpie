@@ -12,8 +12,9 @@
 
 /*
  * 44px, 8px in from the card's edges, with no line under it: the title and its state at the
- * start, the controls at the end. While the sidebar is folded, the button opening it stands at
- * the start of the row (shell.css), 2px before the title.
+ * start, the controls at the end. While the sidebar is folded beside the card, the button
+ * opening it stands at the start of the row at the card's top (shell.css), a page's or a split
+ * page's main panel's, 2px before the title.
  */
 .wren-page-header {
   display: flex;
@@ -26,13 +27,9 @@
   min-height: 44px;
   padding: 8px;
 
-  :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page & {
-    padding-inline-start: calc(8px + 28px + 2px);
-  }
-
-  @media (width < 992px) {
-    :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page & {
-      padding-inline-start: 8px;
+  @media (width >= 992px) {
+    :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page :is(.wren-page, [data-pane='main']) > & {
+      padding-inline-start: calc(8px + 28px + 2px);
     }
   }
 }
@@ -101,19 +98,7 @@
   margin-block-end: calc(16px - 36px);
 }
 
-/* The thumb under the sub-page in view stands off the track as a selected tab's does. */
-.wren-page-thumb {
-  box-shadow: var(--shadow-sm);
-}
-
-/* The sub-page in view is in the brand's colour, as a selected tab is, until the pointer darkens it to the ink. */
-.wren-page-link {
-  &[aria-current='page']:not(:hover) {
-    color: var(--color-brand);
-  }
-
-  /* Before the thumb is in place, the one in view draws the thumb's ground itself. */
-  .wren-segmented:not([data-measured]) > &[aria-current='page'] {
-    background: var(--color-raised);
-  }
+/* Before the thumb is in place, the sub-page in view draws the thumb's ground itself. */
+.wren-segmented:not([data-measured]) > .wren-page-link[aria-current='page'] {
+  background: var(--color-raised);
 }

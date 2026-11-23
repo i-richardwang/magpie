@@ -140,10 +140,10 @@
 }
 
 /* A skeleton's name and quiet line, as long as a name and a line usually run (a skeleton's text is otherwise as wide as what holds it). */
-.wren-card-heading > .wren-card-skeleton-title {
+.wren-card-skeleton-title {
   width: 10em;
 }
 
-.wren-card-heading > .wren-card-skeleton-description {
+.wren-card-skeleton-description {
   width: 14em;
 }

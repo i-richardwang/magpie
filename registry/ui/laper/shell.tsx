@@ -1,7 +1,7 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { createContext, use, useId, useRef, useState } from 'react'
+import { createContext, use } from 'react'
 
 import { currentPageProps } from '../contract/current'
 import { keyName, keyOf, keyShortcuts, useAppleKeyboard } from '../contract/kbd'
@@ -14,12 +14,13 @@ import type {
   SidebarProps,
   SidebarSearchProps,
 } from '../contract/shell'
-import { SEARCH_KEYS } from '../contract/shell'
-import type { SidebarPlace } from '../contract/sidebar'
+import { SEARCH_KEYS, useSkipLink } from '../contract/shell'
 import {
   SIDEBAR_PLACE,
   setSidebarCollapsed,
   useSidebarCollapsed,
+  useSidebarMenuChange,
+  useSidebarPanel,
   useSidebarPlace,
   useSidebarPress,
 } from '../contract/sidebar'
@@ -41,30 +42,21 @@ import { Menu, MenuHeader } from './menu'
  *
  * Laper has no link past its sidebar. Ours is the first thing Tab reaches: a small secondary
  * Button over the logo's corner, ringed as every control is (D3), shown only while it has the
- * focus. It moves the focus to the page rather than to its address, so a router that keeps the
- * page in the address's fragment is not sent elsewhere.
+ * focus.
  */
 export function AppShell(props: AppShellProps) {
   const labels = useLabels()
-  const id = useId()
-  const main = useRef<HTMLElement>(null)
+  const skip = useSkipLink()
   return (
     <div className={`relative flex flex-col overflow-hidden bg-canvas md:flex-row ${props.className ?? 'h-dvh'}`}>
       <div className="absolute top-2 left-2 z-(--layer-sticky) not-focus-within:sr-only">
-        <ButtonLink
-          href={`#${id}`}
-          size="sm"
-          onClick={(event) => {
-            event.preventDefault()
-            main.current?.focus()
-          }}
-        >
+        <ButtonLink {...skip.link} size="sm">
           {labels.skipToContent}
         </ButtonLink>
       </div>
       {props.sidebar}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col md:py-2 md:pr-2">
-        <main ref={main} id={id} tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-hidden outline-none">
+        <main {...skip.main} className="flex min-h-0 flex-1 flex-col overflow-hidden outline-none">
           {props.children}
         </main>
       </div>
@@ -88,43 +80,39 @@ export function Sidebar(props: SidebarProps) {
   return (
     <>
       <NarrowBar {...props} />
-      <SIDEBAR_PLACE value={IN_COLUMN}>
-        <nav
-          aria-label={labels.navigation}
-          className="flex w-60 shrink-0 flex-col overflow-hidden transition-[width] duration-(--duration-move) ease-standard max-md:hidden collapsed:w-18"
-        >
-          {/* Laper's LogoSection: h-14 pl-5.5 pr-3, the button on the row's end; folded, the button alone in the middle. */}
-          <div className="relative flex h-14 shrink-0 items-center pr-3 pl-5.5 collapsed:justify-center collapsed:px-0">
-            <span className="transition-opacity duration-(--duration-quick) collapsed:pointer-events-none collapsed:absolute collapsed:opacity-0">
-              {props.logo}
-            </span>
-            <button
-              type="button"
-              aria-label={collapsed ? labels.expandSidebar : labels.collapseSidebar}
-              aria-expanded={!collapsed}
-              onClick={() => setSidebarCollapsed(!collapsed)}
-              className="-mr-2 ml-auto flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-2 text-ink-2 transition-colors duration-(--duration-quick) hover:bg-hover collapsed:m-0 collapsed:size-10 collapsed:p-0"
-            >
-              <SidebarIcon className="size-4 collapsed:size-4.5" />
-            </button>
-          </div>
-          {props.search && <div className="px-2 pt-1 pb-2">{props.search}</div>}
-          <div className="mt-1 flex flex-col gap-0.5 px-2">{props.children}</div>
-          <div className="mt-auto flex flex-col gap-3 pb-2">
-            {props.foot && (
-              <ROW_SET value="foot">
-                <div className="flex flex-col gap-0.5 px-2">{props.foot}</div>
-              </ROW_SET>
-            )}
-            {props.account && <div className="flex flex-col gap-3 px-4 collapsed:items-center">{props.account}</div>}
-          </div>
-        </nav>
-      </SIDEBAR_PLACE>
+      <nav
+        aria-label={labels.navigation}
+        className="flex w-60 shrink-0 flex-col overflow-hidden transition-[width] duration-(--duration-move) ease-standard max-md:hidden collapsed:w-18"
+      >
+        {/* Laper's LogoSection: h-14 pl-5.5 pr-3, the button on the row's end; folded, the button alone in the middle. */}
+        <div className="relative flex h-14 shrink-0 items-center pr-3 pl-5.5 collapsed:justify-center collapsed:px-0">
+          <span className="transition-opacity duration-(--duration-quick) collapsed:pointer-events-none collapsed:absolute collapsed:opacity-0">
+            {props.logo}
+          </span>
+          <button
+            type="button"
+            aria-label={collapsed ? labels.expandSidebar : labels.collapseSidebar}
+            aria-expanded={!collapsed}
+            onClick={() => setSidebarCollapsed(!collapsed)}
+            className="-mr-2 ml-auto flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-2 text-ink-2 transition-colors duration-(--duration-quick) hover:bg-hover collapsed:m-0 collapsed:size-10 collapsed:p-0"
+          >
+            <SidebarIcon className="size-4 collapsed:size-4.5" />
+          </button>
+        </div>
+        {props.search && <div className="px-2 pt-1 pb-2">{props.search}</div>}
+        <div className="mt-1 flex flex-col gap-0.5 px-2">{props.children}</div>
+        <div className="mt-auto flex flex-col gap-3 pb-2">
+          {props.foot && (
+            <ROW_SET value="foot">
+              <div className="flex flex-col gap-0.5 px-2">{props.foot}</div>
+            </ROW_SET>
+          )}
+          {props.account && <div className="flex flex-col gap-3 px-4 collapsed:items-center">{props.account}</div>}
+        </div>
+      </nav>
     </>
   )
 }
-
-const IN_COLUMN: SidebarPlace = { place: 'column', close: () => {} }
 
 /**
  * A narrow window's bar, as Laper's phone header: 56px tall (in pixels, as Laper sets it, so
@@ -136,8 +124,7 @@ const IN_COLUMN: SidebarPlace = { place: 'column', close: () => {} }
  */
 function NarrowBar(props: SidebarProps) {
   const labels = useLabels()
-  const [open, setOpen] = useState(false)
-  const inPanel: SidebarPlace = { place: 'panel', close: () => setOpen(false) }
+  const { open, setOpen, place } = useSidebarPanel()
   return (
     <div className={`${BAR} md:hidden`}>
       {props.logo}
@@ -157,7 +144,7 @@ function NarrowBar(props: SidebarProps) {
                 <CloseIcon className="size-5" />
               </BaseDialog.Close>
             </div>
-            <SIDEBAR_PLACE value={inPanel}>
+            <SIDEBAR_PLACE value={place}>
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                 {/* Laper's menu pages: px-3 py-2, a row 4px from the next. */}
                 <div className="flex flex-col gap-1 px-3 py-2">
@@ -329,16 +316,15 @@ export function SidebarSearch(props: SidebarSearchProps) {
  * menu, from the account's row under its faint line, and a choice in it closes the menu too.
  */
 export function SidebarAccount(props: SidebarAccountProps) {
-  const { place, close } = useSidebarPlace()
+  const { place } = useSidebarPlace()
+  const onOpenChange = useSidebarMenuChange()
   const Trigger = place === 'column' ? AccountCard : AccountRow
   return (
     <Menu
       kind="account"
       side="top"
       trigger={<Trigger name={props.name} avatar={props.avatar} detail={props.detail} />}
-      onOpenChange={(open, details) => {
-        if (!open && details.reason === 'item-press') close()
-      }}
+      onOpenChange={onOpenChange}
     >
       <MenuHeader name={props.name} avatar={props.avatar} />
       {props.children}
@@ -364,7 +350,7 @@ function AccountCard(props: AccountTriggerProps) {
       {...rest}
       className="group/account flex w-full cursor-default items-center gap-2 rounded-2xl border border-line bg-page px-2.5 py-2 text-left text-ink shadow-rim collapsed:size-10 collapsed:justify-center collapsed:rounded-full collapsed:border-0 collapsed:bg-transparent collapsed:p-0 collapsed:shadow-none"
     >
-      <Avatar size="md" name={name}>
+      <Avatar size="md" name={name} className="collapsed:size-10 collapsed:text-heading">
         {avatar}
       </Avatar>
       <span className="min-w-0 flex-1 collapsed:hidden">

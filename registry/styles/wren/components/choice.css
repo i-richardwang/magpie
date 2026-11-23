@@ -1,8 +1,57 @@
 /*
- * The label a Checkbox and a Radio hold their words in (ui/wren/checkbox.tsx, ui/wren/radio.tsx):
- * the control, then the words 8px after it, so a press on either chooses. Disabled, the words
- * fade to ink-3 and neither takes the pointer.
+ * What a Checkbox and a Radio share (ui/wren/checkbox.tsx, ui/wren/radio.tsx). The control: 16px,
+ * edged in the fainter line, which the pointer turns to a control's, over the control or over
+ * the label it shares with its words; edged in the danger colour while invalid; filled in the
+ * primary colour while chosen, or while a checkbox is mixed; faded on the fill while disabled.
+ * Its shape and its mark are checkbox.css's and radio.css's. Then the label: the control, then
+ * the words 8px after it, so a press on either chooses. Disabled, the words fade to ink-3 and
+ * neither takes the pointer.
  */
+
+.wren-choice-control {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-line-soft);
+  color: var(--color-brand-ink);
+  background: var(--color-page);
+  outline: none;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:hover:not([data-disabled], [data-checked], [data-indeterminate]),
+  .wren-choice-label:hover > &:not([data-disabled], [data-checked], [data-indeterminate]) {
+    border-color: var(--color-line);
+  }
+
+  &[data-invalid]:not([data-checked], [data-indeterminate]) {
+    border-color: var(--color-danger);
+  }
+
+  &[data-checked],
+  &[data-indeterminate] {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    border-color: var(--color-fill);
+    color: var(--color-ink);
+    opacity: 0.25;
+    background: var(--color-fill);
+  }
+}
 
 .wren-choice-label {
   cursor: pointer;

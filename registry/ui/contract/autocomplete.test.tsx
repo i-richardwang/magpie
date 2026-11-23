@@ -187,16 +187,17 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     expect(line.closest('[aria-live="polite"]')).not.toBeNull()
   })
 
-  test('says, politely, that it is searching while the suggestions are on their way', async () => {
+  test('says, politely, that it is searching while the suggestions are on their way, its list busy', async () => {
     const user = userEvent.setup()
     render(<Owner Autocomplete={Autocomplete} given={{ searching: true }} />)
-    await user.type(field(), 'xyz')
+    await user.type(field(), 'des')
     await waitFor(() =>
       expect(
         screen.getAllByRole('status').some((each) => each.textContent?.includes('Searching')),
         'a status saying it is searching',
       ).toBe(true),
     )
+    expect(screen.getByRole('listbox').getAttribute('aria-busy')).toBe('true')
   })
 
   test('holds its own text where the owner does not', async () => {

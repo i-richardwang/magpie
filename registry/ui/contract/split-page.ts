@@ -2,14 +2,14 @@ import { useSyncExternalStore } from 'react'
 
 import { keep, kept } from './stored'
 
-// A page in two panels, in every style: the main one, which holds what the page is for (a
-// grid of cards), and a side one beside it, which holds what is looked at alongside (a
-// PaneList). Each is named by its own heading, the main one's the page's `h1` and the side
-// one's an `h2`, with the controls acting on what it holds beside it, and each is a region
-// named by that heading that scrolls by itself. What a panel holds runs to its edges and keeps
-// the style's gutter itself. Where the window is too narrow for both side by side, the side
-// one comes after the main one. How the panels are drawn and parted, and whether the side one
-// can be made wider, are the style's.
+// A page in two panels, in every style: the main one, which holds what the page is for (a grid of
+// cards), and a side one beside it, which holds what is looked at alongside (a PaneList). Each is
+// named by its own heading, the main one's the page's `h1` and the side one's an `h2`, with the
+// controls acting on what it holds beside it, and each is a region named by that heading that
+// scrolls by itself, under a name of its own as a Page's content does (useScrollName). What a panel
+// holds runs to its edges and keeps the style's gutter itself. Where the window is too narrow for
+// both side by side, the side one comes after the main one. How the panels are drawn and parted,
+// and whether the side one can be made wider, are the style's.
 //
 // Where a style lets the side panel be made wider or narrower, the width it was made is kept
 // for the next visit, as the sidebar's is (sidebar.ts). A SplitPage is drawn by script alone,
@@ -41,16 +41,11 @@ const WIDTH_KEY = 'ui.side-panel-width'
 
 const listeners = new Set<() => void>()
 
-/** Calls `onChange` whenever the width kept changes, on this page or in another of the app's. */
+/** Calls `onChange` whenever the width kept changes. */
 function subscribe(onChange: () => void) {
   listeners.add(onChange)
-  const fromElsewhere = (event: StorageEvent) => {
-    if (event.key === WIDTH_KEY) onChange()
-  }
-  window.addEventListener('storage', fromElsewhere)
   return () => {
     listeners.delete(onChange)
-    window.removeEventListener('storage', fromElsewhere)
   }
 }
 

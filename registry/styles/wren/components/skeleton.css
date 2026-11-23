@@ -6,8 +6,6 @@
 
 .wren-skeleton {
   user-select: none;
-  position: relative;
-  overflow: hidden;
   display: block;
   width: 100%;
   height: 1em;
@@ -68,12 +66,12 @@
   --wren-skeleton-line-height: var(--text-heading--line-height);
 }
 
-/* The Avatar's box (avatar.css). */
+/* The Avatar's box (avatar.css), at the size what holds it sets as it does for an Avatar. */
 .wren-skeleton-avatar {
   flex: none;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
-  border-radius: calc(var(--size-avatar) / 6);
+  width: var(--wren-avatar-size, var(--size-avatar));
+  height: var(--wren-avatar-size, var(--size-avatar));
+  border-radius: calc(var(--wren-avatar-size, var(--size-avatar)) / 6);
 }
 
 .wren-skeleton-button {

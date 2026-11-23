@@ -34,7 +34,7 @@ const PLACES: TreeOption[] = [
 function Place(props: {
   initial: string | null
   options?: TreeOption[] | undefined
-  pending?: boolean | undefined
+  searching?: boolean | undefined
   empty?: string | undefined
 }) {
   const [value, setValue] = useState(props.initial)
@@ -46,9 +46,9 @@ function Place(props: {
       onValueChange={setValue}
       placeholder="Everywhere"
       root="Everywhere"
-      hint="Country, province or city"
+      searchPlaceholder="Country, province or city"
       empty={props.empty ?? 'No place by that name'}
-      pending={props.pending}
+      searching={props.searching}
     />
   )
 }
@@ -75,7 +75,7 @@ export default function TreeSelectDemo() {
         <Place initial="on" />
       </Case>
       <Case title="While the places are on their way" note="Skeletons stand where the options will be.">
-        <Place initial={null} options={[]} pending />
+        <Place initial={null} options={[]} searching />
       </Case>
       <Case title="The places could not be read" note="The list says so in their place.">
         <Place initial={null} options={[]} empty="The places could not be read" />

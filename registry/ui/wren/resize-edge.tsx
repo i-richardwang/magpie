@@ -7,15 +7,25 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 /** How far one press of an arrow key moves the edge, and with Shift held or a Page key. */
 const STEP = { key: 10, fast: 50 }
 
+/** How wide a panel may be made, in pixels, and how wide it is until it is made otherwise. */
+export interface PanelBounds {
+  min: number
+  max: number
+  initial: number
+}
+
+/** How wide a panel stands: the width it was made, held within its bounds, or its own (`null`). */
+export const widthWithin = (bounds: PanelBounds, made: number | null) =>
+  Math.min(bounds.max, Math.max(bounds.min, made ?? bounds.initial))
+
 export interface ResizeEdgeProps {
   /** What it is called, naming the panel it resizes. */
   label: string
   /** The id of the panel it resizes. */
   controls: string
-  /** How wide the panel was made, within its bounds. */
-  width: number
-  min: number
-  max: number
+  /** How wide the panel was made, or `null` while it has its own width. */
+  made: number | null
+  bounds: PanelBounds
   /**
    * Whether the panel can stand narrower than it was made, held in by a narrow card, so the edge
    * moves from the width it stands at rather than the one it was made.
@@ -37,11 +47,10 @@ export interface ResizeEdgeProps {
  * where it started. It is marked `data-resizing` while it is dragged.
  */
 export function ResizeEdge(props: ResizeEdgeProps) {
-  const { label, controls, width, min, max, heldIn, grows, onResize, onResizing, className } = props
+  const { label, controls, made, bounds, heldIn, grows, onResize, onResizing, className } = props
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
   const [dragging, setDragging] = useState(false)
-
-  const clamp = (px: number) => Math.min(max, Math.max(min, px))
+  const width = widthWithin(bounds, made)
 
   /** The width the edge moves from. */
   const from = (edge: HTMLElement) => (heldIn ? edge.parentElement?.offsetWidth || width : width)
@@ -74,8 +83,8 @@ export function ResizeEdge(props: ResizeEdgeProps) {
       aria-controls={controls}
       aria-orientation="vertical"
       aria-valuenow={width}
-      aria-valuemin={min}
-      aria-valuemax={max}
+      aria-valuemin={bounds.min}
+      aria-valuemax={bounds.max}
       data-resizing={dragging || undefined}
       className={clsx('wren-resize-edge', className)}
       onPointerDown={(event) => {
@@ -94,7 +103,7 @@ export function ResizeEdge(props: ResizeEdgeProps) {
           setDragging(true)
           onResizing?.(true)
         }
-        onResize(clamp(session.from + offset * sign()))
+        onResize(widthWithin(bounds, session.from + offset * sign()))
       }}
       onPointerUp={() => end(true)}
       onLostPointerCapture={() => end(true)}
@@ -108,13 +117,13 @@ export function ResizeEdge(props: ResizeEdgeProps) {
           ArrowLeft: at - step * sign(),
           PageUp: at + step,
           PageDown: at - step,
-          Home: min,
-          End: max,
+          Home: bounds.min,
+          End: bounds.max,
         }
         const to = next[event.key]
         if (to === undefined) return
         event.preventDefault()
-        onResize(clamp(to))
+        onResize(widthWithin(bounds, to))
       }}
     />
   )

@@ -10,6 +10,13 @@ export const descriptionOf = (element: HTMLElement) =>
     .map((id) => document.getElementById(id)?.textContent ?? '')
     .join(' ')
 
+/** What assistive technology reads in a node, piece by piece, less what is hidden from it. */
+export const heard = (node: Node): string[] => {
+  if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return []
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ? [node.textContent] : []
+  return Array.from(node.childNodes).flatMap(heard)
+}
+
 /**
  * What the status lines say to assistive technology, those saying nothing left out. Base UI
  * ends what a list says while it is empty with a word joiner, which is not read.
@@ -36,3 +43,7 @@ export const gone = (role: ByRoleMatcher) => waitFor(() => expect(screen.queryBy
 
 /** Lets a frame pass, so what a press or a key set going has run before a test says what did not happen. */
 export const nextFrame = () => act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
+
+/** The name a router knows the scroller holding `element` by (useScrollName), where it has one. */
+export const scrollNameOf = (element: HTMLElement) =>
+  element.closest('[data-scroll-restoration-id]')?.getAttribute('data-scroll-restoration-id') ?? undefined

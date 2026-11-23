@@ -2,7 +2,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { clsx } from 'clsx'
 import { Check, ChevronDown, X } from 'lucide-react'
 
-import { clearKeys } from '../contract/clearable'
+import { clearKeys, useClearButtonProps } from '../contract/clearable'
 import type { ComboboxOption, ComboboxProps } from '../contract/combobox'
 import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
@@ -21,7 +21,7 @@ export function Combobox(props: ComboboxProps) {
     options,
     value,
     onValueChange,
-    onSearch,
+    onTermChange,
     searching = false,
     empty,
     placeholder,
@@ -33,13 +33,14 @@ export function Combobox(props: ComboboxProps) {
     className,
   } = props
   const labels = useLabels()
+  const clearButton = useClearButtonProps()
   const canClear = clearable && value !== null && !disabled
   return (
     <ComboboxRoot
       options={options}
       value={value}
       onValueChange={onValueChange}
-      onSearch={onSearch}
+      onTermChange={onTermChange}
       disabled={disabled}
       name={name}
     >
@@ -51,7 +52,7 @@ export function Combobox(props: ComboboxProps) {
           {...clearKeys(canClear, () => onValueChange(null))}
           className="wren-select-trigger wren-combobox-trigger"
         >
-          <span className="wren-select-value" data-placeholder={value === null ? '' : undefined}>
+          <span className="wren-select-value" data-placeholder={value === null || undefined}>
             <BaseCombobox.Value placeholder={placeholder} />
           </span>
           <BaseCombobox.Icon className="wren-select-chevron">
@@ -59,21 +60,15 @@ export function Combobox(props: ComboboxProps) {
           </BaseCombobox.Icon>
         </BaseCombobox.Trigger>
         {canClear && (
-          // Beside the trigger, not in it, as a button may not hold another; the keyboard
-          // clears from the trigger, so this is for a pointer and no stop for Tab.
-          <BaseCombobox.Clear aria-label={labels.clear} className="wren-clear-button wren-select-clear">
+          // Beside the trigger, not in it, as a button may not hold another.
+          <BaseCombobox.Clear {...clearButton} className="wren-clear-button wren-select-clear">
             <X aria-hidden="true" size={14} />
           </BaseCombobox.Clear>
         )}
       </span>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner side="bottom" align="start" sideOffset={6} className="wren-listbox-positioner">
-          <BaseCombobox.Popup
-            aria-label={label}
-            aria-busy={searching || undefined}
-            data-searching={searching ? '' : undefined}
-            className="wren-listbox"
-          >
+          <BaseCombobox.Popup aria-label={label} className="wren-listbox">
             <div className="wren-combobox-search">
               <BaseCombobox.Input
                 aria-label={label && labels.searchFor(label)}
@@ -89,7 +84,7 @@ export function Combobox(props: ComboboxProps) {
               {/* The status says it is searching; this line shows it, where nothing is listed yet. */}
               {searching ? <span aria-hidden="true">{labels.searching}</span> : empty}
             </BaseCombobox.Empty>
-            <BaseCombobox.List className="wren-listbox-list wren-combobox-list">
+            <BaseCombobox.List aria-busy={searching || undefined} className="wren-listbox-list wren-combobox-list">
               {(option: ComboboxOption) => (
                 <BaseCombobox.Item key={option.value} value={option} className="wren-listbox-item">
                   <span className="wren-listbox-item-text">

@@ -1,26 +1,26 @@
 import { Autocomplete } from '@base-ui/react/autocomplete'
-import { useEffect, useEffectEvent } from 'react'
 
-import { pressedKeys, useAppleKeyboard } from './kbd'
+import { useShortcut } from './kbd'
 import type { OverlayControl } from './overlay'
 import { SEARCH_KEYS } from './shell'
 
 // The command palette, in every style: what is found by its name from anywhere in an app, each
-// result opening its page. Every style draws it on Base UI's command palette, a Dialog holding
-// an Autocomplete whose list is inline and always open (Base UI's docs: Autocomplete, Command
-// palette): the field typed into at its head, what was found under it in groups. To a keyboard
-// and a screen reader the field is a combobox named by `aria-label`, focused as it opens; the
-// arrow keys move the highlight, which rests on the first result found; Enter opens the
-// highlighted result; Escape closes it. Each result is a link, an `<a>` (`href`) or the router's
-// link in its place (`render`), so a press with Cmd or Ctrl (or the middle button) opens it in a
-// new tab as any link does, and Cmd or Ctrl with Enter does the same for the highlighted one,
-// the palette left open. A result opened in place closes it.
+// result opening its page. Every style draws it on Base UI's command palette, a Dialog holding an
+// Autocomplete whose list is inline and always open (Base UI's docs: Autocomplete, Command
+// palette): the field typed into at its head, what was found under it in groups, scrolling under a
+// name of its own (useScrollName). To a keyboard and a screen reader the field is a combobox named
+// by `aria-label`, focused as it opens; the arrow keys move the highlight, which rests on the first
+// result found; Enter opens the highlighted result; Escape closes it. Each result is a link, an
+// `<a>` (`href`) or the router's link in its place (`render`), so a press with Cmd or Ctrl (or the
+// middle button) opens it in a new tab as any link does, and Cmd or Ctrl with Enter does the same
+// for the highlighted one, the palette left open. A result opened in place closes it.
 //
-// Its owner holds what is typed and answers it: nothing is filtered here. While the answer is
-// on its way (`searching`) it says so; what was found last stays until it comes. Before
-// anything is typed it says what can be found (`hint`), and where a search found nothing, that
-// it did (`empty`), both read out. It opens and closes on the keys the sidebar's search names,
-// Cmd+K or Ctrl+K (`SEARCH_KEYS`), wherever the focus is, through `useCommandShortcut`.
+// Its owner holds what is typed and answers it: nothing is filtered here. While the answer is on
+// its way (`searching`) it says so, and the list of results is `aria-busy`; what was found last
+// stays until it comes. Before anything is typed it says what can be found (`hint`), and where a
+// search found nothing, that it did (`empty`), both read out. It opens and closes on the keys the
+// sidebar's search names, Cmd+K or Ctrl+K (`SEARCH_KEYS`), wherever the focus is, through
+// `useCommandShortcut`.
 
 /** A result: what it is called, a line on it, what stands for it, and the page it opens. */
 export type CommandItem = {
@@ -83,19 +83,7 @@ export interface CommandPaletteProps extends Omit<OverlayControl, 'busy'> {
  * an Apple keyboard, Ctrl+K elsewhere), wherever the focus is: `toggle` is called on each, and
  * the browser's own use of the keys is held back.
  */
-export function useCommandShortcut(toggle: () => void) {
-  const onToggle = useEffectEvent(toggle)
-  const apple = useAppleKeyboard()
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (!pressedKeys(event, SEARCH_KEYS, apple)) return
-      event.preventDefault()
-      onToggle()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [apple])
-}
+export const useCommandShortcut = (toggle: () => void) => useShortcut(SEARCH_KEYS, toggle)
 
 /** How many results the groups hold, as the palette's status says. */
 export const resultCount = (groups: ReadonlyArray<CommandGroup>) =>

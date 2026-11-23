@@ -21,13 +21,20 @@ function Held<Value extends string>(props: {
   label: string
   start: Value[]
   multiple?: boolean
+  disabled?: boolean
   children: React.ReactNode
 }) {
-  const { ui, label, multiple, children } = props
+  const { ui, label, multiple, disabled, children } = props
   const [value, setValue] = useState<Value[]>(props.start)
   return (
     <div className="grid justify-items-start gap-2">
-      <ui.ToggleGroup<Value> aria-label={label} value={value} onValueChange={setValue} multiple={multiple}>
+      <ui.ToggleGroup<Value>
+        aria-label={label}
+        value={value}
+        onValueChange={setValue}
+        multiple={multiple}
+        disabled={disabled}
+      >
         {children}
       </ui.ToggleGroup>
       <p className="text-caption text-ink-2">On: {value.length > 0 ? value.join(', ') : 'none'}</p>
@@ -59,6 +66,12 @@ export default function ToggleGroupDemo({ ui }: { ui: Style }) {
           <ui.Toggle value="a" label="Alpha" />
           <ui.Toggle value="b" label="Beta" disabled />
           <ui.Toggle value="gamma" label="Gamma" />
+        </Held>
+      </Case>
+      <Case title="The group disabled" note="None can be pressed, and each keeps the state it has." layout="stack">
+        <Held ui={ui} label="View" start={['preview']} disabled>
+          <ui.Toggle value="preview" label="Preview" icon={<Eye />} />
+          <ui.Toggle value="source" label="Source" icon={<Code />} />
         </Held>
       </Case>
       <Case title="Several on" note="Each turns on and off on its own; all may be off." layout="stack">

@@ -16,6 +16,7 @@ import { useCommandShortcut } from '../../registry/ui/contract/command'
 import type { Style } from '../../registry/ui/contract/components'
 import { CHINESE } from '../../registry/ui/contract/labels-zh'
 import { SIDEBAR_SCRIPT } from '../../registry/ui/contract/sidebar'
+import { keep, kept } from '../../registry/ui/contract/stored'
 import { COLOR_SCHEMES, setColorScheme, THEME_SCRIPT, useColorScheme } from '../../registry/ui/contract/theme'
 import { STYLES } from '../../styles'
 import type { Demo, OwnDemo } from './demo'
@@ -29,9 +30,9 @@ import './styles.css'
 // as an app that installed them all does (styles.css), and takes each style's components from
 // STYLES. It is itself an app of the contract, drawn by the style it shows: its AppShell, a
 // Sidebar of the groups, a search over every page, and each component's Page, whose sub-pages
-// are the others of its group. Choosing another style switches as such an app would, while it
-// runs: the root's `data-style` and the components it draws with. What a style alone draws has
-// pages of its own too (`own/<style>/`), listed while that style draws.
+// are the others of its group. Choosing another style switches in place, the page kept: the
+// root's `data-style`, the components it draws with and the address's style. What a style
+// alone draws has pages of its own too (`own/<style>/`), listed while that style draws.
 
 /** Every file in `demos/`, by its name, which is its address. */
 const DEMOS = Object.entries(import.meta.glob<Demo>('./demos/*.tsx', { eager: true }))
@@ -60,8 +61,8 @@ const LANGUAGE_KEY = 'workbench-language'
 const STYLE_KEY = 'workbench-style'
 
 /** What was chosen last time, if it is still one of the choices, or the first. */
-const kept = <Choice extends string>(key: string, choices: readonly [Choice, ...Choice[]]): Choice =>
-  choices.find((choice) => choice === localStorage.getItem(key)) ?? choices[0]
+const keptChoice = <Choice extends string>(key: string, choices: readonly [Choice, ...Choice[]]): Choice =>
+  choices.find((choice) => choice === kept(key)) ?? choices[0]
 
 type StyleName = keyof typeof STYLES
 const STYLE_NAMES = Object.keys(STYLES) as [StyleName, ...StyleName[]]
@@ -69,7 +70,7 @@ const STYLE_NAMES = Object.keys(STYLES) as [StyleName, ...StyleName[]]
 /** The style the root names (docs/contract.md), kept for the next visit and named in the tab. */
 function applyStyle(style: StyleName) {
   document.documentElement.dataset.style = style
-  localStorage.setItem(STYLE_KEY, style)
+  keep(STYLE_KEY, style)
   document.title = `Magpie workbench: ${style}`
 }
 
@@ -298,14 +299,14 @@ const named = STYLE_NAMES.find((style) => location.pathname === `/${style}.html`
 
 function Workbench({ initial }: { initial: StyleName }) {
   const [style, setStyle] = useState(initial)
-  const [language, setLanguage] = useState(() => kept(LANGUAGE_KEY, LANGUAGES))
+  const [language, setLanguage] = useState(() => keptChoice(LANGUAGE_KEY, LANGUAGES))
   const chooseStyle = (chosen: StyleName) => {
     applyStyle(chosen)
     history.replaceState(history.state, '', `/${chosen}.html${location.hash}`)
     setStyle(chosen)
   }
   const chooseLanguage = (chosen: Language) => {
-    localStorage.setItem(LANGUAGE_KEY, chosen)
+    keep(LANGUAGE_KEY, chosen)
     setLanguage(chosen)
   }
   return (
@@ -327,5 +328,5 @@ if (named) {
   )
 } else {
   // An address that names no style opens the one last looked at, or the first, on the same component.
-  location.replace(`/${kept(STYLE_KEY, STYLE_NAMES)}.html${location.hash}`)
+  location.replace(`/${keptChoice(STYLE_KEY, STYLE_NAMES)}.html${location.hash}`)
 }

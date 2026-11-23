@@ -1,12 +1,10 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 
+import { refuseStorage, runInHead } from '../../../testing/page'
 import { COLOR_SCHEMES, setColorScheme, THEME_SCRIPT, useColorScheme, useDark } from './theme'
 
 const root = document.documentElement
-
-/** Runs the script as the document's head does, before anything is drawn. */
-const restore = () => new Function(THEME_SCRIPT)()
 
 /** A system that prefers `dark` or not, and can change its mind. */
 function systemPrefers(dark: boolean) {
@@ -29,10 +27,10 @@ describe('the colour scheme', () => {
   })
 
   test('is restored as it was chosen before the page paints, and follows the system on a first visit', () => {
-    restore()
+    runInHead(THEME_SCRIPT)
     expect(root.dataset.theme).toBeUndefined()
     localStorage.setItem('ui.theme', 'dark')
-    restore()
+    runInHead(THEME_SCRIPT)
     expect(root.dataset.theme).toBe('dark')
   })
 
@@ -63,11 +61,9 @@ describe('the colour scheme', () => {
   })
 
   test('still changes for this visit where storage is refused', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('Refused')
-    })
+    refuseStorage('setItem')
     setColorScheme('dark')
     expect(root.dataset.theme).toBe('dark')
-    expect(() => restore()).not.toThrow()
+    expect(() => runInHead(THEME_SCRIPT)).not.toThrow()
   })
 })

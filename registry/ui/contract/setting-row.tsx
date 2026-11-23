@@ -27,12 +27,15 @@ export interface SettingRowProps extends Omit<FieldProps, 'className'> {
    * once it has been checked. What else finds the value wrong says its own message there.
    */
   missing?: React.ReactNode | undefined
-  /** The kind of control beside the name, which sets its width: `input` unless given. */
+  /**
+   * The kind of control beside the name, which sets its width: `input` unless given, but for
+   * an inline control, which keeps its own size unless given one.
+   */
   width?: SettingWidth | undefined
   /**
-   * A small control (a switch, a few segments, a button), at its own size at the row's end
-   * rather than in the column a field stands in. Whether it stays beside its name on the
-   * narrowest card is the style's.
+   * A small control (a switch, a few segments, a button) at the row's end, at its own size
+   * unless given a `width`, rather than in the column a field stands in. Whether it stays
+   * beside its name on the narrowest card is the style's.
    */
   inline?: boolean | undefined
 }

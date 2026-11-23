@@ -187,7 +187,7 @@ export default function FormDemo({ ui }: { ui: Style }) {
       </Case>
       <Case
         title="A form in a dialog"
-        note="While it holds a form, a press outside does not close the dialog; Escape and Cancel still do."
+        note="While it holds a form, a press outside does not close the dialog; Escape still does."
       >
         <Rename ui={ui} />
       </Case>

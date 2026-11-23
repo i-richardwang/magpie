@@ -66,6 +66,7 @@ import {
   Progress,
   Radio,
   RadioGroup,
+  Readout,
   Row,
   RowButton,
   RowLink,
@@ -207,6 +208,12 @@ const OWNERS = [
   { value: 'sam', label: 'Sam Reyes' },
 ]
 
+/** The week's reports by team, each in the colour of its series. */
+const BY_TEAM = [
+  { id: 'design', label: 'Design', color: 'var(--color-chart-1)', value: '64' },
+  { id: 'sales', label: 'Sales', color: 'var(--color-chart-2)', value: '64' },
+]
+
 function Reports() {
   const { page = 1 } = reports.useSearch()
   const [weekly, setWeekly] = useState(false)
@@ -245,10 +252,15 @@ function Reports() {
     >
       <Section title="This week" content="figure">
         <Statistic label="Reports sent" value="128" change="+12%" changeTone="success" hint="Since Monday" />
-        <Legend aria-label="Reports by team">
-          <LegendItem color="var(--color-primary)" label="Design" value="64" />
-          <LegendItem color="var(--color-success)" label="Sales" value="64" />
-        </Legend>
+        {/* Held open over the legend, as a chart reads out the point under the pointer. */}
+        <div className="relative pt-24">
+          <Readout open anchor={{ x: 96, y: 96 }} title="Since Monday" rows={BY_TEAM} total="128" />
+          <Legend aria-label="Reports by team">
+            {BY_TEAM.map((series) => (
+              <LegendItem key={series.id} color={series.color} label={series.label} value={series.value} />
+            ))}
+          </Legend>
+        </div>
       </Section>
       <Section title="Unread" description="What no one has opened" actions={<Button size="sm">Mark read</Button>}>
         <SectionEmpty>Nothing unread.</SectionEmpty>
@@ -305,7 +317,7 @@ function Reports() {
           What was sent this week. <TextLink render={<Link to="/settings" />}>Change who gets it</TextLink>
         </p>
         <Separator>Older</Separator>
-        <section className="rounded-lg border border-line bg-page p-4 text-danger">Nothing was sent.</section>
+        <section className="rounded-lg border border-line bg-page p-4 text-ink-danger">Nothing was sent.</section>
         <Avatar name="Ada Lin" />
         <Segmented
           aria-label="Period"
@@ -494,7 +506,7 @@ function Reports() {
           value={owner}
           onValueChange={setOwner}
           options={found}
-          onSearch={(term) =>
+          onTermChange={(term) =>
             setFound(OWNERS.filter((option) => option.label.toLowerCase().includes(term.toLowerCase())))
           }
           empty="No one by that name."
@@ -557,7 +569,7 @@ const settings = createRoute({
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const COLOURS = [
-  { value: 'blue', label: 'Blue', color: 'var(--color-primary)' },
+  { value: 'blue', label: 'Blue', color: 'var(--color-info)' },
   { value: 'green', label: 'Green', color: 'var(--color-success)' },
   { value: 'red', label: 'Red', color: 'var(--color-danger)' },
 ]
@@ -633,7 +645,7 @@ function Settings() {
           />
         </SettingRow>
       </Section>
-      <Section title="Danger zone" tone="danger">
+      <Section title="Danger zone" variant="danger">
         <ConfirmButton
           label="Delete the team"
           confirmLabel="Delete"
@@ -677,7 +689,7 @@ const projects = createRoute({
 })
 
 const PROJECTS = [
-  { id: 'weekly', name: 'Weekly numbers', color: 'var(--color-primary)', note: 'Sent every Monday' },
+  { id: 'weekly', name: 'Weekly numbers', color: 'var(--color-chart-1)', note: 'Sent every Monday' },
   { id: 'review', name: 'Monthly review', color: 'var(--color-success)', note: 'Sent on the first' },
 ]
 

@@ -34,12 +34,9 @@ export interface RowProps {
   label?: React.ReactNode | undefined
   /** A control acting on what the row stands for (a select, a switch, a small button), at the row's end. */
   control?: React.ReactNode | undefined
-  /** The kind of control beside the name, which sets its width as a SettingRow's: `input` unless given. */
+  /** The kind of control beside the name, which sets its width as a SettingRow's `width`. */
   width?: SettingWidth | undefined
-  /**
-   * A small control (a button, a switch) at its own size at the row's end, rather than in the
-   * column a field stands in, as a SettingRow's `inline`.
-   */
+  /** A small control (a button, a switch) at the row's end, as a SettingRow's `inline`. */
   inline?: boolean | undefined
 }
 
@@ -47,7 +44,8 @@ export interface RowProps {
  * The way into what a row opens (a dialog, a panel): Base UI's button, its hit area stretched
  * over the whole row. `children` is what the row says of what it opens, its name first.
  */
-export interface RowButtonProps extends Omit<Button.Props, 'className' | 'style' | 'render' | 'children'> {
+export interface RowButtonProps
+  extends Omit<Button.Props, 'className' | 'style' | 'render' | 'nativeButton' | 'focusableWhenDisabled' | 'children'> {
   children: React.ReactNode
 }
 

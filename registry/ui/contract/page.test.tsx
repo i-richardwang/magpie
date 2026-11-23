@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
+import { scrollNameOf } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 
 describe.each(EACH_STYLE)('a Page drawn by %s', (_, { Page, PageLink, Section, Tag, Button }) => {
@@ -52,6 +53,15 @@ describe.each(EACH_STYLE)('a Page drawn by %s', (_, { Page, PageLink, Section, T
       </Page>,
     )
     expect(screen.getByRole('link', { name: 'History' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  test('scrolls what it holds under a name of its own for the router, which the next page does not share', () => {
+    render(<Page title="Runs">Every run so far</Page>)
+    const runs = scrollNameOf(screen.getByText('Every run so far'))
+    cleanup()
+    render(<Page title="Runs">Every run so far</Page>)
+    expect(runs).toBeTruthy()
+    expect(scrollNameOf(screen.getByText('Every run so far'))).not.toBe(runs)
   })
 
   test('has no navigation landmark where it has no sub-pages', () => {

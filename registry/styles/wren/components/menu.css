@@ -15,9 +15,8 @@
 }
 
 .wren-menu {
-  /* It folds back as quickly as it unfolded, on the accelerating curve. */
-  --wren-menu-enter: 140ms;
-  --wren-menu-exit: 140ms;
+  /* How long it takes to unfold, and to fold back, which it does on the accelerating curve. */
+  --wren-menu-folding: 140ms;
   /* How far folded it starts and ends, in its height. */
   --wren-menu-fold: 0.92;
   /* The room an icon takes, and its gap to the label, kept in every row where any has one. */
@@ -39,7 +38,7 @@
     var(--shadow-md),
     0 0 0 1px var(--color-raised-line);
   transition-timing-function: var(--ease-out);
-  transition-duration: var(--wren-menu-enter);
+  transition-duration: var(--wren-menu-folding);
   transition-property: opacity, transform;
 
   &[data-starting-style],
@@ -50,7 +49,6 @@
 
   &[data-ending-style] {
     transition-timing-function: var(--ease-accelerate);
-    transition-duration: var(--wren-menu-exit);
   }
 
   /*

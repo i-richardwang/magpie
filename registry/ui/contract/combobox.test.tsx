@@ -21,7 +21,7 @@ const option = (tree: string): ComboboxOption => ({ value: tree.toLowerCase(), l
 function Owner(props: {
   Combobox: Style['Combobox']
   initial?: string | null
-  onSearch?: (term: string) => void
+  onTermChange?: (term: string) => void
   onValueChange?: (value: ComboboxOption | null) => void
   given?: Partial<ComboboxProps>
 }) {
@@ -33,9 +33,9 @@ function Owner(props: {
       aria-label="Tree"
       value={chosen === null ? null : option(chosen)}
       options={found(term)}
-      onSearch={(next) => {
+      onTermChange={(next) => {
         setTerm(next)
-        props.onSearch?.(next)
+        props.onTermChange?.(next)
       }}
       onValueChange={(next) => {
         setChosen(next?.label ?? null)
@@ -61,7 +61,7 @@ const search = () =>
     return focused as HTMLInputElement
   })
 const listed = () => screen.queryAllByRole('option').map((each) => each.textContent)
-/** Waits for the keyboard to be on the option of this label. */
+
 describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => {
   test('is a trigger found by its name, reading as the chosen option, or the placeholder', () => {
     const { unmount } = render(<Owner Combobox={Combobox} initial="Oak" />)
@@ -83,12 +83,12 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
 
   test('opens on a press with the focus in the search, which shows its placeholder, over what the owner has for no search', async () => {
     const user = userEvent.setup()
-    const onSearch = vi.fn()
-    render(<Owner Combobox={Combobox} onSearch={onSearch} />)
+    const onTermChange = vi.fn()
+    render(<Owner Combobox={Combobox} onTermChange={onTermChange} />)
     await user.click(trigger())
     expect((await search()).placeholder).toBe('Search trees')
     await waitFor(() => expect(listed()).toEqual(['Maple', 'Magnolia', 'Oak']))
-    expect(onSearch).not.toHaveBeenCalled()
+    expect(onTermChange).not.toHaveBeenCalled()
   })
 
   test('takes its placeholder for the search where it is given none of its own', async () => {
@@ -108,12 +108,12 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
 
   test('asks its owner to search for each key typed, and lists what it answers', async () => {
     const user = userEvent.setup()
-    const onSearch = vi.fn()
-    render(<Owner Combobox={Combobox} onSearch={onSearch} />)
+    const onTermChange = vi.fn()
+    render(<Owner Combobox={Combobox} onTermChange={onTermChange} />)
     await user.click(trigger())
     await search()
     await user.keyboard('ma')
-    expect(onSearch.mock.calls.map(([term]) => term)).toEqual(['m', 'ma'])
+    expect(onTermChange.mock.calls.map(([term]) => term)).toEqual(['m', 'ma'])
     await waitFor(() => expect(listed()).toEqual(['Maple', 'Magnolia']))
   })
 
@@ -181,8 +181,8 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
   test('closes on Escape with the choice unchanged and the focus on the trigger, and opens next on a fresh search', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
-    const onSearch = vi.fn()
-    render(<Owner Combobox={Combobox} initial="Oak" onValueChange={onValueChange} onSearch={onSearch} />)
+    const onTermChange = vi.fn()
+    render(<Owner Combobox={Combobox} initial="Oak" onValueChange={onValueChange} onTermChange={onTermChange} />)
     await user.click(trigger())
     await search()
     await user.keyboard('ma')
@@ -192,7 +192,7 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
     expect(document.activeElement).toBe(trigger())
     expect(trigger().textContent).toContain('Oak')
     expect(onValueChange).not.toHaveBeenCalled()
-    expect(onSearch.mock.lastCall).toEqual([''])
+    expect(onTermChange.mock.lastCall).toEqual([''])
     await user.keyboard('{ArrowDown}')
     expect((await search()).value).toBe('')
     await waitFor(() => expect(listed()).toEqual(['Maple', 'Magnolia', 'Oak']))
@@ -219,7 +219,7 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
     expect(line.closest('[aria-live="polite"]')).not.toBeNull()
   })
 
-  test('says, politely, that it is searching while the options are on their way', async () => {
+  test('says, politely, that it is searching while the options are on their way, its list busy', async () => {
     const user = userEvent.setup()
     render(<Owner Combobox={Combobox} given={{ searching: true }} />)
     await user.click(trigger())
@@ -230,6 +230,7 @@ describe.each(EACH_STYLE)('a Combobox drawn by %s', (_, { Combobox, Field }) => 
         'a status saying it is searching',
       ).toBe(true),
     )
+    expect(screen.getByRole('listbox').getAttribute('aria-busy')).toBe('true')
   })
 
   test('empties the choice with its clear button, where it is clearable', async () => {

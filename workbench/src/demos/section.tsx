@@ -126,7 +126,7 @@ export default function SectionDemo({ ui }: { ui: Style }) {
         </ui.Section>
       </Case>
       <Case title="What cannot be undone" layout="stack">
-        <ui.Section title="Danger zone" tone="danger">
+        <ui.Section title="Danger zone" variant="danger">
           <ui.RowList>
             <ui.Row
               inline

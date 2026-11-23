@@ -41,7 +41,7 @@ export default function ConfirmButtonDemo({ ui }: { ui: Style }) {
         <ui.ConfirmButton disabled label="Delete the report" confirmLabel="Delete" onConfirm={() => {}} />
       </Case>
       <Case title="In a setting's row" layout="stack">
-        <ui.Section title="Danger zone" tone="danger">
+        <ui.Section title="Danger zone" variant="danger">
           <ui.SettingRow label="Delete the project" inline>
             <ui.ConfirmButton
               label="Delete"

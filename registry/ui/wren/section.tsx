@@ -21,13 +21,13 @@ const CONTENT: Record<SectionContent, string | undefined> = {
  * 16px; a Table is clipped to the card's corners.
  */
 export function Section(props: SectionProps) {
-  const { title, description, actions, tone, content = 'rows', failure, children } = props
+  const { title, description, actions, variant, content = 'rows', failure, children } = props
   const titleId = useId()
   return (
     <section aria-labelledby={titleId} className="wren-section">
       <header className="wren-section-header">
         <div className="wren-section-heading">
-          <h2 id={titleId} className={clsx('wren-section-title', tone === 'danger' && 'wren-section-title-danger')}>
+          <h2 id={titleId} className={clsx('wren-section-title', variant === 'danger' && 'wren-section-title-danger')}>
             {title}
           </h2>
           {description && <p className="wren-section-description">{description}</p>}

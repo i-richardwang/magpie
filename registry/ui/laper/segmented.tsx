@@ -2,8 +2,8 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { useRef } from 'react'
 
+import { useChosenBox } from '../contract/chosen-box'
 import type { SegmentedProps } from '../contract/segmented'
-import { useChosenBox } from './chosen-box'
 
 /**
  * A choice of a few, side by side on a track, as Laper's are (the segmented recipe): each as
@@ -15,7 +15,7 @@ import { useChosenBox } from './chosen-box'
 export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
   const { 'aria-label': label, value, options, onValueChange, block = false, className = '' } = props
   const track = useRef<HTMLDivElement>(null)
-  const thumb = useChosenBox(track, '[data-checked]', value, (chosen) => ({
+  const thumb = useChosenBox(track, 'data-checked', (chosen) => ({
     left: chosen.offsetLeft,
     width: chosen.offsetWidth,
   }))

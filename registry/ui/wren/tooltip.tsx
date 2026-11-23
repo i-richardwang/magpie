@@ -11,12 +11,16 @@ import { Kbd } from './kbd'
 // sinks back faster as it goes. Inside a TooltipGroup the tooltips share one card, which glides
 // from one to the next. A shortcut follows the words in one cap.
 
-/** How long the pointer rests before it opens, and lingers after leaving before it goes. */
+/**
+ * How long the pointer rests before it opens, and lingers after leaving before it goes. Each
+ * trigger is given both, as Base UI takes the linger after leaving the card from its trigger and
+ * not from a Tooltip.Provider.
+ */
 const OPEN_DELAY = 400
 const CLOSE_DELAY = 100
 
 /** What a tooltip in a group hands the card they share: its words and shortcut, and the side to show them on. */
-type Shown = Pick<TooltipProps, 'content' | 'side' | 'keys'>
+type Shown = Pick<TooltipProps, 'content' | 'keys'> & { side: NonNullable<TooltipProps['side']> }
 
 type GroupHandle = ReturnType<typeof BaseTooltip.createHandle<Shown>>
 
@@ -117,7 +121,7 @@ export function TooltipGroup({ children }: { children: React.ReactNode }) {
           payload && (
             <BaseTooltip.Portal>
               <BaseTooltip.Positioner
-                side={payload.side ?? 'top'}
+                side={payload.side}
                 sideOffset={6}
                 data-repop={repop}
                 className="wren-tooltip-positioner wren-tooltip-positioner-glide"

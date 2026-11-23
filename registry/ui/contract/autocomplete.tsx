@@ -1,18 +1,18 @@
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { useState } from 'react'
 
-// A line of text with suggestions offered under it, in every style: Base UI's Autocomplete,
-// which a style dresses. Its value is the text, whatever is typed: a suggestion only fills it
-// in. To a keyboard and a screen reader the field is a combobox, named by the label of the
-// field it is in or by `aria-label`. What is typed is reported as it is typed, and the owner
-// answers with the suggestions for it (Base UI's async search): nothing is filtered here. The
-// list opens as one types, on a press on the field, or on the down arrow, while there is
-// something in it, its first suggestion lit; the arrow keys move the light, and Enter or a
-// press puts the lit suggestion's text in the field and closes it. Escape closes it with the
-// text as it was, and the text typed is what Enter keeps once the list is shut. While the
-// suggestions are on their way it says it is searching, and where there are none it says
-// `empty`, if given, both politely to assistive technology. Inside a Base UI field it takes
-// part in it.
+// A line of text with suggestions offered under it, in every style: Base UI's Autocomplete, which a
+// style dresses. Its value is the text, whatever is typed: a suggestion only fills it in. To a
+// keyboard and a screen reader the field is a combobox, named by the label of the field it is in or
+// by `aria-label`. What is typed is reported as it is typed, and the owner answers with the
+// suggestions for it (Base UI's async search): nothing is filtered here. The list opens as one
+// types, on a press on the field, or on the down arrow, while there is something in it, its first
+// suggestion lit; the arrow keys move the light, and Enter or a press puts the lit suggestion's
+// text in the field and closes it. Escape closes it with the text as it was, and the text typed is
+// what Enter keeps once the list is shut. While the suggestions are on their way it says it is
+// searching, politely to assistive technology, and the list that holds them is `aria-busy`; where
+// there are none it says `empty`, if given, politely too. Inside a Base UI field it takes part in
+// it.
 
 /** One suggestion: what it fills in, and how it is listed. */
 export interface AutocompleteOption {

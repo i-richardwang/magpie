@@ -3,8 +3,14 @@ import { Meter as BaseMeter } from '@base-ui/react/meter'
 import type { MeterProps, MeterSize, MeterTone } from '../contract/meter'
 import { Skeleton } from './skeleton'
 
-/** A bar's fill: the brand's, as Laper's usage meter is, unless the caller gives the reading a tone. */
-const METER_FILLS: Record<MeterTone, string> = {
+/** A bar's fill where the caller gives the reading no tone: the brand's, as Laper's usage meter is. */
+const METER_FILL = 'bg-brand'
+
+/**
+ * A bar's fill in a tone, as Laper's usage meters are: the brand's well short of the limit, then
+ * amber, then red.
+ */
+const TONE_FILLS: Record<MeterTone, string> = {
   success: 'bg-brand',
   warning: 'bg-warning',
   danger: 'bg-danger-fill',
@@ -24,7 +30,9 @@ export function Meter(props: MeterProps) {
   return (
     <BaseMeter.Root {...rest} className={className}>
       <BaseMeter.Track className={`block ${METER_SIZES[size]} w-full overflow-hidden rounded-full bg-tray`}>
-        <BaseMeter.Indicator className={`meter-fill block h-full rounded-full ${METER_FILLS[tone ?? 'success']}`} />
+        <BaseMeter.Indicator
+          className={`meter-fill block h-full rounded-full ${tone ? TONE_FILLS[tone] : METER_FILL}`}
+        />
       </BaseMeter.Track>
     </BaseMeter.Root>
   )

@@ -1,9 +1,10 @@
 import { clsx } from 'clsx'
 import { Search } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 
-import { pressedKeys, useAppleKeyboard } from '../contract/kbd'
+import { useShortcut } from '../contract/kbd'
 import type { SearchInputProps as ContractSearchInputProps } from '../contract/search'
+import { clearOnEscape } from '../contract/search'
 import { ClearButton } from './clear-button'
 import { Input } from './input'
 import { Kbd } from './kbd'
@@ -28,8 +29,7 @@ export type SearchInputProps = ContractSearchInputProps & {
 export function SearchInput(props: SearchInputProps) {
   const { value, onValueChange, onSearch, searching = false, keys, className, ...rest } = props
   const input = useRef<HTMLInputElement>(null)
-  const [focused, setFocused] = useState(false)
-  useShortcut(keys, input)
+  useShortcut(keys, () => input.current?.focus())
   const clear = () => {
     onValueChange('')
     onSearch?.('')
@@ -49,40 +49,17 @@ export function SearchInput(props: SearchInputProps) {
           type="search"
           value={value}
           onValueChange={onValueChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape' || value === '') return
-            event.preventDefault()
-            clear()
-          }}
+          onKeyDown={clearOnEscape(value, clear)}
           prefix={<span className="wren-search-glyph">{searching ? <Spinner size="sm" /> : <Search />}</span>}
           // The keyboard empties the field with Escape.
           suffix={value !== '' && <ClearButton disc onClear={clear} className="wren-search-clear" />}
         />
       </form>
-      {keys && value === '' && !focused && (
+      {keys && value === '' && (
         <span className="wren-search-keys">
           <Kbd keys={keys} compact />
         </span>
       )}
     </search>
   )
-}
-
-/** Puts the focus in `input` on the shortcut `keys` pressed anywhere on the page, the browser's own use of them set aside. */
-function useShortcut(keys: readonly string[] | undefined, input: React.RefObject<HTMLInputElement | null>) {
-  const apple = useAppleKeyboard()
-  // The keys as one value, so a new array of the same keys leaves the listener as it is.
-  const shortcut = keys?.join('\n')
-  useEffect(() => {
-    if (!shortcut) return
-    const onKey = (event: KeyboardEvent) => {
-      if (!pressedKeys(event, shortcut.split('\n'), apple)) return
-      event.preventDefault()
-      input.current?.focus()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [shortcut, apple, input])
 }

@@ -91,13 +91,13 @@ const cellClass = (day: CalendarDay) =>
 
 /** The contract's DatePicker, drawn as Laper's. */
 export function DatePicker(props: DatePickerProps) {
-  const { min, max, disabled = false, placeholder, name, className = '' } = props
+  const { min, max, disabled = false, name, className = '' } = props
   const labels = useLabels()
   const picker = useDatePicker(props)
   const shown =
     picker.chosen === null
-      ? (placeholder ?? labels.pickDate)
-      : dateWords(labels.locale).short(picker.chosen, { year: 'numeric', month: '2-digit', day: '2-digit' })
+      ? picker.placeholder
+      : dateWords(labels.locale).format(picker.chosen, { year: 'numeric', month: '2-digit', day: '2-digit' })
   return (
     <span className={`block ${className}`}>
       <DatePickerRoot picker={picker}>
@@ -129,11 +129,7 @@ function Card(props: { picker: ReturnType<typeof useDatePicker>; min?: string | 
   const labels = useLabels()
   const calendar = useCalendar({ open: picker.open, value: picker.chosen, min, max, onChoose: picker.choose })
   return (
-    <BasePopover.Popup
-      aria-label={labels.pickDate}
-      initialFocus={calendar.focusRef}
-      className="popup max-w-(--available-width) rounded-xl"
-    >
+    <BasePopover.Popup {...calendar.popup} className="popup max-w-(--available-width) rounded-xl">
       <Calendar calendar={calendar} />
       <div className="flex items-center justify-between border-t border-line-soft px-3 py-2">
         <button
@@ -147,7 +143,7 @@ function Card(props: { picker: ReturnType<typeof useDatePicker>; min?: string | 
           <button
             type="button"
             onClick={() => picker.choose(null)}
-            className="text-micro font-medium text-ink-2 transition-colors hover:text-ink-danger"
+            className="text-micro font-medium text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:text-ink-danger"
           >
             {labels.clear}
           </button>

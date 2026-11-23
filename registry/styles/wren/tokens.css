@@ -30,6 +30,8 @@
   --text-subtitle: var(--text-subtitle);
   --text-subtitle--line-height: var(--text-subtitle--line-height);
   --text-figure--line-height: var(--text-figure--line-height);
+  /* The page's line height. */
+  --leading-page: var(--leading-page);
 
   --size-button-sm: var(--size-button-sm);
   --size-button-md: var(--size-button-md);
@@ -115,10 +117,15 @@
     --text-headline: 1.0625rem;
     --text-headline--line-height: 1.4;
     --text-subtitle: 1.125rem;
-    --text-subtitle--line-height: calc(22 / 14);
+    --text-subtitle--line-height: var(--leading-page);
     --text-figure: 1.5rem;
     --text-figure--line-height: 2rem;
     --text-hero: 1.875rem;
+    /*
+     * The page's line height, unitless so text at any size keeps its proportion: 22px at the
+     * body's 14px. The body is set in it, and what keeps the body's proportion at another size.
+     */
+    --leading-page: calc(22 / 14);
 
     /*
      * The sizes of what a Skeleton stands in for, read by the component and by the Skeleton
@@ -139,15 +146,24 @@
      * Motion's curves: `out` for a state changing, `soft` for a button's colour, `snap` for
      * small things appearing (the focus ring closing in), `accelerate` for what floats leaving,
      * and `standard`, the browser's own `ease`, for a fill or a fade following a value (a bar's
-     * fill, a row's or a page button's ground under the pointer, a scrollbar, a toast's fade).
+     * fill, a row's or a page button's ground under the pointer, a link's colour, a scrollbar, a
+     * toast's fade) and a Collapsible's arrow turning.
      */
     --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
     --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
     --ease-standard: ease;
-    /* And how long a change inside a component takes, plain variables, as Tailwind has no duration namespace: `fast` for what answers a press or the pointer, `base` for a control's states, `slow` for moving parts, `slower` for a link's colour. */
+    /*
+     * And how long a change inside a component takes, plain variables, as Tailwind has no
+     * duration namespace: `fast` for a control's own answer to a press or the pointer (an
+     * option's words, a heading's fill), `hover` for a ground or an edge easing under the
+     * pointer on the standard curve (a row's, a page button's, a filter's, a drop zone's) and a
+     * scrollbar showing and widening, `base` for a control's states, `slow` for moving parts,
+     * `slower` for a link's colour and a bar's fill.
+     */
     --duration-fast: 120ms;
+    --duration-hover: 150ms;
     --duration-base: 160ms;
     --duration-slow: 200ms;
     --duration-slower: 300ms;
@@ -253,8 +269,10 @@
     /* The veil that darkens the page under what is set over it: an edge panel, the command palette. */
     --color-scrim: rgb(0 0 0 / 0.44);
     /*
-     * How far what floats stands off the page, by its size: `sm` for a tooltip, `md` for a menu,
-     * a list of options and a toast, `lg` for a dialog. A little deeper on a dark page.
+     * How far what floats stands off the page, by its size: `sm` for a tooltip and a selected
+     * tab, `md` for a menu, a list of options, a popover and a toast, `lg` for a dialog, the
+     * command palette, a date picker's calendar and a chart's readout. A little deeper on a
+     * dark page.
      */
     --shadow-sm:
       0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.06)),
@@ -277,9 +295,10 @@
     --color-selection: #ffef5c;
 
     /*
-     * The step what floats is stacked at. Popups are portalled to the end of <body> in the order
-     * they open, so one step serves them all: a later one covers an earlier one by coming after
-     * it. It only has to beat the app's own layers, which an app keeps inside its root.
+     * The step popups are stacked at. They are portalled to the end of <body> in the order they
+     * open, so one step serves them all: a later one covers an earlier one by coming after it.
+     * It only has to beat the app's own layers, which an app keeps inside its root. The toasts'
+     * viewport stands ten above it (toast.css).
      */
     --z-index-popup: 50;
   }

@@ -27,9 +27,7 @@ describe.each(EACH_STYLE)('a CopyField drawn by %s', (_, { CopyField, UiProvider
 
   test('reads its value out with the button that copies it', () => {
     renderCommand()
-    const named = screen.queryByRole('button', { name: (name) => name.includes(COMMAND) })
-    const described = screen.queryByRole('button', { name: 'Copy Install command', description: COMMAND })
-    expect(named ?? described).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy Install command', description: COMMAND })).toBeTruthy()
   })
 
   test('copies its value whole when pressed, and says so politely in the notifications', async () => {

@@ -1,23 +1,21 @@
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
+import { refuseStorage, runInHead } from '../../../testing/page'
 import { SIDEBAR_SCRIPT, setSidebarCollapsed, setSidebarWidth } from './sidebar'
 
 const root = document.documentElement
-
-/** Runs the script as the document's head does, before anything is drawn. */
-const restore = () => new Function(SIDEBAR_SCRIPT)()
 
 describe('the sidebar as it was left', () => {
   test('is restored folded, and at the width it was made, before the page paints', () => {
     localStorage.setItem('ui.sidebar', 'collapsed')
     localStorage.setItem('ui.sidebar-width', '320')
-    restore()
+    runInHead(SIDEBAR_SCRIPT)
     expect(root.dataset.sidebar).toBe('collapsed')
     expect(root.style.getPropertyValue('--sidebar-width')).toBe('320px')
   })
 
   test('is open, at the style’s own width, on a first visit', () => {
-    restore()
+    runInHead(SIDEBAR_SCRIPT)
     expect(root.dataset.sidebar).toBeUndefined()
     expect(root.style.getPropertyValue('--sidebar-width')).toBe('')
   })
@@ -37,11 +35,9 @@ describe('the sidebar as it was left', () => {
   })
 
   test('still folds for this visit where storage is refused', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('Refused')
-    })
+    refuseStorage('setItem')
     setSidebarCollapsed(true)
     expect(root.dataset.sidebar).toBe('collapsed')
-    expect(() => restore()).not.toThrow()
+    expect(() => runInHead(SIDEBAR_SCRIPT)).not.toThrow()
   })
 })

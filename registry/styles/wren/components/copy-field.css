@@ -6,9 +6,9 @@
   gap: 8px;
   align-items: center;
   box-sizing: border-box;
-  max-inline-size: 100%;
-  min-inline-size: 0;
-  block-size: 38px;
+  max-width: 100%;
+  min-width: 0;
+  height: 38px;
   padding-block: 0;
   padding-inline: 12px 8px;
   border-radius: var(--radius-md);
@@ -19,7 +19,7 @@
 .wren-copy-field-value {
   overflow: auto hidden;
   flex: 1;
-  min-inline-size: 0;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: var(--text-body);
   line-height: 22px;

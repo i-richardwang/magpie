@@ -7,7 +7,6 @@ import {
   RouterProvider,
   useLocation,
 } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { useState } from 'react'
 
 import type { Style } from '../../registry/ui/contract/components'
@@ -21,7 +20,7 @@ import { Icon, Trash } from './demo'
  * What `shell` draws, under a router of its own that answers every address, starting at
  * `initial`, so the link to wherever the shell points is the page one is on once pressed.
  */
-export function Frame(props: { initial: string; shell: () => ReactNode }) {
+export function Frame(props: { initial: string; shell: () => React.ReactNode }) {
   const [router] = useState(() => {
     const root = createRootRoute({ component: props.shell })
     const any = createRoute({ getParentRoute: () => root, path: '$', component: () => null })
@@ -34,7 +33,7 @@ export function Frame(props: { initial: string; shell: () => ReactNode }) {
 }
 
 /** A whole app in a Frame, in a box clipped to its rounded corners, as a window shows it. */
-export function AppWindow(props: { initial: string; shell: () => ReactNode }) {
+export function AppWindow(props: { initial: string; shell: () => React.ReactNode }) {
   return (
     <div className="relative overflow-hidden rounded-md">
       <Frame {...props} />
@@ -76,7 +75,7 @@ export function AppFrame({
   ui: Style
   className: string
   pages?: ReadonlyArray<(typeof PAGES)[number]>
-  children: ReactNode
+  children: React.ReactNode
 }) {
   return (
     <ui.AppShell

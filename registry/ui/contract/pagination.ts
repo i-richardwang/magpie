@@ -23,7 +23,7 @@ export type PageSize = (typeof PAGE_SIZES)[number]
  * `Size` is the sizes the app offers a page in, so what a choice reports is one of them; a
  * list that offers the default ones holds a `PageSize`.
  */
-export interface PaginationProps<Size extends number = number> {
+export interface PaginationProps<Size extends number = PageSize> {
   /** The page in view, counted from 1. */
   page: number
   /** Another page was asked for, by a step or a page's number: that page, counted from 1. */

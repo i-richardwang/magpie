@@ -2,7 +2,14 @@ import { Button as BaseButton } from '@base-ui/react/button'
 import { Children, isValidElement } from 'react'
 
 import { useSteadyHeight } from '../contract/steady-height'
-import type { TableCellProps, TableHeadProps, TableProps, TableRowProps, TableSkeletonProps } from '../contract/table'
+import type {
+  TableCellProps,
+  TableHeadProps,
+  TableProps,
+  TableRowProps,
+  TableSkeletonProps,
+  TableSort,
+} from '../contract/table'
 import { isSortable, SKELETON_ROWS } from '../contract/table'
 import { ChevronBigDownIcon, ChevronBigUpIcon } from './icons'
 import { ScrollArea } from './scroll-area'
@@ -50,7 +57,7 @@ export function Table(props: TableProps) {
   }
   return (
     <div ref={steady}>
-      <ScrollArea axis="x">
+      <ScrollArea orientation="horizontal">
         <table {...name} className={`w-full text-body whitespace-nowrap ${className}`}>
           <thead>
             <tr className="border-b border-line-faint">{head}</tr>
@@ -105,7 +112,7 @@ export function TableHead({ numeric = false, className = '', children, sort, onS
       {sortable && onSort ? (
         <BaseButton
           onClick={onSort}
-          className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard outline-none select-none hover:text-ink focus-visible:outline-2 focus-visible:outline-ring ${numeric ? 'justify-end' : ''}`}
+          className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard select-none hover:text-ink ${numeric ? 'justify-end' : ''}`}
         >
           <span className="truncate">{children}</span>
           <SortMarks sort={sort ?? 'none'} />
@@ -121,7 +128,7 @@ export function TableHead({ numeric = false, className = '', children, sort, onS
 }
 
 /** Laper's sort marks: chevron-big-up over chevron-big-down, 10px, the one in force in the brand. */
-function SortMarks({ sort }: { sort: NonNullable<TableHeadProps['sort']> }) {
+function SortMarks({ sort }: { sort: TableSort }) {
   return (
     <span aria-hidden="true" className="-my-1 inline-flex shrink-0 flex-col">
       <ChevronBigUpIcon className={`size-2.5 ${sort === 'ascending' ? 'text-brand' : 'text-ink-2/50'}`} />
