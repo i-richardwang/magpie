@@ -91,3 +91,9 @@ export function usePointerReadout<T>(read: (event: React.PointerEvent<Element>) 
     },
   }
 }
+
+declare module './components' {
+  interface Contract {
+    Readout: ReadoutProps
+  }
+}

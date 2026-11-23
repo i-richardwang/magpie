@@ -35,3 +35,9 @@ interface StatusMarkOnly extends StatusBase {
 }
 
 export type StatusProps = StatusWithWords | StatusMarkOnly
+
+declare module './components' {
+  interface Contract {
+    Status: StatusProps
+  }
+}

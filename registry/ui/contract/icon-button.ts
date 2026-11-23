@@ -59,3 +59,10 @@ export interface IconButtonProps
 export interface IconButtonLinkProps
   extends Omit<useRender.ComponentProps<'a'>, 'className' | 'style' | 'children' | 'aria-label'>,
     IconButtonLook {}
+
+declare module './components' {
+  interface Contract {
+    IconButton: IconButtonProps
+    IconButtonLink: IconButtonLinkProps
+  }
+}

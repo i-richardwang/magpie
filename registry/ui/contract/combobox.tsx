@@ -63,16 +63,6 @@ export interface ComboboxProps {
 }
 
 /**
- * Base UI's highlight of the first option as the list opens and as the search changes
- * (`autoHighlight="always"`), which its Combobox runs as its Autocomplete does, though the
- * Combobox's own type names only `true`, the highlight as the search changes.
- */
-const LIT_AS_IT_OPENS = { autoHighlight: 'always' } as unknown as Pick<
-  Combobox.Root.Props<ComboboxOption>,
-  'autoHighlight'
->
-
-/**
  * Base UI's Combobox root as the contract has it, which a style draws its Combobox's parts
  * inside: the owner's `options` as they come, nothing filtered here; an option told from the
  * others by its value and shown by its label; the chosen one highlighted as it opens, or the
@@ -98,11 +88,18 @@ export function ComboboxRoot(
       itemToStringValue={(option: ComboboxOption) => option.value}
       isItemEqualToValue={(option, chosen) => option.value === chosen.value}
       filter={null}
-      {...LIT_AS_IT_OPENS}
+      // @ts-expect-error Base UI 1.9 implements "always" for opening and filtering, but types Combobox autoHighlight as boolean.
+      autoHighlight="always"
       disabled={disabled}
       name={name}
     >
       {children}
     </Combobox.Root>
   )
+}
+
+declare module './components' {
+  interface Contract {
+    Combobox: ComboboxProps
+  }
 }

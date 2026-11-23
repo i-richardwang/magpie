@@ -3,12 +3,13 @@
   "name": "contract-separator",
   "registryDependencies": [
     "@magpie-laper/lock",
+    "@magpie-laper/contract-components",
     "@magpie-laper/contract-placement"
   ],
   "files": [
     {
       "path": "registry/ui/contract/separator.ts",
-      "content": "import type { Orientation } from './placement'\n\n// A line between content, in every style: across, between stacked parts, or upright, between\n// things set side by side in a row. Alone it is Base UI's Separator, a separator to assistive\n// technology, saying which way it runs. With words in it (a horizontal line only), the words\n// are what is read, as they would be anywhere else in the page, and the line either side of\n// them is drawn only.\n\nexport interface SeparatorProps {\n  /** Which way it runs: `horizontal` unless given. */\n  orientation?: Orientation | undefined\n  /** Drawn in dashes rather than a solid line. */\n  dashed?: boolean | undefined\n  /** Words set in the line's middle (\"or\", a group's name); a horizontal line only. */\n  children?: React.ReactNode | undefined\n  /** Where it sits in a layout (a margin, a height), never how it looks. */\n  className?: string | undefined\n}\n",
+      "content": "import type { Orientation } from './placement'\n\n// A line between content, in every style: across, between stacked parts, or upright, between\n// things set side by side in a row. Alone it is Base UI's Separator, a separator to assistive\n// technology, saying which way it runs. With words in it (a horizontal line only), the words\n// are what is read, as they would be anywhere else in the page, and the line either side of\n// them is drawn only.\n\nexport interface SeparatorProps {\n  /** Which way it runs: `horizontal` unless given. */\n  orientation?: Orientation | undefined\n  /** Drawn in dashes rather than a solid line. */\n  dashed?: boolean | undefined\n  /** Words set in the line's middle (\"or\", a group's name); a horizontal line only. */\n  children?: React.ReactNode | undefined\n  /** Where it sits in a layout (a margin, a height), never how it looks. */\n  className?: string | undefined\n}\n\ndeclare module './components' {\n  interface Contract {\n    Separator: SeparatorProps\n  }\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/separator.ts"
     }

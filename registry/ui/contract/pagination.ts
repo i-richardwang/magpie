@@ -23,7 +23,9 @@ export type PageSize = (typeof PAGE_SIZES)[number]
  * `Size` is the sizes the app offers a page in, so what a choice reports is one of them; a
  * list that offers the default ones holds a `PageSize`.
  */
-export interface PaginationProps<Size extends number = PageSize> {
+export type PaginationProps<Size extends number = PageSize> = PageSizeOptions<Size> & PageProps<Size>
+
+interface PageProps<Size extends number> {
   /** The page in view, counted from 1. */
   page: number
   /** Another page was asked for, by a step or a page's number: that page, counted from 1. */
@@ -32,38 +34,46 @@ export interface PaginationProps<Size extends number = PageSize> {
   total: number
   /** How many rows a page shows. */
   pageSize: Size
-  /**
-   * How many rows a page shows was chosen: the size. Given, the reader is offered the choice,
-   * of `pageSizes`; without it, the size is the app's alone.
-   */
-  onPageSizeChange?: ((pageSize: Size) => void) | undefined
-  /** The sizes offered while `onPageSizeChange` is given, smallest first; `PAGE_SIZES` unless given. */
-  pageSizes?: readonly Size[] | undefined
   /** The landmark's name, where a screen shows more than one; `Labels.pagination` unless given. */
   'aria-label'?: string | undefined
   /** Where it sits in a layout (a margin), never how it looks. */
   className?: string | undefined
 }
 
-/**
- * What a style's Select of how many rows a page shows takes, its values strings: the size in
- * view, each size offered (`pageSizes`, or `PAGE_SIZES`, which a list that offers none holds as
- * its `Size`) labelled by `label`, and the size a choice stands for, reported to
- * `onPageSizeChange`.
- */
-export function pageSizeChoice<Size extends number>(
-  props: { pageSize: Size; pageSizes?: readonly Size[] | undefined; onPageSizeChange: (pageSize: Size) => void },
-  label: (size: Size) => string,
-) {
-  const sizes = (props.pageSizes ?? PAGE_SIZES) as readonly Size[]
-  return {
-    value: String(props.pageSize),
-    options: sizes.map((size) => ({ value: String(size), label: label(size) })),
-    onValueChange: (chosen: string) => {
-      const size = sizes.find((offered) => String(offered) === chosen)
-      if (size !== undefined) props.onPageSizeChange(size)
-    },
+/** With a custom list, the callback receives one of its sizes. Otherwise it receives a default size. */
+interface CustomSizes<Size extends number> {
+  pageSizes: readonly Size[]
+  onPageSizeChange?: ((size: Size) => void) | undefined
+}
+type PageSizeOptions<Size extends number> =
+  | CustomSizes<Size>
+  | { pageSizes?: undefined; onPageSizeChange?: undefined }
+  | {
+      pageSizes?: undefined
+      pageSize: [PageSize] extends [Size] ? Size : PageSize
+      onPageSizeChange?: ((size: PageSize) => void) | undefined
+    }
+
+/** The custom-list signature infers the callback value from the options supplied in JSX. */
+export interface PaginationComponent {
+  <Size extends number>(props: PageProps<Size> & CustomSizes<Size>): React.ReactElement
+  <Size extends number = PageSize>(props: PaginationProps<Size>): React.ReactElement
+}
+
+/** The size selector a style draws when the owner offers a choice. */
+export function pageSizeChoice<Size extends number>(props: PaginationProps<Size>, label: (size: number) => string) {
+  if (!props.onPageSizeChange) return
+  function choice<Offered extends number>(sizes: readonly Offered[], choose: (size: Offered) => void) {
+    return {
+      value: props.pageSize,
+      options: sizes.map((size) => ({ value: size, label: label(size) })),
+      onValueChange: (chosen: number) => {
+        const size = sizes.find((offered) => offered === chosen)
+        if (size !== undefined) choose(size)
+      },
+    }
   }
+  return props.pageSizes ? choice(props.pageSizes, props.onPageSizeChange) : choice(PAGE_SIZES, props.onPageSizeChange)
 }
 
 /** How many pages `total` rows fill at `pageSize` to a page: one, at least, for a list of none. */
@@ -85,8 +95,8 @@ export function rowsInView(page: number, pageSize: number, total: number) {
  */
 export function usePagedRows<Row, Size extends number = PageSize>(rows: readonly Row[], pageSize: Size) {
   const [held, setHeld] = useState({ lead: 0, of: rows.length })
-  const lead = held.of === rows.length ? held.lead : 0
-  const page = Math.min(Math.floor(lead / pageSize) + 1, pageCount(rows.length, pageSize))
+  if (held.of !== rows.length) setHeld({ lead: 0, of: rows.length })
+  const page = Math.min(Math.floor(held.lead / pageSize) + 1, pageCount(rows.length, pageSize))
   return {
     rows: rows.slice((page - 1) * pageSize, page * pageSize),
     pagination: {
@@ -95,5 +105,14 @@ export function usePagedRows<Row, Size extends number = PageSize>(rows: readonly
       total: rows.length,
       pageSize,
     },
+  }
+}
+
+declare module './components' {
+  interface Contract {
+    Pagination: PaginationProps
+  }
+  interface GenericComponents {
+    Pagination: PaginationComponent
   }
 }

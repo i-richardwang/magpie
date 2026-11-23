@@ -10,3 +10,9 @@ export interface InputProps extends Omit<Input.Props, 'className' | 'style' | 'r
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Input: InputProps
+  }
+}

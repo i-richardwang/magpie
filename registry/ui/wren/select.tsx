@@ -4,7 +4,8 @@ import { Check, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 import { clearKeys } from '../contract/clearable'
-import type { SelectProps as ContractProps } from '../contract/select'
+import type { SelectProps as ContractProps, SelectValue } from '../contract/select'
+import { selectKey } from '../contract/select'
 import { ClearButton } from './clear-button'
 
 // One choice from a list, drawn by styles/wren/components/select.css: a trigger in the look of
@@ -23,7 +24,7 @@ const VARIANTS = {
 }
 
 /** The contract's Select, with what only wren's takes. */
-export type SelectProps<Value extends string | null = string> = ContractProps<Value> & {
+export type SelectProps<Value extends SelectValue = string> = ContractProps<Value> & {
   /**
    * `field` unless given: in a form, drawn as the inputs around it. `ghost` has no shell until
    * the pointer is over it, for a toolbar or a table's cell, where a row of shells is noise.
@@ -37,7 +38,7 @@ export type SelectProps<Value extends string | null = string> = ContractProps<Va
   clearable?: (null extends Value ? boolean : never) | undefined
 }
 
-export function Select<Value extends string | null = string>(props: SelectProps<Value>) {
+export function Select<Value extends SelectValue = string>(props: SelectProps<Value>) {
   const {
     options,
     value,
@@ -90,7 +91,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
               <BaseSelect.List className="wren-listbox-list">
                 {options.map((option) => (
                   <BaseSelect.Item
-                    key={String(option.value)}
+                    key={selectKey(option.value)}
                     value={option.value}
                     disabled={option.disabled}
                     className="wren-listbox-item"

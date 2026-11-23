@@ -49,3 +49,9 @@ export function SearchStatus(props: { searching?: boolean | undefined; found: nu
   if (searching) return labels.searching
   return found === 0 ? null : labels.found(found, listed)
 }
+
+declare module './components' {
+  interface Contract {
+    SearchInput: SearchInputProps
+  }
+}

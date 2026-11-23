@@ -37,3 +37,13 @@ export interface ColorPickerProps<Value extends string = string> {
   /** Another colour was chosen, by a press or an arrow key: its value. */
   onValueChange: (value: Value) => void
 }
+
+declare module './components' {
+  interface Contract {
+    ColorPicker: ColorPickerProps
+    Swatch: SwatchProps
+  }
+  interface GenericComponents {
+    ColorPicker: <Value extends string>(props: ColorPickerProps<Value>) => React.ReactNode
+  }
+}

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { statSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,16 +15,8 @@ import { describe, expect, test } from 'vitest'
 /** The lock a style brings, in its folder. */
 const LOCK_FILE = 'magpie-lock.ts'
 
-interface Folder {
-  /** The folder's place under src/, as the locks name it. */
-  place: string
-  path: string
-  /** Whether a file in it, named from the folder, is the app's own or a lock, and so held to none. */
-  unlocked: (name: string) => boolean
-}
-
-/** Where the components are installed: each style's folder, the contract's, and the app's index. */
-const UI = fileURLToPath(new URL('./', import.meta.url))
+/** The app's src/ directory. The locks name files relative to it. */
+const src = fileURLToPath(new URL('../../', import.meta.url))
 
 /** Each file in the folder, at any depth, named from it. Hidden files are the system's. */
 async function files(path: string) {
@@ -37,27 +30,20 @@ const sha256 = async (path: string) =>
     .update(await readFile(path))
     .digest('hex')
 
-/** Each file of the folder that is held to a lock, by its place under src/, with its SHA-256. */
-async function hashes({ place, path, unlocked }: Folder) {
-  const names = (await files(path)).filter((name) => !unlocked(name))
-  return Promise.all(names.map(async (name) => [`${place}/${name}`, await sha256(join(path, name))] as const))
-}
-
-/** The styles installed: the folders beside this test that hold a lock. */
-const styles = (await files(UI))
+const components = await files(join(src, 'components/ui'))
+const styles = components
   .filter((name) => name.endsWith(`/${LOCK_FILE}`))
   .map((name) => name.slice(0, -LOCK_FILE.length - 1))
+const appOwn = new Set(['index.ts', ...styles.map((style) => `index.${style}.ts`)])
 
-/** The app's own files among the components: its index and, where its viewer chooses the style, its list for each. */
-const APP_OWN = new Set(['index.ts', ...styles.map((style) => `index.${style}.ts`)])
-
-const FOLDERS: Folder[] = [
-  {
-    place: 'components/ui',
-    path: UI,
-    unlocked: (name) => APP_OWN.has(name) || name.endsWith(`/${LOCK_FILE}`),
-  },
-  { place: 'styles', path: fileURLToPath(new URL('../../styles/', import.meta.url)), unlocked: () => false },
+// A contract-only install can consist entirely of components/ui files.
+const sheets = join(src, 'styles')
+const stylesheets = statSync(sheets, { throwIfNoEntry: false }) ? await files(sheets) : []
+const installed = [
+  ...components
+    .filter((name) => !appOwn.has(name) && !name.endsWith(`/${LOCK_FILE}`))
+    .map((name) => `components/ui/${name}`),
+  ...stylesheets.map((name) => `styles/${name}`),
 ]
 
 /** Each installed style's lock: the release it is of, and the SHA-256 of each file it wrote. */
@@ -67,8 +53,6 @@ const locks: { VERSION: string; LOCK: Record<string, string> }[] = await Promise
 
 /** What every installed style wrote, together: styles of one release agree on what they share. */
 const LOCK: Record<string, string> = Object.assign({}, ...locks.map((lock) => lock.LOCK))
-
-const installed = (await Promise.all(FOLDERS.map(hashes))).flat()
 
 describe('what Magpie installed', () => {
   test('is found where it was installed', () => {
@@ -81,8 +65,10 @@ describe('what Magpie installed', () => {
     expect(releases, 'the styles installed are of different releases: install each from one tag').toHaveLength(1)
   })
 
-  test.each(installed)('%s is as Magpie wrote it', (place, hash) => {
+  test.each(installed)('%s is as Magpie wrote it', async (place) => {
     expect(LOCK[place], `${place} is not Magpie's: the app's own files live outside its folders`).toBeDefined()
-    expect(hash, `${place} was edited: change it in Magpie, then install it again`).toBe(LOCK[place])
+    expect(await sha256(join(src, place)), `${place} was edited: change it in Magpie, then install it again`).toBe(
+      LOCK[place],
+    )
   })
 })

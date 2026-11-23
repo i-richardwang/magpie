@@ -14,6 +14,8 @@ written against it is drawn by whichever style it installs. `laper` is joined by
 draws every component of the contract, and an app that installs both can let its viewer choose
 between them as it runs.
 
+The shared hooks use React 19.2 APIs. Apps need React and React DOM 19.2 or later in the 19.x series.
+
 Every app changes where it installs from and where the files land:
 
 - Each style is a registry of its own, named for it. In `components.json` the registry is
@@ -78,7 +80,8 @@ And its pages change where what they use did:
   trigger={<PopoverPill aria-label="Span" label={shown} />}>`. It takes `side` and `align`;
   given no `align`, it lines up as its style's original does, `laper`'s at the trigger's end.
 - `Select` also takes `placeholder`, a form's `name`, `size` (`sm`, `md`), `className`, and
-  `disabled` on an option.
+  `disabled` on an option. It accepts numeric and string options and reports their original
+  values. Pagination uses numeric options for both default and custom page sizes.
 - `TableHead` and `TableCell` start at their column's near side unless given `numeric`, which
   sets a column of figures at its far side in digits of one width: `numeric` goes on the head
   and on every cell of such a column, and a `text-left` an app passed is removed. A column
@@ -89,8 +92,8 @@ And its pages change where what they use did:
   table given `rows` and `foot={<Pagination {...pagination} />}`. `TableSkeleton` takes no
   `empty`: an app that gave one shows its `Table`'s `empty` once it knows no rows are coming.
 - `Pagination` offers the choice of a page's size only where it is given `onPageSizeChange`,
-  and takes `pageSizes`, `aria-label` and `className`. `PAGE_SIZES` and `PageSize` are the
-  contract's, `./contract/pagination`. A list of one page shows only its count.
+  and takes `pageSizes`, `aria-label` and `className`. A callback limited to custom sizes takes an explicit
+  `pageSizes` list. `PAGE_SIZES` and `PageSize` are the contract's, `./contract/pagination`. A list of one page shows only its count.
 - `PaginationLinks` is in `pagination-links`, no longer in `pagination`. It takes `href(page)`
   or `render(page)` and no longer steps through the router itself. A step with nowhere to go
   is a link with `aria-disabled`.
@@ -176,7 +179,8 @@ And its pages change where what they use did:
   too. A `Row` takes a `label`, for a fact, or a `control`, placed by its `width` and `inline`
   as a `SettingRow` places its own. `RowButton` is Base UI's Button.
 - `PageForm`, `PageFormSkeleton`, `DialogForm`, `DialogFormFooter` and `useDraft` are the
-  contract's, `useDraft` from `./contract/form`; it also returns `changed` and `reset`.
+  contract's, `useDraft` from `./contract/form`. It returns `changed` and `reset` and accepts
+  one save or secondary action at a time. Edits made during a save stay in the draft.
   `DialogFormFooter`'s `children` are Save's words, where they are not "Save". Both forms are
   Base UI forms: Save checks every field and focuses the first one wrong, and `onSubmit` is
   called only once all are right. A dialog holding a `DialogForm` is not closed by a press
@@ -306,8 +310,10 @@ What is new:
   => import('./index.wren') })`, so only the chosen style's are fetched and its pages do not
   change. `STYLE_SCRIPT` goes in the document's head beside `THEME_SCRIPT`; `offeredStyles`,
   `chosenStyle` and `setStyle` are for the app's own control, and choosing starts the page
-  again. The contract's types as a whole, `Style` and `Contract`, come in
-  `./contract/components`. An app that keeps to one style changes nothing.
+  again. The loader publishes a choice after its import succeeds. If calls overlap, only the
+  latest request can publish. `Style` and `Contract` in `./contract/components` describe
+  the component contracts installed in the app. Installing the loader alone brings no
+  component props. An app installing `all` receives the full catalog.
 - The contract, the same in every style: each component's props as a type, and what every
   style builds the same way on Base UI, which its components are made of. What shows a state
   takes one set of tones, `Tone`: `neutral`, `info`, `success`, `warning`, `danger`.

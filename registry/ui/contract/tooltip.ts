@@ -25,3 +25,9 @@ export interface TooltipProps {
    */
   keys?: readonly string[] | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Tooltip: TooltipProps
+  }
+}

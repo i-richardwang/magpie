@@ -68,3 +68,10 @@ export function SettingError(props: { error: React.ReactNode; missing: React.Rea
     </Field.Validity>
   )
 }
+
+declare module './components' {
+  interface Contract {
+    FieldGroup: FieldGroupProps
+    SettingRow: SettingRowProps
+  }
+}

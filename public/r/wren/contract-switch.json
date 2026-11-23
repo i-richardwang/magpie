@@ -5,12 +5,13 @@
     "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
-    "@magpie-wren/lock"
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-components"
   ],
   "files": [
     {
       "path": "registry/ui/contract/switch.ts",
-      "content": "import type { Switch } from '@base-ui/react/switch'\n\n/**\n * An on/off setting in every style: Base UI's switch, which a style only dresses, so what it\n * takes is what that takes (`checked` or `defaultChecked`, `onCheckedChange`, `disabled`, a\n * form's `name`), less what would redraw it.\n */\nexport type SwitchProps = Omit<Switch.Root.Props, 'className' | 'style' | 'render' | 'children' | 'nativeButton'>\n",
+      "content": "import type { Switch } from '@base-ui/react/switch'\n\n/**\n * An on/off setting in every style: Base UI's switch, which a style only dresses, so what it\n * takes is what that takes (`checked` or `defaultChecked`, `onCheckedChange`, `disabled`, a\n * form's `name`), less what would redraw it.\n */\nexport type SwitchProps = Omit<Switch.Root.Props, 'className' | 'style' | 'render' | 'children' | 'nativeButton'>\n\ndeclare module './components' {\n  interface Contract {\n    Switch: SwitchProps\n  }\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/switch.ts"
     }

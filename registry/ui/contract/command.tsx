@@ -144,3 +144,9 @@ export function resultProps(item: CommandItem, onOpenChange: (open: boolean) => 
     },
   }
 }
+
+declare module './components' {
+  interface Contract {
+    CommandPalette: CommandPaletteProps
+  }
+}

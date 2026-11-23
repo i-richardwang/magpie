@@ -1,6 +1,6 @@
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 // A search of the server as one types, whatever style draws the field it is typed in: it asks
 // once typing has rested, a request typed past is aborted by the query that takes over, and
@@ -21,22 +21,24 @@ export function useTypedSearch<T, K extends QueryKey>(
   query: (asked: string) => UseQueryOptions<T, Error, T, K>,
 ) {
   const typed = term.trim()
-  // What is asked: what is typed, once typing has rested; nothing, at once, when the field is
-  // emptied.
-  const [asked, setAsked] = useState('')
-  if (typed === '' && asked !== '') setAsked('')
-  useEffect(() => {
-    if (typed === '') return
-    const timer = setTimeout(() => setAsked(typed), TYPING_MS)
-    return () => clearTimeout(timer)
-  }, [typed])
+  // Capture the last visible answer when asking a new question. Clearing ends that search.
+  const [request, setRequest] = useState<{ term: string; previous?: T | undefined }>({ term: '' })
+  const asked = typed === '' ? '' : request.term
+  if (typed === '' && request.term !== '') setRequest({ term: '' })
 
   const options = query(asked)
-  // Nothing asked is nothing looked for, whatever the query would make of an empty term.
   const answer = useQuery({ ...options, ...(asked === '' && { enabled: false }) })
-  // What this search found last, until it finds more.
-  const [found, setFound] = useState<T>()
-  if (asked === '' && found !== undefined) setFound(undefined)
-  if (answer.data !== undefined && answer.data !== found) setFound(answer.data)
+  // A query observer may supply a placeholder from before the field was cleared.
+  // Only actual query data can replace the last answer from this search.
+  const data = answer.data !== undefined && !answer.isPlaceholderData ? answer.data : request.previous
+  const found = asked === '' ? undefined : data
+  const ask = useEffectEvent((next: string) => setRequest({ term: next, previous: found }))
+
+  useEffect(() => {
+    if (typed === asked) return
+    const timer = setTimeout(() => ask(typed), TYPING_MS)
+    return () => clearTimeout(timer)
+  }, [typed, asked])
+
   return { found, searching: typed !== '' && (asked !== typed || answer.isFetching) }
 }

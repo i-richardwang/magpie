@@ -30,3 +30,12 @@ export interface SegmentedProps<Value extends string = string> {
   /** Where it sits in a layout (a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Segmented: SegmentedProps
+  }
+  interface GenericComponents {
+    Segmented: <Value extends string>(props: SegmentedProps<Value>) => React.ReactNode
+  }
+}

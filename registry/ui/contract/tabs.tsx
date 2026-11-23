@@ -88,3 +88,13 @@ export interface TabsPanelProps extends Omit<BaseTabs.Panel.Props, 'className' |
   /** Where it sits in a layout (a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Tab: TabProps
+    TabLink: TabLinkProps
+    Tabs: TabsProps
+    TabsList: TabsListProps
+    TabsPanel: TabsPanelProps
+  }
+}

@@ -1,6 +1,7 @@
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, expectTypeOf, test, vi } from 'vitest'
 
 import { refuseStorage, runInHead } from '../../../testing/page'
+import type { Style } from './components'
 
 const root = document.documentElement
 
@@ -21,6 +22,15 @@ function lists() {
 }
 
 describe('the style chosen as an app runs', () => {
+  test('exposes only components guaranteed by every loader', async () => {
+    const { loadStyle } = await page()
+    const button: Style['Button'] = () => null
+    const optional = async (): Promise<Partial<Pick<Style, 'Button'>>> => ({})
+    const drawn = await loadStyle({ laper: optional, wren: async () => ({ Button: button }) })
+    expectTypeOf<keyof typeof drawn>().toBeNever()
+    expect(drawn).toEqual({})
+  })
+
   test('is named on the root before the page paints, which keeps the HTML’s on a first visit', async () => {
     const { STYLE_SCRIPT } = await page()
     root.dataset.style = 'laper'
@@ -106,6 +116,45 @@ describe('the style chosen as an app runs', () => {
     expect(chosenStyle).toThrow(/loadStyle/)
     expect(offeredStyles).toThrow(/loadStyle/)
     expect(() => setStyle('wren')).toThrow(/loadStyle/)
+  })
+
+  test('publishes only a loaded style and can retry a failed import', async () => {
+    const { loadStyle, chosenStyle } = await page()
+    root.dataset.style = 'laper'
+    localStorage.setItem('ui.style', 'gone')
+    const failed = () => Promise.reject(new Error('Chunk unavailable'))
+    await expect(loadStyle({ wren: failed })).rejects.toThrow('Chunk unavailable')
+    expect(chosenStyle).toThrow(/loadStyle/)
+    expect(root.dataset.style).toBe('laper')
+    expect(localStorage.getItem('ui.style')).toBe('gone')
+    await loadStyle({ wren: async () => ({}) })
+    expect(localStorage.getItem('ui.style')).toBeNull()
+    await expect(loadStyle({ laper: failed })).rejects.toThrow('Chunk unavailable')
+    expect(chosenStyle()).toBe('wren')
+    expect(root.dataset.style).toBe('wren')
+  })
+
+  test('a late import cannot replace a newer choice', async () => {
+    const { loadStyle, chosenStyle } = await page()
+    const slow = Promise.withResolvers<Record<string, never>>()
+    const first = loadStyle({ laper: () => slow.promise })
+    await loadStyle({ wren: async () => ({}) })
+    slow.resolve({})
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' })
+    expect(chosenStyle()).toBe('wren')
+    expect(root.dataset.style).toBe('wren')
+  })
+
+  test('preserves a browser preference changed while its fallback is loading', async () => {
+    const { loadStyle, chosenStyle } = await page()
+    localStorage.setItem('ui.style', 'gone')
+    const slow = Promise.withResolvers<Record<string, never>>()
+    const loading = loadStyle({ laper: () => slow.promise, wren: async () => ({}) })
+    localStorage.setItem('ui.style', 'wren')
+    slow.resolve({})
+    await loading
+    expect(chosenStyle()).toBe('laper')
+    expect(localStorage.getItem('ui.style')).toBe('wren')
   })
 
   test('needs a list for one style at least', async () => {

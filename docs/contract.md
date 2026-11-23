@@ -87,8 +87,10 @@ Every style can be installed into one app beside the others, and their sheets bu
   names alone (`styles/contract/roles.css`, which the app imports before every style's sheet,
   never again after one): Tailwind writes a utility for each that reads its variable, and each
   style gives every variable its value on `:root[data-style='<style>']`, its own tokens too.
-  Its base rules apply under that root alone. The build refuses a token set anywhere else, and
-  a rule on the root written on any other.
+  Every branch of a base rule must match within that style's document. Every branch assigning
+  a token must match the style root itself. The build checks selector lists and nested rules,
+  including alternatives inside `:is()` and `:where()`. The same scope applies in named
+  sublayers of `base`.
 - **What a sheet names for the whole document is one style's.** A utility, a variant, a
   keyframe or a registered property is defined by one style only: the build
   (`scripts/registry.ts`) refuses two styles that define one name. How a style keeps its plain
@@ -119,13 +121,17 @@ export const { Button, Dialog, Page } = await loadStyle({
 ```
 
 - **One style is fetched.** `loadStyle` takes the style kept for this browser, where the app
-  offers it, or else the first given, which the root names in the app's HTML. It names the
-  style on the root and loads its list alone, before anything is drawn; each list is a chunk of
-  its own. The index's top-level `await` asks for a build target of ES2022 or later.
+  offers it, or else the first given, which the root names in the app's HTML. Each list is a
+  separate chunk. Once the import succeeds, the loader sets the root and publishes the
+  choice. A failed import leaves the last successful choice available for a retry. If calls
+  overlap, only the latest request can publish. An earlier import that completes successfully
+  rejects its caller with `AbortError`. The index's top-level `await` needs ES2022 or later.
 - **The pages do not change.** Each list gives the contract's components as the contract types
-  them (`Style`, `components.ts`), and the index has what every list gives, typed as the
-  contract's: a page passing what one style alone takes, or using a component one list lacks,
-  does not type-check. What a style has of its own stays out of the index; a page that imports
+  them (`Style`, `components.ts`). Each installed component contributes its own shared
+  type. Installing the loader alone brings only the loader, its storage helper, the type
+  declarations and the registry lock with its test. The index exposes a component only if
+  every list declares it as a required export. Optional or missing exports stay out of its
+  public type. Pages use the shared props of the components they import. What a style has of its own stays out of the index; a page that imports
   it from the style's folder takes that style's code under every style.
 - **The choice is the browser's,** kept like the colour scheme. `STYLE_SCRIPT` in the
   document's head names it on the root before the page paints. The app's own control offers
@@ -176,6 +182,11 @@ style dresses that part and does not write its own: the part's keyboard, focus a
 screen-reader behaviour are Base UI's, the same under every style, and what Base UI's
 documentation asks of a part is asked here. Where it has none, a style's component is built
 with Base UI's own tools for one (`useRender`, `mergeProps`).
+
+The shared Combobox highlights the first option when opened with no selection. Base UI 1.9
+implements this with `autoHighlight="always"`. Its public Combobox types expose only the
+boolean filtering mode. The shared root owns this dependency, and both styles exercise the
+open-and-press-Enter interaction in the contract tests.
 
 What the contract says of every component it names:
 
@@ -230,9 +241,9 @@ meaning.
 
 ## How a style is held to it
 
-1. **By its types.** `styles.ts`, at the repository's root, lists every style by what it gives
-   for the contract. A component fits its place there only if all the contract says can be
-   passed to it and it names every prop the contract names. The build refuses a style that is
+1. **By its types.** `styles/<style>.ts` exports the shared components from their defining modules.
+   `styles/index.ts` checks each list against the contract. Each component must accept the shared props
+   and name every prop the contract defines. The build refuses a style that is
    not listed, and one that keeps a component in a file of another name than the others'
    (`shell.tsx`), as an app switches by its index naming another style's folder and nothing
    else.
@@ -240,10 +251,10 @@ meaning.
    run those of a component once for each style in that list: what a press does, what
    `disabled` and `loading` refuse, where focus stays, that a link is a link. What the contract
    does itself, the same under every style (a stored choice, a search's pause), is tested once.
-3. **Installed.** `bun run fixture` installs each style into the same app, written against the
-   contract, with what it has of that style alone (`src/own/<style>.tsx`), switched the way an
-   app switches, and type-checks, tests and builds it; then every style into one app side by
-   side, choosing between them as it runs, and checks it the same way.
+3. **Installed.** `bun run fixture` installs the theme helpers and the runtime loader independently.
+   A Button-only app checks the public props of its runtime index. Full apps cover each style's
+   own components (`src/own/<style>.tsx`) and all styles installed together with runtime
+   selection. Every configuration type-checks, runs its lock tests and builds.
 4. **By its lock.** Each style writes the SHA-256 of every file it installs, the contract's
    among them, and the test an app runs holds its files to the locks of the styles it has.
 
@@ -269,7 +280,7 @@ column is what a style does of its own within the contract, which no type report
 | `Input` (`input.ts`) | Base UI's Input: `value`, `defaultValue`, `onValueChange`, and an `<input>`'s own; it takes part in the Base UI field it is in | | `size`, `prefix`, `suffix` | |
 | `Field` (`field.tsx`) | Base UI's field around one control: `label`, `hint`, `error`, and the field's own `name`, `disabled`, `validate`, `validationMode`. It checks the control as it is left (unless `validationMode` says otherwise) and clears the error once the value is put right. Whatever finds the value wrong (`error`, the form's errors for its `name`, the browser's constraints, `validate`) marks the control invalid, and its message is shown under the control and read out as its description, after the hint, which stays. A press on the label focuses the control and does nothing else: a select does not open, a switch does not flip, a checkbox is not ticked | | `layout`, `required`, `labelHidden`, `fieldset` | |
 | `SettingRow`, `FieldGroup` (`setting-row.tsx`) | A setting in a Section's card, on Base UI's field as a Field is: its `label` and `hint` name and describe its one control, and a press on the name focuses the control and presses nothing. `missing` is what is said under a required control left empty once it is checked; the caller's `error` comes first. `width` names the kind of control (`input`, `select`, `segmented`); `inline` sets a small control at the row's end, at its own size unless given a `width`. A FieldGroup is Base UI's fieldset round the settings saved together, which `disabled` turns off as a whole | | | `laper`: an inline control stays beside its name on the narrowest card. `wren`: every row stacks below 576px, and `width` is one column |
-| `Select` (`select.ts`) | Base UI's select over `options` (`value`, `label`, `disabled`): `value`, `defaultValue`, `onValueChange`, `placeholder`, `disabled`, a form's `name`, `size` (`sm`, `md`); an option whose value is `null` stands for none. Its list is modal while open, as Base UI has it: a press outside only closes it; Escape closes it with nothing changed | `variant` (`field`, `pill`, `compact`), `loading` | `variant` (`field`, `ghost`), `clearable` | |
+| `Select` (`select.ts`) | Base UI's select over `options` (`value`, `label`, `disabled`): `value`, `defaultValue`, `onValueChange`, `placeholder`, `disabled`, a form's `name`, and `size` (`sm`, `md`). String and numeric choices retain their type through `onValueChange`. A `null` option stands for none. Its list is modal while open, as Base UI has it: a press outside only closes it; Escape closes it with nothing changed | `variant` (`field`, `pill`, `compact`), `loading` | `variant` (`field`, `ghost`), `clearable` | |
 | `Switch` (`switch.ts`) | Base UI's switch: `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, a form's `name` | | `size` (`sm`, `md`) | |
 | `Segmented` (`segmented.ts`) | One choice of a few, always one chosen, on Base UI's radio group: `aria-label`, `value`, `onValueChange`, `options` (`value`, `label`, `icon`, `disabled`), `block` | | `size` (`sm`, `md`) | |
 | `ToggleGroup`, `Toggle` (`toggle-group.ts`) | A few toggles as one control on Base UI's ToggleGroup: `aria-label`, `value` (what is on), `onValueChange`, `multiple`, `disabled`; a Toggle's `value`, `label`, `icon`, `disabled`. Without `multiple` at most one is on, and pressing it leaves none: a choice always made is a Segmented | | `variant` (`outlined`, `borderless`, `segmented`), `size` (`sm`, `md`) | `laper`: the editor's format bar, a pill whose on toggle has a mark sliding under it. `wren`: filled toggles in an outlined row |
@@ -277,7 +288,7 @@ column is what a style does of its own within the contract, which no type report
 | `Popover` (`popover.ts`) | Base UI's popover: the `trigger` button, what it holds as `children`, its name (`aria-label`), `side` and `align` (a `Side` and an `Align`, `placement.ts`; without `align`, the style's original's own), `open`, `onOpenChange` | `PopoverPill`, a header's pill to open it from | `openOnHover` | `laper`: at the trigger's end. `wren`: centred |
 | `Menu`, `MenuItem`, `MenuLink`, `MenuSeparator` (`menu.ts`) | Base UI's menu, composed: the `trigger` button, `side` and `align` (as a Popover's), `open`, `onOpenChange`; an item's `icon`, `variant` (`action`, `danger`), `disabled`; a link that is an `<a>`, or the router's through `render`. It is modal while open, as Base UI has it: a press outside only closes it | `kind`, `MenuHeader` | `MenuGroup`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `Submenu` | `laper`: a `variant="danger"` row drawn as any other, as Laper's Delete. `wren`: in red |
 | `Dialog`, `DialogBody`, `DialogFooter` (`dialog.tsx`, `overlay.ts`) | Base UI's dialog, controlled, as every overlay is: `open`, `onOpenChange`, `onClosed`, `title`, `description`, `size` (`md`, `lg`), `busy`, `disablePointerDismissal`. Escape, its close button and a press outside close it, unless it is busy; a press outside does not under `disablePointerDismissal`, and leaves the focus where it was. The footer holds the caller's Buttons; the body is reached by the keyboard, with its ring, while it scrolls | | | `wren`: a refused press outside shakes the panel |
-| `PageForm`, `PageFormSkeleton`, `DialogForm`, `DialogFormFooter`, `useDraft` (`form.tsx`) | A draft held against what was saved (`useDraft`: `changed`, `reset`), in a Base UI form, which checks its fields on Save and focuses the first one wrong. Save (`Labels.save`, or DialogFormFooter's `children`) is ready once the draft has changed (or is new), its required fields are filled and nothing is pending; it shows its work while saving, a save is confirmed by a toast (`done`), and a failure is said as an alert, in the app's words (`explain`) or the `failed` it is given. A dialog holding a DialogForm is not closed by a press outside; Escape still closes it | | An unsaved-changes note and Reset (`Labels.unsavedChanges`, `Labels.reset`); Cancel in DialogFormFooter; `Form`, `FormGroup` | |
+| `PageForm`, `PageFormSkeleton`, `DialogForm`, `DialogFormFooter`, `useDraft` (`form.tsx`) | A draft of plain data compared by field values and array order (`useDraft`: `changed`, `reset`), in a Base UI form, which checks its fields on Save and focuses the first one wrong. Save (`Labels.save`, or DialogFormFooter's `children`) is ready once the draft has changed (or is new), its required fields are filled and nothing is pending; only one save or secondary action may run at a time. Edits made during a save stay in the draft, and Reset returns to the last successful submission. A save is confirmed by a toast (`done`), and a failure is said as an alert, in the app's words (`explain`) or the `failed` it is given. A dialog holding a DialogForm is not closed by a press outside; Escape still closes it | | An unsaved-changes note and Reset (`Labels.unsavedChanges`, `Labels.reset`); Cancel in DialogFormFooter; `Form`, `FormGroup` | |
 | `ContextMenu` (`context-menu.ts`) | Base UI's context menu: a right click or a long press on `children` opens `menu`, a Menu's rows, at the pointer; `disabled`, `open`, `onOpenChange`. Choosing a row or Escape closes it; a press outside only closes it | | | `laper`: the action menu's card, beside the pointer. `wren`: the Menu's card under the pointer, with no motion |
 | `ConfirmDialog` (`dialog.tsx`, `overlay.ts`) | Base UI's alert dialog as one set of props: `open`, `onOpenChange`, `onClosed`, `title`, `description`, `confirmLabel`, `onConfirm`, `variant` (`primary`, `danger`), `busy`. Cancel and the action are its only buttons, and Cancel has the focus as it opens; Escape answers it as Cancel unless it is busy, and a press outside never does, nor takes the focus from it | | | |
 | `ConfirmButton` (`confirm-button.ts`) | A danger Button that asks first: `label` (on the button and in the question), `confirmLabel`, `description`, `onConfirm`, and a Button's other props. It opens a danger ConfirmDialog, and only the dialog's action calls `onConfirm`, closing the dialog as it does. Disabled or loading, it opens nothing | | | |
@@ -287,7 +298,7 @@ column is what a style does of its own within the contract, which no type report
 | `RadioGroup`, `Radio` (`radio.ts`) | Base UI's radio group: `value`, `defaultValue`, `onValueChange`, `disabled`, a form's `name`; a radio's `children` are its label | | | |
 | `Tabs`, `TabsList`, `Tab`, `TabLink`, `TabsPanel` (`tabs.tsx`) | Base UI's tabs, composed: `value`, `defaultValue`, `onValueChange`; a tab's `value` and `disabled`; a tab that is an `<a>`, or the router's link through `render`; a panel's `keepMounted` | | | |
 | `Table`, `TableRow`, `TableHead`, `TableCell`, `TableSkeleton` (`table.ts`) | The page's own table, composed: `head`, the rows as `children`, `empty`, `foot`, a name; a column's `numeric` on its head and cells, and its `sort` and `onSort` on its head (`aria-sort`, its name a button asking for the next order); the skeleton's `rows`, of which it holds at most `SKELETON_ROWS` (10). It shows every row it is given: a long list is paged by its owner, through `foot` (`usePagedRows`, in `pagination.ts`, holds the page). A cell's text stays on one line; a table wider than its frame scrolls sideways inside it, reached by the keyboard while it does | | | `laper`: stacked chevrons, the order in the brand; another page of rows leaves it as tall as it was (`useSteadyHeight`). `wren`: an arrow in a small square, filled while sorted |
-| `Pagination` (`pagination.ts`) | The way between a list's pages: `page`, `onPageChange`, `total`, `pageSize`, and the choice of a size, of `pageSizes`, where `onPageSizeChange` is given. The rows in view out of how many are shown and said politely as the page changes; the steps are a landmark. On a single page there is nothing to step: the steps are not shown, only the count | | | `laper`: steps to the first and last page, and a page's number typed. `wren`: the pages around the one in view |
+| `Pagination` (`pagination.ts`) | The way between a list's pages: `page`, `onPageChange`, `total`, `pageSize`, and the choice of a size, of `pageSizes` (default 10, 25, 50, 100), where `onPageSizeChange` is given. A callback restricted to custom sizes requires their list. The rows in view out of how many are shown and said politely as the page changes; the steps are a landmark. On a single page there is nothing to step: the steps are not shown, only the count | | | `laper`: steps to the first and last page, and a page's number typed. `wren`: the pages around the one in view |
 | `PaginationLinks` (`pagination-links.tsx`) | Pagination's steps as links, each page's way given by `href(page)` or drawn as the router's link by `render(page)`. A step with nowhere to go has `aria-disabled` and no `href`; on a single page only the count is shown | | | As Pagination |
 | `Toolbar`, `ToolbarButton` (`toolbar.ts`) | Base UI's toolbar, a few controls floating over what they act on: its `aria-label`; a button's `label`, its name and its tooltip, its `icon`, and its `keys`, as a Tooltip's | | `ToolbarSeparator` | `wren`: its buttons share one tooltip, which glides between them |
 | `TextLink` (`text-link.ts`) | A link in running text: an `<a>`, or the router's link through `render` | | | |
@@ -368,8 +379,9 @@ the mark, the motion) and what names the app stays behind.
    Base UI's parts, a behaviour no look changes) is written there too, as a helper each
    style's component is made of.
 3. Write, beside it, the tests of what it promises, over `EACH_STYLE`.
-4. Bring each style's component to it, and add it to the `Contract` interface in
-   `registry/ui/contract/components.ts` and to each style's entry in `STYLES` in `styles.ts`.
+4. In the component's contract module, augment `Contract` in `./components` with its name and
+   props. A generic component also supplies its call signature in `GenericComponents`.
+   Implement it in each style and export it from `styles/<style>.ts`.
 5. Use it in the fixture's page, so every style is installed and built with it.
 6. Give it a page in the workbench, a file in `workbench/src/demos/` written against the
    contract alone, drawn by every style.

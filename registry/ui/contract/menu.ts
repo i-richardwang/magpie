@@ -63,3 +63,12 @@ export interface MenuLinkProps extends Omit<Menu.LinkItem.Props, 'className' | '
 
 /** A line between groups of rows, Base UI's Separator, said by a screen reader as one. */
 export interface MenuSeparatorProps extends Omit<Separator.Props, 'className' | 'style' | 'render'> {}
+
+declare module './components' {
+  interface Contract {
+    Menu: MenuProps
+    MenuItem: MenuItemProps
+    MenuLink: MenuLinkProps
+    MenuSeparator: MenuSeparatorProps
+  }
+}

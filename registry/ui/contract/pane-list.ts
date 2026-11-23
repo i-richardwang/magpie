@@ -47,3 +47,11 @@ export interface PaneLinkProps extends Omit<useRender.ComponentProps<'a'>, 'clas
   /** It is the entry open in the page, for a plain `<a>`; a router's link given as `render` says so itself. */
   current?: boolean | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    PaneItem: PaneItemProps
+    PaneLink: PaneLinkProps
+    PaneList: PaneListProps
+  }
+}

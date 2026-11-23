@@ -17,3 +17,9 @@ export interface TagProps extends Omit<React.ComponentProps<'span'>, 'className'
   /** Where it sits in a layout (a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Tag: TagProps
+  }
+}

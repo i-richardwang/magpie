@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-r
 import { Fragment } from 'react'
 
 import { useLabels } from '../contract/labels'
-import type { PageSize, PaginationProps } from '../contract/pagination'
+import type { PaginationComponent, PaginationProps } from '../contract/pagination'
 import { pageCount, pageSizeChoice, rowsInView } from '../contract/pagination'
 import { Select } from './select'
 
@@ -166,9 +166,10 @@ function ButtonStep(props: StepProps & { onPage: (page: number) => void }) {
   )
 }
 
-export function Pagination<Size extends number = PageSize>(props: PaginationProps<Size>) {
-  const { page, onPageChange, total, pageSize, onPageSizeChange, pageSizes, className } = props
+export const Pagination: PaginationComponent = <Size extends number>(props: PaginationProps<Size>) => {
+  const { page, onPageChange, total, pageSize, className } = props
   const labels = useLabels()
+  const sizeChoice = pageSizeChoice(props, labels.pageSizeOption)
   const last = pageCount(total, pageSize)
 
   return (
@@ -181,13 +182,7 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
           step={(given) => <ButtonStep {...given} onPage={onPageChange} />}
         />
       )}
-      {onPageSizeChange && (
-        <Select
-          aria-label={labels.pageSize}
-          {...pageSizeChoice({ pageSize, pageSizes, onPageSizeChange }, labels.pageSizeOption)}
-          className="wren-pagination-size"
-        />
-      )}
+      {sizeChoice && <Select aria-label={labels.pageSize} {...sizeChoice} className="wren-pagination-size" />}
     </PaginationFoot>
   )
 }

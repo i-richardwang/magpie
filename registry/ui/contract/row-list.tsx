@@ -79,3 +79,13 @@ export function RowListRoot(
   const List = ordered ? 'ol' : 'ul'
   return <List className={className}>{children}</List>
 }
+
+declare module './components' {
+  interface Contract {
+    Row: RowProps
+    RowButton: RowButtonProps
+    RowLink: RowLinkProps
+    RowList: RowListProps
+    RowListSkeleton: RowListSkeletonProps
+  }
+}

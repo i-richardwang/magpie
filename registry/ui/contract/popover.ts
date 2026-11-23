@@ -31,3 +31,9 @@ export interface PopoverProps {
   /** It was opened or closed, by its trigger, Escape or a press outside: whether it is open now. */
   onOpenChange?: Popover.Root.Props['onOpenChange'] | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Popover: PopoverProps
+  }
+}

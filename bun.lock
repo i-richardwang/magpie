@@ -5,6 +5,7 @@
     "": {
       "name": "ui-kit",
       "devDependencies": {
+        "@babel/parser": "7.29.14",
         "@base-ui/react": "1.9.0",
         "@biomejs/biome": "2.6.7",
         "@fontsource-variable/noto-sans-sc": "^5.3.1",
@@ -21,9 +22,12 @@
         "@types/react-dom": "^19.2.0",
         "@vitejs/plugin-react": "^6.3.0",
         "clsx": "^2.1.1",
+        "dequal": "2.0.3",
         "jsdom": "^31.0.1",
         "lucide-react": "^1.73.0",
         "motion": "^14.14.0",
+        "postcss": "8.5.33",
+        "postcss-selector-parser": "7.2.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "shadcn": "4.23.0",

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
@@ -12,8 +12,11 @@ fakeClock()
  * one) opens. It does not turn itself off for an empty term: the hook must not ask for one.
  * The signal each term was asked with is kept in `signals`.
  */
-function renderSearch(gate: Record<string, Promise<void>>, signals: Record<string, AbortSignal> = {}) {
-  const client = new QueryClient()
+function renderSearch(
+  gate: Record<string, Promise<void>>,
+  signals: Record<string, AbortSignal> = {},
+  client = new QueryClient(),
+) {
   const search = (asked: string) =>
     queryOptions({
       queryKey: ['made-up', asked],
@@ -29,19 +32,13 @@ function renderSearch(gate: Record<string, Promise<void>>, signals: Record<strin
   })
 }
 
-/** A gate, and what opens it. */
-function gated() {
-  let open = () => {}
-  const gate = new Promise<void>((resolve) => {
-    open = resolve
-  })
-  return { gate, open }
-}
-
 describe('a search as one types', () => {
   test('keeps what it found while the next term is on its way', async () => {
-    const ab = gated()
-    const search = renderSearch({ ab: ab.gate })
+    const ab = Promise.withResolvers<void>()
+    const client = new QueryClient()
+    client.setQueryDefaults(['made-up', ''], { initialData: ['empty query data'] })
+    const search = renderSearch({ ab: ab.promise }, {}, client)
+    expect(search.result.current).toEqual({ found: undefined, searching: false })
     search.rerender({ term: 'a' })
     expect(search.result.current).toEqual({ found: undefined, searching: true })
     await advance(TYPING_MS)
@@ -50,13 +47,17 @@ describe('a search as one types', () => {
     search.rerender({ term: 'ab' })
     await advance(TYPING_MS)
     expect(search.result.current).toEqual({ found: ['found a'], searching: true })
-    ab.open()
+    ab.resolve()
     await waitFor(() => expect(search.result.current).toEqual({ found: ['found ab'], searching: false }))
   })
 
-  test('never shows what an earlier search found under a new one', async () => {
-    const b = gated()
-    const search = renderSearch({ b: b.gate })
+  test.each([
+    { policy: 'default', placeholderData: undefined },
+    { policy: 'keepPreviousData', placeholderData: keepPreviousData },
+  ])('starts a fresh search after clearing under the $policy policy', async ({ placeholderData }) => {
+    const b = Promise.withResolvers<void>()
+    const client = new QueryClient({ defaultOptions: { queries: { placeholderData } } })
+    const search = renderSearch({ b: b.promise }, {}, client)
     search.rerender({ term: 'a' })
     await advance(TYPING_MS)
     await waitFor(() => expect(search.result.current.found).toEqual(['found a']))
@@ -68,7 +69,7 @@ describe('a search as one types', () => {
     // Past the pause, while b's results are on their way: nothing, not a's.
     await advance(TYPING_MS + 100)
     expect(search.result.current).toEqual({ found: undefined, searching: true })
-    b.open()
+    b.resolve()
     await waitFor(() => expect(search.result.current).toEqual({ found: ['found b'], searching: false }))
   })
 
@@ -88,7 +89,10 @@ describe('a search as one types', () => {
 
   test('aborts a search typed past', async () => {
     const signals: Record<string, AbortSignal> = {}
-    const search = renderSearch({ a: gated().gate, ab: gated().gate }, signals)
+    const search = renderSearch(
+      { a: Promise.withResolvers<void>().promise, ab: Promise.withResolvers<void>().promise },
+      signals,
+    )
     search.rerender({ term: 'a' })
     await advance(TYPING_MS)
     await waitFor(() => expect(signals.a).toBeDefined())

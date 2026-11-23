@@ -22,3 +22,9 @@ export interface ContextMenuProps {
   /** It was opened or closed, by a right click, a choice, Escape or a press outside: whether it is open now. */
   onOpenChange?: ContextMenu.Root.Props['onOpenChange'] | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    ContextMenu: ContextMenuProps
+  }
+}

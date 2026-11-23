@@ -17,3 +17,9 @@ export interface CopyFieldProps {
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    CopyField: CopyFieldProps
+  }
+}

@@ -47,3 +47,9 @@ export function useConfirmButton(props: ConfirmButtonProps) {
     },
   }
 }
+
+declare module './components' {
+  interface Contract {
+    ConfirmButton: ConfirmButtonProps
+  }
+}

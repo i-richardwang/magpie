@@ -24,3 +24,9 @@ export interface CopyButtonProps
   /** Where it sits in a layout (a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    CopyButton: CopyButtonProps
+  }
+}

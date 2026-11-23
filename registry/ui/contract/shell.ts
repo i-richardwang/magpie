@@ -128,3 +128,14 @@ export interface SidebarAccountProps {
   /** What their menu holds: MenuLinks, MenuItems, MenuSeparators. */
   children: React.ReactNode
 }
+
+declare module './components' {
+  interface Contract {
+    AppShell: AppShellProps
+    NavButton: NavButtonProps
+    NavLink: NavLinkProps
+    Sidebar: SidebarProps
+    SidebarAccount: SidebarAccountProps
+    SidebarSearch: SidebarSearchProps
+  }
+}

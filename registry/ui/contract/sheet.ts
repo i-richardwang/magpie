@@ -22,3 +22,11 @@ export type SheetBodyProps = OverlayBodyProps
 
 /** A sheet's foot, under its body: the caller's own Buttons. */
 export type SheetFooterProps = OverlayFooterProps
+
+declare module './components' {
+  interface Contract {
+    Sheet: SheetProps
+    SheetBody: SheetBodyProps
+    SheetFooter: SheetFooterProps
+  }
+}

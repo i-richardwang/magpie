@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
@@ -79,6 +79,54 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, ui) => {
 
   const explain = (error: unknown) =>
     error instanceof Error && error.message === 'taken' ? 'That name is taken' : undefined
+
+  test('compares draft fields by value regardless of their insertion order', () => {
+    const form = renderHook(() => useDraft({ name: 'Oak', ranks: [1, 2] }), { wrapper: UiProvider })
+    act(() => form.result.current.set({ ranks: [1, 2], name: 'Oak' }))
+    expect(form.result.current.changed).toBe(false)
+    act(() => form.result.current.patch({ ranks: [2, 1] }))
+    expect(form.result.current.ready).toBe(true)
+  })
+
+  test('admits one submission at a time, including within the same event', async () => {
+    const form = renderHook(() => useDraft<string, 'delete'>('initial'), { wrapper: UiProvider })
+    const saving = Promise.withResolvers<void>()
+    const save = vi.fn(() => saving.promise)
+    const remove = vi.fn(async () => {})
+    const says = { done: 'Saved', failed: 'Could not save' }
+    act(() => form.result.current.set('first'))
+    act(() => {
+      void form.result.current.save(save, says)
+      void form.result.current.save(save, says)
+      void form.result.current.run('delete', remove, 'Could not delete')
+    })
+    act(() => form.result.current.set('second'))
+    expect(save).toHaveBeenCalledExactlyOnceWith('first')
+    expect(remove).not.toHaveBeenCalled()
+    expect(form.result.current.saving).toBe(true)
+    await act(async () => saving.resolve())
+    expect(form.result.current.ready).toBe(true)
+    await act(() => form.result.current.save(save, says))
+    act(() => form.result.current.reset())
+    expect(save).toHaveBeenLastCalledWith('second')
+    expect(form.result.current.draft).toBe('second')
+  })
+
+  test('admits a retry after failure and holds the form as a successful action leaves', async () => {
+    const form = renderHook(() => useDraft<string, 'delete'>('initial'), { wrapper: UiProvider })
+    const remove = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error()).mockResolvedValueOnce(undefined)
+    const leave = vi.fn()
+    const submit = () => form.result.current.run('delete', remove, 'Could not delete', leave)
+    await act(submit)
+    expect(form.result.current.error).toBe('Could not delete')
+    expect(form.result.current.pending).toBeNull()
+    await act(submit)
+    await act(submit)
+    expect(form.result.current.error).toBeNull()
+    expect(form.result.current.pending).toBe('delete')
+    expect(remove).toHaveBeenCalledTimes(2)
+    expect(leave).toHaveBeenCalledOnce()
+  })
 
   test('offers Save once the draft has changed and is filled, and not once it is as saved', async () => {
     const user = userEvent.setup()

@@ -28,3 +28,9 @@ export function UiScope({ explain = UNEXPLAINED, labels = ENGLISH, children }: U
     </EXPLAIN>
   )
 }
+
+declare module './components' {
+  interface Contract {
+    UiProvider: UiProviderProps
+  }
+}

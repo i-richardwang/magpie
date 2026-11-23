@@ -12,8 +12,14 @@
 /** How large the trigger is: among small controls (`sm`), or a field's (`md`). */
 export type SelectSize = 'sm' | 'md'
 
+/** Values retain their type from the option through the change callback. */
+export type SelectValue = string | number | null
+
+/** Distinguishes numeric options from text with the same spelling. */
+export const selectKey = (value: SelectValue) => `${typeof value}:${value}`
+
 /** One of the choices. */
-export interface SelectOption<Value extends string | null = string> {
+export interface SelectOption<Value extends SelectValue = string> {
   /**
    * What choosing it reports. `null` is an option that stands for none ("Any team"): its
    * label is shown in the trigger while nothing is chosen, in the placeholder's place.
@@ -25,7 +31,7 @@ export interface SelectOption<Value extends string | null = string> {
   disabled?: boolean | undefined
 }
 
-export interface SelectProps<Value extends string | null = string> {
+export interface SelectProps<Value extends SelectValue = string> {
   options: ReadonlyArray<SelectOption<Value>>
   /** The chosen option's value, held by the app; `null` while nothing is chosen. */
   value?: Value | null | undefined
@@ -45,4 +51,13 @@ export interface SelectProps<Value extends string | null = string> {
   size?: SelectSize | undefined
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string | undefined
+}
+
+declare module './components' {
+  interface Contract {
+    Select: SelectProps
+  }
+  interface GenericComponents {
+    Select: <Value extends SelectValue = string>(props: SelectProps<Value>) => React.ReactNode
+  }
 }

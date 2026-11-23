@@ -6,3 +6,9 @@ import type { Switch } from '@base-ui/react/switch'
  * form's `name`), less what would redraw it.
  */
 export type SwitchProps = Omit<Switch.Root.Props, 'className' | 'style' | 'render' | 'children' | 'nativeButton'>
+
+declare module './components' {
+  interface Contract {
+    Switch: SwitchProps
+  }
+}

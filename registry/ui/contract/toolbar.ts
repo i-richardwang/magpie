@@ -34,3 +34,10 @@ export interface ToolbarButtonProps
   /** The shortcut that does what it does, as a Tooltip takes it. */
   keys?: readonly string[] | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Toolbar: ToolbarProps
+    ToolbarButton: ToolbarButtonProps
+  }
+}

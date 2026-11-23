@@ -1,11 +1,24 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, expectTypeOf, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
 import { CHINESE } from './labels-zh'
+import type { PageSize, PaginationProps } from './pagination'
+
+test('types the page-size callback by the options the reader can choose', () => {
+  type Custom = 15 | 30
+  type Input = { page: number; total: number; onPageChange: (page: number) => void; pageSize: Custom }
+  type WithChoice = Input & { onPageSizeChange: (size: Custom) => void }
+  expectTypeOf<Input>().toExtend<PaginationProps<Custom>>()
+  expectTypeOf<WithChoice>().not.toExtend<PaginationProps<Custom>>()
+  expectTypeOf<WithChoice & { pageSizes: Custom[] }>().toExtend<PaginationProps<Custom>>()
+  expectTypeOf<
+    Omit<Input, 'pageSize'> & { pageSize: PageSize; onPageSizeChange: (size: PageSize) => void }
+  >().toExtend<PaginationProps>()
+})
 
 const step = (name: 'Previous page' | 'Next page') => screen.getByRole('button', { name })
 

@@ -28,3 +28,9 @@ export function splitTextareaProps<Given extends TextareaProps>(props: Given) {
   const { value, defaultValue, onValueChange, disabled, id, name, autoFocus, className, ...textarea } = props
   return { control: { value, defaultValue, onValueChange, disabled, id, name, autoFocus }, textarea, className }
 }
+
+declare module './components' {
+  interface Contract {
+    Textarea: TextareaProps
+  }
+}

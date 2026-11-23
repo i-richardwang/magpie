@@ -38,3 +38,9 @@ export function usePasswordToggle() {
     }),
   }
 }
+
+declare module './components' {
+  interface Contract {
+    PasswordInput: PasswordInputProps
+  }
+}

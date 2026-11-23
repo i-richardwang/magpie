@@ -87,3 +87,9 @@ export function useNumberFieldProps<Given extends NumberFieldProps>(props: Given
   }
   return { input, root }
 }
+
+declare module './components' {
+  interface Contract {
+    NumberField: NumberFieldProps
+  }
+}

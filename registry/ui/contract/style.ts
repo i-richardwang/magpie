@@ -18,15 +18,16 @@ const KEY = 'ui.style'
  */
 export const STYLE_SCRIPT = `try{var s=localStorage.getItem('${KEY}');if(s)document.documentElement.dataset.style=s}catch(e){}`
 
+let latestLoad: symbol | undefined
 /** The styles the app offers and the one drawing the page, once its index has loaded one. */
 let offer: { styles: readonly string[]; chosen: string } | undefined
 
 /** A style's list, as the app's index gives it to `loadStyle`. */
 type StyleList = () => Promise<Partial<Style>>
 
-/** What every list gives, typed as the contract's. */
-type Drawn<Lists extends Record<string, StyleList>> = {
-  [Name in keyof Awaited<ReturnType<Lists[keyof Lists]>> & keyof Style]: Style[Name]
+/** A component is available to the app only when every possible module requires that export. */
+type SharedComponents<Module> = {
+  [Name in keyof Module & keyof Style as [Module] extends [Pick<Style, Name>] ? Name : never]: Style[Name]
 }
 
 /**
@@ -34,18 +35,24 @@ type Drawn<Lists extends Record<string, StyleList>> = {
  * it, or else the first given, the app's own until its viewer chooses (its root names it in the
  * HTML). A choice of a style the app no longer offers is forgotten. The root is set to name the
  * style loaded, so its sheets draw the page. Each list gives the contract's components as the
- * contract types them, and the index has what every list gives; it is given one list at least.
+ * contract types them, and the index has what every list gives. The app supplies at least one
+ * list. A failed import preserves the last loaded style. When loads overlap, only the newest
+ * request may publish its list. An older list that finishes loading rejects with AbortError.
  */
-export async function loadStyle<Lists extends Record<string, StyleList>>(lists: Lists): Promise<Drawn<Lists>> {
+export async function loadStyle<Lists extends Record<string, StyleList>>(lists: Lists) {
   const given = Object.entries(lists)
   const choice = kept(KEY)
   const entry = given.find(([style]) => style === choice) ?? given[0]
   if (entry === undefined) throw new Error('loadStyle is given a list for one style at least')
   const [chosen, list] = entry
-  if (choice !== null && choice !== chosen) keep(KEY, null)
+  const load = Symbol(chosen)
+  latestLoad = load
+  const drawn = await list()
+  if (latestLoad !== load) throw new DOMException('A newer style was requested', 'AbortError')
+  if (choice !== null && choice !== chosen && kept(KEY) === choice) keep(KEY, null)
   document.documentElement.dataset.style = chosen
   offer = { styles: given.map(([style]) => style), chosen }
-  return (await list()) as Drawn<Lists>
+  return drawn as SharedComponents<Awaited<ReturnType<Lists[keyof Lists]>>>
 }
 
 function current() {

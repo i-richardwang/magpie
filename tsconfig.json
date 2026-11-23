@@ -1,5 +1,5 @@
 {
-  "include": ["registry/ui", "testing", "styles.ts", "vitest.config.ts"],
+  "include": ["registry/ui", "testing", "styles", "vitest.config.ts"],
   "compilerOptions": {
     "target": "ES2024",
     "jsx": "react-jsx",

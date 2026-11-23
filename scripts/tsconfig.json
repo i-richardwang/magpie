@@ -1,5 +1,5 @@
 {
-  // The build reads the style table (styles.ts), whose components are written for the DOM.
+  // The build reads the style table (styles/index.ts), whose components are written for the DOM.
   "extends": "../tsconfig.json",
   "include": ["."],
   "compilerOptions": { "types": ["bun"] }

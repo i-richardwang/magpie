@@ -45,3 +45,14 @@ export interface ToggleGroupProps<Value extends string = string> {
   /** Where it sits in a layout (a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Toggle: ToggleProps
+    ToggleGroup: ToggleGroupProps
+  }
+  interface GenericComponents {
+    Toggle: <Value extends string>(props: ToggleProps<Value>) => React.ReactNode
+    ToggleGroup: <Value extends string>(props: ToggleGroupProps<Value>) => React.ReactNode
+  }
+}

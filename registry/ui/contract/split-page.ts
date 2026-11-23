@@ -72,3 +72,10 @@ export function setSidePanelWidth(px: number | null) {
   refused = keep(WIDTH_KEY, value === null ? null : String(value)) ? undefined : value
   for (const listener of listeners) listener()
 }
+
+declare module './components' {
+  interface Contract {
+    PanelEmpty: PanelEmptyProps
+    SplitPage: SplitPageProps
+  }
+}

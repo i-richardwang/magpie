@@ -21,3 +21,11 @@ export type DrawerBodyProps = OverlayBodyProps
 
 /** A drawer's foot, under its body: the caller's own Buttons. */
 export type DrawerFooterProps = OverlayFooterProps
+
+declare module './components' {
+  interface Contract {
+    Drawer: DrawerProps
+    DrawerBody: DrawerBodyProps
+    DrawerFooter: DrawerFooterProps
+  }
+}

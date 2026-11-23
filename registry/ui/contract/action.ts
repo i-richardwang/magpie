@@ -10,22 +10,24 @@ import { useToast } from './toast'
 // instead, through useDraft.
 
 /**
- * `pending` is what is under way (`null` while nothing is); `run(what, action, failed)` marks
+ * `pending` names the most recently started action still running, or `null` when all have settled.
+ * `run(what, action, failed)` marks
  * `what` under way while `action` runs, and raises `failed` as a toast if it fails.
  */
 export function useAction<P>() {
-  const [pending, setPending] = useState<P | null>(null)
+  const [running, setRunning] = useState<{ what: P }[]>([])
   const toast = useToast()
   const explain = useExplain()
   const run = async (what: P, action: () => Promise<unknown>, failed: string) => {
-    setPending(what)
+    const entry = { what }
+    setRunning((actions) => [...actions, entry])
     try {
       await action()
     } catch (cause) {
       toast({ tone: 'danger', title: failed, description: explain(cause) })
     } finally {
-      setPending(null)
+      setRunning((actions) => actions.filter((action) => action !== entry))
     }
   }
-  return { pending, run }
+  return { pending: running.at(-1)?.what ?? null, run }
 }

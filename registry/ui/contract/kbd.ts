@@ -148,3 +148,9 @@ export function useKeys(keys: readonly string[]) {
     spoken: keys.map((key) => keyName(key, apple)).join('+'),
   }
 }
+
+declare module './components' {
+  interface Contract {
+    Kbd: KbdProps
+  }
+}

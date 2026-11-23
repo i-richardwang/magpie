@@ -19,3 +19,9 @@ export interface EmptyProps {
   /** Where it sits in a layout (a height, a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Empty: EmptyProps
+  }
+}

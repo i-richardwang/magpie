@@ -46,3 +46,9 @@ export interface ScrollAreaProps {
 export function useScrollName() {
   return { 'data-scroll-restoration-id': useId() }
 }
+
+declare module './components' {
+  interface Contract {
+    ScrollArea: ScrollAreaProps
+  }
+}

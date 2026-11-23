@@ -69,3 +69,9 @@ export function StepLink(
     ),
   })
 }
+
+declare module './components' {
+  interface Contract {
+    PaginationLinks: PaginationLinksProps
+  }
+}

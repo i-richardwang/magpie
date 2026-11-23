@@ -1,6 +1,7 @@
 import { Select as BaseSelect } from '@base-ui/react/select'
 
-import type { SelectProps as ContractProps } from '../contract/select'
+import type { SelectProps as ContractProps, SelectValue } from '../contract/select'
+import { selectKey } from '../contract/select'
 import { PILL_BUTTON } from './button'
 import { CheckIcon, ChevronDownIcon } from './icons'
 import { FIELD_INPUT } from './input'
@@ -84,7 +85,7 @@ export function TriggerEnd(props: {
 }
 
 /** The contract's Select, with what only Laper's takes. */
-export type SelectProps<Value extends string | null = string> = ContractProps<Value> & {
+export type SelectProps<Value extends SelectValue = string> = ContractProps<Value> & {
   /** `field` (FIELD_TRIGGERS) unless given; a `pill` or a `compact` select has the one size, its own. */
   variant?: SelectVariant | undefined
   /** Keeps the chosen option visible with a spinner in place of the chevron. */
@@ -96,7 +97,7 @@ export type SelectProps<Value extends string | null = string> = ContractProps<Va
  * the trigger. Space, Enter and the arrow keys open it, as Laper's do. As Laper's select, the
  * option reached lies on the hover grey (its accent), and the popup is gone at once on closing.
  */
-export function Select<Value extends string | null = string>(props: SelectProps<Value>) {
+export function Select<Value extends SelectValue = string>(props: SelectProps<Value>) {
   const {
     variant = 'field',
     size = 'md',
@@ -134,7 +135,7 @@ export function Select<Value extends string | null = string>(props: SelectProps<
             <BaseSelect.List className={OPTION_LIST}>
               {options.map((option) => (
                 <BaseSelect.Item
-                  key={String(option.value)}
+                  key={selectKey(option.value)}
                   value={option.value}
                   disabled={option.disabled}
                   className={OPTION}

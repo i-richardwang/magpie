@@ -1,31 +1,21 @@
-// Installs what Magpie builds into an app that has none of it yet (fixture/), as an app does:
-// with the shadcn CLI Magpie is built with, from public/r served where the fixture's
-// components.json looks for it. Then the app is checked with it: it type-checks under an app's
-// settings and its registered router, Magpie's lock holds what was written, and it builds. Its
-// document's head gains the scripts that restore the sidebar and the colour scheme as the viewer
-// left them before the page paints, as an app's own markup holds them.
-//
-// This is done once for each style. The fixture is written on one of them (WRITTEN_ON), and
-// for another is switched as an app switches: the registry it installs from, the style its root
-// names and the style its own index names, and nothing of its pages, which keep to the
-// contract. What it has for one style alone (src/own/<style>.tsx) goes only with that style.
-// Then once more with every style installed side by side, as an app that lets its viewer choose
-// holds them: their files land apart, the contract's once, and their sheets build together; its
-// index becomes a list for each style, loading the one chosen, its head names the style chosen
-// too, and its pages are as they were.
-//
-// Each app is a copy in a temporary folder, removed afterwards.
+// Install from the local registry with shadcn, then type-check, run the lock tests and build each app.
+// The minimal consumers cover standalone helpers and a runtime Button. The full consumer runs
+// on each style separately and with every style installed. All work happens in temporary copies.
 
+import assert from 'node:assert/strict'
 import { cp, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { $ } from 'bun'
+import postcss from 'postcss'
 
 import { SIDEBAR_SCRIPT } from '../registry/ui/contract/sidebar'
 import { STYLE_SCRIPT } from '../registry/ui/contract/style'
 import { THEME_SCRIPT } from '../registry/ui/contract/theme'
 import { STYLES } from '../styles'
+import { exportsOf } from './modules'
 import { entryOf, importOf, ROLES, registryOf } from './places'
+import { stylesheetImports } from './stylesheets'
 
 const PUBLIC = resolve('public')
 const SHADCN = resolve('node_modules/.bin/shadcn')
@@ -62,14 +52,26 @@ async function headScripts(app: string, scripts: string[]) {
   await Bun.write(html, page.replace('</head>', `${tags}</head>`))
 }
 
-/** A copy of the fixture, keeping what it has for `style` alone. */
-async function copyFor(style: string, label: string) {
+/** A clean consumer with the fixture's toolchain. Each scenario supplies its own sources. */
+async function withFixture(label: string, check: (app: string) => Promise<void>) {
   const app = await mkdtemp(join(tmpdir(), `magpie-fixture-${label}-`))
-  await cp('fixture', app, { recursive: true })
-  for (const own of await readdir(join(app, 'src/own'))) {
-    if (own !== `${style}.tsx`) await rm(join(app, 'src/own', own))
+  try {
+    const configFiles = (await readdir('fixture', { withFileTypes: true })).filter((entry) => entry.isFile())
+    await Promise.all(configFiles.map(({ name }) => cp(join('fixture', name), join(app, name))))
+    await $`bun install --silent`.cwd(app)
+    await check(app)
+  } finally {
+    await rm(app, { recursive: true, force: true })
   }
-  return app
+}
+
+/** The shared pages and the examples specific to the style this app was written on. */
+async function copyPages(app: string, style: string) {
+  const own = resolve('fixture/src/own')
+  await cp('fixture/src', join(app, 'src'), {
+    recursive: true,
+    filter: (path) => dirname(resolve(path)) !== own || basename(path) === `${style}.tsx`,
+  })
 }
 
 /** Names the registries of `styles` in the app's components.json, in place of the one it was written with. */
@@ -82,41 +84,22 @@ async function installsFrom(app: string, styles: string[]) {
 }
 
 /** A copy of the fixture, switched to `style`. */
-async function appOn(style: string) {
-  const app = await copyFor(style, style)
+async function appOn(app: string, style: string) {
+  await copyPages(app, style)
   await installsFrom(app, [style])
   for (const { file, names } of NAMES_STYLE) {
     const path = join(app, file)
     await Bun.write(path, (await Bun.file(path).text()).replaceAll(names(WRITTEN_ON), names(style)))
   }
   await headScripts(app, [SIDEBAR_SCRIPT, THEME_SCRIPT])
-  return app
 }
 
 /** A copy of the fixture, as written, naming every style's registry. */
-async function appWith(styles: string[]) {
-  const app = await copyFor(WRITTEN_ON, 'all')
+async function appWith(app: string, styles: string[]) {
+  await copyPages(app, WRITTEN_ON)
   await installsFrom(app, styles)
   await choosesAsItRuns(app, styles)
   await headScripts(app, [STYLE_SCRIPT, SIDEBAR_SCRIPT, THEME_SCRIPT])
-  return app
-}
-
-/** What an index exports from one of its modules: the names, and the module. */
-const EXPORT = /^export \{([^}]+)\} from '([^']+)'$/
-
-/** The exports of an app's index, which holds nothing else but comments. */
-async function exportsOf(index: string) {
-  const lines = (await Bun.file(index).text()).split('\n').filter((line) => line !== '' && !line.startsWith('//'))
-  return lines.map((statement) => {
-    const [, names, from] = EXPORT.exec(statement) ?? []
-    if (!names || !from) throw new Error(`${index}: \`${statement}\` is not an export of named items`)
-    return {
-      statement,
-      names: names.split(',').map((name) => name.trim()),
-      drawn: from.startsWith(`./${WRITTEN_ON}/`),
-    }
-  })
 }
 
 /**
@@ -127,10 +110,12 @@ async function exportsOf(index: string) {
 async function choosesAsItRuns(app: string, styles: string[]) {
   const index = join(app, 'src/components/ui/index.ts')
   const exports = await exportsOf(index)
-  const drawn = exports.filter((each) => each.drawn)
+  const prefix = `./${WRITTEN_ON}/`
+  const drawn = exports.filter(({ from }) => from.startsWith(prefix))
+  const reexport = (names: string[], from: string) => `export { ${names.join(', ')} } from '${from}'`
   if (drawn.length === 0) throw new Error(`${index} exports nothing from ./${WRITTEN_ON}/`)
   for (const style of styles) {
-    const list = drawn.map((each) => each.statement.replace(`'./${WRITTEN_ON}/`, `'./${style}/`))
+    const list = drawn.map(({ names, from }) => reexport(names, `./${style}/${from.slice(prefix.length)}`))
     await Bun.write(join(app, `src/components/ui/index.${style}.ts`), `${list.join('\n')}\n`)
   }
   await Bun.write(
@@ -140,7 +125,7 @@ async function choosesAsItRuns(app: string, styles: string[]) {
       '',
       "import { loadStyle } from './contract/style'",
       '',
-      ...exports.filter((each) => !each.drawn).map((each) => each.statement),
+      ...exports.filter(({ from }) => !from.startsWith(prefix)).map(({ names, from }) => reexport(names, from)),
       "export { chosenStyle, offeredStyles, setStyle } from './contract/style'",
       `export const { ${drawn.flatMap((each) => each.names).join(', ')} } = await loadStyle({`,
       ...styles.map((style) => `  ${style}: () => import('./index.${style}'),`),
@@ -155,22 +140,66 @@ async function choosesAsItRuns(app: string, styles: string[]) {
  * style's sheet, as a style's names declared before them would be cleared.
  */
 async function importsRolesFirst(app: string, styles: string[]) {
-  const sheet = await Bun.file(join(app, 'src/styles.css')).text()
-  const imports = [...sheet.matchAll(/^@import\s+['"]([^'"]+)['"]/gm)].map((match) => match[1]!)
-  const roles = imports.indexOf(importOf(ROLES))
-  const once = imports.lastIndexOf(importOf(ROLES)) === roles
-  if (roles === -1 || !once || styles.some((style) => imports.indexOf(importOf(entryOf(style))) < roles))
-    throw new Error(`src/styles.css imports ${imports.join(', ')}: the roles come once, before every style's sheet`)
+  const from = join(app, 'src/styles.css')
+  const imports = stylesheetImports(postcss.parse(await Bun.file(from).text(), { from }))
+  const roles = importOf(ROLES)
+  const magpie = new Set([roles, ...styles.map((style) => importOf(entryOf(style)))])
+  const installed = imports.filter((path) => magpie.has(path))
+  assert.equal(installed[0], roles, 'The shared roles must precede every style')
+  assert.deepEqual(installed.toSorted(), [...magpie].sort(), 'Each Magpie sheet must be imported once')
 }
 
-/** Installs each of `styles` into `app` and checks it: its stylesheet's imports, the types, the locks and the build. */
-async function install(app: string, styles: string[]) {
-  await $`bun install --silent`.cwd(app)
-  for (const style of styles) await $`${SHADCN} add @${registryOf(style)}/all --yes`.cwd(app)
-  await importsRolesFirst(app, styles)
+async function verify(app: string) {
   await $`bun run typecheck`.cwd(app)
   await $`bun run test`.cwd(app)
   await $`bun run build --logLevel warn`.cwd(app)
+}
+
+/** Install a contract-only item in an app with no Magpie stylesheet directory. */
+async function contractOnly(app: string) {
+  await Bun.write(join(app, 'src/styles.css'), Bun.file('fixture/src/styles.css'))
+  await Bun.write(
+    join(app, 'src/main.tsx'),
+    "import { setColorScheme } from './components/ui/contract/theme'\nsetColorScheme('system')\n",
+  )
+  await $`${SHADCN} add @${registryOf(WRITTEN_ON)}/contract-theme --yes`.cwd(app)
+  if ((await readdir(join(app, 'src'))).includes('styles')) throw new Error('A contract-only install wrote stylesheets')
+  await verify(app)
+  console.log('contract-theme: installed alone, type-checked, held to its lock and built')
+}
+
+/** Check what the loader installs on its own and what its index exposes with one component. */
+async function partialStyles(app: string, styles: string[]) {
+  await installsFrom(app, styles)
+  const ui = join(app, 'src/components/ui')
+  const main = join(app, 'src/main.tsx')
+  await Bun.write(join(app, 'src/styles.css'), Bun.file('fixture/src/styles.css'))
+  await $`${SHADCN} add @${registryOf(WRITTEN_ON)}/contract-style --yes`.cwd(app)
+  const files = (await readdir(join(ui, 'contract'))).sort()
+  assert.deepEqual(
+    files,
+    ['components.ts', 'stored.ts', 'style.ts'],
+    'The standalone loader only needs its contract and storage helper',
+  )
+  await Bun.write(
+    main,
+    "import { loadStyle } from './components/ui/contract/style'\nawait loadStyle({ base: async () => ({}) })\n",
+  )
+  await verify(app)
+  for (const style of styles) await $`${SHADCN} add @${registryOf(style)}/button --yes`.cwd(app)
+  await Bun.write(join(ui, 'index.ts'), `export { Button } from './${WRITTEN_ON}/button'\n`)
+  await choosesAsItRuns(app, styles)
+  await cp('fixture/partial', join(app, 'src'), { recursive: true })
+  await importsRolesFirst(app, styles)
+  await verify(app)
+  console.log('contract-style: installed alone, then loaded a Button from either style with the shared props')
+}
+
+/** Install each complete style from its registry and check the CSS import order. */
+async function install(app: string, styles: string[]) {
+  for (const style of styles) await $`${SHADCN} add @${registryOf(style)}/all --yes`.cwd(app)
+  await importsRolesFirst(app, styles)
+  await verify(app)
 }
 
 const registry = Bun.serve({
@@ -183,24 +212,22 @@ const registry = Bun.serve({
 
 try {
   const styles = Object.keys(STYLES).sort()
+  await withFixture('contract', contractOnly)
+  await withFixture('partial', (app) => partialStyles(app, styles))
   for (const style of styles) {
-    const app = await appOn(style)
-    try {
+    await withFixture(style, async (app) => {
+      await appOn(app, style)
       await install(app, [style])
       console.log(`${style}: installed, type-checked, held to its lock and built`)
-    } finally {
-      await rm(app, { recursive: true, force: true })
-    }
+    })
   }
-  const app = await appWith(styles)
-  try {
+  await withFixture('all', async (app) => {
+    await appWith(app, styles)
     await install(app, styles)
     console.log(
       `${styles.join(' and ')}: installed side by side, type-checked to choose as the app runs, held to their locks and built`,
     )
-  } finally {
-    await rm(app, { recursive: true, force: true })
-  }
+  })
 } finally {
   await registry.stop()
 }

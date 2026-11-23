@@ -2,7 +2,7 @@ import { Button } from '@base-ui/react/button'
 import { useState } from 'react'
 
 import { useLabels } from '../contract/labels'
-import type { PageSize, PaginationProps } from '../contract/pagination'
+import type { PaginationComponent, PaginationProps } from '../contract/pagination'
 import { pageCount, pageSizeChoice, rowsInView } from '../contract/pagination'
 import { ChevronLeftIcon, ChevronRightIcon, DoubleChevronLeftIcon, DoubleChevronRightIcon } from './icons'
 import { Select } from './select'
@@ -157,9 +157,10 @@ export function PaginationFoot(props: {
  * The contract's Pagination: the foot of a list shown a page at a time, which pages in place.
  * Where it is given `onPageSizeChange`, the reader chooses how many rows a page holds.
  */
-export function Pagination<Size extends number = PageSize>(props: PaginationProps<Size>) {
+export const Pagination: PaginationComponent = <Size extends number>(props: PaginationProps<Size>) => {
   const labels = useLabels()
-  const { page, pageSize, total, onPageChange, onPageSizeChange, pageSizes, className } = props
+  const { page, pageSize, total, onPageChange, className } = props
+  const sizeChoice = pageSizeChoice(props, String)
   const last = pageCount(total, pageSize)
   const steps = last > 1 && (
     <PaginationSteps
@@ -172,15 +173,11 @@ export function Pagination<Size extends number = PageSize>(props: PaginationProp
   )
   return (
     <PaginationFoot page={page} pageSize={pageSize} total={total} className={className}>
-      {onPageSizeChange && (
+      {sizeChoice && (
         <div className="mr-auto flex items-center gap-2">
           {PAGINATION_RULE}
           <span className="text-caption text-ink-2">{labels.perPage}</span>
-          <Select
-            aria-label={labels.pageSize}
-            variant="compact"
-            {...pageSizeChoice({ pageSize, pageSizes, onPageSizeChange }, String)}
-          />
+          <Select aria-label={labels.pageSize} variant="compact" {...sizeChoice} />
         </div>
       )}
       {steps}

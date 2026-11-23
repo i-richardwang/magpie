@@ -26,6 +26,27 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     expect(trigger().getAttribute('aria-expanded')).toBe('false')
   })
 
+  test('keeps numbers and strings distinct, including when they look alike', async () => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    render(
+      <Select<string | number>
+        aria-label="Team"
+        defaultValue="0"
+        onValueChange={change}
+        options={[
+          { value: 0, label: 'Numeric zero' },
+          { value: '0', label: 'Text zero' },
+        ]}
+      />,
+    )
+    expect(trigger().textContent).toContain('Text zero')
+    await user.click(trigger())
+    await user.click(await screen.findByRole('option', { name: 'Numeric zero' }))
+    expect(change).toHaveBeenCalledExactlyOnceWith(0)
+    expect(trigger().textContent).toContain('Numeric zero')
+  })
+
   test('is named by the label of the field it is in', () => {
     render(
       <Field label="Team">
@@ -187,10 +208,12 @@ describe.each(EACH_STYLE)('a Select drawn by %s', (_, { Select, Field }) => {
     const { container } = render(
       <form>
         <Select aria-label="Team" name="team" defaultValue="research" options={TEAMS} />
+        <Select aria-label="Score" name="score" defaultValue={0} options={[{ value: 0, label: 'Zero' }]} />
       </form>,
     )
     const form = container.querySelector('form')
     expect(form && new FormData(form).get('team')).toBe('research')
+    expect(form && new FormData(form).get('score')).toBe('0')
   })
 
   test('is placed by the class it is given', () => {

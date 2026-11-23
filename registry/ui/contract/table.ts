@@ -92,3 +92,13 @@ export interface TableCellProps extends TableColumn {
   /** How many columns it spans, as a cell standing for a whole row's worth does. */
   colSpan?: number | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Table: TableProps
+    TableCell: TableCellProps
+    TableHead: TableHeadProps
+    TableRow: TableRowProps
+    TableSkeleton: TableSkeletonProps
+  }
+}

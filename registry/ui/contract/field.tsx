@@ -73,3 +73,9 @@ export function FieldError(props: { error: React.ReactNode; className: string })
     <Field.Error className={className} />
   )
 }
+
+declare module './components' {
+  interface Contract {
+    Field: FieldProps
+  }
+}

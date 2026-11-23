@@ -33,3 +33,10 @@ export interface PageLinkProps extends Omit<useRender.ComponentProps<'a'>, 'clas
   /** It is the sub-page in view, for a plain `<a>`; a router's link given as `render` says so itself. */
   current?: boolean | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Page: PageProps
+    PageLink: PageLinkProps
+  }
+}

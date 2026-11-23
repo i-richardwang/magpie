@@ -31,3 +31,10 @@ export interface CheckboxGroupProps extends Omit<CheckboxGroup.Props, 'className
   /** How the boxes inside are laid out (a column, a wrapping row, a gap) and where it sits; it draws nothing of its own. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Checkbox: CheckboxProps
+    CheckboxGroup: CheckboxGroupProps
+  }
+}

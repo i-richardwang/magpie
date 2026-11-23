@@ -25,3 +25,9 @@ export interface ProgressProps
   /** Where it sits in a layout (a width, a margin), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Progress: ProgressProps
+  }
+}

@@ -55,3 +55,12 @@ export interface CardLinkProps extends Omit<useRender.ComponentProps<'a'>, 'clas
 export interface CardSkeletonProps {
   children?: React.ReactNode | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Card: CardProps
+    CardGrid: CardGridProps
+    CardLink: CardLinkProps
+    CardSkeleton: CardSkeletonProps
+  }
+}

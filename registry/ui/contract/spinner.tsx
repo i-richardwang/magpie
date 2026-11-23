@@ -47,3 +47,9 @@ export function SpinnerRoot(props: {
     </Progress.Root>
   )
 }
+
+declare module './components' {
+  interface Contract {
+    Spinner: SpinnerProps
+  }
+}

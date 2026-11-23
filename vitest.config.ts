@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config'
 // puts them.
 export default defineConfig({
   test: {
-    include: ['registry/ui/*/*.test.{ts,tsx}'],
+    include: ['registry/ui/*/*.test.{ts,tsx}', 'scripts/*.test.ts'],
     environment: 'jsdom',
     setupFiles: ['./testing/dom.ts'],
     restoreMocks: true,

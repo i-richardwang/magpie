@@ -16,3 +16,9 @@ export interface SeparatorProps {
   /** Where it sits in a layout (a margin, a height), never how it looks. */
   className?: string | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Separator: SeparatorProps
+  }
+}

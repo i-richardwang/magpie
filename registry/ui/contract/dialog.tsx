@@ -77,3 +77,12 @@ export function useDialogParts(props: OverlayControl & Pick<OverlayProps, 'disab
   })
   return { root, outside, drafts: { onHeld: setHeld } }
 }
+
+declare module './components' {
+  interface Contract {
+    ConfirmDialog: ConfirmDialogProps
+    Dialog: DialogProps
+    DialogBody: DialogBodyProps
+    DialogFooter: DialogFooterProps
+  }
+}

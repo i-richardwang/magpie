@@ -2,12 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contract-copy-field",
   "registryDependencies": [
-    "@magpie-wren/lock"
+    "@magpie-wren/lock",
+    "@magpie-wren/contract-components"
   ],
   "files": [
     {
       "path": "registry/ui/contract/copy-field.ts",
-      "content": "// A value to take elsewhere rather than type (a command to run on another computer, a key, a\n// link to share), in every style: shown on its own, whole where it fits, and cut short or\n// scrolled where it does not, as the style draws it, with the button that copies it whole.\n// Its label is not drawn: the page around it says what it is. The value is read out with that\n// button, as its name or its description, so a screen reader hears what a press copies.\n// Copying is the contract's (copy.ts): a toast says it is done, or that it failed.\n\nexport interface CopyFieldProps {\n  /**\n   * What the value is, in a few words (\"Install command\"). No style shows it: it names the\n   * button that copies the value (`Labels.copy`, \"Copy Install command\") for a screen reader,\n   * and the toast that says the copy is done or failed.\n   */\n  label: string\n  /** What is shown and copied. */\n  value: string\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string | undefined\n}\n",
+      "content": "// A value to take elsewhere rather than type (a command to run on another computer, a key, a\n// link to share), in every style: shown on its own, whole where it fits, and cut short or\n// scrolled where it does not, as the style draws it, with the button that copies it whole.\n// Its label is not drawn: the page around it says what it is. The value is read out with that\n// button, as its name or its description, so a screen reader hears what a press copies.\n// Copying is the contract's (copy.ts): a toast says it is done, or that it failed.\n\nexport interface CopyFieldProps {\n  /**\n   * What the value is, in a few words (\"Install command\"). No style shows it: it names the\n   * button that copies the value (`Labels.copy`, \"Copy Install command\") for a screen reader,\n   * and the toast that says the copy is done or failed.\n   */\n  label: string\n  /** What is shown and copied. */\n  value: string\n  /** Where it sits in a layout (a width, a margin), never how it looks. */\n  className?: string | undefined\n}\n\ndeclare module './components' {\n  interface Contract {\n    CopyField: CopyFieldProps\n  }\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/contract/copy-field.ts"
     }

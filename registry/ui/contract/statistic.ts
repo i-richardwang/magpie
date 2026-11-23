@@ -30,3 +30,9 @@ export interface StatisticProps {
   /** `md` unless given. */
   size?: StatisticSize | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Statistic: StatisticProps
+  }
+}

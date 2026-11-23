@@ -270,3 +270,9 @@ export function useCalendar(options: {
     }),
   }
 }
+
+declare module './components' {
+  interface Contract {
+    DatePicker: DatePickerProps
+  }
+}

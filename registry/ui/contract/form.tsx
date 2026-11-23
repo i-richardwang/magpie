@@ -1,5 +1,6 @@
 import { Form } from '@base-ui/react/form'
-import { use, useLayoutEffect, useState } from 'react'
+import { dequal } from 'dequal'
+import { use, useLayoutEffect, useRef, useState } from 'react'
 
 import { DialogDrafts } from './dialog'
 import { useExplain } from './explain'
@@ -83,18 +84,15 @@ export function SaveFailure({ form, className }: { form: DraftState; className: 
   ) : null
 }
 
-/** Two drafts of plain data are the same when they write out the same. */
-const sameDraft = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b)
-
 /**
  * A form's typed values as a draft, and the one save of them. `ready` says Save may be
  * pressed: the draft differs from what was last saved (or the form `creates` something, which
  * is new as it opens), `filled` finds every required field filled, and nothing is under way.
- * `save` runs the action on the draft: on success a toast says `done`, the draft becomes what
- * is saved, so Save can no longer be pressed, and `leave` (a dialog closing) follows, the form
- * kept as under way so nothing in a dialog on its way out can be pressed; on failure `error`
- * says why, in the app's words (`explain`) or `failed` where it has none. The form's other
- * actions (a delete) go through `run`, which shares what is under way, named by `K`.
+ * A successful save records the submitted draft and shows the `done` toast. Later edits stay
+ * in the draft. The optional `leave` closes the dialog and keeps its actions disabled while
+ * it closes. A failed action reports `error` in the app's words (`explain`) or uses `failed`.
+ * Other actions (a delete) go through `run` and share the same pending state. Until the
+ * active action finishes, further submissions are ignored and the draft remains editable.
  */
 export function useDraft<D, K extends string = never>(
   initial: D,
@@ -102,11 +100,12 @@ export function useDraft<D, K extends string = never>(
 ) {
   const [saved, setSaved] = useState(initial)
   const [draft, setDraft] = useState(initial)
+  const busy = useRef(false)
   const [pending, setPending] = useState<'save' | K | null>(null)
   const [error, setError] = useState<string | null>(null)
   const toast = useToast()
   const explain = useExplain()
-  const changed = !sameDraft(draft, saved)
+  const changed = !dequal(draft, saved)
   const filled = options.filled ? options.filled(draft) : true
 
   /** Sets the draft, or, given a function, changes it; the last failure is cleared. */
@@ -123,35 +122,44 @@ export function useDraft<D, K extends string = never>(
    * way, and otherwise it lets go for the next action.
    */
   const run = async (kind: 'save' | K, action: () => Promise<unknown>, failed: string, leave?: () => void) => {
+    if (busy.current) return
+    busy.current = true
     setError(null)
     setPending(kind)
+    const release = () => {
+      busy.current = false
+      setPending(null)
+    }
     try {
       await action()
     } catch (cause) {
+      release()
       setError(explain(cause) ?? failed)
-      setPending(null)
       return
     }
-    if (leave) leave()
-    else setPending(null)
+    if (!leave) return release()
+    try {
+      leave()
+    } catch (cause) {
+      release()
+      throw cause
+    }
   }
 
   const save = (
     action: (draft: D) => Promise<unknown>,
     says: { done: string; failed: string; leave?: (() => void) | undefined },
-  ) => {
-    const snapshot = draft
-    return run(
+  ) =>
+    run(
       'save',
       async () => {
-        await action(snapshot)
-        setSaved(snapshot)
+        await action(draft)
+        setSaved(draft)
         toast({ title: says.done })
       },
       says.failed,
       says.leave,
     )
-  }
 
   return {
     draft,
@@ -184,4 +192,13 @@ export function DialogFormRoot(props: DialogFormProps & { className: string }) {
       {children}
     </Form>
   )
+}
+
+declare module './components' {
+  interface Contract {
+    DialogForm: DialogFormProps
+    DialogFormFooter: DialogFormFooterProps
+    PageForm: PageFormProps
+    PageFormSkeleton: PageFormSkeletonProps
+  }
 }

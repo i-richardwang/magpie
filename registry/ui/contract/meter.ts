@@ -49,3 +49,9 @@ export function usageTone(value: number, max = 100, min = 0): MeterTone {
   const used = max > min ? ((value - min) / (max - min)) * 100 : 0
   return used >= NEAR_LIMIT.danger ? 'danger' : used >= NEAR_LIMIT.warning ? 'warning' : 'success'
 }
+
+declare module './components' {
+  interface Contract {
+    Meter: MeterProps
+  }
+}

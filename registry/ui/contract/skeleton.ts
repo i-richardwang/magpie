@@ -14,3 +14,9 @@ export interface SkeletonProps {
   /** Its size and its place: the size of what it stands for. */
   className: string
 }
+
+declare module './components' {
+  interface Contract {
+    Skeleton: SkeletonProps
+  }
+}

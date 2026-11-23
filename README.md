@@ -16,8 +16,8 @@ written against the contract, so its pages are drawn by whichever style it insta
 
 ## Installing into an app
 
-The app needs React 19, Tailwind CSS v4, Vitest, `node` named in its tsconfig's `types` (the
-lock's test brings `@types/node` with it), and a `components.json` (`fixture/components.json`
+The app needs matching React and React DOM 19.x versions (19.2 or later), Tailwind CSS v4,
+Vitest, `node` in its tsconfig's `types` (the lock test brings `@types/node`), and a `components.json` (`fixture/components.json`
 is a whole one, reading the registry served locally). Name the
 registry in the `components.json`, by the style that draws the app and the release it takes,
 `vX.Y.Z` for the newest release in `CHANGELOG.md`:
@@ -43,7 +43,7 @@ MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/button    # one prim
 Every file lands as it is written here: the style's stylesheets in `src/styles/<style>/`, its
 primitives in `src/components/ui/<style>/`, and what they keep of the contract in
 `src/components/ui/contract/` and `src/styles/contract/`. The packages they import are
-installed, and the app's stylesheet gains two lines after Tailwind's: the contract's role
+installed. An item that draws UI also adds two imports after Tailwind's: the contract's role
 names, `@import './styles/contract/roles.css'`, and the style's sheet,
 `@import './styles/<style>/index.css'`. The app's root names the style, which draws nothing
 outside it:
@@ -106,8 +106,8 @@ registry/ui/<style>/       a style's primitives, an item to each file, their tes
 registry/styles/contract/  the role tokens' names, which the app imports once before every style's sheets, and every style gives values
 registry/styles/<style>/   a style's stylesheets, from index.css, the one an app imports
 registry/lock/             the test an app runs against the locks
-styles.ts                  the style table: every style by what it gives for the contract, which the build,
-                           the tests, the fixture and the workbench read
+styles/<style>.ts          named exports of the components that implement the contract
+styles/index.ts            the typed style table used by the build, tests, fixture and workbench
 testing/                   what the tests share: each style as a test's case, the document jsdom draws,
                            the test's clock, what a dialog, a sheet and a drawer each promise, the queries
                            the tests ask, the page round what they draw, and a router's link
@@ -115,7 +115,7 @@ scripts/registry.ts        writes each style's lock and builds its registry from
 public/r/<style>/          what the CLI reads
 fixture/                   an app before it installs Magpie, written against the contract, and in
                            src/own/<style>.tsx what it has of each style alone
-scripts/fixture.ts         installs each style into a copy of the fixture, then every style into one, and checks it there
+scripts/fixture.ts         checks standalone helpers, a Button-only runtime index and full style installs in clean apps
 scripts/places.ts          where what is built lands in an app, which both scripts read
 workbench/                 every component of the contract on a page of its own, drawn by either style
 ```
@@ -129,19 +129,19 @@ bun run check       # Biome; `bun run format` to fix
 bun run fixture     # installed into an app, each style type-checks, holds to its lock and builds
 ```
 
-A primitive imports the primitives beside it, the contract and packages, nothing of an app's
-and nothing of another style's; the build refuses one that does. Commit the locks and
-`public/r` with the change that moved them: CI builds again and fails where they differ. Base
-UI is pinned to the version the primitives are tested on, and an app installs that version with
-them.
+A primitive may import adjacent primitives, the shared contract and packages. The build
+checks those boundaries and builds every style's registry in a temporary directory before
+replacing the locks and `public/r`. Commit these outputs with their source changes. CI
+rebuilds them and checks for differences. Apps install the same pinned Base UI version
+used by the primitives.
 
 The primitives land in an app's sources and compile under its settings, so they are checked as
 strictly as an app may set them: `strict`, `noUncheckedIndexedAccess` and
 `exactOptionalPropertyTypes`, here and in the fixture.
 
 A component both styles have is the contract's: `docs/contract.md` says how one is brought into
-it. A new style is a folder in `registry/ui/` and one in `registry/styles/`, and a row in
-`styles.ts`; the build, the tests and the fixture find it from there.
+it. A new style has folders in `registry/ui/` and `registry/styles/`. Export its shared components
+from `styles/<style>.ts` and register that list in `styles/index.ts` for the build, tests and fixture.
 
 The workbench reads the sources as they are, so a change shows as it is saved. It is itself
 an app of the contract, drawn by the style it shows: that style's AppShell, a Sidebar of the
@@ -153,7 +153,7 @@ found by its name: a component brought into the contract comes with one. The add
 style and the component, `/laper.html#/button`. Its sheet holds every style's, as an app that
 installed them all does, and choosing another style switches in place, by the root's
 `data-style`. A new style adds its line to that sheet, `workbench/src/styles.css`, and the
-workbench finds its components with its entry in `styles.ts`.
+workbench finds its components with its entry in `styles/index.ts`.
 
 ## Releasing
 

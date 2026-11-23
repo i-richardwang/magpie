@@ -44,3 +44,10 @@ export interface SectionProps {
 export interface SectionEmptyProps {
   children: React.ReactNode
 }
+
+declare module './components' {
+  interface Contract {
+    Section: SectionProps
+    SectionEmpty: SectionEmptyProps
+  }
+}

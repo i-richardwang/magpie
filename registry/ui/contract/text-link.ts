@@ -9,3 +9,9 @@ import type { useRender } from '@base-ui/react/use-render'
  * `className` places it in a layout (a width, cut short where it does not fit).
  */
 export interface TextLinkProps extends Omit<useRender.ComponentProps<'a'>, 'style'> {}
+
+declare module './components' {
+  interface Contract {
+    TextLink: TextLinkProps
+  }
+}

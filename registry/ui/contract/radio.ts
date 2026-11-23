@@ -29,3 +29,14 @@ export interface RadioProps<Value = string>
   /** What it is called: drawn beside the circle, its accessible name, and a press on it chooses it. */
   children?: React.ReactNode | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Radio: RadioProps
+    RadioGroup: RadioGroupProps
+  }
+  interface GenericComponents {
+    Radio: <Value>(props: RadioProps<Value>) => React.ReactNode
+    RadioGroup: <Value>(props: RadioGroupProps<Value>) => React.ReactNode
+  }
+}

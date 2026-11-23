@@ -90,3 +90,9 @@ export function AutocompleteRoot(
     </Autocomplete.Root>
   )
 }
+
+declare module './components' {
+  interface Contract {
+    Autocomplete: AutocompleteProps
+  }
+}

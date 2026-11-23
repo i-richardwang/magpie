@@ -51,3 +51,10 @@ export interface ButtonProps
  * of a button's states for work under way, as a link starts none.
  */
 export interface ButtonLinkProps extends Omit<useRender.ComponentProps<'a'>, 'style'>, ButtonLook {}
+
+declare module './components' {
+  interface Contract {
+    Button: ButtonProps
+    ButtonLink: ButtonLinkProps
+  }
+}

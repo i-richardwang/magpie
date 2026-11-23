@@ -31,3 +31,10 @@ export interface LegendItemProps {
   /** Given, the entry is a toggle that picks its series out, and reports the press. */
   onPressedChange?: ((pressed: boolean) => void) | undefined
 }
+
+declare module './components' {
+  interface Contract {
+    Legend: LegendProps
+    LegendItem: LegendItemProps
+  }
+}
