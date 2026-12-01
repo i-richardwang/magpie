@@ -7,7 +7,7 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
-## Unreleased
+## 0.4.0 — 2026-12-01
 
 Magpie holds more than one style, and a contract they all keep (`docs/contract.md`): an app
 written against it is drawn by whichever style it installs. `laper` is joined by `wren`, which
