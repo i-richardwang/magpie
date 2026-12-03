@@ -1,0 +1,35 @@
+/*
+ * Truncate (ui/wren/truncate.tsx): words cut short with an ellipsis where they run past their
+ * line, or broken over their lines (`--wren-truncate-lines`) and cut at the last. Where nothing
+ * can hover, no tooltip shows them, so words with nothing round them to show them whole either
+ * (`data-truncate-wraps`) wrap whole. What holds them sets their type and ink.
+ */
+
+.wren-truncate {
+  overflow: hidden;
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:not([data-truncate='1']) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--wren-truncate-lines);
+    white-space: normal;
+  }
+
+  @media (hover: none) {
+    &[data-truncate-wraps] {
+      overflow: visible;
+      display: block;
+      -webkit-line-clamp: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/* The card a Truncate's words are shown whole in: one line of it to each Truncate cut. */
+.wren-truncate-whole {
+  display: block;
+}

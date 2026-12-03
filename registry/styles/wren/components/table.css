@@ -5,6 +5,12 @@
  * wider than what holds it scrolls sideways, in a ScrollArea (scroll-area.css). Under the rows,
  * the foot sets a total or the controls that page the list at the end.
  *
+ * Its columns are laid out from what they hold, until one is given its width (a TableHead's,
+ * `data-width`): then they keep the widths given, whatever the rows of a page or an order hold,
+ * and those given none share the rest, each at least five characters wide. Where what holds the
+ * table is narrower than all that, it scrolls rather than squeeze them. What a cell holds stays
+ * in its column, its words cut there (truncate.css).
+ *
  * A cell paints `--wren-table-cell-bg`, so a row's light and the header's ground are one
  * property of the cell.
  */
@@ -26,12 +32,28 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+
+  &:has(> thead > tr > [data-width]) {
+    table-layout: fixed;
+    width: max-content;
+    min-width: 100%;
+
+    /* What a row's cells hold never widens its column, so the least width is the columns' alone. */
+    & > tbody > tr > .wren-table-cell > * {
+      contain: inline-size;
+    }
+
+    & > thead > tr > .wren-table-cell:not([data-width]) > * {
+      min-width: 5ic;
+    }
+  }
 }
 
 .wren-table-cell {
   --wren-table-cell-bg: transparent;
 
   position: relative;
+  overflow: hidden;
   padding-inline: var(--wren-table-padding-inline);
   text-align: start;
   white-space: nowrap;
@@ -113,12 +135,6 @@
 
     @apply focus-ring-after;
   }
-}
-
-.wren-table-sort-title {
-  overflow: hidden;
-  min-width: 0;
-  text-overflow: ellipsis;
 }
 
 /* The sorter: a 24px square on a 4px corner round a 14px icon in ink-3, the square on the secondary fill while the rows are sorted by it and, its icon in ink-2, under the pointer. */

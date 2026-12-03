@@ -68,12 +68,10 @@
   }
 }
 
+/* The room for the day, its words cut where they run past it (truncate.css). */
 .wren-date-picker-value {
-  overflow: hidden;
   flex: 1;
   min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 
   /* A placeholder stands in for a date until one is chosen, so it is in the faintest ink. */
   &[data-placeholder] {

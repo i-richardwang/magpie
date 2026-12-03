@@ -23,8 +23,9 @@ export function SplitPage(props: SplitPageProps) {
 
 /**
  * A panel of a SplitPage, a region named by its title, which tells what it holds whether it is
- * the main one or the side one (`data-pane`). Its header is one row 43px tall, the title in
- * the body's weight and the actions at its end, the line its own foot.
+ * the main one or the side one (`data-pane`). Its header is one row at least 43px tall, the
+ * title in the body's weight, whole over as many lines as it takes, and the actions at its end,
+ * the line its own foot.
  */
 function SplitPanel({ pane, place }: { pane: SplitPane; place: 'main' | 'side' }) {
   const titleId = useId()
@@ -35,8 +36,8 @@ function SplitPanel({ pane, place }: { pane: SplitPane; place: 'main' | 'side' }
       data-pane={place}
       className="group/pane @container flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-faint bg-panel"
     >
-      <header className="page-body flex h-[43px] shrink-0 items-center justify-between gap-4 border-b border-line">
-        <Title id={titleId} className="truncate text-title leading-none">
+      <header className="page-body flex min-h-[43px] shrink-0 items-center justify-between gap-4 border-b border-line py-1.5">
+        <Title id={titleId} className="min-w-0 text-title leading-tight wrap-anywhere">
           {pane.title}
         </Title>
         {pane.actions && <div className="flex shrink-0 items-center gap-2">{pane.actions}</div>}

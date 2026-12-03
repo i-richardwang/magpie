@@ -30,7 +30,7 @@ export function Radio<Value>(props: RadioProps<Value>) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the mark inside is the control, named by the words through aria-labelledby
     <label className="option-row">
-      <span {...words} className="min-w-0 flex-1 truncate">
+      <span {...words} className="min-w-0 flex-1 wrap-anywhere">
         {children}
       </span>
       {mark}

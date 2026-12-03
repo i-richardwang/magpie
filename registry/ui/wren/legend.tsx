@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 
 import { hasContent } from '../contract/content'
 import type { LegendItemProps, LegendProps } from '../contract/legend'
+import { Truncate, TruncateTrigger } from './truncate'
 
 /** The contract's Legend, drawn by styles/wren/components/legend.css: a list of a chart's series. */
 export function Legend({ 'aria-label': label, orientation = 'vertical', children }: LegendProps) {
@@ -24,16 +25,19 @@ export function SeriesDot({ color }: { color: string }) {
 
 /**
  * An entry of the legend: the series' dot and name, small and grey, then its word and its
- * figure, which in a column stand at the line's end. One that picks its series out is Base
- * UI's Toggle round it, lit under the pointer; while it is pressed its name is inked a step
- * and the others are pushed back.
+ * figure, which in a column stand at the line's end. A name longer than its room is cut, and
+ * shown whole on demand (Truncate). One that picks its series out is Base UI's Toggle round
+ * it, lit under the pointer; while it is pressed its name is inked a step and the others are
+ * pushed back.
  */
 export function LegendItem(props: LegendItemProps) {
   const { color, label, value, detail, pressed = false, onPressedChange } = props
   const entry = (
     <>
       <SeriesDot color={color} />
-      <span className="wren-legend-label">{label}</span>
+      <span className="wren-legend-label">
+        <Truncate>{label}</Truncate>
+      </span>
       {(hasContent(value) || hasContent(detail)) && (
         <span className="wren-legend-figures">
           {hasContent(detail) && <span>{detail}</span>}
@@ -45,9 +49,11 @@ export function LegendItem(props: LegendItemProps) {
   return (
     <li className="wren-legend-entry">
       {onPressedChange ? (
-        <Toggle pressed={pressed} onPressedChange={onPressedChange} className="wren-legend-item wren-legend-toggle">
-          {entry}
-        </Toggle>
+        <TruncateTrigger wraps>
+          <Toggle pressed={pressed} onPressedChange={onPressedChange} className="wren-legend-item wren-legend-toggle">
+            {entry}
+          </Toggle>
+        </TruncateTrigger>
       ) : (
         <span className="wren-legend-item">{entry}</span>
       )}

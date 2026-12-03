@@ -5,6 +5,7 @@ import { usePopupParts } from '../contract/overlay'
 import type { PopoverProps } from '../contract/popover'
 import { PILL_TRIGGER, PillFace } from './pill'
 import { POPUP_LAYER, POPUP_SURFACE } from './popup'
+import { TruncateTrigger } from './truncate'
 
 /**
  * A few controls that open from their trigger, as the cast table's display settings do: the
@@ -45,8 +46,10 @@ export function PopoverPill(props: React.ComponentProps<'button'> & { 'aria-labe
   const { label, 'aria-label': what, ...rest } = props
   const labels = useLabels()
   return (
-    <button type="button" {...rest} aria-label={labels.named(what, label)} className={PILL_TRIGGER}>
-      <PillFace label={label} />
-    </button>
+    <TruncateTrigger>
+      <button type="button" {...rest} aria-label={labels.named(what, label)} className={PILL_TRIGGER}>
+        <PillFace label={label} />
+      </button>
+    </TruncateTrigger>
   )
 }

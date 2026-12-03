@@ -29,10 +29,11 @@ import {
   useSidebarWidth,
 } from '../contract/sidebar'
 import { Avatar } from './avatar'
-import { Menu } from './menu'
+import { Menu, MenuSeparator } from './menu'
 import type { PanelBounds } from './resize-edge'
 import { ResizeEdge } from './resize-edge'
 import { Tooltip } from './tooltip'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // The frame of an app, drawn by styles/wren/components/shell.css: the sidebar on the canvas,
 // its places in rows, and beside it the page in a card inset from the window's edges. The
@@ -276,14 +277,16 @@ export function Sidebar(props: SidebarProps) {
   )
 }
 
-/** A row's icon, in its 28px box, and its words, cut short with an ellipsis where the sidebar ends. */
+/** A row's icon, in its 28px box, and its words, cut short with an ellipsis where the sidebar ends and shown whole from the row. */
 function RowContent({ icon, children }: { icon: React.ReactNode; children: string }) {
   return (
     <>
       <span aria-hidden="true" className="wren-sidebar-row-icon">
         {icon}
       </span>
-      <span className="wren-sidebar-row-label">{children}</span>
+      <span className="wren-sidebar-row-label">
+        <Truncate>{children}</Truncate>
+      </span>
     </>
   )
 }
@@ -295,7 +298,7 @@ function RowContent({ icon, children }: { icon: React.ReactNode; children: strin
 export function NavLink(props: NavLinkProps) {
   const { icon, children, current, render, onClick, ...rest } = props
   const press = useSidebarPress(onClick)
-  return useRender({
+  const place = useRender({
     defaultTagName: 'a',
     render,
     props: mergeProps<'a'>(
@@ -308,6 +311,7 @@ export function NavLink(props: NavLinkProps) {
       { onClick: press },
     ),
   })
+  return <TruncateTrigger>{place}</TruncateTrigger>
 }
 
 /** A row that acts rather than goes somewhere: a NavLink's row, as a button. */
@@ -315,9 +319,11 @@ export function NavButton(props: NavButtonProps) {
   const { icon, children, onClick, type = 'button', ...rest } = props
   const press = useSidebarPress(onClick)
   return (
-    <button {...rest} type={type} onClick={press} className="wren-sidebar-row">
-      <RowContent icon={icon}>{children}</RowContent>
-    </button>
+    <TruncateTrigger>
+      <button {...rest} type={type} onClick={press} className="wren-sidebar-row">
+        <RowContent icon={icon}>{children}</RowContent>
+      </button>
+    </TruncateTrigger>
   )
 }
 
@@ -326,22 +332,26 @@ export function SidebarSearch(props: SidebarSearchProps) {
   const { label, onClick, type = 'button', ...rest } = props
   const press = useSidebarPress(onClick)
   return (
-    <button
-      {...rest}
-      type={type}
-      aria-keyshortcuts={keyShortcuts(SEARCH_KEYS)}
-      onClick={press}
-      className="wren-sidebar-row"
-    >
-      <RowContent icon={<Search />}>{label}</RowContent>
-    </button>
+    <TruncateTrigger>
+      <button
+        {...rest}
+        type={type}
+        aria-keyshortcuts={keyShortcuts(SEARCH_KEYS)}
+        onClick={press}
+        className="wren-sidebar-row"
+      >
+        <RowContent icon={<Search />}>{label}</RowContent>
+      </button>
+    </TruncateTrigger>
   )
 }
 
 /**
  * Who is signed in, at the head of the sidebar: their avatar and name on a borderless row that
  * the pointer lights, a chevron after the name while the pointer or the keyboard's focus is in
- * the sidebar, and their menu under it, a choice in which closes the panel it is in.
+ * the sidebar, and their menu under it, headed by who they are, a choice in which closes the
+ * panel it is in. A name or a line on the account too long for the row is cut, and shown whole
+ * from it, as it is at the menu's head.
  */
 export function SidebarAccount(props: SidebarAccountProps) {
   const { name, avatar, detail, children } = props
@@ -350,19 +360,46 @@ export function SidebarAccount(props: SidebarAccountProps) {
     <Menu
       onOpenChange={onOpenChange}
       trigger={
-        <button type="button" className="wren-sidebar-account">
-          <Avatar name={name}>{avatar}</Avatar>
-          <span className="wren-sidebar-account-words">
-            <span className="wren-sidebar-account-line">
-              <span className="wren-sidebar-account-name">{name}</span>
-              <ChevronDown aria-hidden="true" className="wren-sidebar-account-chevron" />
+        <TruncateTrigger>
+          <button type="button" className="wren-sidebar-account">
+            <Avatar name={name}>{avatar}</Avatar>
+            <span className="wren-sidebar-account-words">
+              <span className="wren-sidebar-account-line">
+                <span className="wren-sidebar-account-name">
+                  <Truncate>{name}</Truncate>
+                </span>
+                <ChevronDown aria-hidden="true" className="wren-sidebar-account-chevron" />
+              </span>
+              {detail && (
+                <span className="wren-sidebar-account-detail">
+                  <Truncate>{detail}</Truncate>
+                </span>
+              )}
             </span>
-            {detail && <span className="wren-sidebar-account-detail">{detail}</span>}
-          </span>
-        </button>
+          </button>
+        </TruncateTrigger>
       }
     >
+      <AccountHead name={name} avatar={avatar} detail={detail} />
+      <MenuSeparator />
       {children}
     </Menu>
+  )
+}
+
+/**
+ * Who the menu belongs to, at its head, as LobeHub heads its user panel: their avatar, their
+ * name in bold over the line on the account, each whole over as many lines as it takes. It is
+ * not an action.
+ */
+function AccountHead({ name, avatar, detail }: Omit<SidebarAccountProps, 'children'>) {
+  return (
+    <div className="wren-sidebar-account-head">
+      <Avatar name={name}>{avatar}</Avatar>
+      <span className="wren-sidebar-account-head-words">
+        <span className="wren-sidebar-account-head-name">{name}</span>
+        {detail && <span className="wren-sidebar-account-head-detail">{detail}</span>}
+      </span>
+    </div>
   )
 }

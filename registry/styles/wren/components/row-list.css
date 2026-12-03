@@ -37,9 +37,11 @@
   min-height: 48px;
 }
 
+/* A fact's name, whole, over as many lines as it takes in its 160px. */
 .wren-row-label {
   flex: 0 0 160px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .wren-row-value {

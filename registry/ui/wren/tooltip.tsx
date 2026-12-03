@@ -3,6 +3,7 @@ import { createContext, use, useEffect, useEffectEvent, useLayoutEffect, useRef,
 
 import { keyShortcuts } from '../contract/kbd'
 import { prefersReducedMotion } from '../contract/motion'
+import type { Side } from '../contract/placement'
 import type { TooltipProps } from '../contract/tooltip'
 import { useTooltipParts } from '../contract/tooltip'
 import { Kbd } from './kbd'
@@ -15,11 +16,10 @@ import { Kbd } from './kbd'
 
 /**
  * How long the pointer rests before it opens, and lingers after leaving before it goes. Each
- * trigger is given both, as Base UI takes the linger after leaving the card from its trigger and
- * not from a Tooltip.Provider.
+ * trigger is given both (a Truncate's too), as Base UI takes the linger after leaving the card
+ * from its trigger and not from a Tooltip.Provider.
  */
-const OPEN_DELAY = 400
-const CLOSE_DELAY = 100
+export const TOOLTIP_DELAYS = { delay: 400, closeDelay: 100 }
 
 /** What a tooltip in a group hands the card they share: its words and shortcut, and the side to show them on. */
 type Shown = Pick<TooltipProps, 'content' | 'keys'> & { side: NonNullable<TooltipProps['side']> }
@@ -42,8 +42,7 @@ export function Tooltip(props: TooltipProps) {
     <BaseTooltip.Trigger
       handle={group}
       payload={{ content, side, keys }}
-      delay={OPEN_DELAY}
-      closeDelay={CLOSE_DELAY}
+      {...TOOLTIP_DELAYS}
       aria-keyshortcuts={keys && keyShortcuts(keys)}
       render={children}
     />
@@ -56,22 +55,24 @@ function SingleTooltip(props: TooltipProps) {
   const { root } = useTooltipParts()
   return (
     <BaseTooltip.Root {...root}>
-      <BaseTooltip.Trigger
-        delay={OPEN_DELAY}
-        closeDelay={CLOSE_DELAY}
-        aria-keyshortcuts={keys && keyShortcuts(keys)}
-        render={children}
-      />
-      <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={side} sideOffset={6} className="wren-tooltip-positioner">
-          <BaseTooltip.Popup className="wren-tooltip">
-            <div className="wren-tooltip-content">
-              <Words content={content} keys={keys} />
-            </div>
-          </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
+      <BaseTooltip.Trigger {...TOOLTIP_DELAYS} aria-keyshortcuts={keys && keyShortcuts(keys)} render={children} />
+      <TooltipCard side={side}>
+        <Words content={content} keys={keys} />
+      </TooltipCard>
     </BaseTooltip.Root>
+  )
+}
+
+/** The card a tooltip shows, and a Truncate's words whole: what it says, on `side` of what it describes. */
+export function TooltipCard({ side = 'top', children }: { side?: Side | undefined; children: React.ReactNode }) {
+  return (
+    <BaseTooltip.Portal>
+      <BaseTooltip.Positioner side={side} sideOffset={6} className="wren-tooltip-positioner">
+        <BaseTooltip.Popup className="wren-tooltip">
+          <div className="wren-tooltip-content">{children}</div>
+        </BaseTooltip.Popup>
+      </BaseTooltip.Positioner>
+    </BaseTooltip.Portal>
   )
 }
 

@@ -7,6 +7,7 @@ import type { DatePickerProps } from '../contract/date-picker'
 import { DatePickerRoot, DatePickerTrigger, useCalendar, useDatePicker } from '../contract/date-picker'
 import { useLabels } from '../contract/labels'
 import { ClearButton } from './clear-button'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // One day, chosen from a calendar, drawn by styles/wren/components/date-picker.css: a field in
 // the look of wren's select, the day written YYYY-MM-DD and a calendar at its end, which a
@@ -114,19 +115,21 @@ export function DatePicker(props: DatePickerProps) {
   const picker = useDatePicker(props)
   return (
     <span className={clsx('wren-date-picker', picker.canClear && 'wren-date-picker-clearable', className)}>
-      <DatePickerRoot picker={picker}>
-        <DatePickerTrigger
-          picker={picker}
-          disabled={disabled}
-          name={name}
-          aria-label={props['aria-label']}
-          className="wren-date-picker-trigger"
-        >
-          <span className="wren-date-picker-value" data-placeholder={picker.chosen === null || undefined}>
-            {picker.chosen ?? picker.placeholder}
-          </span>
-          <Calendar aria-hidden="true" size={14} className="wren-date-picker-icon" />
-        </DatePickerTrigger>
+      <DatePickerRoot picker={picker} name={name}>
+        <TruncateTrigger>
+          <DatePickerTrigger
+            picker={picker}
+            disabled={disabled}
+            name={name}
+            aria-label={props['aria-label']}
+            className="wren-date-picker-trigger"
+          >
+            <span className="wren-date-picker-value" data-placeholder={picker.chosen === null || undefined}>
+              <Truncate>{picker.chosen ?? picker.placeholder}</Truncate>
+            </span>
+            <Calendar aria-hidden="true" size={14} className="wren-date-picker-icon" />
+          </DatePickerTrigger>
+        </TruncateTrigger>
         <BasePopover.Portal>
           <BasePopover.Positioner side="bottom" align="start" sideOffset={6} className="wren-date-picker-positioner">
             <Card picker={picker} min={min} max={max} />

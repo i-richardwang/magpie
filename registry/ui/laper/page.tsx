@@ -61,7 +61,11 @@ export function PanelScroll({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** A page's header: its title, the state beside it and its actions in one row, at least 56px tall, then a line. */
+/**
+ * A page's header: its title, the state beside it and its actions in one row, at least 56px
+ * tall, then a line. The title is whole, over as many lines as it takes; the actions go under
+ * it where the row has no room for them.
+ */
 function PanelHeader(props: {
   title: string
   status?: React.ReactNode | undefined
@@ -72,7 +76,7 @@ function PanelHeader(props: {
       {/* Inset by the gutter its content keeps (page-body). */}
       <header className="page-body flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <div className="flex min-h-8 min-w-0 items-center gap-2.5">
-          <h1 className="text-title leading-none">{props.title}</h1>
+          <h1 className="text-title leading-tight wrap-anywhere">{props.title}</h1>
           {props.status}
         </div>
         {props.actions && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{props.actions}</div>}

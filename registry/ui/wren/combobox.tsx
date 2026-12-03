@@ -8,6 +8,7 @@ import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
 import { Spinner } from './spinner'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // One choice from many, found by a search, drawn as a select that searches: the select's
 // trigger (styles/wren/components/select.css), showing the choice and a chevron that turns
@@ -47,18 +48,22 @@ export function Combobox(props: ComboboxProps) {
       <span
         className={clsx('wren-select wren-select-md wren-select-field', canClear && 'wren-select-clearable', className)}
       >
-        <BaseCombobox.Trigger
-          aria-label={label}
-          {...clearKeys(canClear, () => onValueChange(null))}
-          className="wren-select-trigger wren-combobox-trigger"
-        >
-          <span className="wren-select-value" data-placeholder={value === null || undefined}>
-            <BaseCombobox.Value placeholder={placeholder} />
-          </span>
-          <BaseCombobox.Icon className="wren-select-chevron">
-            <ChevronDown aria-hidden="true" size={14} />
-          </BaseCombobox.Icon>
-        </BaseCombobox.Trigger>
+        <TruncateTrigger>
+          <BaseCombobox.Trigger
+            aria-label={label}
+            {...clearKeys(canClear, () => onValueChange(null))}
+            className="wren-select-trigger wren-combobox-trigger"
+          >
+            <span className="wren-select-value" data-placeholder={value === null || undefined}>
+              <Truncate>
+                <BaseCombobox.Value placeholder={placeholder} />
+              </Truncate>
+            </span>
+            <BaseCombobox.Icon className="wren-select-chevron">
+              <ChevronDown aria-hidden="true" size={14} />
+            </BaseCombobox.Icon>
+          </BaseCombobox.Trigger>
+        </TruncateTrigger>
         {canClear && (
           // Beside the trigger, not in it, as a button may not hold another.
           <BaseCombobox.Clear {...clearButton} className="wren-clear-button wren-select-clear">

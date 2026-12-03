@@ -81,8 +81,10 @@ export function Autocomplete(props: AutocompleteProps) {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{option.label ?? option.value}</span>
-                    {option.detail && <span className="block truncate text-[11px] text-ink-2">{option.detail}</span>}
+                    <span className="block wrap-anywhere">{option.label ?? option.value}</span>
+                    {option.detail && (
+                      <span className="block text-[11px] text-ink-2 wrap-anywhere">{option.detail}</span>
+                    )}
                   </span>
                 </BaseAutocomplete.Item>
               )}

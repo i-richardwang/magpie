@@ -88,6 +88,7 @@
     "@magpie-laper/contract-tone",
     "@magpie-laper/contract-toolbar",
     "@magpie-laper/contract-tooltip",
+    "@magpie-laper/contract-truncate",
     "@magpie-laper/contract-typed-search",
     "@magpie-laper/contract-typing",
     "@magpie-laper/alert",
@@ -163,7 +164,8 @@
     "@magpie-laper/toggle-group",
     "@magpie-laper/toolbar",
     "@magpie-laper/tooltip",
-    "@magpie-laper/tree"
+    "@magpie-laper/tree",
+    "@magpie-laper/truncate"
   ],
   "type": "registry:item"
 }

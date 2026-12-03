@@ -5,6 +5,7 @@ import type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavai
 import { frame } from '../contract/frame'
 import { InTurn, useArrival } from './arrival'
 import { Skeleton } from './skeleton'
+import { Truncate, TruncateTrigger } from './truncate'
 
 /**
  * Cards side by side, as Laper's script, novel and community lists lay out theirs: a card's
@@ -39,20 +40,22 @@ const SHEETS = [
  * A card as Laper's script card: a sheet 180px wide (--container-paper) and at least as tall as
  * A4 is to it, on two sheets tilted under it (-1.5° and 0.8°), its binding a dashed rule 24px in
  * from its left edge. Its title (14px semibold, two lines at most), 8px under it the quiet line
- * where Laper's logline stands (12px, four lines at most), and at its foot what it holds, in
- * the quiet 12px of Laper's "Edited" line, framed by the sheet (docs/contract.md, Frames); it
- * grows past A4 when what it holds is longer. A card whose title is a CardLink moves as Laper's
- * does under the pointer: it grows to 1.02 (0.98 while pressed, 200ms ease-out, keeping its
- * size for those who ask for less motion) and its sheets fan out and lift; one that opens
- * nothing stays still (D24).
+ * where Laper's logline stands (12px, four lines at most), each cut where it runs past them and
+ * shown whole on demand (Truncate), and at its foot what it holds, in the quiet 12px of Laper's
+ * "Edited" line, framed by the sheet (docs/contract.md, Frames); it grows past A4 when what it
+ * holds is longer. A card whose title is a CardLink moves as Laper's does under the pointer: it
+ * grows to 1.02 (0.98 while pressed, 200ms ease-out, keeping its size for those who ask for less
+ * motion) and its sheets fan out and lift; one that opens nothing stays still (D24).
  */
 export function Card(props: CardProps) {
   return (
     <CardSheet
-      title={props.title}
+      title={<Truncate lines={2}>{props.title}</Truncate>}
       description={
         props.description && (
-          <p className="mt-2 line-clamp-4 text-caption leading-relaxed text-ink-2">{props.description}</p>
+          <p className="mt-2 text-caption leading-relaxed text-ink-2">
+            <Truncate lines={4}>{props.description}</Truncate>
+          </p>
         )
       }
     >
@@ -83,12 +86,15 @@ function CardSheet(props: {
     >
       <div aria-hidden="true" className={`${SHEET} ${SHEETS[0]}`} />
       <div aria-hidden="true" className={`${SHEET} ${SHEETS[1]}`} />
-      <div className="relative flex flex-1 flex-col overflow-hidden rounded-sm border border-line bg-card p-4 pl-8">
-        <div aria-hidden="true" className="absolute inset-y-0 left-0 w-6 border-r border-dashed border-line" />
-        <h3 className="line-clamp-2 text-title leading-snug font-semibold">{props.title}</h3>
-        {props.description}
-        <div className="flex flex-1 flex-col">{props.children}</div>
-      </div>
+      {/* Its cut words are shown whole from the whole sheet, which its title's link covers. */}
+      <TruncateTrigger wraps>
+        <div className="relative flex flex-1 flex-col overflow-hidden rounded-sm border border-line bg-card p-4 pl-8">
+          <div aria-hidden="true" className="absolute inset-y-0 left-0 w-6 border-r border-dashed border-line" />
+          <h3 className="text-title leading-snug font-semibold">{props.title}</h3>
+          {props.description}
+          <div className="flex flex-1 flex-col">{props.children}</div>
+        </div>
+      </TruncateTrigger>
     </li>
   )
 }

@@ -158,7 +158,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
     expect(search).toHaveBeenCalledOnce()
   })
 
-  test('opens the account’s menu from who is signed in, and does what is chosen', async () => {
+  test('opens the account’s menu from who is signed in, headed by their name, and does what is chosen', async () => {
     const user = userEvent.setup()
     const signOut = vi.fn()
     render(app({ signOut }))
@@ -167,6 +167,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
     expect(account.getAttribute('aria-haspopup')).toBe('menu')
     await user.click(account)
     const menu = await screen.findByRole('menu')
+    expect(within(menu).getByText('Test User')).toBeTruthy()
     expect(within(menu).getByRole('menuitem', { name: 'Profile' })).toBeTruthy()
     await user.click(within(menu).getByRole('menuitem', { name: 'Sign out' }))
     expect(signOut).toHaveBeenCalledOnce()

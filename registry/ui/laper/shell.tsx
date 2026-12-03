@@ -28,6 +28,7 @@ import { Avatar } from './avatar'
 import { ButtonLink } from './button'
 import { ChevronBigDownIcon, CloseIcon, Icon, MenuIcon, SearchIcon, SidebarIcon } from './icons'
 import { Menu, MenuHeader } from './menu'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // The frame of an app, Laper's: the page in its panel beside the sidebar. The sidebar, on a
 // wide window, is the column down the canvas's left, folding to its icons; on a narrow one,
@@ -201,7 +202,7 @@ interface RowLook {
  */
 const COLUMN_ROW: RowLook = {
   row: 'nav-item group/nav relative flex h-10 w-full shrink-0 cursor-default items-center gap-2 text-left overflow-hidden rounded-xl pr-3 pl-2 text-title text-ink transition-all duration-(--duration-move) ease-out not-aria-[current=page]:hover:bg-selected-soft aria-[current=page]:bg-selected collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:gap-0 collapsed:p-0',
-  label: 'min-w-0 flex-1 truncate leading-5 select-none collapsed:hidden',
+  label: 'min-w-0 flex-1 leading-5 select-none collapsed:hidden',
   glyph: (icon) => <NavGlyph icon={icon} />,
 }
 
@@ -213,14 +214,14 @@ const PANEL_GLYPH = 'flex shrink-0 text-ink-2 group-aria-[current=page]/row:text
 /** A place in the menu (RK): large, 14px with its icon at 22px. */
 const PANEL_PLACE: RowLook = {
   row: `${PANEL_ROW} py-4 text-title`,
-  label: 'min-w-0 truncate',
+  label: 'min-w-0',
   glyph: (icon) => <span className={`${PANEL_GLYPH} *:size-[22px]`}>{icon}</span>,
 }
 
 /** A row at the menu's foot (xC): quieter, a step smaller than the places, 13px with its icon at 20px. */
 const PANEL_FOOT: RowLook = {
   row: `${PANEL_ROW} py-3 text-body`,
-  label: 'min-w-0 truncate',
+  label: 'min-w-0',
   glyph: (icon) => <span className={`${PANEL_GLYPH} *:size-[20px]`}>{icon}</span>,
 }
 
@@ -239,13 +240,14 @@ function NavGlyph({ icon }: { icon: React.ReactNode }) {
 
 /**
  * A place in the sidebar, drawn as the rows where it is (a column row, or a menu row), named
- * by its word still where the column is folded to its icons. Pressed in the menu, it closes it.
+ * by its word still where the column is folded to its icons. A word too long for the row is
+ * cut, and shown whole from the row. Pressed in the menu, it closes it.
  */
 export function NavLink(props: NavLinkProps) {
   const { icon, children, current = false, render, onClick, ...rest } = props
   const look = useRowLook()
   const closing = useSidebarPress(onClick)
-  return useRender({
+  const place = useRender({
     defaultTagName: 'a',
     render,
     props: mergeProps<'a'>(
@@ -255,7 +257,9 @@ export function NavLink(props: NavLinkProps) {
         children: (
           <>
             {look.glyph(icon)}
-            <span className={look.label}>{children}</span>
+            <span className={look.label}>
+              <Truncate>{children}</Truncate>
+            </span>
           </>
         ),
       },
@@ -264,6 +268,7 @@ export function NavLink(props: NavLinkProps) {
       { onClick: closing },
     ),
   })
+  return <TruncateTrigger>{place}</TruncateTrigger>
 }
 
 /**
@@ -275,10 +280,14 @@ export function NavButton(props: NavButtonProps) {
   const look = useRowLook()
   const closing = useSidebarPress(onClick)
   return (
-    <button type="button" aria-label={children} {...rest} onClick={closing} className={look.row}>
-      {look.glyph(icon)}
-      <span className={look.label}>{children}</span>
-    </button>
+    <TruncateTrigger>
+      <button type="button" aria-label={children} {...rest} onClick={closing} className={look.row}>
+        {look.glyph(icon)}
+        <span className={look.label}>
+          <Truncate>{children}</Truncate>
+        </span>
+      </button>
+    </TruncateTrigger>
   )
 }
 
@@ -295,28 +304,33 @@ export function SidebarSearch(props: SidebarSearchProps) {
   const apple = useAppleKeyboard()
   const folds = place === 'column'
   return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-keyshortcuts={keyShortcuts(SEARCH_KEYS)}
-      {...rest}
-      onClick={closing}
-      className={`flex h-9 w-full shrink-0 cursor-default items-center gap-2 rounded-lg bg-tray px-3 text-left text-caption text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-selected-soft ${folds ? 'collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:p-0' : ''}`}
-    >
-      <SearchIcon className="size-4 shrink-0" />
-      <span className={`min-w-0 flex-1 truncate ${folds ? 'collapsed:hidden' : ''}`}>{label}</span>
-      <kbd
-        className={`shrink-0 rounded-sm border border-line bg-page px-1.5 py-0.5 font-sans text-micro max-sm:hidden ${folds ? 'collapsed:hidden' : ''}`}
+    <TruncateTrigger>
+      <button
+        type="button"
+        aria-label={label}
+        aria-keyshortcuts={keyShortcuts(SEARCH_KEYS)}
+        {...rest}
+        onClick={closing}
+        className={`flex h-9 w-full shrink-0 cursor-default items-center gap-2 rounded-lg bg-tray px-3 text-left text-caption text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-selected-soft ${folds ? 'collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:p-0' : ''}`}
       >
-        {SEARCH_KEYS.map((key) => (keyOf(key) === 'mod' ? (apple ? '⌘' : 'Ctrl ') : keyName(key, apple))).join('')}
-      </kbd>
-    </button>
+        <SearchIcon className="size-4 shrink-0" />
+        <span className={`min-w-0 flex-1 ${folds ? 'collapsed:hidden' : ''}`}>
+          <Truncate>{label}</Truncate>
+        </span>
+        <kbd
+          className={`shrink-0 rounded-sm border border-line bg-page px-1.5 py-0.5 font-sans text-micro max-sm:hidden ${folds ? 'collapsed:hidden' : ''}`}
+        >
+          {SEARCH_KEYS.map((key) => (keyOf(key) === 'mod' ? (apple ? '⌘' : 'Ctrl ') : keyName(key, apple))).join('')}
+        </kbd>
+      </button>
+    </TruncateTrigger>
   )
 }
 
 /**
  * Who is signed in, opening their menu: Laper's user menu (the account kind), 8px above, headed
- * by their avatar and name. In the column it opens from the account card at the foot; in the
+ * by their avatar and name. A name or a line on the account too long for the trigger is cut,
+ * and shown whole from it. In the column it opens from the account card at the foot; in the
  * menu, from the account's row under its faint line, and a choice in it closes the menu too.
  */
 export function SidebarAccount(props: SidebarAccountProps) {
@@ -327,7 +341,11 @@ export function SidebarAccount(props: SidebarAccountProps) {
     <Menu
       kind="account"
       side="top"
-      trigger={<Trigger name={props.name} avatar={props.avatar} detail={props.detail} />}
+      trigger={
+        <TruncateTrigger>
+          <Trigger name={props.name} avatar={props.avatar} detail={props.detail} />
+        </TruncateTrigger>
+      }
       onOpenChange={onOpenChange}
     >
       <MenuHeader name={props.name} avatar={props.avatar} />
@@ -357,9 +375,15 @@ function AccountCard(props: AccountTriggerProps) {
       <Avatar size="md" name={name} className="collapsed:size-10 collapsed:text-heading">
         {avatar}
       </Avatar>
-      <span className="min-w-0 flex-1 collapsed:hidden">
-        <span className="block truncate text-caption leading-5 font-medium">{name}</span>
-        {detail && <span className="block truncate text-caption leading-4 font-medium text-ink-2">{detail}</span>}
+      <span className="min-w-0 flex-1 text-caption font-medium collapsed:hidden">
+        <span className="block leading-5">
+          <Truncate>{name}</Truncate>
+        </span>
+        {detail && (
+          <span className="block leading-4 text-ink-2">
+            <Truncate>{detail}</Truncate>
+          </span>
+        )}
       </span>
       <ChevronBigDownIcon className="size-3.5 transition-transform duration-(--duration-quick) group-hover/account:translate-y-0.5 collapsed:hidden" />
     </button>
@@ -385,8 +409,14 @@ function AccountRow(props: AccountTriggerProps) {
         {avatar}
       </Avatar>
       <span className="min-w-0 flex-1 text-caption">
-        <span className="block truncate font-medium">{name}</span>
-        {detail && <span className="block truncate text-ink-2">{detail}</span>}
+        <span className="block font-medium">
+          <Truncate>{name}</Truncate>
+        </span>
+        {detail && (
+          <span className="block text-ink-2">
+            <Truncate>{detail}</Truncate>
+          </span>
+        )}
       </span>
       <span className="flex size-11 shrink-0 items-center justify-center">
         <ChevronBigDownIcon className="size-3.5" />

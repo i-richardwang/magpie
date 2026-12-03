@@ -15,6 +15,7 @@ import { ClearButton, SearchSkeleton, SearchSpinner } from './search'
 import { FIELD_TRIGGERS, TriggerEnd, triggerClass } from './select'
 import type { TreeOption } from './tree'
 import { browsedLevel, hasChildren, pathTo, searchTree, treeOf } from './tree'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // Choosing one of many, by searching for it: Base UI's Combobox, its search inside the card it
 // opens, for a choice that is kept (where what is searched for is opened rather than chosen,
@@ -107,18 +108,22 @@ export function Combobox(props: ComboboxProps) {
         {pill ? (
           <PillTrigger aria-label={props['aria-label']} label={value?.label ?? props.placeholder} {...clearOnKeys} />
         ) : (
-          <BaseCombobox.Trigger
-            aria-label={label}
-            aria-busy={loading || undefined}
-            {...clearOnKeys}
-            className={triggerClass(FIELD_TRIGGERS.md)}
-          >
-            {/* Room is kept before the chevron for the button that empties a clearable choice, whether or not it shows. */}
-            <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-ink-2'} ${clearable ? 'mr-7' : ''}`}>
-              <BaseCombobox.Value placeholder={props.placeholder} />
-            </span>
-            <TriggerEnd variant="field" loading={loading} icon={BaseCombobox.Icon} />
-          </BaseCombobox.Trigger>
+          <TruncateTrigger>
+            <BaseCombobox.Trigger
+              aria-label={label}
+              aria-busy={loading || undefined}
+              {...clearOnKeys}
+              className={triggerClass(FIELD_TRIGGERS.md)}
+            >
+              {/* Room is kept before the chevron for the button that empties a clearable choice, whether or not it shows. */}
+              <span className={`min-w-0 flex-1 ${value ? '' : 'text-ink-2'} ${clearable ? 'mr-7' : ''}`}>
+                <Truncate>
+                  <BaseCombobox.Value placeholder={props.placeholder} />
+                </Truncate>
+              </span>
+              <TriggerEnd variant="field" loading={loading} icon={BaseCombobox.Icon} />
+            </BaseCombobox.Trigger>
+          </TruncateTrigger>
         )}
         {/* Beside the trigger, as a button may not hold another: for a pointer; the keyboard clears from the trigger. */}
         {canClear && !pill && <span className="absolute inset-y-0 right-9 flex items-center text-ink-3">{clear}</span>}
@@ -144,8 +149,8 @@ export function Combobox(props: ComboboxProps) {
             <BaseCombobox.List aria-busy={searching || undefined} className={SELECTOR_LIST}>
               {(option: ComboboxOption) => (
                 <BaseCombobox.Item key={option.value} value={option} className={SELECTOR_OPTION}>
-                  <span className="max-w-full truncate font-medium text-ink">{option.label}</span>
-                  {option.detail && <span className="max-w-full truncate text-ink-2">{option.detail}</span>}
+                  <span className="max-w-full font-medium text-ink wrap-anywhere">{option.label}</span>
+                  {option.detail && <span className="max-w-full text-ink-2 wrap-anywhere">{option.detail}</span>}
                 </BaseCombobox.Item>
               )}
             </BaseCombobox.List>
@@ -308,16 +313,16 @@ export function TreeSelect(props: {
                   {/* Its path read first, as the pill names a choice; drawn under its label, as the selector's line. */}
                   <span className="flex max-w-full min-w-0 flex-col-reverse items-start">
                     {typed && option.parent !== null && (
-                      <span className="flex max-w-full min-w-0 items-center gap-0.5 text-ink-2">
+                      <span className="flex max-w-full min-w-0 flex-wrap items-center gap-0.5 text-ink-2">
                         {pathTo(tree, option.parent).map((step, index) => (
                           <span key={step.value} className="flex min-w-0 items-center gap-0.5">
                             {index > 0 && <ChevronRightIcon className="size-3 shrink-0 text-ink-3" />}
-                            <span className="truncate">{step.label}</span>
+                            <span className="wrap-anywhere">{step.label}</span>
                           </span>
                         ))}
                       </span>
                     )}
-                    <span className="max-w-full truncate font-medium text-ink">{option.label}</span>
+                    <span className="max-w-full font-medium text-ink wrap-anywhere">{option.label}</span>
                   </span>
                   {hasChildren(tree, option.value) && (
                     <span className="absolute top-1/2 right-2 flex -translate-y-1/2 text-ink-3">
@@ -342,8 +347,10 @@ function PillTrigger(props: BaseCombobox.Trigger.Props & { 'aria-label': string;
   const labels = useLabels()
   const { 'aria-label': what, label, ...rest } = props
   return (
-    <BaseCombobox.Trigger {...rest} aria-label={labels.named(what, label)} className={PILL_TRIGGER}>
-      <PillFace label={label} />
-    </BaseCombobox.Trigger>
+    <TruncateTrigger>
+      <BaseCombobox.Trigger {...rest} aria-label={labels.named(what, label)} className={PILL_TRIGGER}>
+        <PillFace label={label} />
+      </BaseCombobox.Trigger>
+    </TruncateTrigger>
   )
 }

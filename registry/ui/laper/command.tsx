@@ -108,7 +108,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                                   {item.icon}
                                 </span>
                               )}
-                              <span className="flex min-w-0 flex-1 items-center gap-2">
+                              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
                                 {/* The group drawn, not written: it is said once, by the group, and the result's name stays its own. */}
                                 <span
                                   aria-hidden="true"
@@ -117,13 +117,13 @@ export function CommandPalette(props: CommandPaletteProps) {
                                 >
                                   <ChevronRightIcon className="size-3.5" />
                                 </span>
-                                <span className="truncate text-body">
+                                <span className="text-body wrap-anywhere">
                                   <Highlight text={item.title} term={term} />
                                 </span>
                                 {item.description && (
                                   <>
                                     <span className="shrink-0 text-heading leading-6 text-ink-2">—</span>
-                                    <span className="truncate text-caption text-ink-2">
+                                    <span className="text-caption text-ink-2 wrap-anywhere">
                                       <Highlight text={item.description} term={term} />
                                     </span>
                                   </>

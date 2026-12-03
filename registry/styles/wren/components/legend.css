@@ -79,10 +79,9 @@
   height: 10px;
 }
 
+/* The name, cut where it runs past its room (truncate.css). */
 .wren-legend-label {
-  overflow: hidden;
   min-width: 0;
-  text-overflow: ellipsis;
 }
 
 /* The word and the figure, in figures of one width; in a column, at the line's end, at least 16px off the name. */

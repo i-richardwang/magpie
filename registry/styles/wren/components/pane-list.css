@@ -16,12 +16,15 @@
 
 /*
  * An 8px-rounded tile, 6px over and 12px in, at least 32px tall: its avatar, what it says, then
- * what it holds at its end, 12px apart and centred on each other. At rest in the secondary ink.
+ * what it holds at its end, 12px apart and centred on each other; what it holds goes under what
+ * it says, still at the end, before the name is left less than five characters' room. At rest
+ * in the secondary ink.
  */
 .wren-pane-item {
   position: relative;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   align-items: center;
   min-width: 0;
   min-height: 32px;
@@ -72,41 +75,38 @@
   }
 }
 
-/* Its name over its quiet line, 1px apart, each on one line. */
+/* Its name over its quiet line, 1px apart, given five characters' room at least. */
 .wren-pane-body {
   display: flex;
-  flex: 1;
+  flex: 1 1 5ic;
   flex-direction: column;
   gap: 1px;
-  min-width: 0;
+  min-width: min(5ic, 100%);
 }
 
+/* The name, whole, over as many lines as it takes. */
 .wren-pane-title {
-  overflow: hidden;
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-/* The quiet line, in the description's ink. */
+/* The quiet line, in the description's ink, cut where it runs past its line (truncate.css). */
 .wren-pane-description {
-  overflow: hidden;
   margin: 0;
   font-size: var(--text-caption);
   font-weight: 400;
   line-height: 1.4;
   color: var(--color-ink-hint);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* What it holds, a small figure at the end of the name's line, in the description's ink. */
 .wren-pane-extra {
   flex: none;
   align-self: center;
+  margin-inline-start: auto;
   font-size: var(--text-caption);
   font-weight: 400;
   line-height: 22px;
@@ -135,6 +135,7 @@
   position: relative;
   display: flex;
   flex: none;
+  margin-inline-start: auto;
   gap: 8px;
   align-items: center;
 }

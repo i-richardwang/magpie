@@ -1,3 +1,5 @@
+import { Children } from 'react'
+
 // A table of rows read across several columns, in every style. Base UI has no table, so it is
 // the page's own table elements, dressed: to a screen reader it is a table, its first row the
 // column headers, and each row's cells are read with the header above them. It is composed,
@@ -10,6 +12,18 @@
 // sort by says how it is sorted on its header (`aria-sort`), and its name is a button that
 // asks for another order; the owner sorts the rows. How it is framed, ruled and spaced, and
 // how a sort is drawn, are the style's.
+//
+// Its columns are laid out from what they hold, until one of them is given its `width` (on its
+// TableHead). Then every column keeps the width given it, so the columns stand still from page
+// to page and order to order, whatever the rows hold; the columns given none share what is
+// left, each at least five characters wide, and the table scrolls sideways where its frame is
+// narrower than all that, rather than squeeze them. A cell's words longer than their column are
+// cut short and shown whole on demand, as a Truncate's are: a cell of words is drawn as one, and
+// words among other things in a cell are given one by its caller. A table that is paged or
+// sorted gives its secondary columns (a state, figures, dates, actions) their widths and leaves
+// the one it is read by (a name, a description) to fill; a short table of a few rows, given
+// none, is laid out as its words are. Its skeleton, given the same column names, keeps the same
+// columns.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
@@ -28,9 +42,10 @@ export interface TableProps extends TableName {
   empty: React.ReactNode
   /** What stands under the rows, inside the table's frame: a total, or the controls that page a long list. Not shown while it has no rows. */
   foot?: React.ReactNode | undefined
-  /** A least width for the table, under which it scrolls sideways inside its frame rather than squeeze its columns. */
-  className?: string | undefined
 }
+
+/** A column's width: a length (`120px`, `8rem`, `12ch`) or a share of the table's (`22%`). */
+export type ColumnWidth = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic' | '%'}`
 
 /**
  * How many placeholder rows a TableSkeleton holds at most: a screen's worth, which is also all
@@ -50,8 +65,6 @@ export interface TableSkeletonProps {
   rows: number
   /** The cells of one row, each holding a Skeleton the size of what the column holds. */
   children: React.ReactNode
-  /** The least width of the table it stands for. */
-  className?: string | undefined
 }
 
 /** One row of the table, holding a TableCell for each column. */
@@ -59,11 +72,18 @@ export interface TableRowProps {
   children: React.ReactNode
 }
 
-/** How a column is set: a column of figures (`numeric`) at its far end, in digits of one width so they line up; any other at its start. */
+/**
+ * How a column is set, given on its TableHead and on each of its cells: a column of figures
+ * (`numeric`) at its far end, in digits of one width so they line up, any other at its start.
+ */
 interface TableColumn {
-  /** The column holds figures; given on its TableHead and on each of its cells. */
+  /** The column holds figures. */
   numeric?: boolean | undefined
-  /** Its column's width, where it sets one. */
+  /**
+   * Where the column stands in a layout, as any component's `className` says where it sits:
+   * left out where the table's frame is narrow (`@max-lg:hidden`). Never how it looks, which is
+   * the style's, nor its width, which is its head's `width`.
+   */
   className?: string | undefined
 }
 
@@ -73,6 +93,11 @@ export type TableSort = 'ascending' | 'descending' | 'none'
 /** A column's name, in the table's first row: a column header to a screen reader. */
 export interface TableHeadProps extends TableColumn {
   children?: React.ReactNode | undefined
+  /**
+   * The column's width, which it keeps whatever its rows hold: given on any column, the table is
+   * laid out by the widths given, those given none sharing what is left.
+   */
+  width?: ColumnWidth | undefined
   /** How the rows are sorted by this column, said on its header; `none` where they are sorted by another. */
   sort?: TableSort | undefined
   /**
@@ -82,11 +107,24 @@ export interface TableHeadProps extends TableColumn {
   onSort?: (() => void) | undefined
 }
 
+/** What a TableHead given a `width` puts on its header: the width, and the mark a style lays the table out by. */
+export const columnWidthProps = (width: ColumnWidth | undefined) =>
+  width === undefined ? {} : { style: { width }, 'data-width': '' }
+
+/** Whether what a cell holds is words alone (text, figures), which it draws as a Truncate's. */
+export function isWords(children: React.ReactNode) {
+  const parts = Children.toArray(children)
+  return parts.length > 0 && parts.every((part) => typeof part === 'string' || typeof part === 'number')
+}
+
 /** Whether a column header says how it is sorted: where its owner sorts by it, or can. */
 export const isSortable = ({ sort, onSort }: Pick<TableHeadProps, 'sort' | 'onSort'>) =>
   sort !== undefined || onSort !== undefined
 
-/** A cell of a row, read with its column's name. */
+/**
+ * A cell of a row, read with its column's name. Words alone (text, a figure) are drawn as a
+ * Truncate's: cut short and shown whole on demand, where their column is narrower than they are.
+ */
 export interface TableCellProps extends TableColumn {
   children?: React.ReactNode | undefined
   /** How many columns it spans, as a cell standing for a whole row's worth does. */

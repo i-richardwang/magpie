@@ -7,6 +7,7 @@ import type { PaneItemProps, PaneLinkProps, PaneListProps } from '../contract/pa
 import { InTurn, useArrival } from './arrival'
 import { AvatarPlace } from './avatar'
 import { COVERING_LINK } from './card'
+import { Truncate, TruncateTrigger } from './truncate'
 
 /** The entries of a side panel, as Laper's leaderboard: one under another, a faint line under each, arriving one after another. */
 export function PaneList(props: PaneListProps) {
@@ -28,36 +29,43 @@ interface PaneRank {
  * (14px semibold, tight) with the quiet line 4px under it (12px), all 12px apart and on one
  * middle; then the leaderboard's wavy rule and what it holds in its quiet 12px (in from the
  * rank's column, where there is one), and under the pointer the row's faint light. The one
- * open in the page is filled, inset and rounded, as the current page is in the sidebar.
+ * open in the page is filled, inset and rounded, as the current page is in the sidebar. The
+ * name is whole, over as many lines as it takes, and keeps room for five characters at least;
+ * the quiet line is cut where it runs past its own, and shown whole on demand (Truncate).
  */
 export function PaneItem(props: PaneItemProps & PaneRank) {
   const held = props.unavailable ? <PaneUnavailable {...props.unavailable} /> : props.children
+  // Its cut words are shown whole from the whole entry, which its title's link covers.
   return (
-    <li
-      style={useArrival()}
-      className="rise relative isolate border-b border-line-soft px-3 py-4 transition-colors duration-(--duration-fast) ease-standard before:absolute before:inset-1 before:-z-10 before:rounded-lg hover:bg-hover-faint has-[a[aria-current=page]]:before:bg-selected"
-    >
-      <div className="flex items-center gap-3">
-        {props.rank && <div className="flex w-8 shrink-0 justify-center">{props.rank}</div>}
-        {props.avatar && (
-          <div aria-hidden="true" className="flex shrink-0 items-center justify-center text-ink-2 [&>svg]:size-5">
-            <AvatarPlace value="xl">{props.avatar}</AvatarPlace>
+    <TruncateTrigger wraps>
+      <li
+        style={useArrival()}
+        className="rise relative isolate border-b border-line-soft px-3 py-4 transition-colors duration-(--duration-fast) ease-standard before:absolute before:inset-1 before:-z-10 before:rounded-lg hover:bg-hover-faint has-[a[aria-current=page]]:before:bg-selected"
+      >
+        <div className="flex items-center gap-3">
+          {props.rank && <div className="flex w-8 shrink-0 justify-center">{props.rank}</div>}
+          {props.avatar && (
+            <div aria-hidden="true" className="flex shrink-0 items-center justify-center text-ink-2 [&>svg]:size-5">
+              <AvatarPlace value="xl">{props.avatar}</AvatarPlace>
+            </div>
+          )}
+          <div className="min-w-[min(5ic,100%)] flex-1">
+            <h3 className="text-title leading-tight font-semibold wrap-anywhere">{props.title}</h3>
+            {props.description && (
+              <p className="mt-1 text-caption leading-none text-ink-2">
+                <Truncate>{props.description}</Truncate>
+              </p>
+            )}
+          </div>
+        </div>
+        {held && (
+          <div className={`mt-4 text-caption text-ink-2 ${props.rank ? 'ml-11' : ''}`}>
+            <WavyRule />
+            {held}
           </div>
         )}
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-title leading-tight font-semibold">{props.title}</h3>
-          {props.description && (
-            <p className="mt-1 truncate text-caption leading-none text-ink-2">{props.description}</p>
-          )}
-        </div>
-      </div>
-      {held && (
-        <div className={`mt-4 text-caption text-ink-2 ${props.rank ? 'ml-11' : ''}`}>
-          <WavyRule />
-          {held}
-        </div>
-      )}
-    </li>
+      </li>
+    </TruncateTrigger>
   )
 }
 

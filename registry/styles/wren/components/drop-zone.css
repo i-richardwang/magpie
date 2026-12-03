@@ -114,14 +114,11 @@
   min-width: 0;
 }
 
-/* Its name in the control's type, cut short with an ellipsis where it does not fit. */
+/* Its name in the control's type, cut where it does not fit (truncate.css). */
 .wren-drop-zone-file-name {
-  overflow: hidden;
   font-size: var(--text-control);
   line-height: var(--text-control--line-height);
   color: var(--color-ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Its size, then how it stands, in small grey type, the note cut short before the size is. */
@@ -138,9 +135,7 @@
   }
 
   > .wren-drop-zone-file-note {
-    overflow: hidden;
     min-width: 0;
-    text-overflow: ellipsis;
   }
 }
 

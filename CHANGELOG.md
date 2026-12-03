@@ -115,6 +115,39 @@ What an installed app meets, and what it changes for it:
   will take. The contract's `statistic.ts` is `statistic.tsx`, which holds the grid's list: an
   app that installs over an earlier release deletes its `statistic.ts`, which its lock test
   names.
+- `Truncate` cuts words that run past their line, or `lines`, and shows them whole in the
+  style's tooltip while they are cut, under the pointer and as a control round them takes the
+  keyboard's focus. Where nothing can hover, its words wrap whole, but in a control that leads
+  somewhere or opens something (a place, a Select's trigger), which keeps its line; a column's
+  sort, a legend's toggle and a laper CopyField grow a line for theirs. The style's own dense
+  lines use it: a place in the sidebar, the account, the choice in a Select's, a Combobox's, a
+  DatePicker's and a pill's trigger, a segment, a legend's name, a card's title and quiet
+  line, a side panel entry's quiet line, a DropZone's file. A cell of words alone is drawn as
+  one; an app puts its own words in one where it sets them beside another mark in a cell, the
+  two in a row of the app's
+  (`<span className="flex min-w-0 items-center gap-2"><Truncate>{name}</Truncate><Tag>Beta</Tag></span>`).
+  No style gives cut words a native `title` any longer: a wren Segmented's block options and
+  DropZone's file name and a laper CopyField show theirs in the tooltip.
+- Names, titles and labels wrap where they were cut: a page's and a split page's panel's
+  title, a laper Checkbox's and Radio's label, a side panel entry's name (which keeps five
+  characters' room, its figure going under it in wren), a fact's name in a RowList, the name
+  heading laper's account menu, and the rows a Select, a Combobox, an Autocomplete, a Menu and
+  the CommandPalette list, each with the line under it. wren's account menu opens under who is
+  signed in, their name and line whole, as LobeHub's user panel does. A wren Card's title
+  takes two lines before it is cut, as laper's does. A Segmented track is never wider than
+  what holds it, and stays one line: its labels are the app's to keep short.
+- `TableHead` takes `width`, a length or a percentage (`'11rem'`, `'22%'`), in place of a
+  width class: given one, the table keeps its columns' widths whatever a page or an order
+  holds, the columns given none share the rest at five characters at least, and below the
+  widths' sum the table scrolls sideways. A table that pages or sorts gives its secondary
+  columns their widths and leaves its name's to fill. A column's width class becomes its head's
+  `width`. `TableHead` and `TableCell` keep `className` only for where the column stands, as
+  any component's: left out where the frame is narrow (`@max-lg:hidden`), on its head and each
+  of its cells. A cell's padding, alignment, ink and wrapping are the style's (a column of
+  figures is `numeric`), so classes that set them go; a tone an app gives what it puts in a
+  cell is its own. `Table` and `TableSkeleton` no longer take `className`: a table's least
+  width goes, as a table given no widths is laid out from its cells, which keep to one line,
+  and never squeezes them, and one given widths scrolls below their sum.
 
 ## 0.4.0 — 2026-12-01
 

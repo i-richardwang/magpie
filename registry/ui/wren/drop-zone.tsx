@@ -7,6 +7,7 @@ import { hasContent, hasNoChildren } from '../contract/content'
 import { useLabels } from '../contract/labels'
 import { IconButton } from './icon-button'
 import { Progress } from './progress'
+import { Truncate } from './truncate'
 
 // A place files are dropped on or chosen from, drawn by styles/wren/components/drop-zone.css: a
 // box on the faintest fill edged by a dashed line, an icon, its words and what limits them in
@@ -209,12 +210,16 @@ export function DropZoneFile(props: DropZoneFileProps) {
     <li className="wren-drop-zone-file" data-status={status}>
       <FileKind name={name} />
       <div className="wren-drop-zone-file-info">
-        <div className="wren-drop-zone-file-name" title={name}>
-          {name}
+        <div className="wren-drop-zone-file-name">
+          <Truncate>{name}</Truncate>
         </div>
         <div className="wren-drop-zone-file-meta">
           <span>{fileSize(size, labels.locale)}</span>
-          {hasContent(note) && <span className="wren-drop-zone-file-note">{note}</span>}
+          {hasContent(note) && (
+            <span className="wren-drop-zone-file-note">
+              <Truncate>{note}</Truncate>
+            </span>
+          )}
         </div>
         {status === 'uploading' && progress !== undefined && (
           <Progress

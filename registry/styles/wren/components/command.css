@@ -180,23 +180,20 @@
   min-width: 0;
 }
 
+/* A command's title over its line, each whole over as many lines as it takes (D88). */
 .wren-command-title {
-  overflow: hidden;
   font-size: var(--text-body);
   font-weight: 500;
   line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .wren-command-description {
-  overflow: hidden;
   margin-block-start: 2px;
   font-size: var(--text-caption);
   line-height: 1.4;
   color: var(--color-ink-hint);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* A row of placeholder: an icon's square and two bars, a band sweeping across them. */
