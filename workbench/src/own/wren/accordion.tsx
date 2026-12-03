@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { Accordion } from '../../../../registry/ui/wren/accordion'
+import { Button } from '../../../../registry/ui/wren/button'
 import { IconButton } from '../../../../registry/ui/wren/icon-button'
 import { Case } from '../../demo'
 
@@ -84,6 +85,31 @@ export default function AccordionDemo() {
             { value: 'today', title: 'Today', children: 'Design review · Roadmap sync · Retro' },
             { value: 'yesterday', title: 'Yesterday', children: 'Usage audit · Release notes' },
             { value: 'week', title: 'This week', children: 'Planning' },
+          ]}
+        />
+      </Case>
+      <Case
+        title="Holding controls"
+        note="An open section cuts off nothing it holds, so a control at its edge shows its ring whole, here where the section has no room of its own round what it holds."
+        layout="stack"
+      >
+        <Accordion
+          indicator="inline"
+          defaultValue={['members']}
+          items={[
+            {
+              value: 'members',
+              title: 'Members',
+              children: (
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm">Invite</Button>
+                  <Button size="sm" variant="ghost">
+                    Export the list
+                  </Button>
+                </div>
+              ),
+            },
+            { value: 'roles', title: 'Roles', children: 'Owner, editor and reader.' },
           ]}
         />
       </Case>

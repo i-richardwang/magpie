@@ -1,8 +1,44 @@
+import { Fragment, useState } from 'react'
+
+import type { ButtonSize, ButtonVariant } from '../../../registry/ui/contract/button'
 import type { Style } from '../../../registry/ui/contract/components'
-import { Case, Plus, Trash } from '../demo'
+import { Case, Plus } from '../demo'
 
 export const title = 'Button'
 export const group = 'Actions'
+
+const VARIANTS: ReadonlyArray<ButtonVariant> = ['secondary', 'primary', 'ghost', 'danger']
+const SIZES: ReadonlyArray<ButtonSize> = ['sm', 'md', 'lg']
+
+/** Each look in each size, with an icon and without, all at work while Loading is ticked. */
+function Loading({ ui }: { ui: Style }) {
+  const [loading, setLoading] = useState(false)
+  return (
+    <Case
+      title="Loading in each look and size, with an icon and without"
+      note="Tick Loading: each is at work, the sign of work in its icon's place or over its words, and keeps its box."
+      layout="stack"
+    >
+      <ui.Checkbox checked={loading} onCheckedChange={setLoading}>
+        Loading
+      </ui.Checkbox>
+      {SIZES.map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-4">
+          {VARIANTS.map((variant) => (
+            <Fragment key={variant}>
+              <ui.Button variant={variant} size={size} loading={loading}>
+                Download
+              </ui.Button>
+              <ui.Button variant={variant} size={size} loading={loading} icon={<Plus />}>
+                New report
+              </ui.Button>
+            </Fragment>
+          ))}
+        </div>
+      ))}
+    </Case>
+  )
+}
 
 export default function ButtonDemo({ ui }: { ui: Style }) {
   return (
@@ -44,26 +80,7 @@ export default function ButtonDemo({ ui }: { ui: Style }) {
           Disabled
         </ui.Button>
       </Case>
-      <Case title="Loading in each look and size, with an icon and without">
-        <ui.Button size="sm" loading>
-          Download
-        </ui.Button>
-        <ui.Button size="sm" loading icon={<Plus />}>
-          Upload
-        </ui.Button>
-        <ui.Button variant="ghost" size="sm" loading>
-          Load more
-        </ui.Button>
-        <ui.Button loading icon={<Plus />}>
-          New report
-        </ui.Button>
-        <ui.Button variant="primary" loading icon={<Plus />}>
-          New report
-        </ui.Button>
-        <ui.Button variant="danger" loading icon={<Trash />}>
-          Delete
-        </ui.Button>
-      </Case>
+      <Loading ui={ui} />
       <Case title="A link drawn as a button">
         <ui.ButtonLink href="#/button">Read more</ui.ButtonLink>
         <ui.ButtonLink variant="primary" href="#/button">

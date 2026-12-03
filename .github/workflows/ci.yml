@@ -26,6 +26,21 @@ jobs:
       - run: test -z "$(git status --porcelain -- 'registry/ui/*/magpie-lock.ts' public/r)"
       # Installed into an app as an app installs it, each style type-checks, holds to its lock and builds.
       - run: bun run fixture
+      # The browser the geometry check runs in, kept from run to run for the Playwright that drives it.
+      - id: playwright
+        run: echo "version=$(jq -r .version node_modules/playwright/package.json)" >> "$GITHUB_OUTPUT"
+      - id: browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.browser.outputs.cache-hit != 'true'
+        run: bunx playwright install --with-deps --only-shell chromium
+      - if: steps.browser.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps chromium
+      # Every page of every style in that browser: no mark of focus cut off, no page wider than its
+      # window, and what a change of state must leave in place left there (docs/contract.md).
+      - run: bun run geometry
       # A release's tag is the version its package.json names, which its lock records.
       - if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"

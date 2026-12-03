@@ -79,12 +79,27 @@
   margin-inline-start: auto;
 }
 
-/* Under the header, what scrolls, leaving the ring's reach in view round the focus it scrolls to (base.css). */
+/*
+ * Under the header, what scrolls, leaving the ring's reach in view round the focus it scrolls to
+ * (base.css). Holding nothing the keyboard can reach, it takes the focus itself, so the arrow
+ * keys scroll it; its ring is drawn inside, as a ScrollArea's is (scroll-area.css), the card it
+ * fills cutting off what overflows it. Its foot is the card's, so it takes the card's corners
+ * there (shell.css), and the ring follows them.
+ */
 .wren-page-body {
   overflow: hidden auto;
   flex: 1;
   min-height: 0;
+  border-end-start-radius: var(--wren-shell-page-corner, 0);
+  border-end-end-radius: var(--wren-shell-page-corner, 0);
+  outline: none;
   scroll-padding: var(--focus-ring-reach);
+
+  @apply focus-ring;
+
+  &:focus-visible {
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+  }
 }
 
 /*

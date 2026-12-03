@@ -287,6 +287,21 @@ meaning.
    selection. Every configuration type-checks, runs its lock tests and builds.
 4. **By its lock.** Each style writes the SHA-256 of every file it installs, the contract's
    among them, and the test an app runs holds its files to the locks of the styles it has.
+5. **By its geometry.** `bun run geometry` (`scripts/geometry.ts`) builds the workbench and
+   opens every page of every style in Chromium through Playwright, 1440px and 390px wide, with
+   reduced motion and the page's clock held still. The keyboard walks each page, and the mark
+   of focus on every stop must be whole: nothing that holds the control may cut it off, the
+   window last (`scripts/probe.ts` finds the mark where it is drawn, on the control or round
+   it). No page may be wider than its window. Then it measures what a change of state must
+   leave in place (`scripts/invariants.ts`): a wren Button's and IconButton's box as they
+   start and stop work; Pagination's controls from the first page to a middle one and the
+   last; a SearchInput's and an Autocomplete's width, empty, typed and searching; the rows of a
+   table, one height whatever they hold; and the name of a Field laid out in a row and of a
+   SettingRow, where it stands as an error comes. A failure names the style, the window, the
+   page and its demo, the element, and by how many pixels. It measures in Chromium alone: what
+   WebKit or Firefox lays out otherwise goes unchecked. Run it before a change that moves
+   anything on a page; CI runs it after the fixture, its browser installed once and kept
+   (`bunx playwright install --only-shell chromium` on a machine of your own).
 
 ## The contract today
 

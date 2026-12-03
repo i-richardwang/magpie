@@ -86,8 +86,10 @@
 
     /*
      * Those who ask for less motion get none (Laper's motion ignores the setting: deviation D4):
-     * transitions and animations end at once, at where they were going, with no wait before
-     * them, so what arrives a beat after another is there with it. The loading arc keeps
+     * animations end at once, at where they were going, with no wait before them, and nothing
+     * transitions, so what arrives a beat after another is there with it. A transition is none,
+     * not short: every element would take one, of every property, and a change the page
+     * inherits (a theme) would step down the tree a frame a level. The loading arc keeps
      * turning: it says work is under way, and still, it would read as stuck.
      */
     @media (prefers-reduced-motion: reduce) {
@@ -98,9 +100,9 @@
         /* biome-ignore-start lint/complexity/noImportantStyles: they must beat every component's own */
         animation-duration: 0.01ms !important;
         animation-delay: 0s !important;
-        transition-delay: 0s !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
         /* biome-ignore-end lint/complexity/noImportantStyles: they must beat every component's own */
       }
     }

@@ -3,15 +3,18 @@
  * ink, 8px apart, or the dot alone, in the same hue (`--wren-status-mark`).
  */
 
-/* Its words in the body's type, on a line as tall as the body's, which it fills where it stands in one. */
+/*
+ * Its words in the body's type, on a line as tall as the body's, which it fills where it stands
+ * in one. Words longer than the room wrap, as the text round them does, the mark on the first
+ * line's middle.
+ */
 .wren-status {
   display: inline-flex;
   gap: 8px;
-  align-items: center;
+  align-items: flex-start;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
-  white-space: nowrap;
   vertical-align: top;
 }
 
@@ -35,10 +38,12 @@
   --wren-status-mark: var(--color-danger);
 }
 
-/* The mark before the words: the dot, or the icon given in its place, in the tone's hue. */
+/* The mark before the words, as tall as their line: the dot, or the icon given in its place, in the tone's hue. */
 .wren-status-mark {
   display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  height: 1lh;
   color: var(--wren-status-mark);
 
   > svg {

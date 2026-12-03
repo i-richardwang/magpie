@@ -44,6 +44,7 @@ function Compare({ ui }: { ui: Style }) {
 }
 
 export default function IconButtonDemo({ ui }: { ui: Style }) {
+  const [loading, setLoading] = useState(false)
   return (
     <>
       <Case
@@ -61,12 +62,18 @@ export default function IconButtonDemo({ ui }: { ui: Style }) {
       </Case>
       <Case
         title="Loading"
-        note="Pressed, the sign of work takes the icon's place for two seconds, and it is said in its name."
+        note="Pressed, the first is at work for two seconds; ticked, Loading puts the others to work in each size. The sign of work takes the icon's place, the box kept, and it is said in its name."
+        layout="stack"
       >
-        <Reload ui={ui} />
-        <ui.IconButton label="Refresh the figures" icon={<Refresh />} size="sm" loading />
-        <ui.IconButton label="Refresh the figures" icon={<Refresh />} loading />
-        <ui.IconButton label="Refresh the figures" icon={<Refresh />} size="lg" loading />
+        <ui.Checkbox checked={loading} onCheckedChange={setLoading}>
+          Loading
+        </ui.Checkbox>
+        <div className="flex flex-wrap items-center gap-4">
+          <Reload ui={ui} />
+          <ui.IconButton label="Refresh the figures" icon={<Refresh />} size="sm" loading={loading} />
+          <ui.IconButton label="Refresh the figures" icon={<Refresh />} loading={loading} />
+          <ui.IconButton label="Refresh the figures" icon={<Refresh />} size="lg" loading={loading} />
+        </div>
       </Case>
       <Case title="A toggle" note="Pressed while it is on; a screen reader hears whether it is.">
         <Compare ui={ui} />

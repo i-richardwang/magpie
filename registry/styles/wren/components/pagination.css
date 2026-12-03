@@ -49,7 +49,8 @@
  * A page's step is as wide as the last page's number in the page in view's weight
  * (--wren-pagination-digits, set on the steps), and a jump as wide, so the steps take the same
  * room whichever page is in view. The steps are set in that weight for it, so the `ch` here is a
- * bold figure's; each step sets its own. Where even the fewest steps find no line wide enough,
+ * bold figure's; each step sets its own. A step is that wide and no wider, as a face may set a
+ * run of figures a hair past as many `ch`. Where even the fewest steps find no line wide enough,
  * they go on to the next.
  */
 .wren-pagination-steps {
@@ -108,7 +109,7 @@
 }
 
 .wren-pagination-page {
-  min-width: var(--wren-pagination-step);
+  width: var(--wren-pagination-step);
 }
 
 .wren-pagination-dots {
@@ -124,7 +125,7 @@
 .wren-pagination-jump {
   display: inline-grid;
   place-items: center;
-  min-width: var(--wren-pagination-step);
+  width: var(--wren-pagination-step);
   padding: 0;
   font-size: var(--text-body);
   line-height: 1;

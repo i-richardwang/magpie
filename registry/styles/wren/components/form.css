@@ -1,8 +1,8 @@
 /*
  * Form and FormGroup (ui/wren/form.tsx): the form, which stacks its fields, then a group: its
- * heading, ruled off from the fields under it, what the heading holds, the fold of a
- * collapsible group, and the group's body. Then a PageForm and the footer of the forms that
- * save a draft.
+ * heading, ruled off from the fields under it, what the heading holds, and the group's body,
+ * which a collapsible group folds away as a Collapsible's section (collapsible.css). Then a
+ * PageForm and the footer of the forms that save a draft.
  */
 
 /*
@@ -118,31 +118,6 @@
   display: flex;
   flex: none;
   margin-block: -4px;
-}
-
-/*
- * A folding group's panel follows the height Base UI measures. It reaches as far as a focus
- * ring does (`--focus-ring-reach`, base.css) past the fields on each side but the top, so
- * clipping the fold leaves their rings whole, and gives that reach back as it folds.
- */
-.wren-form-group-panel {
-  overflow: hidden;
-  height: var(--collapsible-panel-height);
-  margin-inline: calc(-1 * var(--focus-ring-reach));
-  margin-block-end: calc(-1 * var(--focus-ring-reach));
-  transition:
-    height var(--duration-slow) var(--ease-out),
-    margin-block-end var(--duration-slow) var(--ease-out);
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    height: 0;
-    margin-block-end: 0;
-  }
-}
-
-.wren-form-group-panel-content {
-  padding: 0 var(--focus-ring-reach) var(--focus-ring-reach);
 }
 
 .wren-form-group-body {

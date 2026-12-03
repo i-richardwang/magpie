@@ -45,9 +45,13 @@
 /*
  * The page's card: on the page's ground, edged by the control's line on a light page and the
  * fainter one on a dark page, where the control's would stand out on black. It meets the open
- * sidebar with no gap, and stands off a folded one as it does off the window.
+ * sidebar with no gap, and stands off a folded one as it does off the window. What fills a
+ * corner of it takes the curve of its inside there (`--wren-shell-page-corner`, its radius less
+ * its edge), so a ring it draws inside itself follows the curve rather than being cut by it.
  */
 .wren-shell-page {
+  --wren-shell-page-corner: calc(var(--radius-md) - 1px);
+
   position: relative;
   overflow: hidden;
   display: flex;
@@ -497,6 +501,8 @@
   }
 
   .wren-shell-page {
+    --wren-shell-page-corner: 0px;
+
     margin: 0;
     border: none;
     border-radius: 0;

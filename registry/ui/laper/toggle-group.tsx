@@ -7,9 +7,10 @@ import type { ToggleGroupProps, ToggleProps } from '../contract/toggle-group'
 
 // The contract's ToggleGroup, as the toggles on Laper's format bar (FormatBar, OutlineFormatBar):
 // a pill of frosted glass floating over the page (the format-bar recipes), its toggles in a
-// row, each its icon over its words. Where at most one is on, a mark under it slides to the
-// next one turned on, as Laper's under the format chosen; where several may be (Laper's bold
-// and italic), each says so alone.
+// row, each its icon over its words. Narrower than its toggles, it scrolls them sideways, and
+// is never held wider by them, in a grid's track or a row. Where at most one is on, a mark under
+// it slides to the next one turned on, as Laper's under the format chosen; where several may be
+// (Laper's bold and italic), each says so alone.
 
 export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {
   const { 'aria-label': label, value, onValueChange, multiple = false, disabled, children, className = '' } = props
@@ -22,7 +23,7 @@ export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>
       onValueChange={onValueChange}
       multiple={multiple}
       disabled={disabled}
-      className={`relative inline-flex max-w-full ${className}`}
+      className={`relative inline-flex min-w-0 max-w-full ${className}`}
     >
       <span aria-hidden="true" className="format-bar-shadow" />
       <div className="format-bar-glass">

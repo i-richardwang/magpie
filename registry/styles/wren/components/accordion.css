@@ -91,6 +91,14 @@
   @apply wren-reveal;
 }
 
+/*
+ * A section folds as a Collapsible's does (collapsible.css), on the height Base UI measures for
+ * an Accordion's: its own, not a Collapsible's round the list, which it would inherit.
+ */
+.wren-accordion-panel {
+  height: var(--accordion-panel-height);
+}
+
 .wren-accordion-content {
   padding-block: 0 12px;
 }

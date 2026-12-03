@@ -1,7 +1,7 @@
 /*
  * Collapsible (ui/wren/collapsible.tsx): the whole, the button that opens it and its triangle,
- * then the section that opens and the content in it, which an Accordion's sections wear too
- * (accordion.css).
+ * then the section that folds, which an Accordion's sections and a collapsible FormGroup wear
+ * too (accordion.css, form.css), and the content in it, which an Accordion's wears too.
  */
 
 /*
@@ -46,30 +46,37 @@
 }
 
 /*
- * The section grows from nothing to its height as it opens and shrinks back as it closes, over
- * 200ms, its height eased to and from `auto`; one open from the first, which Base UI marks with
- * no animation, does not grow. Where a browser cannot ease to `auto`, it opens at once. What it
- * holds is cut off at its height only while that moves: Base UI holds the height in
- * `--collapsible-panel-height`, or an Accordion's in `--accordion-panel-height`, `auto` at rest,
- * when a ring or a fill that stands out of what it holds is drawn whole.
+ * The section that folds, a Collapsible's, an Accordion's (accordion.css) and a FormGroup's
+ * (form.css). It grows from nothing to the height Base UI measures as it opens, and shrinks back
+ * as it closes, over 200ms, in every browser; one open from the first does not grow. It cuts off
+ * what it holds only while its height moves: from the moment it starts to close, and as it opens
+ * until its height has arrived, its `overflow` a discrete transition (`allow-discrete`) that waits
+ * out the height's. Open and at rest, nothing in it is cut, so a ring, a fill or a shadow that
+ * stands out of what it holds is whole.
  */
 .wren-collapsible-panel {
-  height: auto;
-  transition: height var(--duration-slow) var(--ease-out);
+  height: var(--collapsible-panel-height);
+  transition:
+    height var(--duration-slow) var(--ease-out),
+    overflow 0s var(--duration-slow) allow-discrete;
 
-  interpolate-size: allow-keywords;
-
-  &[data-starting-style]:not([style*='animation-name: none']),
+  &[data-starting-style],
   &[data-ending-style] {
+    overflow: hidden;
     height: 0;
   }
 
-  &:not([style*='-panel-height: auto']) {
-    overflow: hidden;
+  &[data-ending-style] {
+    transition-delay: 0s;
   }
 }
 
-/* Its content rises 6px into place as it fades in, and goes on up as it fades out. */
+/*
+ * Its content comes down 6px into place as it fades in, with the edge that uncovers it, and goes
+ * back up as it fades out. It stands above its place, not below it, while Base UI measures the
+ * section's height, so the height measured is the content's own and the section stops where its
+ * content does.
+ */
 .wren-collapsible-content {
   font-size: var(--text-body);
   line-height: 1.6;
@@ -77,13 +84,9 @@
     opacity var(--duration-slow) var(--ease-out),
     translate var(--duration-slow) var(--ease-out);
 
+  [data-starting-style] > &,
   [data-ending-style] > & {
     translate: 0 -6px;
-    opacity: 0;
-  }
-
-  [data-starting-style]:not([style*='animation-name: none']) > & {
-    translate: 0 6px;
     opacity: 0;
   }
 }

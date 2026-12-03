@@ -114,6 +114,63 @@ const NoReports = ({ ui }: { ui: Style }) => (
   </ui.Empty>
 )
 
+const ROLES = [
+  { value: 'owner', label: 'Owner' },
+  { value: 'editor', label: 'Editor' },
+  { value: 'viewer', label: 'Viewer' },
+]
+
+/** A row of words, a row of small controls, and a row being edited, its fields open. */
+function Members({ ui }: { ui: Style }) {
+  return (
+    <ui.Table
+      aria-label="Members"
+      head={
+        <>
+          <ui.TableHead>Name</ui.TableHead>
+          <ui.TableHead>Role</ui.TableHead>
+          <ui.TableHead>Weekly digest</ui.TableHead>
+          <ui.TableHead>Action</ui.TableHead>
+        </>
+      }
+      empty="No members"
+    >
+      <ui.TableRow>
+        <ui.TableCell>Ada Lin</ui.TableCell>
+        <ui.TableCell>Owner</ui.TableCell>
+        <ui.TableCell>Sent</ui.TableCell>
+        <ui.TableCell>None</ui.TableCell>
+      </ui.TableRow>
+      <ui.TableRow>
+        <ui.TableCell>Sam Reyes</ui.TableCell>
+        <ui.TableCell>
+          <ui.Tag>Editor</ui.Tag>
+        </ui.TableCell>
+        <ui.TableCell>
+          <ui.Switch aria-label="Send Sam Reyes the weekly digest" defaultChecked />
+        </ui.TableCell>
+        <ui.TableCell>
+          <ui.Button size="sm">Remove</ui.Button>
+        </ui.TableCell>
+      </ui.TableRow>
+      <ui.TableRow>
+        <ui.TableCell>
+          <ui.Input aria-label="Name" defaultValue="Kim Osei" />
+        </ui.TableCell>
+        <ui.TableCell>
+          <ui.Select aria-label="Role" defaultValue="viewer" options={ROLES} />
+        </ui.TableCell>
+        <ui.TableCell>
+          <ui.Checkbox aria-label="Send Kim Osei the weekly digest" defaultChecked />
+        </ui.TableCell>
+        <ui.TableCell>
+          <ui.Button variant="primary">Save</ui.Button>
+        </ui.TableCell>
+      </ui.TableRow>
+    </ui.Table>
+  )
+}
+
 function Paged({ ui }: { ui: Style }) {
   const [pageSize, setPageSize] = useState<PageSize>(PAGE_SIZES[0])
   const paged = usePagedRows(REPORTS, pageSize)
@@ -367,6 +424,13 @@ export default function TableDemo({ ui }: { ui: Style }) {
             </ui.TableRow>
           ))}
         </ui.Table>
+      </Case>
+      <Case
+        layout="wide"
+        title="Words, small controls, and a row being edited"
+        note="Each row is as tall as the others, whether its cells hold words, a tag, a switch and a small button, or the fields and the button of a row being edited."
+      >
+        <Members ui={ui} />
       </Case>
       <Case title="A mark alone in a dense row" layout="stack">
         <ui.Table
