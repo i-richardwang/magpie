@@ -34,6 +34,7 @@
     "@magpie-laper/contract-field",
     "@magpie-laper/contract-focus",
     "@magpie-laper/contract-form",
+    "@magpie-laper/contract-frame",
     "@magpie-laper/contract-icon-button",
     "@magpie-laper/contract-input",
     "@magpie-laper/contract-kbd",

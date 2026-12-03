@@ -8,11 +8,13 @@ import type {
   CardProps as ContractProps,
   Unavailable,
 } from '../contract/card'
+import { frame } from '../contract/frame'
 import { SkeletonText } from './skeleton'
 
 // Cards, drawn by styles/wren/components/card.css as an outlined block on the page's ground,
 // laid out in columns at least 280px wide: a card's name over its quiet line, what it holds at
-// its foot. A card that opens its page has its edge deepened under the pointer.
+// its foot, framed by the card (docs/contract.md, Frames). A card that opens its page has its
+// edge deepened under the pointer.
 
 /** The cards side by side, in as many columns at least 280px wide as fit, one on a phone. */
 export function CardGrid(props: CardGridProps) {
@@ -47,7 +49,11 @@ export function Card(props: CardProps) {
       {unavailable ? (
         <CardUnavailable {...unavailable} />
       ) : (
-        children && <div className="wren-card-foot">{children}</div>
+        children && (
+          <div {...frame('inset')} className="wren-card-foot">
+            {children}
+          </div>
+        )
       )}
     </li>
   )

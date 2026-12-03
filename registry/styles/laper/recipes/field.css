@@ -90,51 +90,62 @@
 }
 
 /*
- * An option drawn as a card, as Laper's option rows are (its export dialog's formats): a card
- * in the page's colour on 12px corners, edged by the line and lifted by shadow-sm, 12px in, its
- * 12px words in the secondary ink, cut short where they do not fit, before the mark at its end.
- * As wide as what holds it, it is never held wider by its words, in a grid's track or a row.
- * Under the pointer it lies on the hover grey, its words in ink. Chosen, it is edged in the
- * brand and glows (Laper's glow-primary), its words in ink and medium. Its colours ease over
- * 150ms. Disabled, it fades to 60%; while its field finds it wrong, its edge is red. The mark
- * inside is the control, and its focus ring is drawn round the card.
+ * An option with its words, drawn as a card, as Laper's option rows are (its export dialog's
+ * formats): a card in the page's colour on 12px corners, edged by the line and lifted by
+ * shadow-sm, 12px in, its 12px words in the secondary ink, cut short where they do not fit,
+ * before the mark at its end. As wide as what holds it, it is never held wider by its words, in
+ * a grid's track or a row. Under the pointer it lies on the hover grey, its words in ink.
+ * Chosen, it is edged in the brand and glows (Laper's glow-primary), its words in ink and
+ * medium. Its colours ease over 150ms. While its field finds it wrong, its edge is red. The
+ * mark inside is the control, and its focus ring is drawn round the card. In a frame of rows
+ * (a row of a card, a table's cell: docs/contract.md, Frames) a card would be a frame in a
+ * frame, so there it is the mark alone before its words, 8px on, in ink, which the row it
+ * stands in lights (D112). Disabled, either fades to 60%.
  */
 @utility option-row {
-  @apply flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-line bg-page p-3 text-left text-caption text-ink-2 shadow-sm transition-colors duration-(--duration-fast) ease-standard select-none;
-  corner-shape: squircle;
-
-  & > :focus-visible {
-    outline: none;
-  }
-
-  &:has(> :focus-visible) {
-    outline: 2px solid var(--color-ring);
-  }
-
-  @media (hover: hover) {
-    &:not(:has(> [data-checked], > [data-disabled])):hover {
-      background-color: var(--color-hover);
-      color: var(--color-ink);
-    }
-  }
-
-  &:has(> :is([data-checked], [data-indeterminate])) {
-    color: var(--color-ink);
-    font-weight: 500;
-  }
-
-  &:has(> [data-checked]) {
-    border-color: var(--color-brand);
-    box-shadow: var(--shadow-glow);
-  }
-
-  &:has(> [data-invalid]):not(:has(> [data-checked])) {
-    border-color: var(--color-danger);
-  }
+  @apply flex w-full min-w-0 cursor-pointer items-center text-left text-caption select-none;
 
   &:has(> [data-disabled]) {
     cursor: default;
     opacity: 0.6;
+  }
+
+  &:where([data-frame='rows'] *) {
+    @apply flex-row-reverse gap-2;
+  }
+
+  &:not(:where([data-frame='rows'] *)) {
+    @apply gap-3 rounded-xl border border-line bg-page p-3 text-ink-2 shadow-sm transition-colors duration-(--duration-fast) ease-standard;
+    corner-shape: squircle;
+
+    & > :focus-visible {
+      outline: none;
+    }
+
+    &:has(> :focus-visible) {
+      outline: 2px solid var(--color-ring);
+    }
+
+    @media (hover: hover) {
+      &:not(:has(> [data-checked], > [data-disabled])):hover {
+        background-color: var(--color-hover);
+        color: var(--color-ink);
+      }
+    }
+
+    &:has(> :is([data-checked], [data-indeterminate])) {
+      color: var(--color-ink);
+      font-weight: 500;
+    }
+
+    &:has(> [data-checked]) {
+      border-color: var(--color-brand);
+      box-shadow: var(--shadow-glow);
+    }
+
+    &:has(> [data-invalid]):not(:has(> [data-checked])) {
+      border-color: var(--color-danger);
+    }
   }
 }
 

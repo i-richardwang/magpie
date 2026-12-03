@@ -78,6 +78,30 @@
       background-color: var(--color-thumb-active);
     }
 
+    /*
+     * A framed surface (docs/contract.md, Frames): what it holds stands no way in from its edges
+     * unless the frame pads it (--frame-inset), and a box inside it is rounded concentric with
+     * its corner, max(4px, the corner less the inset): for every frame laper draws, padded at
+     * least as far as it is rounded, the least radius.
+     */
+    [data-frame] {
+      --frame-inset: 0px;
+      --box-radius: var(--radius-sm);
+    }
+
+    /*
+     * What stands directly in a frame of rows is a row of it, whatever it is (a band, a titled
+     * group, a RowList, an app's own row), and the frame rules each from the one before it,
+     * across the frame in the line rows are ruled by: any two meet on one rule, and none is
+     * drawn at the frame's ends. A table's frame is left out, its head and body the table's to
+     * lay out and rule. The rule is an edge, which takes no pseudo-element a row may use and
+     * moves nothing it positions; a row keeps it by drawing no edge of its own inside a frame,
+     * as a notice draws its edge on open ground alone.
+     */
+    [data-frame='rows']:not(table) > * + * {
+      border-block-start: 1px solid var(--color-line);
+    }
+
     /* One ring for every control: 2px of the brand at 40%, hugging its edge (Laper's component ring, used everywhere: deviation D3). */
     :focus-visible {
       outline: var(--ring-width) solid var(--color-ring);

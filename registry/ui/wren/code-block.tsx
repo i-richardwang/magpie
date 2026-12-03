@@ -7,7 +7,8 @@ import { Tag } from './tag'
 // Code or a command shown as it is written, drawn by styles/wren/components/code-block.css: the
 // text in the code face at the small size, line under line, on the faintest fill 8px rounded, its
 // words coloured by what they are where its language is one it reads (a script, JSON, a shell's
-// commands) and in the ink otherwise. While the pointer or the keyboard's focus is in it, the
+// commands) and in the ink otherwise; inside a framed surface, rounded concentric with it and
+// never edged (docs/contract.md, Frames). While the pointer or the keyboard's focus is in it, the
 // button that copies it shows in its top corner and the name of its language in its bottom
 // corner, each on a blur of what is under it. A line too long for the block scrolls the code
 // sideways, in a ScrollArea the keyboard reaches while it does, unless it wraps. What it copies

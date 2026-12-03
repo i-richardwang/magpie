@@ -47,7 +47,7 @@ export { AppShell, NavButton, NavLink, Sidebar, SidebarAccount, SidebarSearch } 
 export { Skeleton } from '../registry/ui/laper/skeleton'
 export { Spinner } from '../registry/ui/laper/spinner'
 export { PanelEmpty, SplitPage } from '../registry/ui/laper/split-page'
-export { Statistic } from '../registry/ui/laper/statistic'
+export { Statistic, StatisticGrid } from '../registry/ui/laper/statistic'
 export { Status } from '../registry/ui/laper/status'
 export { Switch } from '../registry/ui/laper/switch'
 export { Table, TableCell, TableHead, TableRow, TableSkeleton } from '../registry/ui/laper/table'

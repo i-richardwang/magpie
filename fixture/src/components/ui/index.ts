@@ -55,7 +55,7 @@ export { AppShell, NavButton, NavLink, Sidebar, SidebarAccount, SidebarSearch } 
 export { Skeleton } from './laper/skeleton'
 export { Spinner } from './laper/spinner'
 export { PanelEmpty, SplitPage } from './laper/split-page'
-export { Statistic } from './laper/statistic'
+export { Statistic, StatisticGrid } from './laper/statistic'
 export { Status } from './laper/status'
 export { Switch } from './laper/switch'
 export { Table, TableCell, TableHead, TableRow, TableSkeleton } from './laper/table'

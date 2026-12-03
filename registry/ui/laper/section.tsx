@@ -1,22 +1,31 @@
 import { useId, useRef } from 'react'
 
 import { useHandFocus } from '../contract/focus'
+import type { FrameContent } from '../contract/frame'
+import { frame } from '../contract/frame'
 import { useLabels } from '../contract/labels'
 import type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'
+import { SectionOutline, useSectionHeading } from '../contract/section'
 import { Button } from './button'
 
-/** The card a tray holds its content in. */
-const CARD = 'rounded-2xl bg-page shadow-card'
+/**
+ * The card a tray holds its content in, a framed surface (docs/contract.md, Frames); in a Section
+ * inside another frame, no card, only a rule between its title and what it holds.
+ */
+const CARD = 'not-framed:rounded-2xl not-framed:bg-page not-framed:shadow-card framed:border-t'
 
 /**
- * How a Section's card holds what it is given: rows edge to edge, a figure inset p-6 (Laper's
- * settings-row rhythm), or a Table, clipped to the card's corners as it scrolls sideways, its
- * first and last columns inset as far as the card's rows and header are.
+ * How a Section's card holds what it is given, and so how its frame holds it: rows edge to edge,
+ * a figure inset p-6 (Laper's settings-row rhythm), or a Table, clipped to the card's corners as
+ * it scrolls sideways, its first and last columns inset as far as the card's rows and header are.
  */
-const SECTION_CONTENT: Record<SectionContent, string> = {
-  rows: CARD,
-  figure: `${CARD} p-6`,
-  table: `${CARD} overflow-hidden [&_:is(th,td):first-child]:pl-6 [&_:is(th,td):last-child]:pr-6`,
+const SECTION_CONTENT: Record<SectionContent, { frame: FrameContent; className: string }> = {
+  rows: { frame: 'rows', className: CARD },
+  figure: { frame: 'inset', className: `${CARD} [--frame-inset:--spacing(6)] p-(--frame-inset)` },
+  table: {
+    frame: 'rows',
+    className: `${CARD} overflow-hidden [&_:is(th,td):first-child]:pl-6 [&_:is(th,td):last-child]:pr-6`,
+  },
 }
 
 /**
@@ -24,22 +33,32 @@ const SECTION_CONTENT: Record<SectionContent, string> = {
  * groups: a tray pressed into what holds it, with a title (12px medium, in ink where it is
  * `danger` too, as Laper's Danger Zone renders), a line under it and its actions (sm buttons
  * and segments, as Laper's are) above a card with the content. The title is a skeleton while
- * it is still to be read, as Laper's settings groups load.
+ * it is still to be read, as Laper's settings groups load. Inside another framed surface it is
+ * a titled group (D111): no tray and no card, its title and line over a rule and what it holds.
+ * Directly in the frame it runs out to the frame's edges, through any padding of it, so its
+ * title and rows stand as far in as the frame's own; among a frame's rows it is one of them,
+ * ruled by the frame from the row before it (base.css).
  */
 export function Section(props: SectionProps) {
   const titleId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
+  const { Heading, inner } = useSectionHeading()
+  const content = props.failure ? SECTION_CONTENT.rows : SECTION_CONTENT[props.content ?? 'rows']
   return (
-    <section aria-labelledby={titleId} className="flex flex-col rounded-2xl bg-tray p-1 shadow-inset">
+    <section
+      aria-labelledby={titleId}
+      className="flex flex-col not-framed:rounded-2xl not-framed:bg-tray not-framed:p-1 not-framed:shadow-inset on-frame:-mx-(--frame-inset) on-frame:first:-mt-(--frame-inset) on-frame:last:-mb-(--frame-inset)"
+    >
       {/*
         Inset as far as the rows of the card, so the title and the content share one edge. A
-        title still to be read is a skeleton a step deeper than the tray it lies on.
+        title still to be read is a skeleton a step deeper than the tray it lies on; a titled
+        group's lies on its frame's card, and is the card's own.
       */}
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 [--color-skeleton:var(--color-selected)]">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 not-framed:[--color-skeleton:var(--color-selected)]">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 ref={heading} id={titleId} className="text-caption font-medium">
+          <Heading ref={heading} id={titleId} className="text-caption font-medium">
             {props.title}
-          </h2>
+          </Heading>
           {props.description && <p className="text-caption leading-snug text-ink-2">{props.description}</p>}
         </div>
         {props.actions && <div className="flex shrink-0 items-center gap-2">{props.actions}</div>}
@@ -49,8 +68,12 @@ export function Section(props: SectionProps) {
         so it fits beside the sidebar, beside a page's list of sub-pages and in a dialog alike.
         It fills the tray, so trays side by side in a grid end on one line.
       */}
-      <div className={`@container flex-1 ${props.failure ? CARD : SECTION_CONTENT[props.content ?? 'rows']}`}>
-        {props.failure ? <SectionFailure {...props.failure} heading={heading} /> : props.children}
+      <div {...frame(content.frame)} className={`@container flex-1 ${content.className}`}>
+        {props.failure ? (
+          <SectionFailure {...props.failure} heading={heading} />
+        ) : (
+          <SectionOutline value={inner}>{props.children}</SectionOutline>
+        )}
       </div>
     </section>
   )

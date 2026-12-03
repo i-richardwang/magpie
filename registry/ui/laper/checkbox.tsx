@@ -11,7 +11,8 @@ import { useLabelledByChildren } from '../contract/content'
  * choice uses it (option-mark): a white 6px dot on the brand once ticked, a short white dash
  * while mixed, the card not glowing then (D46). A label holds the card, so a press anywhere on
  * it ticks the box, and the words name it outright, even inside a field or a group whose own
- * label names the whole.
+ * label names the whole. In a frame of rows (a row of a card, a table's cell: docs/contract.md,
+ * Frames) a card would be a frame in a frame, so there it is the mark alone before its words.
  */
 export function Checkbox(props: CheckboxProps) {
   const { children, ...rest } = props

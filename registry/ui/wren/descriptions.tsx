@@ -5,7 +5,8 @@ import { Skeleton } from './skeleton'
 // What one thing is, property by property, drawn by styles/wren/components/descriptions.css: a list
 // of terms and their values as wide as they are, each name in the hint's grey before its value, in
 // as many columns as asked, under a title where it has one. A list of numbers sets its values at
-// the end; a boxed list draws each pair in a cell of a table, its names on a faint ground.
+// the end; a boxed list draws each pair in a cell of a table, its names on a faint ground, and
+// inside a framed surface (docs/contract.md, Frames) keeps its rules and lets its edge go.
 
 /** One property: what it is called, and its value. */
 export interface DescriptionsItem {
@@ -37,15 +38,20 @@ export interface DescriptionsProps {
   className?: string | undefined
 }
 
-/** Where each property's name and value stand on the grid: a name and its value to each column, a row filled before the next. */
+/**
+ * Where each property's name and value stand on the grid: a name and its value to each column, a
+ * row filled before the next; and whether they stand in the first row, which no rule is drawn over.
+ */
 function placed(items: readonly DescriptionsItem[], column: number) {
   let at = 0
-  return items.map((item) => {
+  let first = true
+  return items.map((item, index) => {
     const span = Math.min(Math.max(item.span ?? 1, 1), column)
     if (at + span > column) at = 0
+    if (at === 0 && index > 0) first = false
     const start = at * 2 + 1
     at = (at + span) % column
-    return { item, label: start, value: `${start + 1} / span ${span * 2 - 1}` }
+    return { item, first, label: start, value: `${start + 1} / span ${span * 2 - 1}` }
   })
 }
 
@@ -60,8 +66,8 @@ export function Descriptions(props: DescriptionsProps) {
       )}
       style={{ gridTemplateColumns: `repeat(${column}, auto minmax(0, 1fr))` }}
     >
-      {placed(items, column).map(({ item, label, value }) => (
-        <div key={item.key} className="wren-descriptions-pair">
+      {placed(items, column).map(({ item, first, label, value }) => (
+        <div key={item.key} className={clsx('wren-descriptions-pair', first && 'wren-descriptions-first')}>
           <dt className="wren-descriptions-label" style={{ gridColumn: label, width: labelWidth }}>
             {item.label}
             {colon && ':'}

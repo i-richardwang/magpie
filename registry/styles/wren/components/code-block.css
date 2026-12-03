@@ -20,17 +20,23 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  border-radius: var(--radius-md);
+  /* A box where it stands (docs/contract.md, Frames): inside a frame, concentric with its corner. */
+  border-radius: var(--box-radius);
   transition: background-color var(--wren-code-block-fade) var(--ease-out);
 
   @apply wren-reveal-host;
 }
 
-.wren-code-block-filled {
+/*
+ * Filled; and outlined inside a framed surface too, where an edge of its own would be a frame in
+ * a frame (D84).
+ */
+.wren-code-block-filled,
+.wren-code-block-outlined:where([data-frame] *) {
   background: var(--color-fill-quaternary);
 }
 
-.wren-code-block-outlined {
+.wren-code-block-outlined:not(:where([data-frame] *)) {
   border: 1px solid var(--color-line-soft);
   background: var(--color-page);
 }

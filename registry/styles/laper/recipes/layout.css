@@ -80,6 +80,17 @@
 /* The sidebar folded to its icons (D14): data-sidebar on <html>, set before the page paints and remembered. */
 @custom-variant collapsed (&:where([data-sidebar='collapsed'] *));
 
+/*
+ * Where a component stands among frames (docs/contract.md, Frames): anywhere inside a framed
+ * surface (framed), where it draws its frameless form; directly in one (on-frame), where
+ * that form can run out to the frame's edges; and directly in a frame of rows (on-rows),
+ * where it is one of the rows, which the frame rules (base.css), rounded only at the frame's
+ * ends.
+ */
+@custom-variant framed (&:where([data-frame] *));
+@custom-variant on-frame (&:where([data-frame] > *));
+@custom-variant on-rows (&:where([data-frame='rows'] > *));
+
 /* What scrolls without a bar of its own: a page's sub-pages across the top on a narrow screen, a track of tabs wider than its place, an autocomplete's suggestions. */
 @utility scroll-hidden {
   scrollbar-width: none;

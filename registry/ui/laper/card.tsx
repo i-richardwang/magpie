@@ -2,6 +2,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
 import type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'
+import { frame } from '../contract/frame'
 import { InTurn, useArrival } from './arrival'
 import { Skeleton } from './skeleton'
 
@@ -39,10 +40,11 @@ const SHEETS = [
  * A4 is to it, on two sheets tilted under it (-1.5° and 0.8°), its binding a dashed rule 24px in
  * from its left edge. Its title (14px semibold, two lines at most), 8px under it the quiet line
  * where Laper's logline stands (12px, four lines at most), and at its foot what it holds, in
- * the quiet 12px of Laper's "Edited" line; it grows past A4 when what it holds is longer. A card
- * whose title is a CardLink moves as Laper's does under the pointer: it grows to 1.02 (0.98
- * while pressed, 200ms ease-out, keeping its size for those who ask for less motion) and its
- * sheets fan out and lift; one that opens nothing stays still (D24).
+ * the quiet 12px of Laper's "Edited" line, framed by the sheet (docs/contract.md, Frames); it
+ * grows past A4 when what it holds is longer. A card whose title is a CardLink moves as Laper's
+ * does under the pointer: it grows to 1.02 (0.98 while pressed, 200ms ease-out, keeping its
+ * size for those who ask for less motion) and its sheets fan out and lift; one that opens
+ * nothing stays still (D24).
  */
 export function Card(props: CardProps) {
   return (
@@ -57,7 +59,11 @@ export function Card(props: CardProps) {
       {props.unavailable ? (
         <CardUnavailable {...props.unavailable} />
       ) : (
-        props.children && <div className="mt-auto pt-5 text-caption text-ink-2">{props.children}</div>
+        props.children && (
+          <div {...frame('inset')} className="mt-auto pt-5 text-caption text-ink-2">
+            {props.children}
+          </div>
+        )
       )}
     </CardSheet>
   )

@@ -1,6 +1,7 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { Children, isValidElement } from 'react'
 
+import { frame } from '../contract/frame'
 import { useSteadyHeight } from '../contract/steady-height'
 import type {
   TableCellProps,
@@ -23,7 +24,8 @@ import { ScrollArea } from './scroll-area'
 // middle. The column naming each row (the first) is set in medium ink, as the cast table sets
 // a person's name; the other columns in grey, as it sets what it says of them. A column of
 // figures (`numeric`) aligns right, any other left. Where the frame is narrower than the
-// table, it scrolls sideways inside it.
+// table, it scrolls sideways inside it. Its rows are a frame of rows (docs/contract.md, Frames),
+// so what a cell holds draws no frame of its own.
 //
 // Widths: the table lays itself out from content, so a column's set width (`className`) is a
 // floor that longer content widens, until the frame is too narrow for them all: then they give
@@ -51,7 +53,7 @@ export function Table(props: TableProps) {
       <div ref={steady}>
         {rows.length > 0 ? (
           <ScrollArea orientation="horizontal">
-            <table {...name} className={`w-full text-body whitespace-nowrap ${className}`}>
+            <table {...name} {...frame('rows')} className={`w-full text-body whitespace-nowrap ${className}`}>
               <thead>
                 <tr className="border-b border-line-faint">{head}</tr>
               </thead>

@@ -2,6 +2,7 @@ import { Download } from 'lucide-react'
 
 import { Descriptions, DescriptionsSkeleton } from '../../../../registry/ui/wren/descriptions'
 import { IconButton } from '../../../../registry/ui/wren/icon-button'
+import { Section } from '../../../../registry/ui/wren/section'
 import { Case } from '../../demo'
 
 export const title = 'Descriptions'
@@ -59,6 +60,15 @@ export default function DescriptionsDemo() {
           column={2}
           bordered
         />
+      </Case>
+      <Case
+        title="Boxed, in a section's card"
+        note="Inside a frame its edge goes, a frame in a frame; its rules and its names' fill stay."
+        layout="wide"
+      >
+        <Section title="Token" content="figure">
+          <Descriptions items={TOKEN} bordered />
+        </Section>
       </Case>
       <Case title="A list of numbers" note="Each value at the end of its row, in figures of one width." layout="stack">
         <Descriptions items={FIGURES} colon={false} justified />

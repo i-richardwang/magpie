@@ -98,13 +98,57 @@
 /* A figure, 16px in from the card's edges, which leaves what it holds room to reach past its words (base.css). */
 .wren-section-figure {
   --wren-outdent: initial;
+  --frame-inset: 16px;
 
-  padding: 16px;
+  padding: var(--frame-inset);
 }
 
 /* A Table, clipped to the card's corners as it scrolls sideways. */
 .wren-section-table {
   overflow: hidden;
+}
+
+/*
+ * Inside another framed surface (docs/contract.md, Frames), a titled group (D82), as lobe-ui's
+ * borderless FormGroup: no tray and no card, its head over a rule in the fainter line, then
+ * what it holds; the rule 16px in, as the head is and as rows rule theirs (ruled-row.css).
+ * Directly in the frame it runs out to the frame's edges, through any padding of it, so its
+ * head and rows stand as far in as the frame's own; among a frame's rows it is one of them,
+ * ruled by the frame from the row before it as they are (ruled-row.css).
+ */
+.wren-section:where([data-frame] *) {
+  border-radius: 0;
+  background: none;
+
+  > .wren-section-card {
+    position: relative;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 16px;
+      height: 1px;
+      background: var(--color-line-soft);
+    }
+  }
+}
+
+.wren-section:where([data-frame] > *) {
+  margin-inline: calc(var(--frame-inset) * -1);
+
+  &:first-child {
+    margin-block-start: calc(var(--frame-inset) * -1);
+  }
+
+  &:last-child {
+    margin-block-end: calc(var(--frame-inset) * -1);
+  }
 }
 
 /* One quiet line where what the card holds would start, 16px in. */

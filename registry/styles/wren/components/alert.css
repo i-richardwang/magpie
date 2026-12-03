@@ -34,6 +34,33 @@
   padding-inline: 14px;
 }
 
+/*
+ * Inside a framed surface (docs/contract.md, Frames), where a hairline of its own would be a
+ * frame in a frame, its tint and mark alone, as lobe-ui's banner Alert (D81): in padded content
+ * rounded concentric with the frame (--box-radius). Directly among a frame's rows it is
+ * one of them: 16px in as they are, square but where it heads or ends the frame, there rounded
+ * as the frame is, and ruled by the frame from the row before it as they are (ruled-row.css).
+ */
+.wren-alert:where([data-frame] *) {
+  border-radius: var(--box-radius);
+  box-shadow: none;
+}
+
+.wren-alert:where([data-frame='rows'] > *) {
+  padding-inline: 16px;
+  border-radius: 0;
+
+  &:first-child {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  &:last-child {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+}
+
 /* Neutral is the secondary ink, a step fainter. */
 .wren-alert-neutral {
   --wren-alert-tone: var(--color-ink-2);

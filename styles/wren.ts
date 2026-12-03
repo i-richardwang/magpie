@@ -47,7 +47,7 @@ export { AppShell, NavButton, NavLink, Sidebar, SidebarAccount, SidebarSearch } 
 export { Skeleton } from '../registry/ui/wren/skeleton'
 export { Spinner } from '../registry/ui/wren/spinner'
 export { PanelEmpty, SplitPage } from '../registry/ui/wren/split-page'
-export { Statistic } from '../registry/ui/wren/statistic'
+export { Statistic, StatisticGrid } from '../registry/ui/wren/statistic'
 export { Status } from '../registry/ui/wren/status'
 export { Switch } from '../registry/ui/wren/switch'
 export { Table, TableCell, TableHead, TableRow, TableSkeleton } from '../registry/ui/wren/table'

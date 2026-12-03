@@ -2,6 +2,7 @@ import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
 
 import type { OverlayBodyProps, OverlayFooterProps, OverlayHeaderParts, OverlayProps } from '../contract/overlay'
 import { useDismissibleParts } from '../contract/overlay'
+import { OUTLINE_START, SectionOutline } from '../contract/section'
 import { CloseButton } from './close-button'
 import { ScrollArea } from './scroll-area'
 
@@ -95,13 +96,16 @@ export function EdgePanel(props: OverlayProps & { edge: 'left' | 'right' | 'down
 
 /**
  * What a card holds, under its title: Sections, a tray each, scrolling when they outgrow the
- * room it has. It is a container, so what it holds outside a Section lays itself out by the
- * card's width (`@lg` …), as what is in a Section does by its own card's.
+ * room it has, their titles starting the outline again beside the card's own. It is a
+ * container, so what it holds outside a Section lays itself out by the card's width (`@lg` …),
+ * as what is in a Section does by its own card's.
  */
 export function OverlayBody({ children }: OverlayBodyProps) {
   return (
     <ScrollArea className="flex-1">
-      <div className="@container flex flex-col gap-4 p-6">{children}</div>
+      <div className="@container flex flex-col gap-4 p-6">
+        <SectionOutline value={OUTLINE_START}>{children}</SectionOutline>
+      </div>
     </ScrollArea>
   )
 }

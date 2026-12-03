@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
 import { heard } from '../../../testing/queries'
@@ -34,5 +34,22 @@ describe.each(EACH_STYLE)('a Statistic drawn by %s', (_, { Statistic }) => {
     const said = heard(container)
     expect(said).toContain('1,085')
     expect(said).not.toContain('64')
+  })
+})
+
+describe.each(EACH_STYLE)('a StatisticGrid drawn by %s', (_, { Statistic, StatisticGrid }) => {
+  test('is a list of its figures, named where it is given a name', () => {
+    render(
+      <StatisticGrid aria-label="Usage">
+        <Statistic label="Total tokens" value="1,284,390" />
+        {null}
+        <Statistic label="Credits used" value={null} />
+      </StatisticGrid>,
+    )
+    const list = screen.getByRole('list', { name: 'Usage' })
+    const figures = within(list).getAllByRole('listitem')
+    expect(figures).toHaveLength(2)
+    expect(figures[0]!.textContent).toContain('Total tokens')
+    expect(figures[1]!.textContent).toContain('Credits used')
   })
 })
