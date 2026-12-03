@@ -336,11 +336,8 @@
 }
 
 .wren-sidebar-row-label {
-  overflow: hidden;
   flex: 1;
   min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /*
@@ -390,20 +387,49 @@
 }
 
 .wren-sidebar-account-name {
-  overflow: hidden;
+  min-width: 0;
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* The account's line, in the hint's grey. */
 .wren-sidebar-account-detail {
-  overflow: hidden;
   font-size: var(--text-caption);
   line-height: 16px;
   color: var(--color-ink-hint);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+/*
+ * Who the account's menu belongs to, at its head, as LobeHub's user panel is headed: the avatar
+ * at 36px, 10px from the name in bold over the account's line (12px, in the hint's grey), each
+ * on a line 1.4 times its size and wrapping whole; 12px clear of the card's edges and of the
+ * line under it, as LobeHub's (8px here, inside the card's 4px and over the line's).
+ */
+.wren-sidebar-account-head {
+  --wren-avatar-size: 36px;
+
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+}
+
+.wren-sidebar-account-head-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.wren-sidebar-account-head-name {
+  font-weight: bold;
+  color: var(--color-ink);
+}
+
+.wren-sidebar-account-head-detail {
+  font-size: var(--text-caption);
+  color: var(--color-ink-hint);
 }
 
 /*

@@ -17,8 +17,8 @@
 }
 
 /*
- * The card: as wide as its field, its labels cut short where they are longer, and at most
- * 512px tall, within the room the window leaves. It opens on `--wren-listbox-enter` and goes
+ * The card: as wide as its field, its labels wrapping whole where they are longer (D88), and at
+ * most 512px tall, within the room the window leaves. It opens on `--wren-listbox-enter` and goes
  * on `--wren-listbox-exit`.
  */
 .wren-listbox {
@@ -136,14 +136,12 @@
 }
 
 .wren-listbox-item-label {
-  overflow: hidden;
   flex: 1;
   min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-/* An option in two lines: its label over the line on it, set close beneath it, each kept to one line. */
+/* An option in two parts: its label over the line on it, set close beneath it, each wrapping whole. */
 .wren-listbox-item-text {
   display: flex;
   flex: 1;
@@ -152,12 +150,10 @@
 }
 
 .wren-listbox-item-detail {
-  overflow: hidden;
   font-size: var(--text-caption);
   line-height: 16px;
   color: var(--wren-listbox-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .wren-listbox-item-tick {

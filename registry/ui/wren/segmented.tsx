@@ -5,12 +5,15 @@ import { useRef } from 'react'
 
 import { useChosenBox } from '../contract/chosen-box'
 import type { SegmentedProps as ContractProps } from '../contract/segmented'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // A choice of a few, drawn by styles/wren/components/segmented.css: a faint track holding the
 // options, the chosen one lifted on a thumb that slides to the next choice. Where the thumb is
 // comes from the chosen option's box (useChosenBox), written on the track as variables the
 // sheet places it by. Until it has been measured (on the server, and before the first layout)
-// the chosen option draws the thumb's ground itself, so nothing is ever drawn unchosen.
+// the chosen option draws the thumb's ground itself, so nothing is ever drawn unchosen. A track
+// is never wider than what holds it: an option's label longer than its share is cut, and shown
+// whole on demand (Truncate).
 
 const SIZES = {
   sm: 'wren-segmented-sm',
@@ -58,16 +61,14 @@ export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
     >
       <span aria-hidden="true" className="wren-segmented-thumb" />
       {options.map((option) => (
-        <Radio.Root<Value>
-          key={option.value}
-          value={option.value}
-          disabled={option.disabled}
-          className="wren-segmented-option"
-          title={block ? option.label : undefined}
-        >
-          {option.icon && <span className="wren-segmented-icon">{option.icon}</span>}
-          <span className="wren-segmented-label">{option.label}</span>
-        </Radio.Root>
+        <TruncateTrigger key={option.value}>
+          <Radio.Root<Value> value={option.value} disabled={option.disabled} className="wren-segmented-option">
+            {option.icon && <span className="wren-segmented-icon">{option.icon}</span>}
+            <span className="wren-segmented-label">
+              <Truncate>{option.label}</Truncate>
+            </span>
+          </Radio.Root>
+        </TruncateTrigger>
       ))}
     </RadioGroup>
   )

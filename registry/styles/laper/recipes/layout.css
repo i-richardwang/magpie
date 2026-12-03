@@ -118,6 +118,60 @@
 }
 
 /*
+ * A Truncate's words (data-truncate, the lines they take), cut short with an ellipsis where they
+ * run past their line, or broken over their lines (--lines) and cut at the last. Where nothing
+ * can hover, no tooltip shows them, so words with nothing round them to show them whole either
+ * (data-truncate-wraps) wrap whole.
+ */
+@utility truncate-words {
+  overflow: hidden;
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:not([data-truncate='1']) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    white-space: normal;
+  }
+
+  @media (hover: none) {
+    &[data-truncate-wraps] {
+      overflow: visible;
+      display: block;
+      -webkit-line-clamp: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/*
+ * A table's columns: laid out from what they hold, until one of them is given its width (a
+ * TableHead's, data-width). Then they keep the widths given, whatever the rows of a page or an
+ * order hold, and those given none share the rest, each at least five characters wide; where
+ * the frame is narrower than all that, the table scrolls sideways rather than squeeze them.
+ * What a row's cells hold is laid out in its column and never widens it, so that least width is
+ * the columns' alone.
+ */
+@utility table-columns {
+  &:has(> thead > tr > th[data-width]) {
+    table-layout: fixed;
+    width: max-content;
+    min-width: 100%;
+
+    & > tbody > tr > td > * {
+      contain: inline-size;
+    }
+
+    & > thead > tr > th:not([data-width]) > * {
+      min-width: 5ic;
+    }
+  }
+}
+
+/*
  * A sidebar page's icon giving way to a chevron under the pointer, as Laper's NavButton does
  * (framer variants lve, cve, uve): the icon shrinks, tilts and slides out on the exit (150ms,
  * easeOut) as the chevron slides in on the enter (200ms, settle) and draws itself out from its

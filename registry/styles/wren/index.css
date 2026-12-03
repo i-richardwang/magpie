@@ -13,6 +13,7 @@
 @import './tokens.css';
 @import './base.css';
 
+@import './components/truncate.css' layer(components);
 @import './components/spinner.css' layer(components);
 @import './components/button.css' layer(components);
 @import './components/icon-button.css' layer(components);

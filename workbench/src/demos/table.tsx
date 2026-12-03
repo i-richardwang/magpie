@@ -50,14 +50,21 @@ const REPORTS: Report[] = Array.from({ length: 87 }, (_, index) => ({
 
 const sizeOf = (megabytes: number) => `${megabytes.toFixed(1)} MB`
 
+/** The secondary columns' widths: the report's name fills the rest, so no page or order moves a column. */
+const WIDTHS = { owner: '11rem', state: '8rem', readers: '7rem', size: '7rem' } as const
+
 function ReportsHead({ ui }: { ui: Style }) {
   return (
     <>
       <ui.TableHead>Report</ui.TableHead>
-      <ui.TableHead>Owner</ui.TableHead>
-      <ui.TableHead>State</ui.TableHead>
-      <ui.TableHead numeric>Readers</ui.TableHead>
-      <ui.TableHead numeric>Size</ui.TableHead>
+      <ui.TableHead width={WIDTHS.owner}>Owner</ui.TableHead>
+      <ui.TableHead width={WIDTHS.state}>State</ui.TableHead>
+      <ui.TableHead numeric width={WIDTHS.readers}>
+        Readers
+      </ui.TableHead>
+      <ui.TableHead numeric width={WIDTHS.size}>
+        Size
+      </ui.TableHead>
     </>
   )
 }
@@ -66,15 +73,15 @@ function ReportRow({ ui, report }: { ui: Style; report: Report }) {
   return (
     <ui.TableRow>
       <ui.TableCell>
-        <span className="inline-flex items-center gap-2">
-          {report.name}
+        <span className="flex min-w-0 items-center gap-2">
+          <ui.Truncate>{report.name}</ui.Truncate>
           {report.beta && <ui.Tag tone="info">Beta</ui.Tag>}
         </span>
       </ui.TableCell>
       <ui.TableCell>
-        <span className="inline-flex items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2">
           <ui.Avatar name={report.owner} />
-          {report.owner}
+          <ui.Truncate>{report.owner}</ui.Truncate>
         </span>
       </ui.TableCell>
       <ui.TableCell>
@@ -224,12 +231,12 @@ function Sorted({ ui }: { ui: Style }) {
           <ui.TableHead sort={sortOf('name')} onSort={ask('name')}>
             Report
           </ui.TableHead>
-          <ui.TableHead>Owner</ui.TableHead>
-          <ui.TableHead>State</ui.TableHead>
-          <ui.TableHead numeric sort={sortOf('readers')} onSort={ask('readers')}>
+          <ui.TableHead width={WIDTHS.owner}>Owner</ui.TableHead>
+          <ui.TableHead width={WIDTHS.state}>State</ui.TableHead>
+          <ui.TableHead numeric width={WIDTHS.readers} sort={sortOf('readers')} onSort={ask('readers')}>
             Readers
           </ui.TableHead>
-          <ui.TableHead numeric sort={sortOf('size')} onSort={ask('size')}>
+          <ui.TableHead numeric width={WIDTHS.size} sort={sortOf('size')} onSort={ask('size')}>
             Size
           </ui.TableHead>
         </>
@@ -310,14 +317,14 @@ export default function TableDemo({ ui }: { ui: Style }) {
       <Case
         layout="wide"
         title="Paged at the foot"
-        note="A long list paged by its owner (usePagedRows): the rows of the page in view, and a Pagination with the choice of page size as the foot. A larger page keeps the row that led it in view. Numeric columns sit at their far end in digits of one width."
+        note="A long list paged by its owner (usePagedRows): the rows of the page in view, and a Pagination with the choice of page size as the foot. A larger page keeps the row that led it in view. Numeric columns sit at their far end in digits of one width. The columns after the name are given their widths, so no page moves them; the name fills the rest."
       >
         <Paged ui={ui} />
       </Case>
       <Case
         layout="wide"
         title="Sorted by a column"
-        note="A press on a sortable column’s name asks for its next order, rising, falling, then none; its owner sorts the rows."
+        note="A press on a sortable column’s name asks for its next order, rising, falling, then none; its owner sorts the rows. No order moves a column."
       >
         <Sorted ui={ui} />
       </Case>
@@ -364,7 +371,7 @@ export default function TableDemo({ ui }: { ui: Style }) {
       <Case
         layout="wide"
         title="Figures with a total"
-        note="The total row's label spans the columns before the figures."
+        note="The total row's label spans the columns before the figures. A short table that neither pages nor sorts is given no widths, and is laid out from what it holds."
       >
         <ui.Table
           aria-label="Readers by team"
@@ -396,18 +403,19 @@ export default function TableDemo({ ui }: { ui: Style }) {
       <Case
         layout="wide"
         title="Wider than its frame, with long text"
-        note="Given a least width of 64rem, the table scrolls sideways inside its frame rather than squeeze its columns. A cell's text stays on one line, however long; the note column's width is a floor that its text widens."
+        note="Its columns given 46rem between them, and the name at least five characters, the table scrolls sideways inside a narrower frame rather than squeeze them. A cell's text stays on one line, cut where it runs past its column and shown whole on demand: under the pointer, or as a control in it takes the keyboard's focus."
       >
         <ui.Table
           aria-label="Reports with notes"
-          className="min-w-5xl"
           head={
             <>
               <ui.TableHead>Report</ui.TableHead>
-              <ui.TableHead>Team</ui.TableHead>
-              <ui.TableHead>Owner</ui.TableHead>
-              <ui.TableHead className="w-96">Note</ui.TableHead>
-              <ui.TableHead numeric>Readers</ui.TableHead>
+              <ui.TableHead width="8rem">Team</ui.TableHead>
+              <ui.TableHead width="10rem">Owner</ui.TableHead>
+              <ui.TableHead width="20rem">Note</ui.TableHead>
+              <ui.TableHead numeric width="8rem">
+                Readers
+              </ui.TableHead>
             </>
           }
           empty={<NoReports ui={ui} />}
@@ -419,7 +427,7 @@ export default function TableDemo({ ui }: { ui: Style }) {
                 <ui.Tag>{report.team}</ui.Tag>
               </ui.TableCell>
               <ui.TableCell>{report.owner}</ui.TableCell>
-              <ui.TableCell className="w-96">{report.note}</ui.TableCell>
+              <ui.TableCell>{report.note}</ui.TableCell>
               <ui.TableCell numeric>{report.readers.toLocaleString('en')}</ui.TableCell>
             </ui.TableRow>
           ))}

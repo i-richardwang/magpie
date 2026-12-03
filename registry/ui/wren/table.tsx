@@ -12,27 +12,30 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { isSortable, SKELETON_ROWS } from '../contract/table'
+import { columnWidthProps, isSortable, isWords, SKELETON_ROWS } from '../contract/table'
 import { ScrollArea } from './scroll-area'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // The contract's table, drawn by styles/wren/components/table.css: laid straight on what holds
 // it, with no frame, the column names on a faint band over a rule, a rule under every row,
 // roomy cells, and the row under the pointer lit. Wider than what holds it, it scrolls
 // sideways in wren's ScrollArea, which the keyboard reaches while it does; the foot stands
 // under the rows, at the end. Its rows are a frame of rows (docs/contract.md, Frames), so what
-// a cell holds draws no frame of its own.
+// a cell holds draws no frame of its own. Its columns are laid out from what they hold until one
+// is given its width (a TableHead's `width`), and then by the widths given; a cell's words longer
+// than their column are cut, and shown whole on demand (Truncate).
 
 /**
  * The contract's Table. With no rows it is `empty`, centred under the column names, which are
  * drawn only: with nothing under them there is no table to read, and nothing to sort.
  */
 export function Table(props: TableProps) {
-  const { head, empty, foot, className, children, ...name } = props
+  const { head, empty, foot, children, ...name } = props
   if (hasNoChildren(children)) {
     return (
       <div className="wren-table">
         <div aria-hidden="true" inert className="wren-table-names">
-          <table className={clsx('wren-table-grid', className)}>
+          <table className="wren-table-grid">
             <thead>
               <tr>{head}</tr>
             </thead>
@@ -45,7 +48,7 @@ export function Table(props: TableProps) {
   return (
     <div className="wren-table">
       <ScrollArea orientation="horizontal">
-        <table {...name} {...frame('rows')} className={clsx('wren-table-grid', className)}>
+        <table {...name} {...frame('rows')} className="wren-table-grid">
           <thead>
             <tr>{head}</tr>
           </thead>
@@ -58,10 +61,10 @@ export function Table(props: TableProps) {
 }
 
 /** The contract's TableSkeleton: the table's column names over `rows` rows of `children`, at most `SKELETON_ROWS`. */
-export function TableSkeleton({ head, rows, className, children }: TableSkeletonProps) {
+export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
   return (
     <div aria-hidden="true">
-      <Table head={head} empty={null} className={className}>
+      <Table head={head} empty={null}>
         {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's rows are places, not items; they never move
           <TableRow key={index}>{children}</TableRow>
@@ -71,9 +74,13 @@ export function TableSkeleton({ head, rows, className, children }: TableSkeleton
   )
 }
 
-/** The contract's TableRow. */
+/** The contract's TableRow, which shows its cells' cut words whole, as a link may stretch its hit area over it (TruncateTrigger). */
 export function TableRow({ children }: TableRowProps) {
-  return <tr className="wren-table-row">{children}</tr>
+  return (
+    <TruncateTrigger wraps>
+      <tr className="wren-table-row">{children}</tr>
+    </TruncateTrigger>
+  )
 }
 
 /**
@@ -83,12 +90,12 @@ export function TableRow({ children }: TableRowProps) {
  * sorted. The square is filled while the rows are sorted by the column and under the pointer,
  * and the whole name is the button that asks for the next order.
  */
-export function TableHead({ numeric = false, className, children, sort, onSort }: TableHeadProps) {
+export function TableHead({ numeric = false, className, width, children, sort, onSort }: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   const order = sort ?? 'none'
   const name = (
     <>
-      <span className="wren-table-sort-title">{children}</span>
+      <Truncate>{children}</Truncate>
       <Sorter sort={order} />
     </>
   )
@@ -96,14 +103,17 @@ export function TableHead({ numeric = false, className, children, sort, onSort }
     <th
       scope="col"
       aria-sort={sortable ? order : undefined}
+      {...columnWidthProps(width)}
       className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}
     >
       {!sortable ? (
-        children
+        <Truncate>{children}</Truncate>
       ) : onSort ? (
-        <BaseButton onClick={onSort} className="wren-table-sort">
-          {name}
-        </BaseButton>
+        <TruncateTrigger wraps>
+          <BaseButton onClick={onSort} className="wren-table-sort">
+            {name}
+          </BaseButton>
+        </TruncateTrigger>
       ) : (
         <span className="wren-table-sort">{name}</span>
       )}
@@ -123,11 +133,11 @@ function Sorter({ sort }: { sort: TableSort }) {
   )
 }
 
-/** The contract's TableCell: what it holds, a line of text, centred on its row. */
+/** The contract's TableCell: what it holds, a line of text, centred on its row; words alone are a Truncate's. */
 export function TableCell({ numeric = false, className, colSpan, children }: TableCellProps) {
   return (
     <td colSpan={colSpan} className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}>
-      {children}
+      <div>{isWords(children) ? <Truncate>{children}</Truncate> : children}</div>
     </td>
   )
 }

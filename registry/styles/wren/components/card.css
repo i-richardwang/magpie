@@ -74,7 +74,10 @@
   }
 }
 
-/* The name (16px, 600) over its quiet line (12px), 2px apart, each on one line. */
+/*
+ * The name (16px, 600) over its quiet line (12px), 2px apart: the name on two lines at most, the
+ * quiet line on one, each cut where it runs past them (truncate.css).
+ */
 .wren-card-heading {
   display: flex;
   flex: 1;
@@ -84,23 +87,17 @@
 }
 
 .wren-card-title {
-  overflow: hidden;
   margin: 0;
   font-size: var(--text-heading);
   font-weight: 600;
   line-height: var(--text-heading--line-height);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .wren-card-description {
-  overflow: hidden;
   margin: 0;
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
   color: var(--color-ink-hint);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* The way to its page: its words as they are, its hit area the whole card, ringed round the card while it has the keyboard. */

@@ -181,6 +181,62 @@ describe.each(EACH_STYLE)(
       expect(onSort).toHaveBeenCalledTimes(2)
     })
 
+    test('gives a column the width it is given, the same over its rows while they load', () => {
+      const sized = (
+        <>
+          <TableHead>Plant</TableHead>
+          <TableHead numeric width="120px">
+            Count
+          </TableHead>
+          <TableHead width="22%">Note</TableHead>
+        </>
+      )
+      const { container } = render(
+        <>
+          <Table aria-label="Plants" head={sized} empty="No plants yet">
+            <TableRow>
+              <TableCell>Fern</TableCell>
+              <TableCell numeric>12</TableCell>
+              <TableCell>Shade</TableCell>
+            </TableRow>
+          </Table>
+          <TableSkeleton head={sized} rows={2}>
+            <TableCell>…</TableCell>
+            <TableCell numeric>…</TableCell>
+            <TableCell>…</TableCell>
+          </TableSkeleton>
+        </>,
+      )
+      const widths = [...container.querySelectorAll('table')].map((table) =>
+        [...table.querySelectorAll('th')].map((header) => header.style.width),
+      )
+      expect(widths).toEqual([
+        ['', '120px', '22%'],
+        ['', '120px', '22%'],
+      ])
+    })
+
+    test('places a column by the class given its head and each of its cells', () => {
+      const placed = (
+        <>
+          <TableHead>Plant</TableHead>
+          <TableHead className="@max-lg:hidden">Note</TableHead>
+        </>
+      )
+      const { container } = render(
+        <Table aria-label="Plants" head={placed} empty="No plants yet">
+          <TableRow>
+            <TableCell>Fern</TableCell>
+            <TableCell className="@max-lg:hidden">Shade</TableCell>
+          </TableRow>
+        </Table>,
+      )
+      const placedCells = [...container.querySelectorAll('th, td')].map((cell) =>
+        cell.classList.contains('@max-lg:hidden'),
+      )
+      expect(placedCells).toEqual([false, true, false, true])
+    })
+
     test('is passed over by the keyboard while it fits its frame', async () => {
       layOut()
       const user = userEvent.setup()

@@ -10,11 +10,13 @@ import type {
 } from '../contract/card'
 import { frame } from '../contract/frame'
 import { SkeletonText } from './skeleton'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // Cards, drawn by styles/wren/components/card.css as an outlined block on the page's ground,
-// laid out in columns at least 280px wide: a card's name over its quiet line, what it holds at
-// its foot, framed by the card (docs/contract.md, Frames). A card that opens its page has its
-// edge deepened under the pointer.
+// laid out in columns at least 280px wide: a card's name, on two lines at most, over its quiet
+// line, on one, each cut where it runs past them and shown whole on demand (Truncate); what it
+// holds at its foot, framed by the card (docs/contract.md, Frames). A card that opens its page
+// has its edge deepened under the pointer.
 
 /** The cards side by side, in as many columns at least 280px wide as fit, one on a phone. */
 export function CardGrid(props: CardGridProps) {
@@ -33,29 +35,38 @@ export type CardProps = ContractProps & {
 
 export function Card(props: CardProps) {
   const { title, description, unavailable, icon, children } = props
+  // Its cut words are shown whole from the whole card, which its title's link covers.
   return (
-    <li className="wren-card">
-      <div className="wren-card-identity">
-        {icon && (
-          <span aria-hidden="true" className="wren-card-icon">
-            {icon}
-          </span>
-        )}
-        <div className="wren-card-heading">
-          <h3 className="wren-card-title">{title}</h3>
-          {description && <p className="wren-card-description">{description}</p>}
-        </div>
-      </div>
-      {unavailable ? (
-        <CardUnavailable {...unavailable} />
-      ) : (
-        children && (
-          <div {...frame('inset')} className="wren-card-foot">
-            {children}
+    <TruncateTrigger wraps>
+      <li className="wren-card">
+        <div className="wren-card-identity">
+          {icon && (
+            <span aria-hidden="true" className="wren-card-icon">
+              {icon}
+            </span>
+          )}
+          <div className="wren-card-heading">
+            <h3 className="wren-card-title">
+              <Truncate lines={2}>{title}</Truncate>
+            </h3>
+            {description && (
+              <p className="wren-card-description">
+                <Truncate>{description}</Truncate>
+              </p>
+            )}
           </div>
-        )
-      )}
-    </li>
+        </div>
+        {unavailable ? (
+          <CardUnavailable {...unavailable} />
+        ) : (
+          children && (
+            <div {...frame('inset')} className="wren-card-foot">
+              {children}
+            </div>
+          )
+        )}
+      </li>
+    </TruncateTrigger>
   )
 }
 

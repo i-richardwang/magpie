@@ -25,7 +25,8 @@ const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justi
  * control (a small icon, such as a copy button), the control just before what it is, so that
  * what it is still ends where every fact's does, all three on the row's middle. A row with a
  * control is Laper's Account › Logout row, as tall; a row of data alone, its credit
- * history's, 16px.
+ * history's, 16px. The name is whole, over as many lines as it takes, and keeps room for five
+ * characters however long what it is, which wraps in the rest.
  */
 const FACT_ROW = 'flex justify-between gap-20 py-6'
 
@@ -55,7 +56,7 @@ export function Row(props: RowProps & { className?: string | undefined }) {
     <li className={`row-light relative px-6 text-caption ${layout} ${className}`}>
       {label !== undefined ? (
         <>
-          <span className="max-w-60 font-medium">{label}</span>
+          <span className="max-w-60 min-w-[min(5ic,100%)] font-medium wrap-anywhere">{label}</span>
           <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
             {control && <span className="flex shrink-0">{control}</span>}
             <span className="min-w-0">{children}</span>

@@ -1,6 +1,7 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 
 import { keyShortcuts } from '../contract/kbd'
+import type { Side } from '../contract/placement'
 import type { TooltipProps } from '../contract/tooltip'
 import { useTooltipParts } from '../contract/tooltip'
 
@@ -18,17 +19,24 @@ export function Tooltip(props: TooltipProps) {
   return (
     <BaseTooltip.Root {...root}>
       <BaseTooltip.Trigger aria-keyshortcuts={props.keys && keyShortcuts(props.keys)} render={props.children} />
-      <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={props.side} sideOffset={10} collisionPadding={12} className="z-(--layer-tooltip)">
-          <BaseTooltip.Popup className="tooltip flex max-w-70 flex-col px-2.5 py-1.5 text-caption wrap-anywhere">
-            {props.content}
-            <BaseTooltip.Arrow className="tooltip-arrow">
-              <TooltipArrow />
-            </BaseTooltip.Arrow>
-          </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
+      <TooltipCard side={props.side}>{props.content}</TooltipCard>
     </BaseTooltip.Root>
+  )
+}
+
+/** The card a tooltip shows, and a Truncate's words whole: what it says, over its arrow, on `side` of what it describes. */
+export function TooltipCard({ side, children }: { side?: Side | undefined; children: React.ReactNode }) {
+  return (
+    <BaseTooltip.Portal>
+      <BaseTooltip.Positioner side={side} sideOffset={10} collisionPadding={12} className="z-(--layer-tooltip)">
+        <BaseTooltip.Popup className="tooltip flex max-w-70 flex-col px-2.5 py-1.5 text-caption wrap-anywhere">
+          {children}
+          <BaseTooltip.Arrow className="tooltip-arrow">
+            <TooltipArrow />
+          </BaseTooltip.Arrow>
+        </BaseTooltip.Popup>
+      </BaseTooltip.Positioner>
+    </BaseTooltip.Portal>
   )
 }
 

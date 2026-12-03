@@ -7,6 +7,7 @@ import { clearKeys } from '../contract/clearable'
 import type { SelectProps as ContractProps, SelectValue } from '../contract/select'
 import { selectKey } from '../contract/select'
 import { ClearButton } from './clear-button'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // One choice from a list, drawn by styles/wren/components/select.css: a trigger in the look of
 // wren's input, edged on a light page and filled on a dark one, its chevron turning over as
@@ -73,12 +74,18 @@ export function Select<Value extends SelectValue = string>(props: SelectProps<Va
       className={clsx('wren-select', SIZES[size], VARIANTS[variant], canClear && 'wren-select-clearable', className)}
     >
       <BaseSelect.Root<Value> items={options} value={chosen} onValueChange={choose} disabled={disabled} name={name}>
-        <BaseSelect.Trigger aria-label={label} {...clearKeys(canClear, clear)} className="wren-select-trigger">
-          <BaseSelect.Value placeholder={placeholder} className="wren-select-value" />
-          <BaseSelect.Icon className="wren-select-chevron">
-            <ChevronDown aria-hidden="true" size={14} />
-          </BaseSelect.Icon>
-        </BaseSelect.Trigger>
+        <TruncateTrigger>
+          <BaseSelect.Trigger aria-label={label} {...clearKeys(canClear, clear)} className="wren-select-trigger">
+            <span className="wren-select-value">
+              <Truncate>
+                <BaseSelect.Value placeholder={placeholder} />
+              </Truncate>
+            </span>
+            <BaseSelect.Icon className="wren-select-chevron">
+              <ChevronDown aria-hidden="true" size={14} />
+            </BaseSelect.Icon>
+          </BaseSelect.Trigger>
+        </TruncateTrigger>
         <BaseSelect.Portal>
           <BaseSelect.Positioner
             side="bottom"

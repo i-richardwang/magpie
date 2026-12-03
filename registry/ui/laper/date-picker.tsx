@@ -6,6 +6,7 @@ import { DatePickerRoot, DatePickerTrigger, useCalendar, useDatePicker } from '.
 import { useLabels } from '../contract/labels'
 import { CalendarIcon, MonthBackIcon, MonthOnIcon } from './icons'
 import { POPUP_LAYER } from './popup'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // One day, chosen from a calendar, as Laper's location form picks a scouting day
 // (Locations-D187woha.js: its DatePicker, and the shadcn Calendar it opens, on react-day-picker):
@@ -101,19 +102,21 @@ export function DatePicker(props: DatePickerProps) {
       : dateWords(labels.locale).format(picker.chosen, { year: 'numeric', month: '2-digit', day: '2-digit' })
   return (
     <span className={`block ${className}`}>
-      <DatePickerRoot picker={picker}>
-        <DatePickerTrigger
-          picker={picker}
-          disabled={disabled}
-          name={name}
-          aria-label={props['aria-label']}
-          className={`${TRIGGER} ${picker.chosen === null ? 'font-normal text-ink-2' : 'font-medium text-ink'}`}
-        >
-          <span className="flex min-w-0 items-center gap-2">
-            <CalendarIcon className="size-3.5 text-ink-2" />
-            <span className="truncate tabular-nums">{shown}</span>
-          </span>
-        </DatePickerTrigger>
+      <DatePickerRoot picker={picker} name={name}>
+        <TruncateTrigger>
+          <DatePickerTrigger
+            picker={picker}
+            disabled={disabled}
+            name={name}
+            aria-label={props['aria-label']}
+            className={`${TRIGGER} ${picker.chosen === null ? 'font-normal text-ink-2' : 'font-medium text-ink'}`}
+          >
+            <span className="flex min-w-0 items-center gap-2 tabular-nums">
+              <CalendarIcon className="size-3.5 shrink-0 text-ink-2" />
+              <Truncate>{shown}</Truncate>
+            </span>
+          </DatePickerTrigger>
+        </TruncateTrigger>
         <BasePopover.Portal>
           <BasePopover.Positioner side="bottom" align="start" sideOffset={6} className={POPUP_LAYER}>
             <Card picker={picker} min={min} max={max} />

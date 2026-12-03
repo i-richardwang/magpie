@@ -176,12 +176,11 @@
   display: flex;
 }
 
+/* A row's label, whole over as many lines as it takes (D88). */
 .wren-menu-label {
-  overflow: hidden;
   flex: 1;
   min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .wren-menu-arrow {

@@ -113,6 +113,7 @@ import {
   Toolbar,
   ToolbarButton,
   Tooltip,
+  Truncate,
   UiProvider,
   useColorScheme,
   useCommandShortcut,
@@ -427,8 +428,13 @@ function Reports() {
                   <TableHead sort={readersFirst ? 'none' : 'ascending'} onSort={() => setReadersFirst(false)}>
                     Report
                   </TableHead>
-                  <TableHead>State</TableHead>
-                  <TableHead numeric sort={readersFirst ? 'descending' : 'none'} onSort={() => setReadersFirst(true)}>
+                  <TableHead width="8rem">State</TableHead>
+                  <TableHead
+                    numeric
+                    width="7rem"
+                    sort={readersFirst ? 'descending' : 'none'}
+                    onSort={() => setReadersFirst(true)}
+                  >
                     Readers
                   </TableHead>
                 </>
@@ -436,7 +442,10 @@ function Reports() {
             >
               <TableRow>
                 <TableCell>
-                  Weekly numbers <Tag tone="info">Beta</Tag>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Truncate>Weekly numbers</Truncate>
+                    <Tag tone="info">Beta</Tag>
+                  </span>
                 </TableCell>
                 <TableCell>
                   <Status tone="success">Sent</Status>

@@ -7,6 +7,7 @@ import { CheckIcon, ChevronDownIcon } from './icons'
 import { FIELD_INPUT } from './input'
 import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET, TURNING } from './popup'
 import { Spinner } from './spinner'
+import { Truncate, TruncateTrigger } from './truncate'
 
 /**
  * A field select, by its size: in a form, as wide as its column and as tall as the fields
@@ -127,14 +128,18 @@ export function Select<Value extends SelectValue = string>(props: SelectProps<Va
       disabled={disabled}
       readOnly={loading}
     >
-      <BaseSelect.Trigger
-        aria-label={props['aria-label']}
-        aria-busy={loading || undefined}
-        className={`${triggerClass(variant === 'field' ? FIELD_TRIGGERS[size] : SELECT_TRIGGERS[variant])} ${className}`}
-      >
-        <BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-ink-2" />
-        <TriggerEnd variant={variant} loading={loading} icon={BaseSelect.Icon} />
-      </BaseSelect.Trigger>
+      <TruncateTrigger>
+        <BaseSelect.Trigger
+          aria-label={props['aria-label']}
+          aria-busy={loading || undefined}
+          className={`${triggerClass(variant === 'field' ? FIELD_TRIGGERS[size] : SELECT_TRIGGERS[variant])} ${className}`}
+        >
+          <Truncate>
+            <BaseSelect.Value placeholder={placeholder} className="data-placeholder:text-ink-2" />
+          </Truncate>
+          <TriggerEnd variant={variant} loading={loading} icon={BaseSelect.Icon} />
+        </BaseSelect.Trigger>
+      </TruncateTrigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner sideOffset={POPUP_OFFSET} alignItemWithTrigger={false} className={POPUP_LAYER}>
           <BaseSelect.Popup className={`${POPUP_CARD} min-w-(--anchor-width) data-ending-style:duration-0`}>
@@ -146,7 +151,7 @@ export function Select<Value extends SelectValue = string>(props: SelectProps<Va
                   disabled={option.disabled}
                   className={OPTION}
                 >
-                  <BaseSelect.ItemText className="min-w-0 truncate">{option.label}</BaseSelect.ItemText>
+                  <BaseSelect.ItemText className="min-w-0 wrap-anywhere">{option.label}</BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className={OPTION_CHECK}>
                     <CheckIcon className="size-4" />
                   </BaseSelect.ItemIndicator>

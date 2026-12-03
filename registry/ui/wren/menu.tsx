@@ -32,7 +32,7 @@ export function Menu(props: MenuProps) {
   )
 }
 
-/** A row's icon, at 14px in its own colour, and its label, cut short with an ellipsis where the row is too narrow. */
+/** A row's icon, at 14px in its own colour, and its label, wrapping whole where the row is too narrow. */
 function RowContent({ icon, children }: { icon?: React.ReactNode | undefined; children: React.ReactNode }) {
   return (
     <>

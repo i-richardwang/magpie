@@ -42,17 +42,15 @@
   min-width: 0;
 }
 
-/* The title in the body's size, a little heavier, 4px in from the header's own inset. */
+/* The title in the body's size, a little heavier, 4px in from the header's own inset: whole, over as many lines as it takes. */
 .wren-page-title {
-  overflow: hidden;
   margin: 0;
   padding-inline-start: 4px;
   font-size: var(--text-body);
   font-weight: 500;
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /*

@@ -88,6 +88,7 @@
     "@magpie-wren/contract-tone",
     "@magpie-wren/contract-toolbar",
     "@magpie-wren/contract-tooltip",
+    "@magpie-wren/contract-truncate",
     "@magpie-wren/contract-typed-search",
     "@magpie-wren/contract-typing",
     "@magpie-wren/accordion",
@@ -161,7 +162,8 @@
     "@magpie-wren/toggle-group",
     "@magpie-wren/toolbar",
     "@magpie-wren/tooltip",
-    "@magpie-wren/transitions"
+    "@magpie-wren/transitions",
+    "@magpie-wren/truncate"
   ],
   "type": "registry:item"
 }

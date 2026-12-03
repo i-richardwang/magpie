@@ -1,4 +1,5 @@
 import { Field } from '@base-ui/react/field'
+import { mergeProps } from '@base-ui/react/merge-props'
 import { Popover } from '@base-ui/react/popover'
 import { useEffect, useId, useRef, useState } from 'react'
 
@@ -96,14 +97,22 @@ export function useDatePicker(props: DatePickerProps) {
 /**
  * Base UI's Popover root as the contract has it, which a style draws its picker's parts inside:
  * open as the picker says, and asked to open or close through it, as a popup's root hears it
- * (`innermostEscape`).
+ * (`innermostEscape`). Given a `name`, the day is sent with a form from a hidden input after
+ * the parts.
  */
-export function DatePickerRoot(props: { picker: ReturnType<typeof useDatePicker>; children: React.ReactNode }) {
-  const { picker, children } = props
+export function DatePickerRoot(props: {
+  picker: ReturnType<typeof useDatePicker>
+  name?: string | undefined
+  children: React.ReactNode
+}) {
+  const { picker, name, children } = props
   return (
-    <Popover.Root open={picker.open} onOpenChange={innermostEscape(picker.setOpen)}>
-      {children}
-    </Popover.Root>
+    <>
+      <Popover.Root open={picker.open} onOpenChange={innermostEscape(picker.setOpen)}>
+        {children}
+      </Popover.Root>
+      {name !== undefined && <input type="hidden" name={name} value={picker.chosen ?? ''} />}
+    </>
   )
 }
 
@@ -111,35 +120,40 @@ export function DatePickerRoot(props: { picker: ReturnType<typeof useDatePicker>
  * The trigger, which a style draws inside it: Base UI's Popover trigger, rendered as the
  * control of the field it is in (a `<button>`), so the field's label names it, its hint and
  * error describe it, and its checks see the day chosen. It is not checked as the calendar
- * takes the focus from it, only as it is left for anything else. The day is sent with a form
- * from a hidden input beside it.
+ * takes the focus from it, only as it is left for anything else. What it is further handed
+ * (a style's TruncateTrigger round it, which shows the day whole while it is cut) it passes on
+ * to the button, with the ref.
  */
 export function DatePickerTrigger(
-  props: Pick<DatePickerProps, 'disabled' | 'name' | 'aria-label'> & {
-    picker: ReturnType<typeof useDatePicker>
-    className: string
-    children: React.ReactNode
-  },
+  props: Pick<DatePickerProps, 'disabled' | 'name' | 'aria-label'> &
+    React.ComponentProps<'button'> & {
+      picker: ReturnType<typeof useDatePicker>
+      className: string
+      children: React.ReactNode
+    },
 ) {
-  const { picker, disabled = false, name, 'aria-label': label, className, children } = props
-  const value = picker.chosen ?? ''
+  const { picker, disabled = false, name, 'aria-label': label, className, children, ...handed } = props
   return (
-    <>
-      <Popover.Trigger
-        disabled={disabled}
-        role="combobox"
-        aria-label={label}
-        {...clearKeys(picker.canClear, () => picker.choose(null))}
-        onBlur={(event) => {
-          if (picker.open) event.preventBaseUIHandler()
-        }}
-        className={className}
-        render={<Field.Control value={value} disabled={disabled} name={name} render={<button type="button" />} />}
-      >
-        {children}
-      </Popover.Trigger>
-      {name !== undefined && <input type="hidden" name={name} value={value} />}
-    </>
+    <Popover.Trigger
+      {...mergeProps<'button'>(
+        handed,
+        clearKeys(picker.canClear, () => picker.choose(null)),
+        {
+          onBlur(event) {
+            if (picker.open) event.preventBaseUIHandler()
+          },
+        },
+      )}
+      disabled={disabled}
+      role="combobox"
+      aria-label={label}
+      className={className}
+      render={
+        <Field.Control value={picker.chosen ?? ''} disabled={disabled} name={name} render={<button type="button" />} />
+      }
+    >
+      {children}
+    </Popover.Trigger>
   )
 }
 

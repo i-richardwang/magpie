@@ -107,15 +107,17 @@
   line-height: 18px;
 }
 
+/* The room for the choice, its words cut where they run past it (truncate.css). */
 .wren-select-value {
-  overflow: hidden;
   flex: 1;
   min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 
-  /* A placeholder stands in for a choice until one is made, so it is in the faintest ink. */
-  &[data-placeholder] {
+  /*
+   * A placeholder stands in for a choice until one is made, so it is in the faintest ink: a
+   * select's value marks itself so, a combobox's room is marked.
+   */
+  &[data-placeholder],
+  & [data-placeholder] {
     color: var(--color-ink-4);
   }
 

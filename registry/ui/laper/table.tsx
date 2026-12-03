@@ -11,9 +11,10 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { isSortable, SKELETON_ROWS } from '../contract/table'
+import { columnWidthProps, isSortable, isWords, SKELETON_ROWS } from '../contract/table'
 import { ChevronBigDownIcon, ChevronBigUpIcon } from './icons'
 import { ScrollArea } from './scroll-area'
+import { Truncate, TruncateTrigger } from './truncate'
 
 // A table of rows read across several columns, as Laper's data sheets are (the cast table a
 // project's Characters page lists its people in, which its locations, props and scouting
@@ -27,10 +28,10 @@ import { ScrollArea } from './scroll-area'
 // table, it scrolls sideways inside it. Its rows are a frame of rows (docs/contract.md, Frames),
 // so what a cell holds draws no frame of its own.
 //
-// Widths: the table lays itself out from content, so a column's set width (`className`) is a
-// floor that longer content widens, until the frame is too narrow for them all: then they give
-// way to their content, and a table whose columns must all stay gives itself a least width
-// (`className`) and scrolls.
+// Widths: the table lays itself out from what its cells hold, until a column is given its width
+// (a TableHead's `width`): then the columns keep the widths given, as Laper's sheets lay out by
+// the widths their columns name, and those given none share the rest (table-columns). A cell's
+// words longer than its column are cut, and shown whole on demand (Truncate).
 //
 // Pages: it shows every row it is given, over the `foot` it is given, which for a long list is
 // the Pagination its owner pages it by (usePagedRows), or a list's PaginationLinks, under a
@@ -43,7 +44,7 @@ const ROW_LINE = 'border-b border-line-faint last:border-b-0'
 
 /** The contract's Table, showing every row it is given. With no rows it says `empty` in their place, its column names and its foot gone with them. */
 export function Table(props: TableProps) {
-  const { head, empty, foot, className = '', children, ...name } = props
+  const { head, empty, foot, children, ...name } = props
   const rows = Children.toArray(children)
   // The rows of another page lead with another row.
   const first = rows[0]
@@ -53,7 +54,7 @@ export function Table(props: TableProps) {
       <div ref={steady}>
         {rows.length > 0 ? (
           <ScrollArea orientation="horizontal">
-            <table {...name} {...frame('rows')} className={`w-full text-body whitespace-nowrap ${className}`}>
+            <table {...name} {...frame('rows')} className="table-columns w-full text-body whitespace-nowrap">
               <thead>
                 <tr className="border-b border-line-faint">{head}</tr>
               </thead>
@@ -78,10 +79,10 @@ export function Table(props: TableProps) {
  * `SKELETON_ROWS`. Its rows are ruled as the table's, the last as well, and do not light under
  * the pointer, as Laper's loading sheet's do not.
  */
-export function TableSkeleton({ head, rows, className, children }: TableSkeletonProps) {
+export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
   return (
     <div aria-hidden="true">
-      <Table head={head} empty={null} className={className}>
+      <Table head={head} empty={null}>
         {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
           <tr key={index} className="border-b border-line-faint">
@@ -93,9 +94,16 @@ export function TableSkeleton({ head, rows, className, children }: TableSkeleton
   )
 }
 
-/** A row, lit under the pointer or while a control in it has the keyboard. A control may stretch its hit area over the whole row. */
+/**
+ * A row, lit under the pointer or while a control in it has the keyboard. A control may stretch
+ * its hit area over the whole row, so the row shows its cells' cut words whole (TruncateTrigger).
+ */
 export function TableRow({ children }: TableRowProps) {
-  return <tr className={`${ROW_LINE} row-light relative`}>{children}</tr>
+  return (
+    <TruncateTrigger wraps>
+      <tr className={`${ROW_LINE} row-light relative`}>{children}</tr>
+    </TruncateTrigger>
+  )
 }
 
 /**
@@ -104,25 +112,28 @@ export function TableRow({ children }: TableRowProps) {
  * with Laper's two chevrons 2px after it, stacked, 10px: the one of the order in force in the
  * brand, the other in the grey at half.
  */
-export function TableHead({ numeric = false, className = '', children, sort, onSort }: TableHeadProps) {
+export function TableHead({ numeric = false, className = '', width, children, sort, onSort }: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   return (
     <th
       scope="col"
       aria-sort={sortable ? (sort ?? 'none') : undefined}
+      {...columnWidthProps(width)}
       className={`h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
     >
       {sortable && onSort ? (
-        <BaseButton
-          onClick={onSort}
-          className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard select-none hover:text-ink ${numeric ? 'justify-end' : ''}`}
-        >
-          <span className="truncate">{children}</span>
-          <SortMarks sort={sort ?? 'none'} />
-        </BaseButton>
+        <TruncateTrigger wraps>
+          <BaseButton
+            onClick={onSort}
+            className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard select-none hover:text-ink ${numeric ? 'justify-end' : ''}`}
+          >
+            <Truncate>{children}</Truncate>
+            <SortMarks sort={sort ?? 'none'} />
+          </BaseButton>
+        </TruncateTrigger>
       ) : (
         <span className={`flex min-w-0 items-center gap-0.5 ${numeric ? 'justify-end' : ''}`}>
-          <span className="truncate">{children}</span>
+          <Truncate>{children}</Truncate>
           {sortable && <SortMarks sort={sort ?? 'none'} />}
         </span>
       )}
@@ -140,14 +151,18 @@ function SortMarks({ sort }: { sort: TableSort }) {
   )
 }
 
-/** A cell of a row, 64px tall, its digits in columns: the first in medium ink, the rest in grey. */
+/**
+ * A cell of a row, 64px tall, its digits in columns: the first in medium ink, the rest in grey.
+ * What it holds stays in its column: words alone are a Truncate's, and anything else longer than
+ * the column is cut at its edge.
+ */
 export function TableCell({ numeric = false, className = '', colSpan, children }: TableCellProps) {
   return (
     <td
       colSpan={colSpan}
-      className={`h-16 px-3 align-middle text-ink-2 tabular-nums first:font-medium first:text-ink ${numeric ? 'text-right' : 'text-left'} ${className}`}
+      className={`h-16 overflow-hidden px-3 align-middle text-ink-2 tabular-nums first:font-medium first:text-ink ${numeric ? 'text-right' : 'text-left'} ${className}`}
     >
-      {children}
+      <div>{isWords(children) ? <Truncate>{children}</Truncate> : children}</div>
     </td>
   )
 }
