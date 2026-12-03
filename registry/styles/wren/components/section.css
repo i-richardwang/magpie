@@ -15,12 +15,15 @@
   background: light-dark(var(--color-fill-quaternary), var(--color-canvas));
 }
 
-/* 16px in from the tray's edges: the title over its line, the controls at the end, 12px apart. */
+/*
+ * 16px in from the tray's edges: the title over its line, the controls at the end, 12px apart,
+ * beside the title's first line.
+ */
 .wren-section-header {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   padding: 16px;
 }
@@ -29,12 +32,15 @@
   min-width: 0;
 }
 
+/* The title holds the focus a retry's button had once that goes, ringed where the keyboard pressed it. */
 .wren-section-title {
   margin: 0;
   font-size: var(--text-heading);
   font-weight: 700;
   line-height: var(--leading-page);
   color: var(--color-ink);
+
+  @apply focus-ring;
 }
 
 .wren-section-title-danger {
@@ -49,11 +55,22 @@
   color: var(--color-ink-hint);
 }
 
+/*
+ * The controls stand on a slot as tall as the title's line, centred on it, so the head is as
+ * tall whatever they are: a control taller than the line, a Segmented, stands out of it into
+ * the head's padding. One that starts itself where it stands in a column (a Segmented) is
+ * centred here too.
+ */
 .wren-section-actions {
   display: flex;
   flex: none;
   gap: 8px;
-  align-items: center;
+  align-items: unsafe center;
+  block-size: calc(var(--text-heading) * var(--leading-page));
+
+  > * {
+    align-self: auto;
+  }
 }
 
 /*
@@ -78,8 +95,10 @@
     0 3px 6px -4px light-dark(var(--color-line-soft), transparent);
 }
 
-/* A figure, 16px in from the card's edges. */
+/* A figure, 16px in from the card's edges, which leaves what it holds room to reach past its words (base.css). */
 .wren-section-figure {
+  --wren-outdent: initial;
+
   padding: 16px;
 }
 

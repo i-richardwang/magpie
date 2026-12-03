@@ -151,11 +151,17 @@
  * The keyboard's focus. A component's sheet writes `@apply focus-ring`, or `@apply
  * focus-ring-after` where the ring goes round the element's `::after`, a box it acts for that
  * reaches past it; one that draws the outline on another element reads the same variables.
+ *
+ * `--focus-ring-reach` is how far the ring stands out of what it rings. What cuts off what it
+ * holds keeps that much free round it, as padding, and what scrolls keeps it in view as it brings
+ * the focus into view, as `scroll-padding` (with whatever is laid over its edge added on that
+ * side); or what it holds draws its ring inward, `--focus-ring-offset` set below nothing.
  */
 @layer theme {
   :root[data-style='wren'] {
     --focus-ring-width: 2px;
     --focus-ring-offset: 2px;
+    --focus-ring-reach: calc(var(--focus-ring-width) + var(--focus-ring-offset));
     --focus-ring-color: var(--color-focus);
     --focus-ring-animation: wren-focus-ring-in var(--duration-slow) var(--ease-snap);
 
@@ -180,6 +186,69 @@
     outline-offset: var(--focus-ring-offset);
     animation: var(--focus-ring-animation);
   }
+}
+
+/*
+ * What shows only while the pointer or the keyboard is on what it belongs to: a field's clear
+ * button, what acts on a section from its heading. What it belongs to writes `@apply
+ * wren-reveal-host`, and it writes `@apply wren-reveal`. Until then it is not seen and takes no
+ * press, so a press on what lies under it reaches that; a control in it still takes the focus by
+ * the keyboard, and shows once it has it. Where the pointer cannot hover, nothing would ever
+ * bring it out, so it always shows. A part that gives way to it reads `--wren-reveal-shown`, 1
+ * while it shows and 0 until.
+ */
+@utility wren-reveal-host {
+  --wren-reveal-shown: 0;
+  --wren-reveal-events: none;
+
+  &:is(:hover, :has(:focus-visible)) {
+    --wren-reveal-shown: 1;
+    --wren-reveal-events: auto;
+  }
+
+  @media (hover: none) {
+    --wren-reveal-shown: 1;
+    --wren-reveal-events: auto;
+  }
+}
+
+@utility wren-reveal {
+  opacity: var(--wren-reveal-shown, 1);
+  pointer-events: var(--wren-reveal-events, auto);
+}
+
+/*
+ * A mark with no words of its own (an Avatar, a Swatch, a colour to choose, a status dot, a
+ * choice's box, a Switch, an icon's box, a Skeleton) stands in a line of text on the line's
+ * middle, whatever its size, as a word does: it holds a strut, an empty run of the line's own
+ * type centred in it, whose baseline is its own, and the line's baseline meets it there. The
+ * strut takes no room: its line stands out of it evenly, and in a mark laid out as a grid it
+ * shares the first cell. What starts with the mark (an Avatar, then a name; a Button's icon,
+ * then its label) takes that baseline too, so it stands in a line as its words would. Where it
+ * is placed otherwise (in a row, a grid), the strut changes nothing.
+ */
+@utility wren-line-mark {
+  align-content: unsafe center;
+
+  &::before {
+    content: '\200b' / '';
+    grid-area: 1 / 1;
+    align-self: center;
+    margin-block: -0.5lh;
+  }
+}
+
+/*
+ * How far a fill may stand out to each side of the words it lights, so they line up with the
+ * text round them while the fill reaches past them (a Collapsible's button, an Accordion's
+ * heading on the page): 8px, or none inside what cuts off at its own edge (a ScrollArea's
+ * content, a side panel's), which sets it so for all it holds. A box in there that keeps room
+ * of its own at its sides (a dialog's body, a card, a row) sets it back (`initial`).
+ */
+@property --wren-outdent {
+  inherits: true;
+  initial-value: 8px;
+  syntax: '<length>';
 }
 
 @keyframes wren-focus-ring-in {

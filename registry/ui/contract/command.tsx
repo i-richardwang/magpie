@@ -3,6 +3,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete'
 import { useShortcut } from './kbd'
 import type { OverlayControl } from './overlay'
 import { SEARCH_KEYS } from './shell'
+import { composing } from './typing'
 
 // The command palette, in every style: what is found by its name from anywhere in an app, each
 // result opening its page. Every style draws it on Base UI's command palette, a Dialog holding an
@@ -18,9 +19,9 @@ import { SEARCH_KEYS } from './shell'
 // Its owner holds what is typed and answers it: nothing is filtered here. While the answer is on
 // its way (`searching`) it says so, and the list of results is `aria-busy`; what was found last
 // stays until it comes. Before anything is typed it says what can be found (`hint`), and where a
-// search found nothing, that it did (`empty`), both read out. It opens and closes on the keys the
-// sidebar's search names, Cmd+K or Ctrl+K (`SEARCH_KEYS`), wherever the focus is, through
-// `useCommandShortcut`.
+// search found nothing, that it did (`empty`), both read out. It opens on the keys the sidebar's
+// search names, Cmd+K or Ctrl+K (`SEARCH_KEYS`), wherever the focus is on the page, through
+// `useCommandShortcut`, and the same keys close it as Escape does.
 
 /** A result: what it is called, a line on it, what stands for it, and the page it opens. */
 export type CommandItem = {
@@ -79,11 +80,13 @@ export interface CommandPaletteProps extends Omit<OverlayControl, 'busy'> {
 }
 
 /**
- * Opens and closes the palette on the keys the sidebar's search names (`SEARCH_KEYS`: Cmd+K on
- * an Apple keyboard, Ctrl+K elsewhere), wherever the focus is: `toggle` is called on each, and
- * the browser's own use of the keys is held back.
+ * Opens the palette on the keys the sidebar's search names (`SEARCH_KEYS`: Cmd+K on an Apple
+ * keyboard, Ctrl+K elsewhere), wherever the focus is on the page, as a page's shortcut is heard
+ * (`useShortcut`): not over a modal, so not over a dialog's form, and not twice for a key held
+ * down. `open` is called on each, and the browser's own use of the keys is held back. The
+ * palette, open, is a modal over the page, and holds the same keys itself: they close it.
  */
-export const useCommandShortcut = (toggle: () => void) => useShortcut(SEARCH_KEYS, toggle)
+export const useCommandShortcut = (open: () => void) => useShortcut(SEARCH_KEYS, open)
 
 /** How many results the groups hold, as the palette's status says. */
 export const resultCount = (groups: ReadonlyArray<CommandGroup>) =>
@@ -93,12 +96,16 @@ export const resultCount = (groups: ReadonlyArray<CommandGroup>) =>
  * Base UI's Autocomplete root as the palette has it, which a style draws the palette's field
  * and list inside: inline and always open, over the owner's groups as they come, nothing
  * filtered here, the first result highlighted and the highlight kept as the list changes. A
- * result opened is not what was searched for, so it leaves `term` as it was.
+ * result opened is not what was searched for, so it leaves `term` as it was. The keys that open
+ * the palette close it while it is open, wherever the focus is in it.
  */
 export function CommandPaletteRoot(
-  props: Pick<CommandPaletteProps, 'term' | 'onTermChange' | 'groups'> & { children: React.ReactNode },
+  props: Pick<CommandPaletteProps, 'term' | 'onTermChange' | 'groups' | 'onOpenChange'> & {
+    children: React.ReactNode
+  },
 ) {
-  const { term, onTermChange, groups, children } = props
+  const { term, onTermChange, groups, onOpenChange, children } = props
+  useShortcut(SEARCH_KEYS, () => onOpenChange(false), 'modal')
   return (
     <Autocomplete.Root
       open
@@ -121,10 +128,11 @@ export function CommandPaletteRoot(
 /**
  * What a style's field takes: Cmd or Ctrl with Enter opens the highlighted result in a new tab,
  * by the address its link carries, and leaves the palette open (Base UI leaves a key held with
- * a modifier alone). The highlighted result is the one the field names as its active one.
+ * a modifier alone). The highlighted result is the one the field names as its active one. An
+ * Enter that ends a word composed by an input method is the input method's.
  */
 export function openInTab(event: React.KeyboardEvent<HTMLInputElement>) {
-  if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return
+  if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || composing(event)) return
   const active = event.currentTarget.getAttribute('aria-activedescendant')
   const link = active ? event.currentTarget.ownerDocument.getElementById(active)?.closest('a') : null
   if (link?.href) window.open(link.href, '_blank', 'noopener')

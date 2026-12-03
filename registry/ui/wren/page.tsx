@@ -4,6 +4,7 @@ import { clsx } from 'clsx'
 import { useRef } from 'react'
 
 import { currentPageProps } from '../contract/current'
+import { focusIntoView } from '../contract/focus'
 import type { PageLinkProps, PageProps } from '../contract/page'
 import { useScrollName } from '../contract/scroll-area'
 import { useThumb } from './segmented'
@@ -14,12 +15,17 @@ import { TAB, TABS_LIST } from './tabs'
 // holds in one centred column that scrolls. Its sub-pages are listed at the head of the column
 // as Tabs are drawn, the one in view lifted on a thumb that slides to the next.
 
-/** The sub-pages, the thumb under the one whose link says it is in view (`aria-current`). */
+/**
+ * The sub-pages, the thumb under the one whose link says it is in view (`aria-current`). Where
+ * they are more than the track shows, a link the keyboard reaches is scrolled whole into view,
+ * as the browser does not scroll one already partly in sight; a pressed one is left where it is,
+ * so the link under the pointer stays the one pressed.
+ */
 function Subpages({ title, children }: { title: string; children: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null)
   const thumb = useThumb(track, 'aria-current')
   return (
-    <nav aria-label={title} className="wren-page-subpages">
+    <nav aria-label={title} className="wren-page-subpages" onFocus={focusIntoView}>
       <div ref={track} {...thumb} className={TABS_LIST}>
         <span aria-hidden="true" className="wren-segmented-thumb" />
         {children}

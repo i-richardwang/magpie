@@ -50,12 +50,14 @@
   min-height: 0;
 }
 
+/* Scrolling the focus into view, it leaves the ring's reach in view round it (base.css). */
 .wren-scroll-area-viewport {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overscroll-behavior: auto;
   outline: none;
+  scroll-padding: var(--focus-ring-reach);
 
   @apply focus-ring;
 
@@ -64,8 +66,13 @@
    * only while it is focused, so what it holds keeps its own rings' offset.
    */
   &:focus-visible {
-    --focus-ring-offset: -2px;
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
   }
+}
+
+/* What it holds runs to its edges, which cut it off: nothing in it has room to reach past them (base.css). */
+.wren-scroll-area-content {
+  --wren-outdent: 0px;
 }
 
 /*
@@ -73,12 +80,14 @@
  * so it closes up as the end is reached. A mask fades the content itself, so it holds over any
  * ground. How far there is to go is Base UI's measure, on the viewport; where the browser
  * drives animations by scrolling, the depth follows the distance to each end instead, so
- * reaching one does not snap.
+ * reaching one does not snap. The focus is scrolled clear of the fade, its ring too.
  */
 .wren-scroll-area-fade {
   --wren-scroll-area-fade: 40px;
   --wren-scroll-area-fade-top: min(var(--wren-scroll-area-fade), var(--scroll-area-overflow-y-start, 0px));
   --wren-scroll-area-fade-bottom: min(var(--wren-scroll-area-fade), var(--scroll-area-overflow-y-end, 0px));
+
+  scroll-padding-block: calc(var(--wren-scroll-area-fade) + var(--focus-ring-reach));
 
   mask-image: linear-gradient(
     to bottom,

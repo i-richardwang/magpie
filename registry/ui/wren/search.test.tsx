@@ -33,13 +33,13 @@ describe('a wren SearchInput', () => {
     expect(onSearch).toHaveBeenCalledExactlyOnceWith('')
   })
 
-  test('takes the focus on its keys pressed anywhere, and shows them only while it is empty', async () => {
+  test('shows its keys, and takes the focus on them pressed anywhere', async () => {
     const user = userEvent.setup()
-    const { container } = render(<Field keys={['mod', 'K']} />)
+    const { container } = render(<Field keys={['/']} />)
     expect(container.querySelector('kbd')).toBeTruthy()
-    await user.keyboard('{Control>}k{/Control}')
-    expect(document.activeElement).toBe(screen.getByRole('searchbox'))
-    await user.keyboard('weekly')
-    expect(container.querySelector('kbd')).toBeNull()
+    await user.keyboard('/')
+    const field = screen.getByRole('searchbox')
+    expect(document.activeElement).toBe(field)
+    expect(field).toHaveProperty('value', '')
   })
 })

@@ -2,8 +2,6 @@ import { Button as BaseButton } from '@base-ui/react/button'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { clsx } from 'clsx'
-import { animate, press } from 'motion'
-import { useEffect, useRef } from 'react'
 
 import { useBusyName } from '../contract/busy'
 import type {
@@ -13,11 +11,10 @@ import type {
   ButtonProps as ContractProps,
 } from '../contract/button'
 import { hasContent } from '../contract/content'
-import { springTransition } from './transitions'
 
 // Buttons, drawn by styles/wren/components/button.css: a quiet box with a hairline edge, the
-// primary filled in the neutral primary colour. Every look gives a little under a press, on a
-// spring, a button and a link alike.
+// primary filled in the neutral primary colour. The edged and filled looks give a little under
+// a press, on a spring, a button and a link alike.
 
 /** The contract's looks, and one of wren's own: a dashed edge, for adding one more of what is listed above it. */
 type Variant = ButtonVariant | 'dashed'
@@ -54,24 +51,6 @@ const drawLook = ({ variant = 'secondary', size = 'md', block = false }: Look) =
  */
 export const GLYPH_BUTTON = clsx(drawLook({ variant: 'ghost', size: 'sm' }), 'wren-button-icon-only wren-button-glyph')
 
-const PRESSED = { scale: 0.98 }
-const RELEASED = { scale: 1 }
-const PRESS_SPRING = { damping: 26, mass: 0.6, stiffness: 600 }
-
-/** A ref to the element that gives under a press while `enabled`, and springs back when let go: every pressable wren control's. */
-export function usePressScale<E extends HTMLElement>(enabled: boolean) {
-  const ref = useRef<E>(null)
-  useEffect(() => {
-    const element = ref.current
-    if (!element || !enabled) return
-    return press(element, (target) => {
-      animate(target, PRESSED, springTransition(PRESS_SPRING))
-      return () => animate(target, RELEASED, springTransition(PRESS_SPRING))
-    })
-  }, [enabled])
-  return ref
-}
-
 export type ButtonProps = Omit<ContractProps, 'variant'> &
   Look & {
     /** The side of the label the icon is on: `start` unless given. */
@@ -80,9 +59,10 @@ export type ButtonProps = Omit<ContractProps, 'variant'> &
 
 /**
  * The icon is drawn at 14px whatever the button's size, and alone, with no label, makes the
- * button a square. Loading, a turning ring grows into the icon's place. Disabled or loading,
- * it stays where focus and the pointer reach it, so a tooltip on it still shows, and takes no
- * press.
+ * button a square. Loading, a turning ring takes the icon's box, or, where there is none, lies
+ * over the words, which keep their place hidden and still name the button: the button keeps its
+ * size. Disabled or loading, it stays where focus and the pointer reach it, so a tooltip on it
+ * still shows, and takes no press.
  */
 export function Button(props: ButtonProps) {
   const {
@@ -93,37 +73,27 @@ export function Button(props: ButtonProps) {
     iconPosition = 'start',
     loading = false,
     disabled = false,
-    type = 'button',
     className,
     children,
     ...rest
   } = props
-  const pressable = !disabled && !loading
   const busy = useBusyName(loading, rest)
-  const pressRef = usePressScale<HTMLButtonElement>(pressable)
   const labelled = hasContent(children)
+  const ring = loading && <span aria-hidden="true" className="wren-button-spinner" />
   return (
     <BaseButton
       {...rest}
       {...busy.button}
-      disabled={!pressable}
+      disabled={disabled || loading}
       focusableWhenDisabled
-      // The element is Base UI's to draw; this only hands it the ref a press is felt through.
-      render={<button type={type} ref={pressRef} />}
       className={clsx(
         drawLook({ variant, size, block }),
         iconPosition === 'end' && 'wren-button-icon-end',
-        !labelled && (icon || loading) && 'wren-button-icon-only',
+        !labelled && 'wren-button-icon-only',
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={clsx('wren-button-icon wren-button-spinner-slot', loading && 'wren-button-spinner-slot-show')}
-      >
-        <span className="wren-button-spinner" />
-      </span>
-      {icon && !loading && <span className="wren-button-icon">{icon}</span>}
+      {icon ? <span className="wren-button-icon">{ring || icon}</span> : ring}
       {labelled && (
         <span {...busy.label} className="wren-button-label">
           {children}
@@ -138,12 +108,10 @@ export type ButtonLinkProps = Omit<ContractLinkProps, 'variant'> & Look
 
 /** A link in a Button's looks and sizes: an `<a>`, or the router's link drawn in its place (`render`). */
 export function ButtonLink(props: ButtonLinkProps) {
-  const { variant, size, block, render, ref, ...rest } = props
-  const pressRef = usePressScale<HTMLAnchorElement>(true)
+  const { variant, size, block, render, ...rest } = props
   return useRender({
     defaultTagName: 'a',
     render,
-    ref: ref ? [pressRef, ref] : pressRef,
     props: mergeProps<'a'>({ className: drawLook({ variant, size, block }) }, rest),
   })
 }

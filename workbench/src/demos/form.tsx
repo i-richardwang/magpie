@@ -101,7 +101,7 @@ function Rename({ ui }: { ui: Style }) {
     <>
       <ui.Button onClick={() => setOpen(true)}>Rename {saved}</ui.Button>
       <ui.Dialog title="Rename project" open={open} onOpenChange={setOpen}>
-        {open && <RenameForm ui={ui} name={saved} onSaved={setSaved} onClose={() => setOpen(false)} />}
+        <RenameForm ui={ui} name={saved} onSaved={setSaved} onClose={() => setOpen(false)} />
       </ui.Dialog>
     </>
   )

@@ -17,6 +17,8 @@
    */
   --wren-input-edge-focus: light-dark(var(--color-brand), transparent);
   --wren-input-halo: light-dark(var(--color-halo), transparent);
+  /* How large an icon given a slot beside the control is. */
+  --wren-input-icon-size: 14px;
 
   cursor: text;
   display: inline-flex;
@@ -107,9 +109,21 @@
   }
 }
 
+/*
+ * What stands beside the control, in ink-3, on the line's middle (base.css) as what is typed
+ * is. An icon given it is sized 14px (`--wren-input-icon-size`), as a Button's and the search
+ * field's glass are.
+ */
 .wren-input-slot {
   display: inline-flex;
   flex: none;
   align-items: center;
   color: var(--color-ink-3);
+
+  @apply wren-line-mark;
+
+  > svg:not(.wren-spinner) {
+    width: var(--wren-input-icon-size);
+    height: var(--wren-input-icon-size);
+  }
 }

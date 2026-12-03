@@ -30,7 +30,10 @@ export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>
         <span aria-hidden="true" className="format-bar-depth" />
         <span aria-hidden="true" className="format-bar-edge" />
         <div className="relative flex max-w-full px-3 py-1">
-          <div ref={row} className="relative flex max-w-full items-center overflow-x-auto scroll-hidden">
+          <div
+            ref={row}
+            className="relative flex max-w-full items-center overflow-x-auto overflow-y-hidden scroll-hidden"
+          >
             {children}
             {mark && <span aria-hidden="true" className="format-mark" style={mark} />}
           </div>
@@ -50,7 +53,9 @@ export function Toggle<Value extends string>(props: ToggleProps<Value>) {
           {icon}
         </span>
       )}
-      <span data-slot="label">{label}</span>
+      <span data-slot="label" data-widest={label} className="held-width-medium">
+        {label}
+      </span>
     </BaseToggle>
   )
 }
@@ -58,7 +63,8 @@ export function Toggle<Value extends string>(props: ToggleProps<Value>) {
 /**
  * Where the mark sits under the toggle that is on: across its middle 80%, under its foot, as
  * Laper's (inset-x-[10%], -bottom-0.5), where the row clips all but the glow it casts upward,
- * as Laper's does.
+ * as Laper's does. The row scrolls sideways only, so the mark below its foot gives it nothing to
+ * scroll down to.
  */
 function markUnder(on: HTMLElement, row: HTMLElement) {
   const within = row.getBoundingClientRect()

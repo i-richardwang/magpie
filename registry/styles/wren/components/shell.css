@@ -160,7 +160,8 @@
 
 /*
  * What the sidebar holds, in the secondary ink unless a part says otherwise. It shrinks a little
- * from its leading edge as it folds and grows back as it opens.
+ * from its leading edge as it folds and grows back as it opens, and shows its fold button and
+ * the account's chevron while the pointer or the keyboard's focus is in it.
  */
 .wren-sidebar-column {
   user-select: none;
@@ -173,6 +174,8 @@
   color: var(--color-ink-2);
   transform-origin: left center;
   transition: scale var(--wren-sidebar-folding) var(--ease-soft);
+
+  @apply wren-reveal-host;
 
   [data-resizing] & {
     transition: none;
@@ -200,12 +203,15 @@
   padding-inline: 6px;
 }
 
+/* Who is signed in, or the logo, cut off at its end, with the ring's reach kept free round it. */
 .wren-sidebar-identity {
   overflow: hidden;
   display: flex;
   flex: 1;
   align-items: center;
   min-width: 0;
+  margin: calc(-1 * var(--focus-ring-reach));
+  padding: var(--focus-ring-reach);
 }
 
 /* The app's logo, at a row's height, set where a row's icon starts. */
@@ -227,7 +233,11 @@
   padding-inline: 4px;
 }
 
-/* The places, scrolling; the foot's rows are pushed to its bottom, 8px clear of it. */
+/*
+ * The places, scrolling; the foot's rows are pushed to its bottom, 8px clear of it. It reaches up
+ * by the ring's reach, so the first row's ring is not cut off where its rows stand, and keeps
+ * that much in view round a row it scrolls to.
+ */
 .wren-sidebar-body {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -236,8 +246,10 @@
   flex-direction: column;
   gap: 1px;
   min-height: 0;
-  padding-block-end: 8px;
+  margin-block-start: calc(-1 * var(--focus-ring-reach));
+  padding-block: var(--focus-ring-reach) 8px;
   padding-inline: 4px;
+  scroll-padding-block: var(--focus-ring-reach);
   scrollbar-width: none;
 }
 
@@ -390,43 +402,30 @@
   white-space: nowrap;
 }
 
+/*
+ * The account's chevron, and the fold button at the row's end, a little wider than it is tall.
+ * In the column they show while the pointer or the keyboard's focus is in the sidebar
+ * (base.css), keeping their room while they are out of sight, so the name beside them never
+ * moves; in the panel they always show.
+ */
 .wren-sidebar-account-chevron {
-  overflow: hidden;
   flex: none;
   width: 14px;
   height: 14px;
   color: var(--color-ink-3);
+  transition: opacity var(--duration-slow) var(--ease-out);
+
+  @apply wren-reveal;
 }
 
-/*
- * In the column, the fold button and the account's chevron take no room until the pointer or
- * the focus is in the sidebar; then they open out, the button a little wider than it is tall.
- * In the panel both are always shown.
- */
-.wren-sidebar-column :is(.wren-sidebar-fold, .wren-sidebar-account-chevron) {
-  width: 0;
-  opacity: 0;
-}
-
-.wren-sidebar-column .wren-sidebar-fold {
+.wren-sidebar-fold {
+  width: 32px;
   transition:
-    width var(--duration-slow) var(--ease-out),
+    opacity var(--duration-slow) var(--ease-out),
     color var(--duration-base) var(--ease-soft),
     background-color var(--duration-base) var(--ease-soft);
-}
 
-.wren-sidebar-column .wren-sidebar-account-chevron {
-  transition: width var(--duration-slow) var(--ease-out);
-}
-
-.wren-sidebar-column:is(:hover, :focus-within) .wren-sidebar-fold {
-  width: 32px;
-  opacity: 1;
-}
-
-.wren-sidebar-column:is(:hover, :focus-within) .wren-sidebar-account-chevron {
-  width: 14px;
-  opacity: 1;
+  @apply wren-reveal;
 }
 
 /* On a narrow window: the bar over the page, on the canvas, its button opening the panel. */

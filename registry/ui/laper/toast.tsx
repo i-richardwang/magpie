@@ -30,8 +30,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
  * Each toast: its badge, what it says, and its close button ringed by the time it has left.
  * Laper's toast has two lines: a bold one on how it went, and under it, in a lighter shade,
  * what happened. Its bold line is only the kind ("Success"), which the badge already says, so
- * ours names the outcome instead: the title (D21). The tone picks the badge and colour. Behind
- * the front one only its edge shows, so its content fades out until the stack is spread out.
+ * ours names the outcome instead: the title (D21); a word longer than its line is broken short
+ * of the close button (D100). The tone picks the badge and colour. Behind the front one only
+ * its edge shows, so its content fades out until the stack is spread out.
  */
 function ToastStack() {
   const { toasts } = BaseToast.useToastManager()
@@ -47,7 +48,7 @@ function ToastStack() {
         <span aria-hidden="true" className="toast-badge flex size-10 shrink-0 items-center justify-center">
           {toast.type === 'danger' ? <CrossCircleIcon className="size-5.5" /> : <CheckIcon className="size-5.5" />}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
           <BaseToast.Title className="text-caption/[1.4] font-semibold" />
           <BaseToast.Description className="text-caption/[1.4] text-toast-note" />
         </div>

@@ -38,6 +38,18 @@ const ROW_LABEL = 'min-w-0 @sm:min-w-28 @sm:flex-1 @sm:max-w-60'
 const CONTROL_HEIGHT: Record<SettingWidth, string> = { input: 'min-h-9', select: 'min-h-9', segmented: 'min-h-8' }
 
 /**
+ * The name's side of a row with an inline control, in a SettingRow and a Row alike, the row
+ * aligned to its start: level with the top of a control at its own size, as Laper's switch rows
+ * are, however many lines the name runs to; beside a control of a width, at least as tall as it,
+ * the name on its middle (D1).
+ */
+export const inlineName = (width: SettingWidth | undefined) =>
+  width ? `flex flex-col justify-center ${CONTROL_HEIGHT[width]}` : ''
+
+/** The control's side of a SettingRow and of an inline Row: a column, so the control is laid as a box of its own, level with the top of the name, never on a line of text that would hold it to a baseline. */
+export const CONTROL_SIDE = 'flex min-w-0 flex-col'
+
+/**
  * One setting in a card, as Laper's settings rows are: what it is on the left, the control on
  * the right, joined as one field, side by side whenever the card has room for both (@sm, a
  * dialog's card included) and stacked only on a phone's. Beside a field the label stands on
@@ -58,14 +70,14 @@ export function SettingRow(props: SettingRowProps) {
       <div
         className={
           inline
-            ? `min-w-0 max-w-60 ${width ? `flex flex-col justify-center ${CONTROL_HEIGHT[width]}` : ''}`
+            ? `min-w-0 max-w-60 ${inlineName(width)}`
             : `${ROW_LABEL} @sm:flex @sm:min-h-9 @sm:flex-col @sm:justify-center`
         }
       >
         <FieldLabel className="text-caption font-medium">{label}</FieldLabel>
         {hint && <BaseField.Description className={`mt-1 ${HINT_LINE}`}>{hint}</BaseField.Description>}
       </div>
-      <div className={`flex min-w-0 flex-col gap-1 ${controlWidth(width, inline)}`}>
+      <div className={`${CONTROL_SIDE} gap-1 ${controlWidth(width, inline)}`}>
         {children}
         <SettingError error={props.error} missing={missing} className={ERROR_LINE} />
       </div>
@@ -74,12 +86,13 @@ export function SettingRow(props: SettingRowProps) {
 }
 
 /**
- * SettingRows that are saved together, a line between each two. Disabling it disables every
- * control inside, Base UI ones included.
+ * SettingRows that are saved together, a line between each two, as wide as its card however
+ * long what a control shows (a fieldset is otherwise at least as wide as its content). Disabling
+ * it disables every control inside, Base UI ones included.
  */
 export function FieldGroup(props: FieldGroupProps) {
   return (
-    <BaseFieldset.Root disabled={props.disabled} className="divide-y divide-line">
+    <BaseFieldset.Root disabled={props.disabled} className="min-w-0 divide-y divide-line">
       {props.children}
     </BaseFieldset.Root>
   )

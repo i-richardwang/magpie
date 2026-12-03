@@ -12,7 +12,8 @@ const CHANGE_INKS = {
 /**
  * Each size, as Laper sets its figures: the one a page leads with as the Writing stats
  * dialog's (36px light, leading-none), one of a row in the figure step (20px, drawn a little
- * closer); both in tabular digits, the placeholder as wide as a figure usually is.
+ * closer); both in tabular digits, the placeholder as wide as a figure usually is, in the
+ * middle of the line the figure will fill (figure-line).
  */
 const SIZES = {
   md: { figure: 'text-figure tabular-nums', placeholder: 'w-20' },
@@ -33,8 +34,8 @@ export function Statistic(props: StatisticProps & { from?: string | undefined })
   const shown = value !== null
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <span className={`flex items-baseline gap-1 whitespace-nowrap ${figure}`}>
-        {shown ? <RollingFigure text={value} from={from} /> : <Skeleton className={placeholder} />}
+      <span className={`figure-line flex items-baseline gap-1 whitespace-nowrap ${figure}`}>
+        {shown ? <RollingFigure text={value} from={from} /> : <Skeleton className={`self-center ${placeholder}`} />}
         {shown && unit && <span className="text-caption font-light text-ink-2">{unit}</span>}
       </span>
       {(label != null || (shown && (change || hint != null))) && (

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test } from 'vitest'
@@ -15,7 +15,7 @@ const TREES = ['Maple', 'Magnolia', 'Oak']
  * An owner as the app's are: the choice saves as it changes, and the choice and what was found
  * are built afresh on every render.
  */
-function Owner({ pill = false }: { pill?: boolean }) {
+function Owner({ pill = false, loading = false }: { pill?: boolean; loading?: boolean }) {
   const [chosen, setChosen] = useState<string | null>('Oak')
   const [saves, setSaves] = useState(0)
   const [term, setTerm] = useState('')
@@ -36,7 +36,7 @@ function Owner({ pill = false }: { pill?: boolean }) {
   }
   return (
     <>
-      {pill ? <Combobox {...search} variant="pill" /> : <Combobox {...search} />}
+      {pill ? <Combobox {...search} variant="pill" /> : <Combobox {...search} loading={loading} />}
       <output data-testid="saved">{`${chosen ?? 'none'} (${saves})`}</output>
       <output data-testid="term">{term}</output>
     </>
@@ -64,6 +64,23 @@ describe('a laper Combobox', () => {
     expect(await listed('Maple')).toEqual(['Maple', 'Magnolia', 'Oak'])
     const chosen = screen.getByRole('option', { name: 'Oak', selected: true })
     expect(chosen.querySelector('svg, [aria-hidden="true"]')).toBeNull()
+  })
+
+  test('keeps the focus while its choice is saved, busy, and takes no other choice till then', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Owner />)
+    await user.tab()
+    const trigger = screen.getByRole('combobox', { name: 'Tree' })
+    expect(document.activeElement).toBe(trigger)
+
+    rerender(<Owner loading />)
+    // Not disabled, which would take the focus from it in a browser.
+    expect(trigger.matches(':disabled, [data-disabled]')).toBe(false)
+    expect(document.activeElement).toBe(trigger)
+    expect(trigger.getAttribute('aria-busy')).toBe('true')
+    await user.click(trigger)
+    await user.click(await screen.findByRole('option', { name: 'Maple' }))
+    expect(saved()).toBe('Oak (0)')
   })
 })
 
@@ -212,5 +229,15 @@ describe('a laper TreeSelect', () => {
     expect(chosen()).toBe('n1')
     await user.type(searchField(), '{Backspace}')
     expect(chosen()).toBe('n')
+  })
+
+  test('goes up a level for a press alone: not for a held key, nor while a word is composed', async () => {
+    const user = userEvent.setup()
+    render(<AreaOwner initial="n1a" />)
+    await open(user)
+    fireEvent.keyDown(searchField(), { key: 'Backspace', repeat: true })
+    fireEvent.keyDown(searchField(), { key: 'Backspace', isComposing: true })
+    fireEvent.keyDown(searchField(), { key: 'Backspace', keyCode: 229 })
+    expect(chosen()).toBe('n1a')
   })
 })

@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 import { Check } from 'lucide-react'
 
 import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from '../contract/menu'
+import { usePopupParts } from '../contract/overlay'
 
 // A menu, drawn by styles/wren/components/menu.css: a card on the raised surface, 6px off its
 // trigger, its rows lit in a faint fill as the pointer or the keys reach them. It unfolds from
@@ -16,12 +17,15 @@ import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from
  */
 export function Menu(props: MenuProps) {
   const { trigger, children, side = 'bottom', align = 'start', open, onOpenChange } = props
+  const { root, popup } = usePopupParts(onOpenChange)
   return (
-    <BaseMenu.Root open={open} onOpenChange={onOpenChange}>
+    <BaseMenu.Root open={open} {...root}>
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner side={side} align={align} sideOffset={6} className="wren-menu-positioner">
-          <BaseMenu.Popup className="wren-menu">{children}</BaseMenu.Popup>
+          <BaseMenu.Popup {...popup} className="wren-menu">
+            {children}
+          </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
     </BaseMenu.Root>

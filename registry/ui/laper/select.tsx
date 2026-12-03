@@ -33,13 +33,13 @@ const SELECT_TRIGGERS = {
 /**
  * The chevron: Laper's select draws it 16px in the ink at half strength, still; the pill's is
  * its dropdown select's, 14px and grey, turning; the compact one's is its paging control's
- * page-size select's, 14px in the ink, turning.
+ * page-size select's, 14px in the ink, turning. A spinner in its place turns at its size.
  */
 const SELECT_CHEVRONS = {
-  field: 'flex opacity-50',
-  pill: `flex text-ink-3 ${TURNING}`,
-  compact: `flex text-ink ${TURNING}`,
-}
+  field: { look: 'flex opacity-50', icon: 'size-4', spinner: 'md' },
+  pill: { look: `flex text-ink-3 ${TURNING}`, icon: 'size-3.5', spinner: 'sm' },
+  compact: { look: `flex text-ink ${TURNING}`, icon: 'size-3.5', spinner: 'sm' },
+} as const
 
 type SelectVariant = keyof typeof SELECT_CHEVRONS
 
@@ -55,15 +55,16 @@ const OPTION_CHECK = 'absolute right-2 flex text-ink'
 
 /**
  * A trigger drawn as `look` (a select's, or a combobox's field), its value from the start and
- * its chevron at its end, faded under the not-allowed cursor while disabled. While `loading`
- * only a field fades, as the field utility fades one busy saving; a pill keeps its strength.
+ * its chevron at its end, faded under the not-allowed cursor while disabled. Busy saving a
+ * choice (`aria-busy`), a field fades as the field utility fades one, and a pill keeps its
+ * strength.
  */
-export const triggerClass = (look: string, loading: boolean) =>
-  `group flex cursor-default items-center justify-between text-left text-ink select-none ${look} ${loading ? '' : 'data-disabled:cursor-not-allowed data-disabled:opacity-60'}`
+export const triggerClass = (look: string) =>
+  `group flex cursor-default items-center justify-between text-left text-ink select-none data-disabled:cursor-not-allowed data-disabled:opacity-60 ${look}`
 
 /**
  * What ends a trigger: its chevron, in the part that holds it (`icon`: a Select's or a
- * Combobox's Icon), or a spinner in its place while `loading`.
+ * Combobox's Icon), or a spinner at its size in its place while `loading`.
  */
 export function TriggerEnd(props: {
   variant: SelectVariant
@@ -71,15 +72,16 @@ export function TriggerEnd(props: {
   icon: React.ComponentType<{ className?: string; children: React.ReactNode }>
 }) {
   const { variant, icon: Icon } = props
+  const chevron = SELECT_CHEVRONS[variant]
   if (props.loading)
     return (
       <span className="flex shrink-0 text-ink-3">
-        <Spinner />
+        <Spinner size={chevron.spinner} />
       </span>
     )
   return (
-    <Icon className={`shrink-0 ${SELECT_CHEVRONS[variant]}`}>
-      <ChevronDownIcon className={variant === 'field' ? 'size-4' : 'size-3.5'} />
+    <Icon className={`shrink-0 ${chevron.look}`}>
+      <ChevronDownIcon className={chevron.icon} />
     </Icon>
   )
 }
@@ -88,7 +90,10 @@ export function TriggerEnd(props: {
 export type SelectProps<Value extends SelectValue = string> = ContractProps<Value> & {
   /** `field` (FIELD_TRIGGERS) unless given; a `pill` or a `compact` select has the one size, its own. */
   variant?: SelectVariant | undefined
-  /** Keeps the chosen option visible with a spinner in place of the chevron. */
+  /**
+   * While a choice is saved: the chosen option stays, with a spinner in place of the chevron,
+   * and no other can be chosen; the trigger keeps the focus, busy, as a loading Button does.
+   */
   loading?: boolean | undefined
 }
 
@@ -119,12 +124,13 @@ export function Select<Value extends SelectValue = string>(props: SelectProps<Va
       // Base UI reports null only for an option whose value is null, so what it reports is a Value.
       onValueChange={(next) => onValueChange?.(next as Value)}
       name={name}
-      disabled={disabled || loading}
+      disabled={disabled}
+      readOnly={loading}
     >
       <BaseSelect.Trigger
         aria-label={props['aria-label']}
         aria-busy={loading || undefined}
-        className={`${triggerClass(variant === 'field' ? FIELD_TRIGGERS[size] : SELECT_TRIGGERS[variant], loading)} ${className}`}
+        className={`${triggerClass(variant === 'field' ? FIELD_TRIGGERS[size] : SELECT_TRIGGERS[variant])} ${className}`}
       >
         <BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-ink-2" />
         <TriggerEnd variant={variant} loading={loading} icon={BaseSelect.Icon} />

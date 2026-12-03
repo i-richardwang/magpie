@@ -1,16 +1,15 @@
 /*
  * Table (ui/wren/table.tsx): the table laid straight on what holds it, with no frame. The column
- * names sit on a faint band over a rule, and a rule runs under every row; cells are roomy, 12px
- * by 16px. A cell's text stays on one line; a table wider than what holds it scrolls sideways,
- * in a ScrollArea (scroll-area.css). Under the rows, the foot sets a total or the controls
- * that page the list at the end.
+ * names sit on a faint band over a rule, 12px over and under them, and a rule runs under every
+ * row, 49px tall; cells are 16px in from their sides. A cell's text stays on one line; a table
+ * wider than what holds it scrolls sideways, in a ScrollArea (scroll-area.css). Under the rows,
+ * the foot sets a total or the controls that page the list at the end.
  *
  * A cell paints `--wren-table-cell-bg`, so a row's light and the header's ground are one
  * property of the cell.
  */
 
 .wren-table {
-  --wren-table-padding-block: 12px;
   --wren-table-padding-inline: 16px;
   /* The rules, the fill's strongest step on a light page and a step fainter on a dark one. */
   --wren-table-rule: light-dark(var(--color-fill), var(--color-fill-secondary));
@@ -33,7 +32,7 @@
   --wren-table-cell-bg: transparent;
 
   position: relative;
-  padding: var(--wren-table-padding-block) var(--wren-table-padding-inline);
+  padding-inline: var(--wren-table-padding-inline);
   text-align: start;
   white-space: nowrap;
   vertical-align: middle;
@@ -51,6 +50,7 @@
 .wren-table-grid > thead > tr > .wren-table-cell {
   --wren-table-cell-bg: var(--color-page);
 
+  padding-block: 12px;
   font-size: var(--text-control);
   font-weight: 500;
   line-height: var(--leading-page);
@@ -61,25 +61,20 @@
 }
 
 /*
- * A row at least a line of text tall in its cells, so it is 47px whatever it holds: a row of
- * placeholders too. What a cell holds besides its text and its placeholders stands on the
- * line's top and is at least as tall, its content centred in it, so an Avatar (22px here) or a
- * Tag adds nothing to the row.
+ * A row's cells each hold a line of text, set as any line is and centred on the row; a mark or a
+ * control in it stands on the line's middle (base.css, tag.css). A row is 49px whatever its line
+ * holds, as much as a control of the middle size 8px under the rule above and over its own: a
+ * cell's height, edge to edge, is the least its row may be, and what is taller (two lines) makes
+ * its row taller.
  */
-.wren-table-grid > tbody > tr {
-  height: calc(var(--text-body--line-height) + 2 * var(--wren-table-padding-block) + 1px);
-}
-
 .wren-table-grid > tbody > tr > .wren-table-cell {
   --wren-avatar-size: 22px;
 
+  box-sizing: border-box;
+  height: calc(var(--size-button-md) + 2 * 8px + 1px);
+  padding-block: 8px;
   border-block-end: 1px solid var(--wren-table-rule);
   transition: background-color var(--duration-slow) var(--ease-standard);
-
-  & > :not(svg, img, .wren-skeleton) {
-    min-height: var(--text-body--line-height);
-    vertical-align: top;
-  }
 }
 
 .wren-table-row:hover > .wren-table-cell {
@@ -106,7 +101,7 @@
   outline: none;
 
   &:is(button) {
-    --focus-ring-offset: -2px;
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
 
     cursor: pointer;
 

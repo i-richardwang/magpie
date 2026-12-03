@@ -121,7 +121,7 @@ function Sorter({ sort }: { sort: TableSort }) {
   )
 }
 
-/** The contract's TableCell. */
+/** The contract's TableCell: what it holds, a line of text, centred on its row. */
 export function TableCell({ numeric = false, className, colSpan, children }: TableCellProps) {
   return (
     <td colSpan={colSpan} className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}>

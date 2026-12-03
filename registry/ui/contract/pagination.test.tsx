@@ -119,6 +119,14 @@ describe.each(EACH_STYLE)('a Pagination drawn by %s', (_, { Pagination, UiProvid
     expect(count('91-95 of 95')).toBeTruthy()
   })
 
+  test('shows a page asked for past the last as the last, with nothing after it', () => {
+    render(<Pagination page={12} onPageChange={() => {}} total={95} pageSize={10} />)
+    expect(count('91-95 of 95')).toBeTruthy()
+    expect(current(screen.getByRole('navigation', { name: 'Pagination' }))).toBe('10')
+    const next = screen.getByRole('button', { name: 'Next page' })
+    expect(next.getAttribute('aria-disabled') === 'true' || next.hasAttribute('disabled')).toBe(true)
+  })
+
   test('says which rows are in view in the words the app set', () => {
     render(
       <UiProvider labels={CHINESE}>

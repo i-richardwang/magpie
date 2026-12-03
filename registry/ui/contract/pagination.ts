@@ -79,10 +79,21 @@ export function pageSizeChoice<Size extends number>(props: PaginationProps<Size>
 /** How many pages `total` rows fill at `pageSize` to a page: one, at least, for a list of none. */
 export const pageCount = (total: number, pageSize: number) => Math.max(1, Math.ceil(total / pageSize))
 
-/** The rows in view on `page`, counted from 1, as `Labels.rowsShown` says them: none of none. */
+/**
+ * The page a Pagination shows as in view and the last there is: the `page` it is given, held to
+ * the pages there are, so one asked for past the end (an address kept from a longer list) is
+ * drawn as the last.
+ */
+export function pagesOf({ page, total, pageSize }: { page: number; total: number; pageSize: number }) {
+  const last = pageCount(total, pageSize)
+  return { page: Math.min(Math.max(page, 1), last), last }
+}
+
+/** The rows in view on `page`, counted from 1 and held to the pages there are, as `Labels.rowsShown` says them: none of none. */
 export function rowsInView(page: number, pageSize: number, total: number) {
-  const to = Math.min(page * pageSize, total)
-  return { from: Math.min((page - 1) * pageSize + 1, to), to }
+  const shown = pagesOf({ page, total, pageSize }).page
+  const to = Math.min(shown * pageSize, total)
+  return { from: Math.min((shown - 1) * pageSize + 1, to), to }
 }
 
 /**
@@ -90,18 +101,25 @@ export function rowsInView(page: number, pageSize: number, total: number) {
  * is given, so a long one is paged by its owner, with a Pagination as the Table's `foot`.
  * Given the rows and how many a page shows, it gives the rows of the page in view and what the
  * Pagination takes, spread into it. The page is held as the row that leads it, so a page
- * size the owner changes keeps that row in view; a list whose rows change in number is
- * another list, and opens on its first page.
+ * size the owner changes keeps that row in view. `key` names the list (what it was asked
+ * for: a search, a filter, an order), as React's `key` names what is drawn, and as `useDraft`'s
+ * names its record: another list opens on its first page. The same list grown or shrunk keeps
+ * its page, the last there is once rows are taken from it.
  */
-export function usePagedRows<Row, Size extends number = PageSize>(rows: readonly Row[], pageSize: Size) {
-  const [held, setHeld] = useState({ lead: 0, of: rows.length })
-  if (held.of !== rows.length) setHeld({ lead: 0, of: rows.length })
-  const page = Math.min(Math.floor(held.lead / pageSize) + 1, pageCount(rows.length, pageSize))
+export function usePagedRows<Row, Size extends number = PageSize>(
+  rows: readonly Row[],
+  pageSize: Size,
+  { key }: { key?: React.Key | undefined } = {},
+) {
+  const [held, setHeld] = useState({ key, lead: 0 })
+  const asked = Object.is(held.key, key) ? Math.floor(held.lead / pageSize) + 1 : 1
+  const page = Math.min(asked, pageCount(rows.length, pageSize))
+  if (!Object.is(held.key, key) || page !== asked) setHeld({ key, lead: (page - 1) * pageSize })
   return {
     rows: rows.slice((page - 1) * pageSize, page * pageSize),
     pagination: {
       page,
-      onPageChange: (next: number) => setHeld({ lead: (next - 1) * pageSize, of: rows.length }),
+      onPageChange: (next: number) => setHeld({ key, lead: (next - 1) * pageSize }),
       total: rows.length,
       pageSize,
     },

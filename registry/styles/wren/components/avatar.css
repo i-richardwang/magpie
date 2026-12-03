@@ -1,18 +1,22 @@
 /*
  * Avatar (ui/wren/avatar.tsx): a small square, the avatar's size unless what holds it sets
  * `--wren-avatar-size`, its corners a sixth of its side, filled by the pattern drawn from the
- * name, or by the picture given in its place, on the line's grey while a picture loads.
+ * name, or by the picture given in its place, on the line's grey while a picture loads. It
+ * stands in a line as a word does, on the line's middle (base.css), so a name after it stays
+ * beside it.
  */
 
 .wren-avatar {
   user-select: none;
   overflow: hidden;
-  display: flex;
+  display: inline-flex;
   flex: none;
   width: var(--wren-avatar-size, var(--size-avatar));
   height: var(--wren-avatar-size, var(--size-avatar));
   border-radius: calc(var(--wren-avatar-size, var(--size-avatar)) / 6);
   background: var(--color-line);
+
+  @apply wren-line-mark;
 }
 
 /* The pattern, or what is given in its place, fills the square. */

@@ -46,7 +46,7 @@
    */
   --wren-overlay-inset: 16px;
   --wren-overlay-header-block: 8px;
-  --wren-overlay-body-start: 0;
+  --wren-overlay-body-start: 0px;
   --wren-overlay-body-end: 16px;
   --wren-overlay-rule: none;
   --wren-overlay-title-size: var(--text-body);

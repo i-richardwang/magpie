@@ -15,9 +15,19 @@ import { Button } from './button'
  * primary and medium, submitting the form, and why it failed beside it. Save is disabled
  * until the draft is ready, and while it saves shows a spinner before its word, as a loading Button does.
  */
-function Footer({ form, label, className }: { form: DraftState; label: React.ReactNode; className: string }) {
+function Footer({
+  form,
+  label,
+  className,
+  ref,
+}: {
+  form: DraftState
+  label: React.ReactNode
+  className: string
+  ref?: React.Ref<HTMLDivElement> | undefined
+}) {
   return (
-    <div className={`flex flex-wrap items-center gap-3 border-t border-line px-6 py-4 ${className}`}>
+    <div ref={ref} className={`flex flex-wrap items-center gap-3 border-t border-line px-6 py-4 ${className}`}>
       <Button {...saveButtonProps(form)} variant="primary" size="md">
         {label}
       </Button>
@@ -35,16 +45,35 @@ export function DialogFormFooter({ form, children }: DialogFormFooterProps) {
 /**
  * A form on a page, as Laper's settings panel holds one, closed by its one Save: it takes what
  * is left of the page below what comes before it, so its footer rests at the foot of the panel
- * when the form is short, and is pinned there while a long one scrolls under it.
+ * when the form is short, and is pinned there while a long one scrolls under it, the page
+ * bringing what the keyboard reaches into view above it (pinFoot).
  */
 export function PageForm(props: PageFormProps) {
   const labels = useLabels()
   return (
     <BaseForm onSubmit={props.onSubmit} className={PAGE_FORM}>
       {props.children}
-      <Footer form={props.form} label={labels.save} className={PAGE_FOOTER} />
+      <Footer ref={pinFoot} form={props.form} label={labels.save} className={PAGE_FOOTER} />
     </BaseForm>
   )
+}
+
+/**
+ * A ref for a footer pinned over the foot of what scrolls it: the scroller is told how tall the
+ * footer stands (`--pinned-foot`), whatever it holds (a reason Save failed, run to a second
+ * line), so what the keyboard brings into view there is brought above it (scroll-room).
+ */
+function pinFoot(footer: HTMLElement | null) {
+  let scroller = footer?.parentElement
+  while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+  if (!footer || !scroller) return
+  const room = scroller
+  const observer = new ResizeObserver(() => room.style.setProperty('--pinned-foot', `${footer.offsetHeight}px`))
+  observer.observe(footer)
+  return () => {
+    observer.disconnect()
+    room.style.removeProperty('--pinned-foot')
+  }
 }
 
 /**

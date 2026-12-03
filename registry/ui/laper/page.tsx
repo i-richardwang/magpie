@@ -2,6 +2,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 
 import { currentPageProps } from '../contract/current'
+import { focusIntoView } from '../contract/focus'
 import type { PageLinkProps, PageProps } from '../contract/page'
 import { ScrollArea } from './scroll-area'
 
@@ -11,9 +12,10 @@ import { ScrollArea } from './scroll-area'
  * pills), a line, and the content scrolling beneath, header and content one column
  * (page-body). Actions sit at the row's end; where they do not all fit beside the title (a
  * phone), they wrap onto lines of their own under it, still at the end, so every one stays in
- * view. A page with sub-pages sets their list in a 200px column on the tray, as Laper's
- * settings do; until the window is wide enough to spare the column, it runs across the top
- * (D7).
+ * view; a title longer than its row wraps, as Laper's does. A page with sub-pages sets their
+ * list in a 200px column on the tray, as Laper's settings do; until the window is wide enough
+ * to spare the column, it runs across the top, scrolling sideways (D7), a sub-page the
+ * keyboard reaches brought wholly into view with its ring clear of the ends.
  */
 export function Page(props: PageProps) {
   return (
@@ -23,7 +25,8 @@ export function Page(props: PageProps) {
         {props.subpages && (
           <nav
             aria-label={props.title}
-            className="flex shrink-0 gap-1 border-line bg-tray px-1 py-2 max-lg:scroll-hidden max-lg:overflow-x-auto max-lg:border-b md:px-3 lg:w-50 lg:flex-col lg:border-r lg:p-2"
+            onFocus={focusIntoView}
+            className="flex shrink-0 gap-1 border-line bg-tray px-1 py-2 max-lg:scroll-hidden max-lg:overflow-x-auto max-lg:scroll-px-(--ring-reach) max-lg:border-b md:px-3 lg:w-50 lg:flex-col lg:border-r lg:p-2"
           >
             {props.subpages}
           </nav>
@@ -68,7 +71,7 @@ function PanelHeader(props: {
     <>
       {/* Inset by the gutter its content keeps (page-body). */}
       <header className="page-body flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 py-3">
-        <div className="flex h-8 shrink-0 items-center gap-2.5">
+        <div className="flex min-h-8 min-w-0 items-center gap-2.5">
           <h1 className="text-title leading-none">{props.title}</h1>
           {props.status}
         </div>
@@ -81,16 +84,20 @@ function PanelHeader(props: {
 
 /**
  * A sub-page in the list, as Laper's settings tabs (px-3 py-2, 12/16.5, 150ms): the one in view
- * in semibold ink, the rest in grey. Lit under the pointer, the arrow kept over it.
+ * in semibold ink, the rest in grey, each as wide as its name in semibold, so the one in view
+ * moves none beside it. Lit under the pointer, the arrow kept over it.
  */
 export function PageLink(props: PageLinkProps) {
   const { current = false, render, ...rest } = props
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>({ className: SUBPAGE_LINK }, currentPageProps(current), rest),
+    props: {
+      'data-widest': rest.children,
+      ...mergeProps<'a'>({ className: SUBPAGE_LINK }, currentPageProps(current), rest),
+    },
   })
 }
 
 const SUBPAGE_LINK =
-  'flex shrink-0 cursor-default items-center rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-all duration-(--duration-fast) ease-standard not-aria-[current=page]:hover:bg-hover aria-[current=page]:font-semibold aria-[current=page]:text-ink'
+  'held-width-semibold block shrink-0 cursor-default rounded-lg px-3 py-2 text-caption leading-snug whitespace-nowrap text-ink-2 transition-colors duration-(--duration-fast) ease-standard not-aria-[current=page]:hover:bg-hover aria-[current=page]:font-semibold aria-[current=page]:text-ink'

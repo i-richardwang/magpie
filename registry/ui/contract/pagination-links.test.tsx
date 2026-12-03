@@ -31,6 +31,13 @@ describe.each(EACH_STYLE)('a PaginationLinks drawn by %s', (_, { PaginationLinks
     expect(steps().getByRole('link', { name: 'Next page' }).getAttribute('aria-disabled')).toBe('true')
   })
 
+  test('shows a page asked for past the last as the last, leading back from it', () => {
+    render(<PaginationLinks page={12} pageSize={10} total={95} href={href} />)
+    expect(screen.getByText('91-95 of 95')).toBeTruthy()
+    expect(steps().getByRole('link', { name: 'Previous page' }).getAttribute('href')).toBe('/birds?q=egret&page=9')
+    expect(steps().getByRole('link', { name: 'Next page' }).getAttribute('aria-disabled')).toBe('true')
+  })
+
   test("is the router's link where one is given, each with its page", async () => {
     const user = userEvent.setup()
     const followed = vi.fn()

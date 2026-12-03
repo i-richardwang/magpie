@@ -112,20 +112,68 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, ui) => {
     expect(form.result.current.draft).toBe('second')
   })
 
-  test('admits a retry after failure and holds the form as a successful action leaves', async () => {
+  test('admits a retry after failure, and once an action has left, nothing more until the draft changes', async () => {
     const form = renderHook(() => useDraft<string, 'delete'>('initial'), { wrapper: UiProvider })
-    const remove = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error()).mockResolvedValueOnce(undefined)
+    const remove = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error()).mockResolvedValue(undefined)
     const leave = vi.fn()
     const submit = () => form.result.current.run('delete', remove, 'Could not delete', leave)
     await act(submit)
     expect(form.result.current.error).toBe('Could not delete')
     expect(form.result.current.pending).toBeNull()
     await act(submit)
-    await act(submit)
     expect(form.result.current.error).toBeNull()
-    expect(form.result.current.pending).toBe('delete')
-    expect(remove).toHaveBeenCalledTimes(2)
+    expect(form.result.current.pending).toBeNull()
     expect(leave).toHaveBeenCalledOnce()
+    // Pressed again while the dialog it left closes.
+    await act(submit)
+    expect(remove).toHaveBeenCalledTimes(2)
+    act(() => form.result.current.set('changed'))
+    await act(submit)
+    expect(remove).toHaveBeenCalledTimes(3)
+  })
+
+  test('offers Save no more as the dialog a save left closes, though typed into meanwhile, and again once the draft changes', async () => {
+    const form = renderHook(() => useDraft('initial'), { wrapper: UiProvider })
+    const saving = Promise.withResolvers<void>()
+    const save = vi.fn((_: string) => saving.promise)
+    const leave = vi.fn()
+    const says = { done: 'Saved', failed: 'Could not save', leave }
+    act(() => form.result.current.set('first'))
+    act(() => {
+      void form.result.current.save(save, says)
+    })
+    act(() => form.result.current.set('typed while it saved'))
+    await act(async () => saving.resolve())
+    expect(leave).toHaveBeenCalledOnce()
+    expect(form.result.current).toMatchObject({ saving: false, pending: null, changed: true, ready: false })
+    await act(() => form.result.current.save(save, says))
+    expect(save).toHaveBeenCalledOnce()
+    act(() => form.result.current.set('second'))
+    expect(form.result.current.ready).toBe(true)
+    await act(() => form.result.current.save(save, says))
+    expect(save).toHaveBeenLastCalledWith('second')
+  })
+
+  test('starts again from the record it is given, keeping what is typed while it is the same one', async () => {
+    const form = renderHook(({ id, initial }) => useDraft(initial, { key: id }), {
+      initialProps: { id: 1, initial: { name: 'Oak' } },
+      wrapper: UiProvider,
+    })
+    act(() => form.result.current.patch({ name: 'Elm' }))
+    form.rerender({ id: 1, initial: { name: 'Oak, read again' } })
+    expect(form.result.current.draft).toEqual({ name: 'Elm' })
+
+    const saving = Promise.withResolvers<void>()
+    act(() => {
+      void form.result.current.save(() => saving.promise, { done: 'Saved', failed: 'Could not save' })
+    })
+    expect(form.result.current.saving).toBe(true)
+    form.rerender({ id: 2, initial: { name: 'Ash' } })
+    expect(form.result.current).toMatchObject({ draft: { name: 'Ash' }, changed: false, saving: false, error: null })
+    // The first record's save, ending, changes nothing of the second's draft.
+    await act(async () => saving.resolve())
+    act(() => form.result.current.patch({ name: 'Oak' }))
+    expect(form.result.current).toMatchObject({ changed: true, ready: true })
   })
 
   test('offers Save once the draft has changed and is filled, and not once it is as saved', async () => {

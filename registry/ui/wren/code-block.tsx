@@ -1,15 +1,17 @@
 import { clsx } from 'clsx'
 
 import { CopyButton } from './copy-button'
+import { ScrollArea } from './scroll-area'
 import { Tag } from './tag'
 
 // Code or a command shown as it is written, drawn by styles/wren/components/code-block.css: the
 // text in the code face at the small size, line under line, on the faintest fill 8px rounded, its
 // words coloured by what they are where its language is one it reads (a script, JSON, a shell's
-// commands) and in the ink otherwise. While the pointer or the focus is in it, the button that
-// copies it shows in its top corner and the name of its language in its bottom corner, each on a
-// blur of what is under it. A line too long for the block scrolls it sideways unless it wraps. What
-// it copies is what it shows: the code without the blank lines round it.
+// commands) and in the ink otherwise. While the pointer or the keyboard's focus is in it, the
+// button that copies it shows in its top corner and the name of its language in its bottom
+// corner, each on a blur of what is under it. A line too long for the block scrolls the code
+// sideways, in a ScrollArea the keyboard reaches while it does, unless it wraps. What it copies
+// is what it shows: the code without the blank lines round it.
 
 const VARIANTS = {
   filled: 'wren-code-block-filled',
@@ -190,23 +192,25 @@ export function CodeBlock(props: CodeBlockProps) {
         <CopyButton value={code} label={label} className="wren-code-block-copy" />
       </div>
       {language && <Tag className="wren-code-block-language">{language}</Tag>}
-      <pre className="wren-code-block-body">
-        <code className="wren-code-block-code">
-          {lines(code, language).map((line) => (
-            <span key={line.at} className="wren-code-block-line">
-              {line.words.map((word) =>
-                word.kind === 'plain' ? (
-                  word.text
-                ) : (
-                  <span key={word.at} className={`wren-code-block-${word.kind}`}>
-                    {word.text}
-                  </span>
-                ),
-              )}
-            </span>
-          ))}
-        </code>
-      </pre>
+      <ScrollArea orientation="horizontal">
+        <pre className="wren-code-block-body">
+          <code className="wren-code-block-code">
+            {lines(code, language).map((line) => (
+              <span key={line.at} className="wren-code-block-line">
+                {line.words.map((word) =>
+                  word.kind === 'plain' ? (
+                    word.text
+                  ) : (
+                    <span key={word.at} className={`wren-code-block-${word.kind}`}>
+                      {word.text}
+                    </span>
+                  ),
+                )}
+              </span>
+            ))}
+          </code>
+        </pre>
+      </ScrollArea>
     </div>
   )
 }

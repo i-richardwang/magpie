@@ -8,6 +8,6 @@ import { prefersReducedMotion } from '../contract/motion'
 
 const INSTANT: Transition = { duration: 0 }
 
-/** A component's own spring: a press, a switch's thumb. */
+/** A component's own spring: a switch's thumb. */
 export const springTransition = (spring: Pick<SpringOptions, 'damping' | 'mass' | 'stiffness'>): Transition =>
   prefersReducedMotion() ? INSTANT : { ...spring, type: 'spring' }

@@ -2,7 +2,8 @@
  * Switch (ui/wren/switch.tsx), which writes `--wren-switch-on` and `--wren-switch-stretch` on
  * the thumb, each from 0 to 1: how far it has travelled, and how far a press has stretched
  * it, by `--wren-switch-stretch-width` toward the track's middle. It travels toward the end
- * of the line, rightward or, in a right-to-left page, leftward (`--wren-switch-dir`).
+ * of the line, rightward or, in a right-to-left page, leftward (`--wren-switch-dir`). In a line
+ * of text it stands on the line's middle (base.css).
  */
 
 .wren-switch {
@@ -35,6 +36,7 @@
     box-shadow var(--duration-slow) var(--ease-out);
 
   @apply focus-ring;
+  @apply wren-line-mark;
 
   &:dir(rtl) {
     --wren-switch-dir: -1;

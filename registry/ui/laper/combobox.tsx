@@ -6,6 +6,7 @@ import type { ComboboxOption, ComboboxProps as ContractProps } from '../contract
 import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
+import { composing } from '../contract/typing'
 import { ChevronRightIcon } from './icons'
 import { Kbd } from './kbd'
 import { PILL_TRIGGER, PillFace } from './pill'
@@ -28,7 +29,7 @@ const FOUND_SHOWN = 50
 /** In a form, as wide as its column: a field showing the chosen option, as Laper's select's trigger is. */
 interface FieldProps extends ContractProps {
   variant?: 'field' | undefined
-  /** While a choice is saved: the trigger holds it, takes no other, fades as a disabled one does and shows a spinner. */
+  /** While a choice is saved: the trigger holds it, takes no other and keeps the focus, busy, faded as a disabled one is, a spinner in place of its chevron. */
   loading?: boolean | undefined
 }
 
@@ -98,7 +99,8 @@ export function Combobox(props: ComboboxProps) {
       value={value}
       onValueChange={onValueChange}
       onTermChange={onTermChange}
-      disabled={disabled || loading}
+      disabled={disabled}
+      readOnly={loading}
       name={props.name}
     >
       <span className={`relative ${pill ? 'flex w-fit' : 'block'} ${props.className ?? ''}`}>
@@ -109,10 +111,10 @@ export function Combobox(props: ComboboxProps) {
             aria-label={label}
             aria-busy={loading || undefined}
             {...clearOnKeys}
-            className={triggerClass(FIELD_TRIGGERS.md, loading)}
+            className={triggerClass(FIELD_TRIGGERS.md)}
           >
-            {/* Room is kept before the chevron for the button that empties a clearable choice. */}
-            <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-ink-2'} ${canClear ? 'mr-7' : ''}`}>
+            {/* Room is kept before the chevron for the button that empties a clearable choice, whether or not it shows. */}
+            <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-ink-2'} ${clearable ? 'mr-7' : ''}`}>
               <BaseCombobox.Value placeholder={props.placeholder} />
             </span>
             <TriggerEnd variant="field" loading={loading} icon={BaseCombobox.Icon} />
@@ -166,7 +168,7 @@ export function Combobox(props: ComboboxProps) {
  * opens with the choice highlighted. Typed into, the card lists every level's options holding
  * what is typed, each over its path, the first highlighted so Enter takes it; past
  * `FOUND_SHOWN` of them, the shallowest. Backspace in the empty search chooses what the choice
- * lies in.
+ * lies in, a level for each press.
  */
 export function TreeSelect(props: {
   'aria-label': string
@@ -248,7 +250,9 @@ export function TreeSelect(props: {
                 aria-label={labels.searchFor(props['aria-label'])}
                 placeholder={props.searchPlaceholder}
                 onKeyDown={(event) => {
-                  if (event.key === 'Backspace' && term === '' && chosen) choose(chosen.parent)
+                  // A press, not a key held down, and none of a word being composed, which the term does not show yet.
+                  if (event.key !== 'Backspace' || term !== '' || !chosen || event.repeat || composing(event)) return
+                  choose(chosen.parent)
                 }}
                 className={SELECTOR_INPUT}
               />

@@ -7,7 +7,7 @@ import { DraftsScope, useDialogParts } from '../contract/dialog'
 import type { DialogFormProps } from '../contract/form'
 import { DialogFormRoot } from '../contract/form'
 import { useLabels } from '../contract/labels'
-import { overlayParts } from '../contract/overlay'
+import { useOverlayParts } from '../contract/overlay'
 import { Button } from './button'
 import { OVERLAY_CARD, OVERLAY_DESCRIPTION, OVERLAY_TITLE, OverlayBody, OverlayFooter, OverlayHeader } from './overlay'
 
@@ -39,7 +39,8 @@ const CONFIRM_ENTER = 'starting:opacity-0'
 /**
  * A modal over the page, built as Laper's are: the title fixed at the top with a round close
  * button in the corner, a body that scrolls under it (DialogBody), and a foot that stays in
- * view under the same hairline.
+ * view under the same hairline. It opens with the focus on the card, the close button the
+ * first stop of Tab (D101).
  *
  * docs/laper.md, Dialogs: fields that are drafts are a DialogForm, its body and its foot
  * (DialogFormFooter) with the one Save. A dialog holding a DialogForm refuses a press on the
@@ -54,7 +55,7 @@ const CONFIRM_ENTER = 'starting:opacity-0'
  */
 export function Dialog(props: DialogProps) {
   const { title, description, size = 'md', busy = false, children } = props
-  const { root, outside, drafts } = useDialogParts(props)
+  const { root, outside, popup, drafts } = useDialogParts(props)
   return (
     <BaseDialog.Root {...root}>
       <BaseDialog.Portal>
@@ -63,7 +64,7 @@ export function Dialog(props: DialogProps) {
           {...outside}
           className={`${DIALOG_SCRIM} ${root.disablePointerDismissal ? '' : 'cursor-pointer'}`}
         />
-        <BaseDialog.Popup className={dialogCard(size)}>
+        <BaseDialog.Popup {...popup} className={dialogCard(size)}>
           <OverlayHeader parts={BaseDialog} title={title} description={description} busy={busy} />
           <DraftsScope {...drafts}>{children}</DraftsScope>
         </BaseDialog.Popup>
@@ -102,13 +103,13 @@ export function DialogForm(props: DialogFormProps) {
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const labels = useLabels()
   const { busy = false, title, description, confirmLabel, onConfirm, variant = 'primary' } = props
-  const { root, outside } = overlayParts(props)
+  const { root, outside, popup } = useOverlayParts(props)
   const cancel = useRef<HTMLButtonElement>(null)
   return (
     <AlertDialog.Root {...root}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop {...outside} forceRender className={CONFIRM_SCRIM} />
-        <AlertDialog.Popup initialFocus={cancel} className={dialogCard('sm', CONFIRM_ENTER)}>
+        <AlertDialog.Popup {...popup} initialFocus={cancel} className={dialogCard('sm', CONFIRM_ENTER)}>
           <div className="px-6 pt-6">
             <AlertDialog.Title className={OVERLAY_TITLE}>{title}</AlertDialog.Title>
             {description && (

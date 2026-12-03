@@ -2,6 +2,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { createContext, use } from 'react'
 
 import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from '../contract/menu'
+import { usePopupParts } from '../contract/overlay'
 import { Avatar } from './avatar'
 import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
 
@@ -39,12 +40,13 @@ export function Menu(
   },
 ) {
   const { trigger, children, side = 'bottom', align = 'start', open, onOpenChange, kind = 'actions' } = props
+  const { root, popup } = usePopupParts(onOpenChange)
   return (
-    <BaseMenu.Root open={open} onOpenChange={onOpenChange}>
+    <BaseMenu.Root open={open} {...root}>
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner side={side} align={align} sideOffset={KINDS[kind].offset} className={POPUP_LAYER}>
-          <BaseMenu.Popup className={menuCard(kind)}>
+          <BaseMenu.Popup {...popup} className={menuCard(kind)}>
             <KIND value={kind}>{children}</KIND>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>

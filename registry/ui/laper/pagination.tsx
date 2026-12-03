@@ -3,7 +3,8 @@ import { useState } from 'react'
 
 import { useLabels } from '../contract/labels'
 import type { PaginationComponent, PaginationProps } from '../contract/pagination'
-import { pageCount, pageSizeChoice, rowsInView } from '../contract/pagination'
+import { pageSizeChoice, pagesOf, rowsInView } from '../contract/pagination'
+import { composing, useCommittedText } from '../contract/typing'
 import { ChevronLeftIcon, ChevronRightIcon, DoubleChevronLeftIcon, DoubleChevronRightIcon } from './icons'
 import { Select } from './select'
 
@@ -68,12 +69,15 @@ function ButtonStep({ label, page, disabled, children, onPage }: StepProps & { o
 /**
  * The page's number, to be typed over, as Laper's is: digits only, taken on Enter or on
  * leaving, a number past the last page brought back to it, and nothing or 0 put back as it was.
- * It shows the ring while it has the focus, however it came by it, as a field does.
+ * What an input method composes is left as it shows until it is committed, and then read as
+ * digits, a full-width one (３) as the digit it is. It shows the ring while it has the focus,
+ * however it came by it, as a field does.
  */
 function PageNumber({ page, last, onPage }: { page: number; last: number; onPage: (page: number) => void }) {
   const labels = useLabels()
   // What is being typed, until it is taken; null while the box shows the page.
   const [typed, setTyped] = useState<string | null>(null)
+  const text = useCommittedText(typed ?? String(page), (next) => setTyped(next.normalize('NFKC').replace(/\D/g, '')))
   const take = () => {
     if (typed === null) return
     const asked = Math.min(Number(typed) || page, last)
@@ -87,11 +91,10 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
       autoComplete="off"
       aria-label={labels.pageNumber}
       aria-current="page"
-      value={typed ?? page}
-      onChange={(event) => setTyped(event.target.value.replace(/\D/g, ''))}
+      {...text}
       onBlur={take}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') take()
+        if (event.key === 'Enter' && !composing(event)) take()
       }}
       className={`${JOINED} w-12 px-1 text-center text-caption tabular-nums focus:z-(--layer-raised) focus:ring-2 focus:ring-ring focus:outline-none`}
     />
@@ -122,33 +125,60 @@ export function PaginationSteps(props: {
   )
 }
 
-/** The short rule between the count and the choice of how many rows a page holds. */
-const PAGINATION_RULE = <span aria-hidden="true" className="mx-2 h-6 border-l border-line" />
+/**
+ * The short rule between the count and the choice of how many rows a page holds, in the middle
+ * of the gap between them, 16px either side of it: 16px out from the choice, so past the foot's
+ * 12px inset. Where the choice starts a line, the rule falls outside the foot, which clips it,
+ * so it is drawn only while the two share a line.
+ */
+const PAGINATION_RULE = <span aria-hidden="true" className="absolute right-full mr-4 h-6 border-l border-line" />
 
 /**
  * The row at the list's foot: which rows are shown out of how many, said politely as the page
- * changes (led by Labels.showing where the language has the word), then `children`, the way
- * to the others.
+ * changes (led by Labels.showing where the language has the word), then, where it is given,
+ * `sizeChoice`, set off from the count by a short rule, and `children`, the way to the others.
+ * It is one line wherever all of it fits; where it does not, the count has a line of its own
+ * and the rest goes under it (D28, D103). What it holds is as wide on every page, so it breaks
+ * into lines alike from page to page.
  */
 export function PaginationFoot(props: {
   page: number
   pageSize: number
   total: number
+  sizeChoice?: React.ReactNode | undefined
   className?: string | undefined
   children?: React.ReactNode | undefined
 }) {
   const labels = useLabels()
-  const { page, pageSize, total, className = '' } = props
+  const { page, pageSize, total, sizeChoice, className = '' } = props
   const { from, to } = rowsInView(page, pageSize, total)
+  const showing = labels.showing && `${labels.showing} `
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-line px-3 py-3 ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-y-3 overflow-x-clip border-t border-line px-3 py-3 ${sizeChoice ? 'gap-x-[calc(--spacing(8)+1px)]' : 'gap-x-2'} ${className}`}
     >
-      <p aria-live="polite" aria-atomic="true" className="text-caption text-ink-2 tabular-nums">
-        {labels.showing && `${labels.showing} `}
+      {/* As wide as the count is at its longest (its figures all one width), so what follows it does not move from page to page. */}
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        data-widest={`${showing}${labels.rowsShown(total, total, total)}`}
+        className="held-width-normal text-caption text-ink-2 tabular-nums"
+      >
+        {showing}
         <span>{labels.rowsShown(from, to, total)}</span>
       </p>
-      {props.children}
+      {sizeChoice ? (
+        // The choice and the way to the others, kept together: beside the count where both fit, under it where not; the choice at the start, the steps at the end.
+        <div className="flex grow flex-wrap items-center justify-between gap-x-2 gap-y-3">
+          <div className="relative flex items-center gap-2">
+            {PAGINATION_RULE}
+            {sizeChoice}
+          </div>
+          {props.children}
+        </div>
+      ) : (
+        props.children
+      )}
     </div>
   )
 }
@@ -159,9 +189,9 @@ export function PaginationFoot(props: {
  */
 export const Pagination: PaginationComponent = <Size extends number>(props: PaginationProps<Size>) => {
   const labels = useLabels()
-  const { page, pageSize, total, onPageChange, className } = props
+  const { pageSize, total, onPageChange, className } = props
   const sizeChoice = pageSizeChoice(props, String)
-  const last = pageCount(total, pageSize)
+  const { page, last } = pagesOf(props)
   const steps = last > 1 && (
     <PaginationSteps
       label={props['aria-label']}
@@ -172,14 +202,20 @@ export const Pagination: PaginationComponent = <Size extends number>(props: Pagi
     />
   )
   return (
-    <PaginationFoot page={page} pageSize={pageSize} total={total} className={className}>
-      {sizeChoice && (
-        <div className="mr-auto flex items-center gap-2">
-          {PAGINATION_RULE}
-          <span className="text-caption text-ink-2">{labels.perPage}</span>
-          <Select aria-label={labels.pageSize} variant="compact" {...sizeChoice} />
-        </div>
-      )}
+    <PaginationFoot
+      page={page}
+      pageSize={pageSize}
+      total={total}
+      className={className}
+      sizeChoice={
+        sizeChoice && (
+          <>
+            <span className="text-caption text-ink-2">{labels.perPage}</span>
+            <Select aria-label={labels.pageSize} variant="compact" {...sizeChoice} />
+          </>
+        )
+      }
+    >
       {steps}
     </PaginationFoot>
   )

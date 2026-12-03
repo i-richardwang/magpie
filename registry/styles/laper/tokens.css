@@ -14,7 +14,7 @@
  * 2. Role tokens: what components use, one meaning each. A colour that changes with the scheme
  *    is a light-dark() of two references, so it follows `color-scheme` on the root: the system
  *    by default, or the one the app lets its user choose (data-theme on <html>).
- * 3. Durations and layers, plain variables.
+ * 3. Durations, the sizes of the marks of focus, and layers, plain variables.
  *
  * The recipes (recipes/*.css) and the primitives (registry/ui/laper) read role tokens only. A
  * token a single recipe needs lives in that recipe's file, named and set the same way, unless
@@ -267,6 +267,17 @@
     --duration-move: 300ms;
     /* A figure changing: a meter's fill growing; a toast coming and going (Laper's toast .5s). */
     --duration-figure: 500ms;
+
+    /*
+     * The marks of focus. The ring round every control (base.css): 2px, hugging its edge, so it
+     * reaches as far outside the control as its width and its offset together. The glow round
+     * a field (field.css): 12px of blur round its 3px halo, which is as far as it reaches, the
+     * farthest any mark of focus does, and so what a scroller keeps clear (scroll-room).
+     */
+    --ring-width: 2px;
+    --ring-offset: 0px;
+    --ring-reach: calc(var(--ring-width) + var(--ring-offset));
+    --glow-reach: 12px;
 
     /* Layers, from the page up. Use z-(--layer-modal), never a bare number. */
     --layer-raised: 10;

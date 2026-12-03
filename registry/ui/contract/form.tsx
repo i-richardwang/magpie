@@ -15,7 +15,11 @@ import { useToast } from './toast'
 
 /** What a form's footer reads of its draft (useDraft gives it whole). */
 export interface DraftState {
-  /** Save may be pressed: the draft has changed (or the form creates something), every required field is filled, and nothing is under way. */
+  /**
+   * Save may be pressed: the draft has changed (or the form creates something, new until it is
+   * saved), every required field is filled, nothing is under way, and no action that `leave`
+   * followed holds the form.
+   */
   ready: boolean
   /** The draft differs from what was last saved. */
   changed: boolean
@@ -84,66 +88,116 @@ export function SaveFailure({ form, className }: { form: DraftState; className: 
   ) : null
 }
 
+/** What a draft holds of one record: its values as last saved, as typed, and what is under way. */
+interface Held<D, K> {
+  /** The record the draft is of, as its caller names it (`key`). */
+  key: React.Key | undefined
+  /** Stands for this draft of it: an action run on an earlier one changes nothing here. */
+  session: object
+  saved: D
+  draft: D
+  pending: 'save' | K | null
+  error: string | null
+  /** A save has succeeded: what a form that `creates` something is for exists. */
+  created: boolean
+  /** An action has succeeded and `leave` has followed it: nothing more until the draft changes. */
+  left: boolean
+}
+
+const start = <D, K>(key: React.Key | undefined, initial: D): Held<D, K> => ({
+  key,
+  session: {},
+  saved: initial,
+  draft: initial,
+  pending: null,
+  error: null,
+  created: false,
+  left: false,
+})
+
 /**
- * A form's typed values as a draft, and the one save of them. `ready` says Save may be
- * pressed: the draft differs from what was last saved (or the form `creates` something, which
- * is new as it opens), `filled` finds every required field filled, and nothing is under way.
- * A successful save records the submitted draft and shows the `done` toast. Later edits stay
- * in the draft. The optional `leave` closes the dialog and keeps its actions disabled while
- * it closes. A failed action reports `error` in the app's words (`explain`) or uses `failed`.
- * Other actions (a delete) go through `run` and share the same pending state. Until the
- * active action finishes, further submissions are ignored and the draft remains editable.
+ * A form's typed values as a draft of one record, and the one save of them. `key` names the
+ * record (its id), as React's `key` names what is drawn: given another, the draft starts again
+ * from `initial`, as last saved, with nothing under way; `initial` is read only then, so values
+ * read again for the same record leave what is typed alone. `ready` says Save may be pressed:
+ * the draft differs from what was last saved (or the form `creates` something, which is new
+ * until it is saved), `filled` finds every required field filled, and nothing is under way. A
+ * successful save records the submitted draft and shows the `done` toast. Later edits stay in
+ * the draft. The optional `leave` follows a successful action, closing the dialog; the form
+ * admits nothing more, Save not ready, until the draft next changes (or `key` names another
+ * record), so nothing runs twice while the dialog closes, and a draft held beyond its dialog
+ * can be saved again once it is edited. A failed action reports `error` in the app's words
+ * (`explain`) or uses `failed`. Other actions (a delete) go through `run` and share the same
+ * pending state. Until the active action finishes, further submissions are ignored and the
+ * draft remains editable. An action run on a record's draft changes nothing of another's.
  */
 export function useDraft<D, K extends string = never>(
   initial: D,
-  options: { filled?: ((draft: D) => boolean) | undefined; creates?: boolean | undefined } = {},
+  options: {
+    key?: React.Key | undefined
+    filled?: ((draft: D) => boolean) | undefined
+    creates?: boolean | undefined
+  } = {},
 ) {
-  const [saved, setSaved] = useState(initial)
-  const [draft, setDraft] = useState(initial)
-  const busy = useRef(false)
-  const [pending, setPending] = useState<'save' | K | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { key } = options
+  const [held, setHeld] = useState(() => start<D, K>(key, initial))
+  if (!Object.is(held.key, key)) setHeld(start(key, initial))
+  const { session, saved, draft, pending, error } = held
+  /**
+   * The draft whose action holds the form, which admits one at a time: until the action ends,
+   * or, where `leave` followed it, until the draft changes.
+   */
+  const hold = useRef<{ session: object; left: boolean } | null>(null)
   const toast = useToast()
   const explain = useExplain()
   const changed = !dequal(draft, saved)
   const filled = options.filled ? options.filled(draft) : true
 
-  /** Sets the draft, or, given a function, changes it; the last failure is cleared. */
+  /** Changes this draft, if it is still the one held. */
+  const update = (change: Partial<Held<D, K>>) =>
+    setHeld((current) => (current.session === session ? { ...current, ...change } : current))
+
+  /**
+   * Sets the draft, or, given a function, changes it; the last failure is cleared, and a form
+   * held since an action left is let go.
+   */
   const set = (next: D | ((draft: D) => D)) => {
-    setError(null)
-    setDraft(next)
+    if (hold.current?.left) hold.current = null
+    setHeld((current) => ({
+      ...current,
+      error: null,
+      left: false,
+      draft: next instanceof Function ? next(current.draft) : next,
+    }))
   }
   /** Changes some of a record draft's values. */
   const patch = (values: Partial<D>) => set((current) => ({ ...current, ...values }))
 
   /**
    * Runs one of the form's actions, `kind` under way while it does. On failure `error` says
-   * why and the form lets go; on success `leave` follows where given, the form kept as under
-   * way, and otherwise it lets go for the next action.
+   * why, and the form lets go for the next; on success, too, unless `leave` follows, when the
+   * form is held until the draft changes.
    */
   const run = async (kind: 'save' | K, action: () => Promise<unknown>, failed: string, leave?: () => void) => {
-    if (busy.current) return
-    busy.current = true
-    setError(null)
-    setPending(kind)
-    const release = () => {
-      busy.current = false
-      setPending(null)
-    }
+    if (hold.current?.session === session) return
+    const own = { session, left: false }
+    hold.current = own
+    update({ error: null, pending: kind })
     try {
       await action()
     } catch (cause) {
-      release()
-      setError(explain(cause) ?? failed)
+      if (hold.current === own) hold.current = null
+      update({ pending: null, error: explain(cause) ?? failed })
       return
     }
-    if (!leave) return release()
-    try {
-      leave()
-    } catch (cause) {
-      release()
-      throw cause
+    if (!leave) {
+      if (hold.current === own) hold.current = null
+      update({ pending: null })
+      return
     }
+    own.left = true
+    update({ pending: null, left: true })
+    leave()
   }
 
   const save = (
@@ -154,7 +208,7 @@ export function useDraft<D, K extends string = never>(
       'save',
       async () => {
         await action(draft)
-        setSaved(draft)
+        update({ saved: draft, created: true })
         toast({ title: says.done })
       },
       says.failed,
@@ -165,7 +219,7 @@ export function useDraft<D, K extends string = never>(
     draft,
     set,
     patch,
-    ready: (changed || options.creates === true) && filled && pending === null,
+    ready: (changed || (options.creates === true && !held.created)) && filled && pending === null && !held.left,
     changed,
     pending,
     saving: pending === 'save',

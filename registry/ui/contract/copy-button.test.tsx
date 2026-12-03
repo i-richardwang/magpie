@@ -59,6 +59,27 @@ describe.each(EACH_STYLE)('a CopyButton drawn by %s', (_, { CopyButton, UiProvid
     expect(button.hasAttribute('data-copied')).toBe(false)
   })
 
+  test('is marked for its whole time from the copy the clipboard answered last', async () => {
+    const user = clockedUser()
+    const first = Promise.withResolvers<void>()
+    const second = Promise.withResolvers<void>()
+    stubClipboard().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    renderKey()
+    const button = screen.getByRole('button', { name: 'Copy API key' })
+    await user.click(button)
+    await user.click(button)
+    second.resolve()
+    await advance(0)
+    expect(button.hasAttribute('data-copied')).toBe(true)
+    // The first press is answered later; its time runs from then.
+    await advance(1400)
+    first.resolve()
+    await advance(COPIED_MS - 100)
+    expect(button.hasAttribute('data-copied')).toBe(true)
+    await advance(200)
+    expect(button.hasAttribute('data-copied')).toBe(false)
+  })
+
   test('copies by the keyboard, on Enter and on Space', async () => {
     const user = clockedUser()
     const writeText = stubClipboard()

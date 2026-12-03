@@ -27,7 +27,7 @@ other style, and what belongs in Magpie at all, is in `docs/contract.md`.
 ```
 registry/styles/contract/roles.css    the contract's role names, declared to Tailwind once for every style, which the app imports after Tailwind
 registry/styles/laper/index.css       the style's sheet an app imports: the typefaces, then the sheets below, in this order
-registry/styles/laper/tokens.css      laper's token names; their values: reference values (--ref-*, Laper's) → role tokens, durations, layers
+registry/styles/laper/tokens.css      laper's token names; their values: reference values (--ref-*, Laper's) → role tokens, durations, the marks of focus, layers
 registry/styles/laper/base.css        base rules, on laper's root and under it: squircle corners, selection, scrollbar, focus ring, root size
 registry/styles/laper/recipes/*.css   one file per owner: button, field, popup, overlay, data, layout
 registry/ui/laper/*                   the primitives, built from recipes and role tokens only
@@ -54,12 +54,14 @@ Rules:
   animation) has its name declared to Tailwind in an `@theme inline reference` block
   (`--color-tray: var(--color-tray);`), with each sub-token of a type step
   (`--text-figure--letter-spacing`); the contract's role names are declared in
-  contract/roles.css and never again. Durations and layers have no namespace and are plain
-  variables. A token's value is set in `@layer theme { :root[data-style='laper'] { … } }` in
-  the same file, and a keyframe an animation token names stands at the top level beside it. A
-  token only one recipe needs is declared and set in that recipe's file, unless it is drawn
-  from `--ref-*`, which only tokens.css reads. A new value notes its Laper source (variable
-  name, JS key, or the element it was measured on).
+  contract/roles.css and never again. Durations, the sizes of the marks of focus (the ring's
+  `--ring-width`, `--ring-offset` and `--ring-reach`, a field's `--glow-reach`) and layers have
+  no namespace and are plain variables. A token's value is set in
+  `@layer theme { :root[data-style='laper'] { … } }` in the same file, and a keyframe an
+  animation token names stands at the top level beside it. A token only one recipe needs is
+  declared and set in that recipe's file, unless it is drawn from `--ref-*`, which only
+  tokens.css reads. A new value notes its Laper source (variable name, JS key, or the element
+  it was measured on).
 - **No loose styling outside the primitives.** An app's components and pages carry no hover or
   transition classes, no arbitrary values (`w-[...]`), no opacity modifiers (`/60`), no `z-`
   numbers, and no raw `<button>`, `<input>`, `<select>` or `<textarea>`.
@@ -274,13 +276,21 @@ again, so the numbers skip.
 | D88 | Tree select while loading | None: the selector lists what is in memory | The Combobox's search skeletons in the list's place | The options are read from a server |
 | D89 | A figure's change | None: Laper sets no change beside a figure | Its words under the name, medium, in the tone's ink (Laper's text-success, the danger ink, grey for neither), the hint after it in grey | The contract's Statistic says how a figure moved, by more than its colour |
 | D90 | Legend entries | None (D72) | A readout row: the swatch, the name in grey and the figure in ink, monospaced, a word under the name in grey; in a row over a chart, close after one another | Laper has no legend |
-| D92 | Toggle width | 66px, fixed | At least 66px | A longer word fits |
+| D92 | Toggle width | 66px, fixed | At least 66px, as wide as its word in medium whether it is on or not | A longer word fits, and pressing one moves none beside it |
 | D93 | The mark under a toggle that is on | Slides on a layout spring | Slides on a CSS `linear()` drawn from that spring (`--ease-layout`) | CSS has no spring; the curve is the spring's own |
 | D94 | Pagination by links on a single page | No foot | The count, as Pagination's single page | One rule for both paginations |
 | D95 | Calendar cells | Collapsed: the cell size its classes name is dropped by its Tailwind | 32px, the size the classes name, the weeks 4px apart | The calendar as it was drawn to be, as compact as Laper's renders it |
 | D96 | A date field's error | None: Laper's field has no error | The Field's error, as every other control's | A form says what is wrong |
 | D97 | A date's Clear | Shown once a day is chosen | Shown where `clearable` | A required date is not cleared |
 | D98 | Month steps | Always pressable | Disabled where the whole month is out of bounds | Nothing there can be chosen |
+| D99 | Format toggle focus | Its ring, the brand at 65%, 2px outside the toggle | The same ring 2px inside the toggle, as a segment's (D58) | The row of toggles scrolls sideways, and would clip a ring drawn outside it |
+| D100 | A word longer than its line in a tooltip, popover or toast (an address, a path) | Runs on past the card's edge | Broken where it meets the edge | What a card says stays inside it |
+| D101 | Where focus is as a dialog opens | On its first button, the round close button, which shows its tooltip: the first Escape closes only the tooltip | On the dialog itself, as a sheet and a drawer have it; Tab reaches the close button first | Opening lights no button, and one Escape closes what opened |
+| D102 | Sub-page links side by side, in the row across the top of a narrow window (D7) | None: its settings tabs are full-width rows of a column, where a link turning semibold moves nothing | Each as wide as its name in semibold, in view or not | Opening a sub-page moves no other link in the row |
+| D103 | The rows shown, at a list's foot | As wide as its words on each page | As wide as it is at its longest. The foot is one line wherever all it holds fits; where it does not, the count has a line of its own, the controls under it (D28), and the rule before the page size is drawn only while the two share a line | Nothing after it moves from page to page, and the foot breaks into lines only where what it holds does not fit, alike on every page |
+| D104 | The page number box | Keeps ASCII digits only, so a full-width one typed with an input method is dropped; Enter that commits a word being composed takes the page | A full-width digit is the digit it is; Enter takes the page only outside a composition | Chinese and Japanese input types full-width digits, and commits with Enter |
+| D105 | Focus brought into view near a scroller's edge | Just inside the edge: under a pinned footer or an edge's fade, its ring or glow cut off | Clear of the footer, however tall it stands, and of the fade, its ring or glow in view; a list whose focus stays in its search (the command palette's) still scrolls flush to the option it lights, as Laper's does | What has focus is never hidden (WCAG 2.2 SC 2.4.11) |
+| D106 | Keys, a copy button or a switch on a line of text (a sentence, a cell) | On the text's baseline: a 24px keycap sits low and pushes the lines apart, a switch alone in a cell sits high | On the line's middle, standing out past it; in a row that lays them out, as Laper's | A line of text keeps its height, and its words their place |
 
 ## Verifying parity
 

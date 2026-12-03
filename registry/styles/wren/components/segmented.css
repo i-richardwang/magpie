@@ -15,13 +15,17 @@
   flex-wrap: nowrap;
   gap: 4px;
   align-items: center;
-  align-self: flex-start;
-  justify-self: start;
   box-sizing: border-box;
   padding: 3px;
   border: 1px solid var(--color-fill-quaternary);
   border-radius: var(--radius-lg);
   background: var(--color-canvas);
+}
+
+/* Not stretched in a column or a grid, unless what holds it places it otherwise: this weighs nothing. */
+:where(.wren-segmented) {
+  align-self: flex-start;
+  justify-self: start;
 }
 
 .wren-segmented-sm {
@@ -97,8 +101,11 @@
     color: var(--color-ink);
   }
 
-  &:active:not([data-disabled]) {
-    transform: scale(0.98);
+  /* It gives a little under a press; for a reader who prefers less motion, not at all. */
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not([data-disabled]) {
+      transform: scale(0.98);
+    }
   }
 
   &[data-checked] {
@@ -129,11 +136,13 @@
   text-overflow: ellipsis;
 }
 
-/* An option's icon, drawn at one size whatever the option's. */
+/* An option's icon, drawn at one size whatever the option's, on its words' line's middle (base.css). */
 .wren-segmented-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
+  @apply wren-line-mark;
 
   > svg {
     width: 14px;

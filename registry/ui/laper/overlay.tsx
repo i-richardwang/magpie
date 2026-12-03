@@ -1,7 +1,7 @@
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
 
 import type { OverlayBodyProps, OverlayFooterProps, OverlayHeaderParts, OverlayProps } from '../contract/overlay'
-import { dismissibleParts } from '../contract/overlay'
+import { useDismissibleParts } from '../contract/overlay'
 import { CloseButton } from './close-button'
 import { ScrollArea } from './scroll-area'
 
@@ -73,7 +73,7 @@ const PANEL = `veil-sheet cursor-auto fixed z-(--layer-modal) ${OVERLAY_CARD} tr
  */
 export function EdgePanel(props: OverlayProps & { edge: 'left' | 'right' | 'down'; className: string }) {
   const { title, description, busy = false, edge, className, children } = props
-  const { root, outside } = dismissibleParts(props)
+  const { root, outside, popup } = useDismissibleParts(props)
   return (
     <BaseDrawer.Root {...root} swipeDirection={edge}>
       <BaseDrawer.Portal>
@@ -83,7 +83,7 @@ export function EdgePanel(props: OverlayProps & { edge: 'left' | 'right' | 'down
           {...outside}
           className={`fixed inset-0 z-(--layer-modal) ${root.disablePointerDismissal ? '' : 'cursor-pointer'}`}
         >
-          <BaseDrawer.Popup className={`${PANEL} ${className}`}>
+          <BaseDrawer.Popup {...popup} className={`${PANEL} ${className}`}>
             <OverlayHeader parts={BaseDrawer} title={title} description={description} busy={busy} />
             <BaseDrawer.Content className="flex min-h-0 flex-1 flex-col">{children}</BaseDrawer.Content>
           </BaseDrawer.Popup>

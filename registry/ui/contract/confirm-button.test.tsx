@@ -1,12 +1,30 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 
 import { gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
+import type { Style } from './components'
 import { CHINESE } from './labels-zh'
 
-describe.each(EACH_STYLE)('a ConfirmButton drawn by %s', (_, { ConfirmButton, UiProvider }) => {
+/** Rows, each with a ConfirmButton that deletes its own row, and a Button after it. */
+function Rows({ ui: { ConfirmButton, Button } }: { ui: Style }) {
+  const [rows, setRows] = useState(['Ada', 'Bo', 'Cy'])
+  return rows.map((row) => (
+    <p key={row}>
+      <ConfirmButton
+        label={`Delete ${row}`}
+        confirmLabel="Delete"
+        onConfirm={() => setRows((all) => all.filter((each) => each !== row))}
+      />
+      <Button>{`Edit ${row}`}</Button>
+    </p>
+  ))
+}
+
+describe.each(EACH_STYLE)('a ConfirmButton drawn by %s', (_, ui) => {
+  const { ConfirmButton, UiProvider } = ui
   test('is a button saying what it does, which asks first and does it only when the action is confirmed', async () => {
     const user = userEvent.setup()
     const onConfirm = vi.fn()
@@ -39,6 +57,15 @@ describe.each(EACH_STYLE)('a ConfirmButton drawn by %s', (_, { ConfirmButton, Ui
     await user.keyboard('{Escape}')
     await gone('alertdialog')
     expect(onConfirm).not.toHaveBeenCalled()
+  })
+
+  test('gives the focus, where the row it was in has gone with it, to the nearest control left', async () => {
+    const user = userEvent.setup()
+    render(<Rows ui={ui} />)
+    await user.click(screen.getByRole('button', { name: 'Delete Bo' }))
+    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    await gone('alertdialog')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete Cy' })))
   })
 
   test('asks nothing while disabled, or while its action runs, and says that it runs', async () => {

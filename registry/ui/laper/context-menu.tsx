@@ -1,6 +1,7 @@
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu'
 
 import type { ContextMenuProps } from '../contract/context-menu'
+import { usePopupParts } from '../contract/overlay'
 import { menuCard } from './menu'
 import { POPUP_LAYER } from './popup'
 
@@ -12,12 +13,15 @@ import { POPUP_LAYER } from './popup'
 /** Opens `menu` at the pointer on a right click over `children`, which are laid out as if it were not there. */
 export function ContextMenu(props: ContextMenuProps) {
   const { menu, children, disabled, open, onOpenChange } = props
+  const { root, popup } = usePopupParts(onOpenChange)
   return (
-    <BaseContextMenu.Root disabled={disabled} open={open} onOpenChange={onOpenChange}>
+    <BaseContextMenu.Root disabled={disabled} open={open} {...root}>
       <BaseContextMenu.Trigger className="contents">{children}</BaseContextMenu.Trigger>
       <BaseContextMenu.Portal>
         <BaseContextMenu.Positioner side="right" align="start" sideOffset={2} className={POPUP_LAYER}>
-          <BaseContextMenu.Popup className={menuCard('actions')}>{menu}</BaseContextMenu.Popup>
+          <BaseContextMenu.Popup {...popup} className={menuCard('actions')}>
+            {menu}
+          </BaseContextMenu.Popup>
         </BaseContextMenu.Positioner>
       </BaseContextMenu.Portal>
     </BaseContextMenu.Root>

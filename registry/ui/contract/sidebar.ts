@@ -1,5 +1,6 @@
-import { createContext, use, useState, useSyncExternalStore } from 'react'
+import { createContext, use, useCallback, useState, useSyncExternalStore } from 'react'
 
+import { innermostEscape, useFinalFocus } from './overlay'
 import { keep } from './stored'
 
 // What every style's sidebar does the same way, whatever it looks like: whether it is folded,
@@ -7,7 +8,7 @@ import { keep } from './stored'
 // the document's root, so a style's sheets draw it with no script of their own and a page that
 // was left folded never paints open first. And where a sidebar's rows are drawn: in the column
 // beside the page, or in the panel a narrow window opens over it, which a row pressed closes, and
-// a choice in the account's menu.
+// a choice in the account's menu, and which is there only while the window is narrow.
 
 const FOLDED_KEY = 'ui.sidebar'
 const WIDTH_KEY = 'ui.sidebar-width'
@@ -73,14 +74,43 @@ export interface SidebarPlace {
 /** Where a sidebar's rows are drawn: the column unless a style's sidebar sets the panel round them. */
 export const SIDEBAR_PLACE = createContext<SidebarPlace>({ place: 'column', close: () => {} })
 
+/** Whether the window matches `query`; not where it cannot be asked, as on a server. */
+function useMedia(query: string) {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (typeof matchMedia !== 'function') return () => {}
+      const media = matchMedia(query)
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    },
+    [query],
+  )
+  return useSyncExternalStore(
+    subscribe,
+    () => typeof matchMedia === 'function' && matchMedia(query).matches,
+    () => false,
+  )
+}
+
 /**
- * The panel a narrow window opens the sidebar in, for a style's Sidebar: whether it is open, and
- * `place`, the SIDEBAR_PLACE it sets round what it draws there, whose `close` closes it.
+ * The panel a narrow window opens the sidebar in, for a style's Sidebar, `narrow` being the
+ * media query of the windows the style draws its bar on (`(width < 48rem)`): `root` for the
+ * Root of the dialog it is drawn as, `popup` for its Popup (`useFinalFocus`), and `place`, the
+ * SIDEBAR_PLACE it sets round what it draws there, whose `close` closes it. It is open only
+ * while it was opened and the window is narrow: a window made wide closes it, as the column
+ * beside the page takes its place, and made narrow again leaves it shut.
  */
-export function useSidebarPanel() {
-  const [open, setOpen] = useState(false)
-  const [place] = useState<SidebarPlace>(() => ({ place: 'panel', close: () => setOpen(false) }))
-  return { open, setOpen, place }
+export function useSidebarPanel(narrow: string) {
+  const [opened, setOpened] = useState(false)
+  const [place] = useState<SidebarPlace>(() => ({ place: 'panel', close: () => setOpened(false) }))
+  const { ref, finalFocus } = useFinalFocus()
+  const wide = !useMedia(narrow)
+  if (opened && wide) setOpened(false)
+  return {
+    root: { open: opened, onOpenChange: innermostEscape((open: boolean) => setOpened(open)) },
+    popup: { ref, finalFocus },
+    place,
+  }
 }
 
 /**

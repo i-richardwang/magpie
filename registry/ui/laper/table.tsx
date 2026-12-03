@@ -32,40 +32,41 @@ import { ScrollArea } from './scroll-area'
 //
 // Pages: it shows every row it is given, over the `foot` it is given, which for a long list is
 // the Pagination its owner pages it by (usePagedRows), or a list's PaginationLinks, under a
-// line (D55). Rows of another page, shorter than the one before it, leave the table as tall as
-// it was (useSteadyHeight), so paging at the foot of a page does not pull the page up under
-// the viewer.
+// line (D55). Rows of another page, shorter than the one before it, or none, leave their place
+// as tall as it was (useSteadyHeight), the foot where it was under it, so paging at the foot of
+// a page neither pulls the page up under the viewer nor moves the way to the next page.
 
 /** A row's line: the border at half, as Laper's sheets rule theirs; none under the last. */
 const ROW_LINE = 'border-b border-line-faint last:border-b-0'
 
-/** The contract's Table, showing every row it is given. With no rows it says `empty` in their place, its column names gone with them. */
+/** The contract's Table, showing every row it is given. With no rows it says `empty` in their place, its column names and its foot gone with them. */
 export function Table(props: TableProps) {
   const { head, empty, foot, className = '', children, ...name } = props
   const rows = Children.toArray(children)
   // The rows of another page lead with another row.
   const first = rows[0]
   const steady = useSteadyHeight<HTMLDivElement>(isValidElement(first) ? first.key : null)
-  if (rows.length === 0) {
-    // Words are said as Laper's sheets say they hold nothing: one grey line in the middle of
-    // where the rows would be. Anything more (an Empty) is laid out by itself.
-    return typeof empty === 'string' ? (
-      <p className="flex items-center justify-center px-3 py-16 text-body text-ink-2">{empty}</p>
-    ) : (
-      <div>{empty}</div>
-    )
-  }
   return (
-    <div ref={steady}>
-      <ScrollArea orientation="horizontal">
-        <table {...name} className={`w-full text-body whitespace-nowrap ${className}`}>
-          <thead>
-            <tr className="border-b border-line-faint">{head}</tr>
-          </thead>
-          <tbody>{rows}</tbody>
-        </table>
-      </ScrollArea>
-      {foot}
+    <div>
+      <div ref={steady}>
+        {rows.length > 0 ? (
+          <ScrollArea orientation="horizontal">
+            <table {...name} className={`w-full text-body whitespace-nowrap ${className}`}>
+              <thead>
+                <tr className="border-b border-line-faint">{head}</tr>
+              </thead>
+              <tbody>{rows}</tbody>
+            </table>
+          </ScrollArea>
+        ) : typeof empty === 'string' ? (
+          // Words are said as Laper's sheets say they hold nothing: one grey line in the middle
+          // of where the rows would be. Anything more (an Empty) is laid out by itself.
+          <p className="flex items-center justify-center px-3 py-16 text-body text-ink-2">{empty}</p>
+        ) : (
+          empty
+        )}
+      </div>
+      {rows.length > 0 && foot}
     </div>
   )
 }

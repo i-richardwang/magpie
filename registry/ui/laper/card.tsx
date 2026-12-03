@@ -41,8 +41,8 @@ const SHEETS = [
  * where Laper's logline stands (12px, four lines at most), and at its foot what it holds, in
  * the quiet 12px of Laper's "Edited" line; it grows past A4 when what it holds is longer. A card
  * whose title is a CardLink moves as Laper's does under the pointer: it grows to 1.02 (0.98
- * while pressed, 200ms ease-out) and its sheets fan out and lift; one that opens nothing stays
- * still (D24).
+ * while pressed, 200ms ease-out, keeping its size for those who ask for less motion) and its
+ * sheets fan out and lift; one that opens nothing stays still (D24).
  */
 export function Card(props: CardProps) {
   return (
@@ -73,7 +73,7 @@ function CardSheet(props: {
     <li
       aria-hidden={props.hidden ? true : undefined}
       style={useArrival()}
-      className="rise group/card relative flex min-h-[calc(var(--container-paper)*1.41421)] w-paper flex-col has-[[data-card-link]]:transition-transform has-[[data-card-link]]:duration-(--duration-quick) has-[[data-card-link]]:ease-out has-[[data-card-link]]:hover:scale-[1.02] has-[[data-card-link]]:active:scale-[0.98]"
+      className="rise group/card relative flex min-h-[calc(var(--container-paper)*1.41421)] w-paper flex-col has-[[data-card-link]]:transition-transform has-[[data-card-link]]:duration-(--duration-quick) has-[[data-card-link]]:ease-out has-[[data-card-link]]:motion-safe:hover:scale-[1.02] has-[[data-card-link]]:motion-safe:active:scale-[0.98]"
     >
       <div aria-hidden="true" className={`${SHEET} ${SHEETS[0]}`} />
       <div aria-hidden="true" className={`${SHEET} ${SHEETS[1]}`} />

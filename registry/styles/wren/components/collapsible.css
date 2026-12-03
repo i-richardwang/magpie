@@ -1,13 +1,14 @@
 /*
- * Collapsible (ui/wren/collapsible.tsx): the button that opens it and its triangle, then the
- * section that opens and the content in it, which an Accordion's sections wear too
+ * Collapsible (ui/wren/collapsible.tsx): the whole, the button that opens it and its triangle,
+ * then the section that opens and the content in it, which an Accordion's sections wear too
  * (accordion.css).
  */
 
 /*
  * As wide as its words, 4px by 8px in, 8px rounded, lit by the faintest fill under the pointer;
- * drawn 8px out to each side, so its words stand in line with what it opens and the fill
- * reaches past them.
+ * drawn out to each side as far as what holds it leaves room for (`--wren-outdent`, base.css),
+ * 8px where it does, so its words stand in line with what it opens and the fill reaches past
+ * them.
  */
 .wren-collapsible-trigger {
   cursor: pointer;
@@ -15,7 +16,7 @@
   gap: 8px;
   align-items: center;
   width: fit-content;
-  margin-inline: -8px;
+  margin-inline: calc(-1 * var(--wren-outdent));
   padding: 4px 8px;
   border: none;
   border-radius: var(--radius-md);
@@ -47,10 +48,12 @@
 /*
  * The section grows from nothing to its height as it opens and shrinks back as it closes, over
  * 200ms, its height eased to and from `auto`; one open from the first, which Base UI marks with
- * no animation, does not grow. Where a browser cannot ease to `auto`, it opens at once.
+ * no animation, does not grow. Where a browser cannot ease to `auto`, it opens at once. What it
+ * holds is cut off at its height only while that moves: Base UI holds the height in
+ * `--collapsible-panel-height`, or an Accordion's in `--accordion-panel-height`, `auto` at rest,
+ * when a ring or a fill that stands out of what it holds is drawn whole.
  */
 .wren-collapsible-panel {
-  overflow: hidden;
   height: auto;
   transition: height var(--duration-slow) var(--ease-out);
 
@@ -59,6 +62,10 @@
   &[data-starting-style]:not([style*='animation-name: none']),
   &[data-ending-style] {
     height: 0;
+  }
+
+  &:not([style*='-panel-height: auto']) {
+    overflow: hidden;
   }
 }
 

@@ -3,10 +3,11 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { clsx } from 'clsx'
 import { ChevronDown, Menu as MenuGlyph, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { createContext, use, useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { currentPageProps } from '../contract/current'
-import { keyShortcuts } from '../contract/kbd'
+import { useHandFocus } from '../contract/focus'
+import { keyShortcuts, shortcutHeard, typedAt } from '../contract/kbd'
 import { useLabels } from '../contract/labels'
 import type {
   AppShellProps,
@@ -28,7 +29,6 @@ import {
   useSidebarWidth,
 } from '../contract/sidebar'
 import { Avatar } from './avatar'
-import { usePressScale } from './button'
 import { Menu } from './menu'
 import type { PanelBounds } from './resize-edge'
 import { ResizeEdge } from './resize-edge'
@@ -47,16 +47,15 @@ const WIDTH: PanelBounds = { min: 240, max: 400, initial: 280 }
 /** The window too narrow for the sidebar beside the page, as the stylesheet's breakpoint says it. */
 const NARROW = '(width < 992px)'
 
-/** The page is in a field where Mod+[ means something of its own. */
-function typingIn(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) return false
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-}
-
-/** Folds the sidebar or opens it on Mod+[, wherever the focus is but in a field, while the sidebar is beside the page. */
+/**
+ * Folds the sidebar or opens it on Mod+[, wherever the focus is but in a field, while the sidebar
+ * is beside the page, as a page's shortcut is heard (`shortcutHeard`). The key is the one in
+ * that place on the keyboard, whatever it types, so a layout that types `[` with another key
+ * held reaches it too.
+ */
 function onFoldKey(event: KeyboardEvent) {
   if (event.code !== 'BracketLeft' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
-  if (event.repeat || typingIn(event.target) || window.matchMedia(NARROW).matches) return
+  if (event.repeat || typedAt(event.target) || !shortcutHeard(event, false) || window.matchMedia(NARROW).matches) return
   event.preventDefault()
   setSidebarCollapsed(document.documentElement.dataset.sidebar !== 'collapsed')
 }
@@ -81,8 +80,7 @@ const FOLD_KEYS = ['mod', '['] as const
 
 /**
  * The square icon button the frame's controls are drawn as, 28px with a 16px glyph, faint until
- * the pointer is over it, giving under a press on a Button's spring; its name and the keys that
- * do the same are in a tooltip under it.
+ * the pointer is over it; its name and the keys that do the same are in a tooltip under it.
  */
 function FrameButton(
   props: Omit<React.ComponentProps<'button'>, 'className' | 'children'> & {
@@ -92,21 +90,28 @@ function FrameButton(
   },
 ) {
   const { label, glyph, className, ...rest } = props
-  const pressRef = usePressScale<HTMLButtonElement>(true)
   return (
     <Tooltip content={label} keys={FOLD_KEYS} side="bottom">
-      <button type="button" aria-label={label} {...rest} ref={pressRef} className={clsx('wren-shell-icon', className)}>
+      <button type="button" aria-label={label} {...rest} className={clsx('wren-shell-icon', className)}>
         {glyph}
       </button>
     </Tooltip>
   )
 }
 
-/** The button that folds the sidebar, at the end of its first row; shown while the pointer or the focus is in the sidebar. */
+/**
+ * The button that folds the sidebar, which the frame holds: it and the button that opens the
+ * sidebar again stand in for each other, each there while the other is out of reach, and the
+ * focus one held as it went passes to the other.
+ */
+const FOLD_BUTTON = createContext<React.RefObject<HTMLButtonElement | null> | null>(null)
+
+/** The button that folds the sidebar, at the end of its first row; shown while the pointer or the keyboard's focus is in the sidebar. */
 function FoldButton() {
   const labels = useLabels()
   return (
     <FrameButton
+      ref={use(FOLD_BUTTON)}
       label={labels.collapseSidebar}
       aria-expanded
       glyph={<PanelLeftClose aria-hidden="true" />}
@@ -119,22 +124,36 @@ function FoldButton() {
 /**
  * The frame: the sidebar beside the page's card, and the bar over it on a narrow window. While
  * the sidebar is folded, the button that opens it stands in the card's top left corner, where
- * the page's header leaves room for it.
+ * the page's header leaves room for it. The focus the folded sidebar held passes to that button,
+ * and back to the button that folds it as the sidebar opens from there.
  */
 export function AppShell(props: AppShellProps) {
   const { sidebar, children, className } = props
   const labels = useLabels()
   const skip = useSkipLink()
   const folded = useSidebarCollapsed()
+  const foldButton = useRef<HTMLButtonElement>(null)
+  const handToFold = useHandFocus(foldButton)
+  const openButton = useCallback(
+    (button: HTMLButtonElement | null) => {
+      if (!button) return
+      // The sidebar has just been made out of reach (inert): the focus it held comes here.
+      if (button.ownerDocument.activeElement?.closest('[inert]')) button.focus()
+      // The sidebar, before this button in the frame, is in reach again by the time it leaves.
+      return handToFold(button)
+    },
+    [handToFold],
+  )
   return (
     <div className={clsx('wren-shell', className)}>
       <a {...skip.link} className="wren-shell-skip">
         {labels.skipToContent}
       </a>
-      {sidebar}
+      <FOLD_BUTTON value={foldButton}>{sidebar}</FOLD_BUTTON>
       <div className="wren-shell-page">
         {folded && (
           <FrameButton
+            ref={openButton}
             label={labels.expandSidebar}
             aria-expanded={false}
             glyph={<PanelLeftOpen aria-hidden="true" />}
@@ -202,7 +221,7 @@ export function Sidebar(props: SidebarProps) {
   const folded = useSidebarCollapsed()
   const navId = useId()
   const [resizing, setResizing] = useState(false)
-  const { open, setOpen, place } = useSidebarPanel()
+  const { root, popup, place } = useSidebarPanel(NARROW)
   useFoldKey()
 
   return (
@@ -221,7 +240,7 @@ export function Sidebar(props: SidebarProps) {
         </div>
         {!folded && <SidebarEdge nav={navId} onResizing={setResizing} />}
       </div>
-      <BaseDrawer.Root open={open} onOpenChange={setOpen} swipeDirection="left">
+      <BaseDrawer.Root {...root} swipeDirection="left">
         <header className="wren-sidebar-bar">
           <BaseDrawer.Trigger
             aria-label={labels.menu}
@@ -234,7 +253,7 @@ export function Sidebar(props: SidebarProps) {
         <BaseDrawer.Portal>
           <BaseDrawer.Backdrop className="wren-overlay-edge-backdrop" />
           <BaseDrawer.Viewport className="wren-overlay-edge-viewport">
-            <BaseDrawer.Popup className="wren-overlay-edge wren-sidebar-panel">
+            <BaseDrawer.Popup {...popup} className="wren-overlay-edge wren-sidebar-panel">
               <BaseDrawer.Title className="sr-only">{labels.navigation}</BaseDrawer.Title>
               <SIDEBAR_PLACE value={place}>
                 <SidebarContent
@@ -321,8 +340,8 @@ export function SidebarSearch(props: SidebarSearchProps) {
 
 /**
  * Who is signed in, at the head of the sidebar: their avatar and name on a borderless row that
- * the pointer lights, a chevron after the name while the pointer or the focus is in the
- * sidebar, and their menu under it, a choice in which closes the panel it is in.
+ * the pointer lights, a chevron after the name while the pointer or the keyboard's focus is in
+ * the sidebar, and their menu under it, a choice in which closes the panel it is in.
  */
 export function SidebarAccount(props: SidebarAccountProps) {
   const { name, avatar, detail, children } = props

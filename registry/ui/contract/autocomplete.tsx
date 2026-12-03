@@ -1,5 +1,7 @@
 import { Autocomplete } from '@base-ui/react/autocomplete'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+import { composing } from './typing'
 
 // A line of text with suggestions offered under it, in every style: Base UI's Autocomplete, which a
 // style dresses. Its value is the text, whatever is typed: a suggestion only fills it in. To a
@@ -9,10 +11,12 @@ import { useState } from 'react'
 // types, on a press on the field, or on the down arrow, while there is something in it, its first
 // suggestion lit; the arrow keys move the light, and Enter or a press puts the lit suggestion's
 // text in the field and closes it. Escape closes it with the text as it was, and the text typed is
-// what Enter keeps once the list is shut. While the suggestions are on their way it says it is
-// searching, politely to assistive technology, and the list that holds them is `aria-busy`; where
-// there are none it says `empty`, if given, politely too. Inside a Base UI field it takes part in
-// it.
+// what Enter keeps once the list is shut; Escape on the shut list empties the field, as Base UI's
+// does, and a popup it is in stays open for the next, unless the key is the input method's, ending
+// a word it composes. The list opens only for someone still in the field: suggestions that come
+// once they have left open nothing. While the suggestions are on their way it says it is searching,
+// politely to assistive technology, and the list that holds them is `aria-busy`; where there are
+// none it says `empty`, if given, politely too. Inside a Base UI field it takes part in it.
 
 /** One suggestion: what it fills in, and how it is listed. */
 export interface AutocompleteOption {
@@ -59,7 +63,11 @@ export interface AutocompleteProps {
  * `value`; the list opened by typing, a press on the field or the down arrow, its first
  * suggestion lit as it opens and as the suggestions change, the light kept where the pointer
  * left it; and kept shut while it would show nothing (no suggestions, no search under way, no
- * `empty` to say), where Base UI's own would open on an empty one.
+ * `empty` to say), where Base UI's own would open on an empty one. A list asked for while it
+ * would show nothing is shown once it has something only while the field it was asked in still
+ * has the focus: Base UI, whose list is shut, does not hear the field left. An Escape that ends
+ * a composition leaves the text as it is; one that empties the field holds back its default, so
+ * a popup round it stays open (`innermostEscape`).
  */
 export function AutocompleteRoot(
   props: Pick<
@@ -68,18 +76,33 @@ export function AutocompleteRoot(
   > & { children: React.ReactNode },
 ) {
   const { options, value, defaultValue, onValueChange, searching = false, empty, disabled, name, children } = props
-  const [wanted, setWanted] = useState(false)
+  // The field the list was asked for in, until it is left.
+  const [askedIn, setAskedIn] = useState<EventTarget | null>(null)
   const showing = options.length > 0 || searching || empty !== undefined
+  const open = askedIn !== null && showing
+  useEffect(() => {
+    if (!(askedIn instanceof HTMLElement) || open) return
+    const left = () => setAskedIn(null)
+    askedIn.addEventListener('focusout', left)
+    return () => askedIn.removeEventListener('focusout', left)
+  }, [askedIn, open])
   return (
     <Autocomplete.Root
       items={options}
       value={value}
       defaultValue={defaultValue}
-      onValueChange={(text) => onValueChange?.(text)}
+      onValueChange={(text, details) => {
+        const { reason, event } = details
+        if (reason === 'escape-key' && composing(event)) return details.cancel()
+        // An Escape that empties the field is the field's, not the popup's it is in.
+        if (reason === 'escape-key' && event.target instanceof HTMLInputElement && event.target.value !== '')
+          event.preventDefault()
+        onValueChange?.(text)
+      }}
       itemToStringValue={(option: AutocompleteOption) => option.value}
       filter={null}
-      open={wanted && showing}
-      onOpenChange={setWanted}
+      open={open}
+      onOpenChange={(next, details) => setAskedIn(next ? details.event.target : null)}
       openOnInputClick
       autoHighlight="always"
       keepHighlight

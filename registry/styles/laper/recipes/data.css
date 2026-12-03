@@ -44,6 +44,8 @@
     --duration-notice: 450ms;
     /* A drawing's top tray sliding out under the pointer, as Laper's laper-spot does. */
     --duration-spot: 750ms;
+    /* A figure's line, as Laper's SlotText sets each character's slot: 1.3 of its type. */
+    --slot-leading: 1.3;
   }
 }
 
@@ -104,12 +106,20 @@
   justify-content: center;
   overflow-x: visible;
   overflow-y: clip;
-  line-height: 1.3;
+  line-height: var(--slot-leading);
   vertical-align: bottom;
 
   &[data-resizing] {
     overflow-x: clip;
   }
+}
+
+/*
+ * The line a figure fills, held before it has a value: its type's line, or a slot's where that
+ * is taller, so nothing under it moves when the figure comes.
+ */
+@utility figure-line {
+  min-height: max(1lh, calc(var(--slot-leading) * 1em));
 }
 
 @utility char-face {

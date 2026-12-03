@@ -25,10 +25,10 @@
     /* A 3px ring of the brand at 20% round an edge: under a field's glow, and round a number field's step under the pointer. */
     --shadow-halo: 0 0 0 3px color-mix(in srgb, var(--color-brand) 20%, transparent);
     /* A field under the pointer or in focus: the halo and a soft glow beyond (Laper's glow-primary), and the same in red when it is wrong. */
-    --shadow-glow: var(--shadow-halo), 0 0 12px color-mix(in srgb, var(--color-brand) 15%, transparent);
+    --shadow-glow: var(--shadow-halo), 0 0 var(--glow-reach) color-mix(in srgb, var(--color-brand) 15%, transparent);
     --shadow-glow-danger:
       0 0 0 3px color-mix(in srgb, var(--color-danger) 20%, transparent),
-      0 0 12px color-mix(in srgb, var(--color-danger) 15%, transparent);
+      0 0 var(--glow-reach) color-mix(in srgb, var(--color-danger) 15%, transparent);
     /* What a search matched, marked in what it found: Laper's bg-primary/20. */
     --color-mark: color-mix(in srgb, var(--color-brand) 20%, transparent);
     /* The dot or tick on a chosen option's mark: Laper's white, in either scheme. */
@@ -41,8 +41,9 @@
  * holds has focus (a search's input among its icon and buttons), as Laper's inputs are, its
  * edge turns the brand's green and a ring and a soft glow of it spread round. An open select's
  * focus is in its list, so, as Laper's main select, it shows neither then. Wrong, the edge
- * stays red and the glow is red. Disabled (or busy saving), it fades to 60% under the
- * not-allowed cursor and answers nothing.
+ * stays red and the glow is red. Disabled, it fades to 60% under the not-allowed cursor and
+ * answers nothing. Busy saving a choice (a select's, `aria-busy`), it fades the same, but keeps
+ * its focus and its cursor, and takes no other choice until the save is done.
  */
 @utility field {
   border: 1px solid var(--color-line);
@@ -69,8 +70,11 @@
     box-shadow: var(--shadow-glow-danger);
   }
 
-  &:is(:disabled, [data-disabled]) {
+  &:is(:disabled, [data-disabled], [aria-busy='true']) {
     opacity: 0.6;
+  }
+
+  &:is(:disabled, [data-disabled]) {
     cursor: not-allowed;
   }
 }

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
@@ -7,6 +7,28 @@ import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
 
 const Glyph = () => <svg aria-hidden="true" />
+
+/**
+ * A window as narrow as a style's narrow bar is drawn in, as the bar asks the browser of it,
+ * until `resize` widens or narrows it and says so to what listens.
+ */
+function narrowWindow() {
+  let narrow = true
+  const listeners = new Set<() => void>()
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return narrow && query.includes('width <')
+    },
+    addEventListener: (_: 'change', listener: () => void) => listeners.add(listener),
+    removeEventListener: (_: 'change', listener: () => void) => listeners.delete(listener),
+  }))
+  return {
+    resize: (to: 'wide' | 'narrow') => {
+      narrow = to === 'narrow'
+      for (const listener of listeners) listener()
+    },
+  }
+}
 
 describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   const { AppShell, Sidebar, NavLink, NavButton, SidebarSearch, SidebarAccount, MenuLink, MenuItem } = ui
@@ -151,6 +173,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('opens the same places in a panel from the narrow window’s menu button, which a place pressed closes', async () => {
+    narrowWindow()
     const user = userEvent.setup()
     render(app())
     const menu = screen.getByRole('button', { name: 'Menu' })
@@ -165,6 +188,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel when a router’s link in it goes to its page, keeping the browser from following it', async () => {
+    narrowWindow()
     const user = userEvent.setup()
     render(
       <AppShell
@@ -186,6 +210,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('keeps the panel open where a place’s own `onClick` keeps the press for itself', async () => {
+    narrowWindow()
     const user = userEvent.setup()
     render(
       <AppShell
@@ -207,6 +232,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel when a NavButton in it is pressed, after doing what it does', async () => {
+    narrowWindow()
     const user = userEvent.setup()
     const create = vi.fn()
     render(app({ create }))
@@ -218,6 +244,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel when a choice is made in the account’s menu in it, after doing what it does', async () => {
+    narrowWindow()
     const user = userEvent.setup()
     const signOut = vi.fn()
     render(app({ signOut }))
@@ -231,6 +258,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel from its close button, and gives the focus back to the menu button', async () => {
+    narrowWindow()
     const user = userEvent.setup()
     render(app())
     const menu = screen.getByRole('button', { name: 'Menu' })
@@ -239,5 +267,18 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
     await user.click(within(panel).getByRole('button', { name: 'Close' }))
     await gone('dialog')
     expect(document.activeElement).toBe(menu)
+  })
+
+  test('shuts the panel as the window widens past the narrow bar, and keeps it shut as it narrows again', async () => {
+    const size = narrowWindow()
+    const user = userEvent.setup()
+    render(app())
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await screen.findByRole('dialog', { name: 'Navigation' })
+    act(() => size.resize('wide'))
+    await gone('dialog')
+    act(() => size.resize('narrow'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe('false')
   })
 })

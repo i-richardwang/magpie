@@ -3,30 +3,43 @@
  * tone, its words are in the tone's colour on a faint tint of it, the tone's own third fill.
  */
 
+/*
+ * The tag keeps the type of the line it stands in, so it knows that line's height (`1lh`): it
+ * stands in the line's middle and out of it where it is taller, and never spreads the lines of
+ * a paragraph apart. Its words are in the small type.
+ */
 .wren-tag {
   --wren-tag-tone: var(--color-ink-2);
 
   user-select: none;
   display: inline-flex;
-  gap: 0.4em;
+  gap: calc(var(--text-caption) * 0.4);
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: fit-content;
+  height: var(--wren-tag-height);
+  margin-block: calc((1lh - var(--wren-tag-height)) / 2);
   border-radius: 3px;
-  font-size: var(--text-caption);
-  line-height: 1.2;
   color: var(--wren-tag-tone);
   white-space: nowrap;
+  vertical-align: top;
+}
+
+.wren-tag-words {
+  font-size: var(--text-caption);
+  line-height: 1.2;
 }
 
 .wren-tag-sm {
-  height: 20px;
+  --wren-tag-height: 20px;
+
   padding-inline: 4px;
 }
 
 .wren-tag-md {
-  height: 22px;
+  --wren-tag-height: 22px;
+
   padding-inline: 8px;
 }
 
@@ -63,9 +76,12 @@
   background: light-dark(rgb(255 41 12 / 0.07), rgb(248 52 57 / 0.21));
 }
 
+/* An icon before the words, on their line's middle (base.css). */
 .wren-tag-icon {
   display: inline-flex;
   flex: none;
+
+  @apply wren-line-mark;
 
   > svg {
     width: 12px;

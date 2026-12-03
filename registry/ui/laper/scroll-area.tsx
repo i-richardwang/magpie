@@ -11,7 +11,9 @@ import { useScrollName } from '../contract/scroll-area'
 // whatever inside is absolutely placed without a positioned ancestor of its own (an sr-only
 // label) is held in it rather than reaching out and making the window scroll. While there is
 // more to scroll to, the keyboard reaches the viewport, and its ring is drawn inside it, where
-// the edge of what holds it cannot cut it off.
+// the edge of what holds it cannot cut it off. What the keyboard brings into view inside it is
+// brought clear of its edges by as far as a ring or a glow reaches, and of a footer pinned over
+// its foot (scroll-room), or of its fade where it fades.
 
 /**
  * The lane: 10px across, the thumb 2px in from its edges. It comes in at once and goes 800ms
@@ -41,7 +43,7 @@ export function ScrollArea(props: ScrollAreaProps) {
     <BaseScrollArea.Root className={`${vertical ? 'flex min-h-0 flex-col' : 'min-w-0'} ${className}`}>
       <BaseScrollArea.Viewport
         {...(scrollRestoration ? scrollName : undefined)}
-        className={`relative focus-visible:-outline-offset-2 ${vertical ? 'min-h-0 flex-1 overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : ''}`}
+        className={`relative focus-visible:-outline-offset-2 ${vertical ? 'min-h-0 flex-1 overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : 'scroll-room'}`}
       >
         {children}
       </BaseScrollArea.Viewport>

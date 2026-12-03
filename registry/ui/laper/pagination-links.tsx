@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { pageCount } from '../contract/pagination'
+import { pagesOf } from '../contract/pagination'
 import type { PaginationLinksProps } from '../contract/pagination-links'
 import { StepLink } from '../contract/pagination-links'
 import { PaginationFoot, PaginationSteps, STEP } from './pagination'
@@ -11,8 +11,8 @@ import { PaginationFoot, PaginationSteps, STEP } from './pagination'
 // its own, so a router's link opens it as the router would.
 
 export function PaginationLinks(props: PaginationLinksProps) {
-  const { page, pageSize, total, className } = props
-  const last = pageCount(total, pageSize)
+  const { pageSize, total, className } = props
+  const { page, last } = pagesOf(props)
   // The page typed in, until its link has been followed.
   const [asked, setAsked] = useState<number | null>(null)
   const follow = useRef<HTMLAnchorElement>(null)

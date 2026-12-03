@@ -1,7 +1,8 @@
 /*
  * Skeleton (ui/wren/skeleton.tsx): a block on the secondary fill that breathes, fading to half
  * and back. For a reader who prefers less motion it holds still (base.css ends the animation
- * at once, where it is opaque).
+ * at once, where it is opaque). In a line, or beside a label, it stands on the line's middle
+ * (base.css), as what it stands for does.
  */
 
 .wren-skeleton {
@@ -17,6 +18,8 @@
 
   will-change: opacity;
   animation: wren-skeleton-pulse var(--wren-skeleton-breath) var(--wren-skeleton-breath-ease) infinite;
+
+  @apply wren-line-mark;
 }
 
 @keyframes wren-skeleton-pulse {

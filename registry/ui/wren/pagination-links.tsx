@@ -1,4 +1,4 @@
-import { pageCount } from '../contract/pagination'
+import { pagesOf } from '../contract/pagination'
 import type { PaginationLinksProps } from '../contract/pagination-links'
 import { StepLink } from '../contract/pagination-links'
 import { PaginationFoot, PaginationSteps } from './pagination'
@@ -7,8 +7,8 @@ import { PaginationFoot, PaginationSteps } from './pagination'
 // pagination.css) with each of its steps a link to its page, the page in view filled.
 
 export function PaginationLinks(props: PaginationLinksProps) {
-  const { page, total, pageSize, className } = props
-  const last = pageCount(total, pageSize)
+  const { total, pageSize, className } = props
+  const { page, last } = pagesOf(props)
 
   return (
     <PaginationFoot page={page} pageSize={pageSize} total={total} className={className}>
