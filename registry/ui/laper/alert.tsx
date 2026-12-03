@@ -76,9 +76,21 @@ const SHAPES = {
   capsule: {
     frame: 'inline-flex w-fit max-w-full items-center gap-2 rounded-2xl px-3 py-1.5 text-body',
     mark: '',
-    actions: 'ml-1',
+    actions: 'ml-1 framed:ml-auto',
   },
 }
+
+/**
+ * Either shape inside a framed surface (docs/contract.md, Frames), where an edge of its own
+ * would be a frame in a frame: a band (D110), its wash and mark kept, its edge and drop let go
+ * (a notice draws them on open ground alone) and its coming in too, as wide as what holds it,
+ * the way forward at its end. In padded content it keeps the padding, rounded concentric with
+ * the frame (--box-radius). Directly among a frame's rows, it is one of them: as far in as they
+ * are, ruled by the frame from the row before it as they are (base.css), square but where it
+ * heads or ends the frame, there rounded as the frame is.
+ */
+const BAND =
+  'framed:flex framed:w-full framed:max-w-none framed:rounded-(--box-radius) framed:animate-none on-rows:rounded-none on-rows:px-6 on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]'
 
 /**
  * The contract's Alert, in its tone's shape (SHAPES), frame and words (FRAMES): the mark
@@ -96,7 +108,7 @@ export function Alert(props: AlertProps) {
   return (
     <div
       role={role}
-      className={`${shape.frame} ${frame} ${className}`}
+      className={`${shape.frame} ${frame} ${BAND} ${className}`}
       style={
         {
           '--notice': notice,

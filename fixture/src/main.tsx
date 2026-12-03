@@ -90,6 +90,7 @@ import {
   Spinner,
   SplitPage,
   Statistic,
+  StatisticGrid,
   Status,
   Swatch,
   Switch,
@@ -251,7 +252,10 @@ function Reports() {
       }
     >
       <Section title="This week" content="figure">
-        <Statistic label="Reports sent" value="128" change="+12%" changeTone="success" hint="Since Monday" />
+        <StatisticGrid aria-label="Reports">
+          <Statistic label="Reports sent" value="128" change="+12%" changeTone="success" hint="Since Monday" />
+          <Statistic label="Reports read" value="96" unit="/ 128" />
+        </StatisticGrid>
         {/* Held open over the legend, as a chart reads out the point under the pointer. */}
         <div className="relative pt-24">
           <Readout open anchor={{ x: 96, y: 96 }} title="Since Monday" rows={BY_TEAM} total="128" />

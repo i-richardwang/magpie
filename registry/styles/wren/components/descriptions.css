@@ -61,20 +61,23 @@
 }
 
 /*
- * Boxed: one edge round the list, a line above each row and after each name, the names on the
- * faintest fill, each cell 8px by 12px in.
+ * Boxed: one edge round the list, a line between each two rows and after each name, the names
+ * on the faintest fill, each cell 8px by 12px in. Inside a framed surface (docs/contract.md,
+ * Frames) the edge would be a frame in a frame, and goes; its rules stay (D83).
  */
 .wren-descriptions-bordered {
   .wren-descriptions-list {
     gap: 0;
     border: 1px solid var(--color-line-soft);
-    border-block-start: none;
     border-radius: var(--radius-md);
   }
 
   .wren-descriptions-label,
   .wren-descriptions-content {
     padding: 8px 12px;
+  }
+
+  .wren-descriptions-pair:not(.wren-descriptions-first) > * {
     border-block-start: 1px solid var(--color-line-soft);
   }
 
@@ -82,6 +85,11 @@
     border-inline-end: 1px solid var(--color-line-soft);
     background: var(--color-fill-quaternary);
   }
+}
+
+.wren-descriptions-bordered:where([data-frame] *) .wren-descriptions-list {
+  border: 0;
+  border-radius: 0;
 }
 
 /* A placeholder sits on the line's middle, as the words it stands for would. */

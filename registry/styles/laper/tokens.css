@@ -279,6 +279,13 @@
     --ring-reach: calc(var(--ring-width) + var(--ring-offset));
     --glow-reach: 12px;
 
+    /*
+     * A box where it stands (docs/contract.md, Frames): on open ground, rounded as Laper rounds
+     * a drawing's area (its chart block, rounded-md); inside a framed surface, base.css rounds it
+     * concentric with the frame's corner.
+     */
+    --box-radius: var(--radius-md);
+
     /* Layers, from the page up. Use z-(--layer-modal), never a bare number. */
     --layer-raised: 10;
     --layer-sticky: 20;

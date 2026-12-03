@@ -115,6 +115,17 @@
     }
 
     /*
+     * A framed surface (docs/contract.md, Frames): what it holds stands no way in from its edges
+     * unless the frame pads it (--frame-inset), and a box inside it is rounded concentric with
+     * its corner, max(4px, the corner less the inset): for every frame wren draws, padded at
+     * least as far as it is rounded, the least radius.
+     */
+    [data-frame] {
+      --frame-inset: 0px;
+      --box-radius: var(--radius-xs);
+    }
+
+    /*
      * What takes focus and no component owns has the same ring. A component's own elements
      * (their classes start `wren-`) are left out: its sheet says how its focus looks.
      */

@@ -1,15 +1,12 @@
 /*
  * The row a group of settings holds, a RowList's row and a SettingRow: what it holds 16px in
- * from the card's sides and 16px over and under, ruled from the row before it by the fainter
- * line, the rule 16px in as well (`--wren-ruled-row-rule` is how strongly), its two ends
- * centred on each other unless its wearer aligns them otherwise (`--wren-ruled-row-align`); then
- * the control's column at its end, and a phone's card, where a row that stacks stands its name
- * over its control.
+ * from the card's sides and 16px over and under, ruled from the row before it (below), its two
+ * ends centred on each other unless its wearer aligns them otherwise (`--wren-ruled-row-align`);
+ * then the control's column at its end, and a phone's card, where a row that stacks stands its
+ * name over its control.
  */
 
 .wren-ruled-row {
-  --wren-ruled-row-inset: 16px;
-  --wren-ruled-row-rule: 1;
   --wren-ruled-row-align: center;
   /* Its inset leaves what it holds room to reach past its words (base.css). */
   --wren-outdent: initial;
@@ -19,16 +16,35 @@
   gap: 12px;
   align-items: var(--wren-ruled-row-align);
   justify-content: space-between;
-  padding: 16px var(--wren-ruled-row-inset);
+  padding: 16px;
+}
 
-  & + &::before {
-    content: '';
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: var(--wren-ruled-row-inset);
-    height: 1px;
-    background: var(--color-line-soft);
-    opacity: var(--wren-ruled-row-rule);
+/*
+ * A row ruled from the row before it, by the fainter line 16px in, as far in as what rows hold
+ * stands (`--wren-ruled-row-rule` is how strongly): a ruled row after another, and whatever
+ * stands directly in a frame of rows after another there (docs/contract.md, Frames), which is
+ * a row of it too, whatever it is (a band, a titled group, a RowList, an app's own row). The
+ * frame rules its rows, so any two meet on one rule and none is drawn at its ends; a table's
+ * frame is left out, its head and body the table's to lay out and rule. The rule is the row's
+ * `::before`, as a wren row's rule is wherever it stands, since only a drawing runs 16px in
+ * across what a row paints (a band's tint); a row of a frame leaves its `::before` to it. Only
+ * what stands under wren's root is ruled so, as a page holding another style's sheets beside
+ * wren's rules its frames in that style's way.
+ */
+:where(:root[data-style='wren']) {
+  .wren-ruled-row + .wren-ruled-row,
+  :where([data-frame='rows']:not(table)) > * + * {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 16px;
+      height: 1px;
+      background: var(--color-line-soft);
+      opacity: var(--wren-ruled-row-rule, 1);
+    }
   }
 }
 

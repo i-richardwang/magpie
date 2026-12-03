@@ -5,6 +5,19 @@
  * in its tone's words and the hint in the secondary ink, 8px apart.
  */
 
+/*
+ * Figures side by side, on columns all as wide, as many to a line as are 180px at least, 12px
+ * apart: the stat grid of lobe-ui's dashboard skeleton (PageSkeleton's statGrid).
+ */
+.wren-statistic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .wren-statistic {
   display: flex;
   flex-direction: column;
@@ -41,9 +54,14 @@
   color: var(--color-ink-2);
 }
 
+/*
+ * While the figure is read: a block in the figure's line, as tall as the line and six of the
+ * figure's characters wide (D85), never wider than its column.
+ */
 .wren-statistic-skeleton {
-  width: 96px;
-  height: calc(var(--text-figure) * 1.25);
+  width: 6ch;
+  max-width: 100%;
+  height: 1lh;
 }
 
 .wren-statistic-foot {
@@ -77,6 +95,11 @@
   color: var(--color-ink-2);
 }
 
+/* The change and the hint while the figure is read: their room held, unseen. */
+.wren-statistic-held {
+  visibility: hidden;
+}
+
 /*
  * The one a page leads with: the figure at the hero step, 30px tall, and under it, 8px off,
  * its name in the secondary ink with the change and the hint beside it, 12px and 8px apart.
@@ -87,11 +110,6 @@
   .wren-statistic-value {
     font-size: var(--text-hero);
     line-height: 1;
-  }
-
-  .wren-statistic-skeleton {
-    width: 120px;
-    height: var(--text-hero);
   }
 }
 

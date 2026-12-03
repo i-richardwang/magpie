@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 import { ArrowDownFromLine, ArrowUpDown, ArrowUpToLine } from 'lucide-react'
 
 import { hasNoChildren } from '../contract/content'
+import { frame } from '../contract/frame'
 import type {
   TableCellProps,
   TableHeadProps,
@@ -18,7 +19,8 @@ import { ScrollArea } from './scroll-area'
 // it, with no frame, the column names on a faint band over a rule, a rule under every row,
 // roomy cells, and the row under the pointer lit. Wider than what holds it, it scrolls
 // sideways in wren's ScrollArea, which the keyboard reaches while it does; the foot stands
-// under the rows, at the end.
+// under the rows, at the end. Its rows are a frame of rows (docs/contract.md, Frames), so what
+// a cell holds draws no frame of its own.
 
 /**
  * The contract's Table. With no rows it is `empty`, centred under the column names, which are
@@ -43,7 +45,7 @@ export function Table(props: TableProps) {
   return (
     <div className="wren-table">
       <ScrollArea orientation="horizontal">
-        <table {...name} className={clsx('wren-table-grid', className)}>
+        <table {...name} {...frame('rows')} className={clsx('wren-table-grid', className)}>
           <thead>
             <tr>{head}</tr>
           </thead>

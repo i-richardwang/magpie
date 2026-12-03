@@ -1,11 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 
-describe.each(EACH_STYLE)('a Section drawn by %s', (_, { Section, SectionEmpty, Button, UiProvider }) => {
+describe.each(EACH_STYLE)('a Section drawn by %s', (_, ui) => {
+  const { Section, SectionEmpty, Button, UiProvider } = ui
   test('is headed by its title, a second-level heading, with its line and its controls, over what it holds', () => {
     render(
       <Section title="Members" description="Who can open the project" actions={<Button size="sm">Invite</Button>}>
@@ -16,6 +17,48 @@ describe.each(EACH_STYLE)('a Section drawn by %s', (_, { Section, SectionEmpty, 
     expect(screen.getByText('Who can open the project')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Invite' })).toBeTruthy()
     expect(screen.getByText('Every member')).toBeTruthy()
+  })
+
+  test('in another Section is titled a level below it, down to the sixth', () => {
+    render(
+      <Section title="Account">
+        <Section title="Security">
+          <Section title="Sessions">
+            <Section title="This Mac">
+              <Section title="Keys">
+                <Section title="Recovery">Two codes left</Section>
+              </Section>
+            </Section>
+          </Section>
+        </Section>
+      </Section>,
+    )
+    const levels = ['Account', 'Security', 'Sessions', 'This Mac', 'Keys', 'Recovery'].map(
+      (name) => screen.getByRole('heading', { name }).tagName,
+    )
+    expect(levels).toEqual(['H2', 'H3', 'H4', 'H5', 'H6', 'H6'])
+  })
+
+  test('in the body of a dialog, a sheet or a drawer opened inside a Section, starts the outline again', () => {
+    const { Dialog, DialogBody, Sheet, SheetBody, Drawer, DrawerBody } = ui
+    const panels = [
+      [Dialog, DialogBody],
+      [Sheet, SheetBody],
+      [Drawer, DrawerBody],
+    ] as const
+    for (const [Panel, Body] of panels) {
+      const { unmount } = render(
+        <Section title="Members">
+          <Panel open onOpenChange={() => {}} title="Invite">
+            <Body>
+              <Section title="Who">Their email</Section>
+            </Body>
+          </Panel>
+        </Section>,
+      )
+      expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Who' }).tagName).toBe('H2')
+      unmount()
+    }
   })
 
   test('is a region named by its title', () => {

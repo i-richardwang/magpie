@@ -143,6 +143,13 @@
     --radius-lg: 0.75rem;
 
     /*
+     * A box where it stands (docs/contract.md, Frames): on open ground, rounded as lobe-ui rounds
+     * a block of code or an image (borderRadius, 8px); inside a framed surface, base.css rounds
+     * it concentric with the frame's corner.
+     */
+    --box-radius: var(--radius-md);
+
+    /*
      * Motion's curves: `out` for a state changing, `soft` for a button's colour, `snap` for
      * small things appearing (the focus ring closing in), `accelerate` for what floats leaving,
      * and `standard`, the browser's own `ease`, for a fill or a fade following a value (a bar's

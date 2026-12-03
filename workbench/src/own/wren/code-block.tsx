@@ -1,5 +1,6 @@
 import { CodeBlock } from '../../../../registry/ui/wren/code-block'
 import { CopyField } from '../../../../registry/ui/wren/copy-field'
+import { Section } from '../../../../registry/ui/wren/section'
 import { Case } from '../../demo'
 
 export const title = 'CodeBlock'
@@ -51,6 +52,22 @@ export default function CodeBlockDemo() {
         <CodeBlock label="Configuration" language="TypeScript" variant="borderless">
           {CONFIG}
         </CodeBlock>
+      </Case>
+      <Case
+        title="In a section's card"
+        note="Inside a frame it keeps its fill, rounded concentric with the frame's corner; edged, it lets its edge go."
+        layout="wide"
+      >
+        <Section title="Configuration" content="figure">
+          <div className="grid gap-4">
+            <CodeBlock label="Configuration" language="TypeScript">
+              {CONFIG}
+            </CodeBlock>
+            <CodeBlock label="Install command" language="Shell" variant="outlined">
+              bun add @base-ui/react
+            </CodeBlock>
+          </div>
+        </Section>
       </Case>
       <Case title="A command in a row" note="One command to copy, in a row of its own, is a CopyField." layout="stack">
         <CopyField label="Install command" value="bun add @base-ui/react" prefix="$" />

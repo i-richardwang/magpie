@@ -14,7 +14,9 @@ export function RadioGroup<Value>(props: RadioGroupProps<Value>) {
  * words, a card holding them and, at its end, the round mark, the card glowing once chosen (the
  * option-row recipe); without, the mark alone. The mark is Laper's (option-mark): a white 6px
  * dot on the brand when chosen. A label holds the card, so a press anywhere on it chooses, and
- * the words name the radio outright, even inside a field whose own label names the group.
+ * the words name the radio outright, even inside a field whose own label names the group. In a
+ * frame of rows (a row of a card, a table's cell: docs/contract.md, Frames) a card would be a
+ * frame in a frame, so there it is the mark alone before its words.
  */
 export function Radio<Value>(props: RadioProps<Value>) {
   const { children, ...rest } = props

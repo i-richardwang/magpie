@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { useLabels } from '../contract/labels'
 import type { OverlayBodyProps, OverlayFooterProps, OverlayHeaderParts, OverlayProps } from '../contract/overlay'
 import { useDismissibleParts } from '../contract/overlay'
+import { OUTLINE_START, SectionOutline } from '../contract/section'
 import { ScrollArea } from './scroll-area'
 
 // What a Dialog, a Sheet and a Drawer hold alike, drawn by styles/wren/components/overlay.css:
@@ -36,12 +37,15 @@ export function OverlayHeader(props: {
 
 /**
  * What a panel shows: wren's ScrollArea, which takes the height the panel has left and scrolls
- * inside it, reached by the keyboard while it does.
+ * inside it, reached by the keyboard while it does. The titles of the Sections in it start the
+ * outline again, beside the panel's own.
  */
 export function OverlayBody({ children }: OverlayBodyProps) {
   return (
     <ScrollArea className="wren-overlay-body">
-      <div className="wren-overlay-body-content">{children}</div>
+      <div className="wren-overlay-body-content">
+        <SectionOutline value={OUTLINE_START}>{children}</SectionOutline>
+      </div>
     </ScrollArea>
   )
 }

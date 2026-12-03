@@ -90,6 +90,31 @@ What an installed app meets, and what it changes for it:
   UI context menu takes the same from `useContextMenuParts` in `./contract/context-menu`. A
   context menu is a shortcut: every action in it is also on a control in view, as a Menu behind
   a "more" IconButton on the row or the card, which the app lays out.
+- One frame round what is held (`docs/contract.md`, Frames). A Section's card, a Card and a
+  Table's rows mark what they hold as framed, and what would draw a frame of its own inside one
+  draws none, with nothing passed: an `Alert` there is a band, its edge gone, running to a
+  card's sides among its rows; a `Section` in a Section is a titled group, its tray and card
+  gone; laper's option card (a `Checkbox` or `Radio` with words) in a row or a table's cell is
+  the plain mark before its words; wren's boxed `Descriptions` lose their edge and its
+  `CodeBlock` its edge, rounded concentric with the frame. What stands directly in a frame of
+  rows is one of its rows, ruled from the one before it in the style's rule, so an app's own
+  row laid in a Section's card beside a band, a titled group or a RowList is ruled as they are,
+  with nothing passed: one that drew a rule of its own there lets it go. A Dialog's, Sheet's
+  and Drawer's body and every popup stay open ground. An app's own surface marks what it holds
+  the same way, `<div {...frame('inset')}>` from `./contract/frame`, setting `--frame-inset` to
+  its padding; an app's own box (an image, a chart's area) takes `rounded-(--box-radius)` to be
+  rounded as the style's are, concentric inside a frame.
+- A `Section` inside another is titled a level below it, an `h3` in an `h2` Section and so on
+  down to `h6`, and one in the body of a Dialog, a Sheet or a Drawer is an `h2` again, with
+  nothing passed. A test that finds a nested Section's title as `level: 2` finds it at its own
+  level.
+- `StatisticGrid` lays Statistics side by side, a list of them on columns all as wide, so a
+  figure arriving or changing moves none beside it: an app's own row of them (a flex row, a
+  fixed grid) becomes `<StatisticGrid aria-label="…">`. A Statistic still loading holds a place
+  six of its figure's characters wide, whatever its size, and the room its change and hint
+  will take. The contract's `statistic.ts` is `statistic.tsx`, which holds the grid's list: an
+  app that installs over an earlier release deletes its `statistic.ts`, which its lock test
+  names.
 
 ## 0.4.0 — 2026-12-01
 

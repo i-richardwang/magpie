@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-frame",
+  "registryDependencies": [
+    "@magpie-wren/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/frame.ts",
+      "content": "// One frame round what is held, in every style (docs/contract.md, Frames): the surface that holds\n// content draws its edge, and nothing in it draws another. A framed surface (a Section's card, a\n// Card, a Table's rows) marks the element what it holds stands in, and a component that would draw\n// a frame of its own (an Alert's edge, a Section's tray and card) draws its frameless form wherever\n// it stands inside one, as each style draws it. What stands directly in a frame of rows is a row of\n// it, whatever it is, and the style rules each from the one before it, so none draws a rule of its\n// own there; a table's rows are the table's to rule. The mark is in the page itself, read by the\n// style's sheets from what encloses a component, so the app passes nothing; and a popup, portalled\n// to the end of the document, stands outside every frame, on ground of its own, whatever opened it.\n//\n// Each style's sheets set two variables from the mark, which an app's own box reads as theirs do:\n// `--box-radius`, the radius a box that stays a box takes where it stands (an image, a chart's\n// area, a block of code), the style's own on open ground and, inside a frame, concentric with its\n// corner, `max(4px, the corner less how far in the box stands)`; and `--frame-inset`, how far in\n// from the frame's edges what it holds stands, which a frameless form directly in the frame\n// reaches back through to run out to them. What runs to a frame's corners takes the frame's own\n// radius there (`border-radius: inherit`).\n\n/** How what a framed surface holds stands in it: to its edges, as rows do (`rows`), or inside its padding (`inset`). */\nexport type FrameContent = 'rows' | 'inset'\n\n/**\n * The mark a framed surface puts on the element what it holds stands in, which an app's own\n * surface puts on its own the same way, `<div {...frame('inset')}>`, setting `--frame-inset` to\n * its padding where it pads what it holds.\n */\nexport const frame = (content: FrameContent) => ({ 'data-frame': content }) as const\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/frame.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

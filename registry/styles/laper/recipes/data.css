@@ -213,11 +213,17 @@
 /*
  * A notice set in the page, as the editor says its sync has failed: framed and washed in the
  * colour of how it stands (--notice), the edge at 40% and the wash at 10%, a light drop under it.
+ * Every notice is framed, its edge and its drop, on open ground alone: inside a framed surface
+ * (docs/contract.md, Frames) it is a band of its wash (D110), and among a frame's rows the
+ * frame's rule stands where its edge would (base.css).
  */
 @utility notice {
-  border: 1px solid color-mix(in oklab, var(--notice) 40%, transparent);
   background-color: color-mix(in oklab, var(--notice) 10%, transparent);
-  box-shadow: var(--shadow-sm);
+
+  &:not(:where([data-frame] *)) {
+    border: 1px solid color-mix(in oklab, var(--notice) 40%, transparent);
+    box-shadow: var(--shadow-sm);
+  }
 }
 
 /*
@@ -226,12 +232,15 @@
  * along the top edge (70%; 4% in the dark scheme).
  */
 @utility notice-soft {
-  border: 1px solid color-mix(in oklab, var(--notice) 30%, transparent);
   background-color: color-mix(in oklab, var(--notice) 8%, transparent);
-  box-shadow:
-    0 1px 2px
-    light-dark(color-mix(in srgb, var(--notice) 8%, transparent), color-mix(in srgb, var(--notice) 18%, transparent)),
-    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+
+  &:not(:where([data-frame] *)) {
+    border: 1px solid color-mix(in oklab, var(--notice) 30%, transparent);
+    box-shadow:
+      0 1px 2px
+      light-dark(color-mix(in srgb, var(--notice) 8%, transparent), color-mix(in srgb, var(--notice) 18%, transparent)),
+      inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+  }
 }
 
 /*
@@ -240,11 +249,14 @@
  * white highlight along the top edge.
  */
 @utility notice-plain {
-  border: 1px solid var(--color-line);
   background-color: var(--color-page);
-  box-shadow:
-    0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.25)),
-    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+
+  &:not(:where([data-frame] *)) {
+    border: 1px solid var(--color-line);
+    box-shadow:
+      0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.25)),
+      inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+  }
 }
 
 /* How a capsule notice comes in, as a chat's hints do: up 20px from 96%, fading in, over 450ms on the settle curve. */
