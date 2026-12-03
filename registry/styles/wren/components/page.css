@@ -55,10 +55,19 @@
   white-space: nowrap;
 }
 
+/*
+ * The state by the title. A Tag's box stands 4px from it; a Status has no box, so it stands as
+ * far off as a Tag's words do, 8px more, and its dot, 8px from its own words, reads with them
+ * rather than with the title.
+ */
 .wren-page-status {
   display: flex;
   flex: none;
   align-items: center;
+
+  > .wren-status {
+    margin-inline-start: 8px;
+  }
 }
 
 .wren-page-actions {
@@ -70,11 +79,12 @@
   margin-inline-start: auto;
 }
 
-/* Under the header, what scrolls. */
+/* Under the header, what scrolls, leaving the ring's reach in view round the focus it scrolls to (base.css). */
 .wren-page-body {
   overflow: hidden auto;
   flex: 1;
   min-height: 0;
+  scroll-padding: var(--focus-ring-reach);
 }
 
 /*

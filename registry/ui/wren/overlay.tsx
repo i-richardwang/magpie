@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 
 import { useLabels } from '../contract/labels'
 import type { OverlayBodyProps, OverlayFooterProps, OverlayHeaderParts, OverlayProps } from '../contract/overlay'
-import { dismissibleParts } from '../contract/overlay'
+import { useDismissibleParts } from '../contract/overlay'
 import { ScrollArea } from './scroll-area'
 
 // What a Dialog, a Sheet and a Drawer hold alike, drawn by styles/wren/components/overlay.css:
@@ -61,13 +61,13 @@ export function OverlayFooter({ children }: OverlayFooterProps) {
  */
 export function EdgePanel(props: OverlayProps & { edge: 'left' | 'right' | 'down'; className: string }) {
   const { title, description, busy = false, edge, className, children } = props
-  const { root, outside } = dismissibleParts(props)
+  const { root, outside, popup } = useDismissibleParts(props)
   return (
     <BaseDrawer.Root {...root} swipeDirection={edge}>
       <BaseDrawer.Portal>
         <BaseDrawer.Backdrop className="wren-overlay-edge-backdrop" />
         <BaseDrawer.Viewport {...outside} className="wren-overlay-edge-viewport">
-          <BaseDrawer.Popup className={clsx('wren-overlay-edge', className)}>
+          <BaseDrawer.Popup {...popup} className={clsx('wren-overlay-edge', className)}>
             <OverlayHeader parts={BaseDrawer} title={title} description={description} busy={busy} />
             <BaseDrawer.Content className="wren-overlay-content">{children}</BaseDrawer.Content>
           </BaseDrawer.Popup>

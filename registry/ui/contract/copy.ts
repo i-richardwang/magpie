@@ -20,7 +20,8 @@ export const COPIED_MS = 2000
  * which carries `data-copied` while the copy is fresh and, once its caller's own `onClick` has
  * run, copies. The toast that says how it went names the value by `label` ("Copied", then
  * "Install command"). It needs the style's UiProvider around it, as `useToast` does. A press
- * while the copy is fresh copies again and holds `copied` for its whole time from then.
+ * while the copy is fresh copies again, and `copied` holds for its whole time from whichever
+ * copy the clipboard answered last.
  */
 export function useCopy<Event extends React.MouseEvent = React.MouseEvent>(
   value: string,
@@ -44,6 +45,8 @@ export function useCopy<Event extends React.MouseEvent = React.MouseEvent>(
       return
     }
     setCopied(true)
+    // The mark's time runs from the copy that answered last, whatever an earlier one set going.
+    clearTimeout(timer.current)
     timer.current = setTimeout(() => setCopied(false), COPIED_MS)
     toast({ title: labels.copied, description: label })
   }

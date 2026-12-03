@@ -37,6 +37,18 @@ function Change({ figure }: { figure: string }) {
   )
 }
 
+/**
+ * A placeholder bar on the line box of the words it stands for, set in their type (`className`),
+ * so a row while it is read is as tall as it will be.
+ */
+function SkeletonLine({ ui, bar, className = '' }: { ui: Style; bar: string; className?: string }) {
+  return (
+    <span className={`flex h-lh items-center ${className}`}>
+      <ui.Skeleton className={bar} />
+    </span>
+  )
+}
+
 /** A row's words and its change at its end. */
 function Spread({ children, figure }: { children: React.ReactNode; figure: string }) {
   return (
@@ -181,18 +193,18 @@ export default function RowListDemo({ ui }: { ui: Style }) {
         <ui.Section title="History">
           <ui.RowListSkeleton rows={3}>
             <Spread figure="">
-              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <ui.Skeleton className="h-4 w-2/5" />
-                <ui.Skeleton className="h-3 w-24" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <SkeletonLine ui={ui} bar="h-4 w-2/5" />
+                <SkeletonLine ui={ui} bar="h-3 w-24" className="text-caption" />
               </span>
             </Spread>
           </ui.RowListSkeleton>
         </ui.Section>
       </Case>
       <Case title="Facts while they are read" layout="stack">
-        <ui.Section title={<ui.Skeleton className="h-4 w-16" />}>
-          <ui.RowListSkeleton rows={3} label={<ui.Skeleton className="h-4 w-14" />}>
-            <ui.Skeleton className="h-4 w-40" />
+        <ui.Section title={<SkeletonLine ui={ui} bar="h-4 w-16" />}>
+          <ui.RowListSkeleton rows={3} label={<SkeletonLine ui={ui} bar="h-4 w-14" />}>
+            <SkeletonLine ui={ui} bar="h-4 w-40" />
           </ui.RowListSkeleton>
         </ui.Section>
       </Case>

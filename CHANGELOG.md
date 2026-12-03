@@ -7,6 +7,43 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## Unreleased
+
+What an installed app meets, and what it changes for it:
+
+- `usePagedRows` takes the list it pages as the option `key`, as `useDraft` takes its record:
+  `usePagedRows(rows, 10, { key: search })`. Another `key` (a search, a filter, an order)
+  opens on the first page. The same list grown or shrunk keeps its page, the last there is once
+  rows are taken from it, where a change in the number of rows went back to the first.
+- `useDraft` takes the record it is a draft of as the option `key`,
+  `useDraft(initial, { key: id })`: given another, the draft starts again from `initial`, with
+  nothing under way, and an action still running for the last record changes nothing of the
+  next's. Once an action has succeeded and `leave` has followed it, the form is no longer held
+  as under way: it admits nothing more and Save is not ready until the draft changes, so
+  nothing runs twice while its dialog closes, and a draft that outlives its dialog saves again
+  once it is edited.
+- `useTypedSearch` returns `failure` while what is asked could not be answered, as a Section's
+  `failure` takes it (`<Section failure={search.failure}>`), and `found` is then `undefined`,
+  never what an earlier question found.
+- `useSteadyHeight` returns a callback ref, no longer a ref object: it goes on the element as
+  before, `ref={steady}`, with no `current` to read, and watches whichever element it is put
+  on, so a part drawn only once it has rows is held too.
+- A `Dialog` takes the focus itself as it opens, as a `Sheet` and a `Drawer` do, and no longer
+  gives it to its first field; a field the app gives `autoFocus` still takes it.
+- The narrow window's panel of the `Sidebar` opens only where the window matches its style's
+  narrow query, asked through `matchMedia`, and a window made wide closes it. A test that opens
+  it in jsdom, which has no `matchMedia`, stubs one that matches.
+- A page's shortcut (`useShortcut`, `useCommandShortcut`) is not heard while a modal is open
+  over the page. `useCommandShortcut` opens the palette: its function is called to open it,
+  and the palette, open, closes on the same keys itself.
+- `overlayParts` and `dismissibleParts`, for an app that draws an overlay of its own on Base
+  UI, are hooks, `useOverlayParts` and `useDismissibleParts`, and return `popup` for the Popup
+  part, which gives the focus back as it closes.
+- `./contract/typing` and `./contract/focus` are installed with what uses them: `composing`
+  and `useCommittedText` for a field of the app's own typed through an input method, and
+  `useHandFocus` and `focusIntoView` for a control that leaves the page while it holds the
+  focus and a row that scrolls.
+
 ## 0.4.0 — 2026-12-01
 
 Magpie holds more than one style, and a contract they all keep (`docs/contract.md`): an app

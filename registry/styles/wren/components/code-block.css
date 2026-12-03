@@ -15,12 +15,15 @@
   --wren-code-block-fade: 100ms;
 
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   width: 100%;
   border-radius: var(--radius-md);
   transition: background-color var(--wren-code-block-fade) var(--ease-out);
+
+  @apply wren-reveal-host;
 }
 
 .wren-code-block-filled {
@@ -32,20 +35,26 @@
   background: var(--color-page);
 }
 
-/* The copy button 8px in from the top corner, shown at once while the pointer or the focus is in the block; the language's name, coming after, lies over it where the block is too low for both. */
+/*
+ * The copy button 8px in from the top corner, over the code, shown at once while the pointer or
+ * the keyboard's focus is in the block (base.css); the language's name, coming after, lies over
+ * it where the block is too low for both, unless the button has the keyboard.
+ */
 .wren-code-block-actions {
   position: absolute;
+  z-index: 1;
   inset-block-start: 8px;
   inset-inline-end: 8px;
   display: flex;
   gap: 4px;
   align-items: center;
-  opacity: 0;
+
+  @apply wren-reveal;
 }
 
 /* A 28px square round a 16px icon, on a blur of the code under it. */
 .wren-code-block-copy {
-  --wren-icon-button-glyph: 16px;
+  --wren-button-icon-size: 16px;
 
   height: 28px;
   border-radius: var(--radius-sm);
@@ -54,36 +63,41 @@
 
 /*
  * The language's name, a Tag in the code face 8px in from the bottom corner, on the faintest fill
- * over a blur; it fades in quickly. It is no code element, so it keeps the face's proportions
- * itself.
+ * over a blur, shown with the copy button; it fades in quickly. It is no code element, so it keeps
+ * the face's proportions itself. While the copy button has the keyboard it gives way, so nothing
+ * lies over the button or its ring.
  */
 .wren-code-block-language {
   position: absolute;
+  z-index: 1;
   inset-block-end: 8px;
   inset-inline-end: 8px;
   font-family: var(--font-mono);
   font-size-adjust: none;
   color: var(--color-ink-2);
-  opacity: 0;
   background: var(--color-fill-quaternary);
   backdrop-filter: saturate(150%) blur(10px);
   transition: opacity var(--wren-code-block-fade) var(--ease-standard);
-}
 
-.wren-code-block:is(:hover, :focus-within) :is(.wren-code-block-actions, .wren-code-block-language) {
-  opacity: 1;
-}
+  @apply wren-reveal;
 
-/* Where nothing hovers, the pointer never comes in to show them, so they always show. */
-@media (hover: none) {
-  .wren-code-block :is(.wren-code-block-actions, .wren-code-block-language) {
-    opacity: 1;
+  .wren-code-block:has(.wren-code-block-actions :focus-visible) > & {
+    --wren-reveal-shown: 0;
+    --wren-reveal-events: none;
   }
 }
 
-/* The code 16px in, in the code face at 12px, its lines 4px apart; a long line scrolls the block sideways. */
+/*
+ * A long line scrolls the code sideways in a ScrollArea (scroll-area.css), which the keyboard
+ * reaches while it does; its ring, drawn inside, follows the block's corners.
+ */
+.wren-code-block > .wren-scroll-area,
+.wren-code-block .wren-scroll-area-viewport {
+  border-radius: inherit;
+}
+
+/* The code 16px in, in the code face at 12px, its lines 4px apart. */
 .wren-code-block-body {
-  overflow: auto;
   margin: 0;
   padding: 16px;
   font-family: var(--font-mono);

@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 
 import type { ColorPickerProps, SwatchProps } from '../contract/color'
 import { useLabels } from '../contract/labels'
+import { usePopupParts } from '../contract/overlay'
 import { EDGED_BUTTON } from './button'
 import { INLINE_MARK } from './indicator'
 import { POPUP_LAYER } from './popup'
@@ -99,13 +100,14 @@ export function ColorPicker<Value extends string>(props: ColorPickerProps<Value>
   const labels = useLabels()
   const { options, value, onValueChange } = props
   const [open, setOpen] = useState(false)
+  const { root, popup } = usePopupParts(setOpen)
   const chosenCell = useRef<HTMLSpanElement>(null)
   const chosen = options.find((option) => option.value === value)
   const outer = ringOf(options.length - 1)
   const size = 2 * outer * NEIGHBOUR + LENS_MARGIN
   const rim = `conic-gradient(${[...options, options[0]!].map((option) => option.color).join(', ')})`
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open} {...root}>
       <Popover.Trigger
         aria-label={labels.named(props['aria-label'], chosen?.label ?? '')}
         className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 button-motion select-none disabled:cursor-not-allowed disabled:opacity-60 ${EDGED_BUTTON}`}
@@ -120,6 +122,7 @@ export function ColorPicker<Value extends string>(props: ColorPickerProps<Value>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={16} className={POPUP_LAYER}>
           <Popover.Popup
+            {...popup}
             aria-label={props['aria-label']}
             initialFocus={chosenCell}
             className="color-lens"

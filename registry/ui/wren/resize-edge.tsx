@@ -43,12 +43,13 @@ export interface ResizeEdgeProps {
 /**
  * A panel's edge: dragged, moved by the arrow keys (with Shift, a larger step), Page Up and
  * Page Down making the panel a larger step wider and narrower, Home and End to its bounds, and
- * given back the panel's own width by a double click. A drag that Escape ends puts it back
- * where it started. It is marked `data-resizing` while it is dragged.
+ * given back the panel's own width by a double click. A drag that Escape ends leaves the panel
+ * made as it was before, even where a narrow card held it in. It is marked `data-resizing`
+ * while it is dragged.
  */
 export function ResizeEdge(props: ResizeEdgeProps) {
   const { label, controls, made, bounds, heldIn, grows, onResize, onResizing, className } = props
-  const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
+  const drag = useRef<{ x: number; from: number; made: number | null; moved: boolean } | null>(null)
   const [dragging, setDragging] = useState(false)
   const width = widthWithin(bounds, made)
 
@@ -64,7 +65,7 @@ export function ResizeEdge(props: ResizeEdgeProps) {
     drag.current = null
     setDragging(false)
     onResizing?.(false)
-    if (!keep) onResize(session.from)
+    if (!keep) onResize(session.made)
   }
 
   const cancel = useEffectEvent((event: KeyboardEvent) => {
@@ -91,7 +92,7 @@ export function ResizeEdge(props: ResizeEdgeProps) {
         if (event.button !== 0) return
         event.preventDefault()
         event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current = { x: event.clientX, from: from(event.currentTarget), moved: false }
+        drag.current = { x: event.clientX, from: from(event.currentTarget), made, moved: false }
       }}
       onPointerMove={(event) => {
         const session = drag.current

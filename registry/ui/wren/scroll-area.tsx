@@ -23,7 +23,9 @@ export function ScrollArea(props: ScrollAreaProps) {
         {...(scrollRestoration ? scrollName : undefined)}
         className={clsx('wren-scroll-area-viewport', fade && 'wren-scroll-area-fade')}
       >
-        <BaseScrollArea.Content style={CONTENT_WIDTH[orientation]}>{children}</BaseScrollArea.Content>
+        <BaseScrollArea.Content style={CONTENT_WIDTH[orientation]} className="wren-scroll-area-content">
+          {children}
+        </BaseScrollArea.Content>
       </BaseScrollArea.Viewport>
       <BaseScrollArea.Scrollbar orientation={orientation} className="wren-scroll-area-scrollbar">
         <BaseScrollArea.Thumb className="wren-scroll-area-thumb" />

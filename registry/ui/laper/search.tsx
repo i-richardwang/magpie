@@ -7,6 +7,7 @@ import { useRef } from 'react'
 import { useClearButtonProps } from '../contract/clearable'
 import type { SearchInputProps } from '../contract/search'
 import { clearOnEscape } from '../contract/search'
+import { useCommittedText } from '../contract/typing'
 import { CloseIcon, SearchIcon } from './icons'
 import { Skeleton } from './skeleton'
 import { Spinner } from './spinner'
@@ -136,10 +137,14 @@ export function SearchSkeleton() {
 
 /**
  * A page's search of what it lists: the field, a spinner while the list follows what was
- * typed, and once something is typed the button that empties it (Escape empties it too).
+ * typed, and once something is typed the button that empties it (Escape empties it too), in a
+ * place at its end kept whether or not either stands there, so the field never grows as one
+ * types. Its owner is told what is typed once it is committed, not each key of a word being
+ * composed.
  */
 export function SearchInput(props: SearchInputProps) {
   const { value, onValueChange, searching = false } = props
+  const text = useCommittedText(value, onValueChange)
   return (
     <SearchField
       className={props.className}
@@ -148,11 +153,14 @@ export function SearchInput(props: SearchInputProps) {
         enterKeyHint: 'search',
         'aria-label': props['aria-label'],
         placeholder: props.placeholder,
-        value,
-        onChange: (event) => onValueChange(event.target.value),
+        ...text,
         onKeyDown: clearOnEscape(value, () => onValueChange('')),
       }}
-      end={searching ? <SearchSpinner /> : value && <ClearButton onClick={() => onValueChange('')} />}
+      end={
+        <span className="flex size-7">
+          {searching ? <SearchSpinner /> : value && <ClearButton onClick={() => onValueChange('')} />}
+        </span>
+      }
     />
   )
 }

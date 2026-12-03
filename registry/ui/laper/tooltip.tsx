@@ -8,8 +8,9 @@ import type { TooltipProps } from '../contract/tooltip'
  * (Base UI's wait on the trigger), as Laper's are: a small card with an arrow at the trigger,
  * 10px off it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just
  * vanishes). On another side with `side`, its arrow turned to the trigger, and on the opposite
- * one wherever the window ends too soon. A shortcut (`keys`) is said by the element alone:
- * Laper's tooltips show none.
+ * one wherever the window ends too soon. A word longer than the card's line (an address) is
+ * broken to stay in it (D100). A shortcut (`keys`) is said by the element alone: Laper's
+ * tooltips show none.
  */
 export function Tooltip(props: TooltipProps) {
   return (
@@ -17,7 +18,7 @@ export function Tooltip(props: TooltipProps) {
       <BaseTooltip.Trigger aria-keyshortcuts={props.keys && keyShortcuts(props.keys)} render={props.children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={props.side} sideOffset={10} collisionPadding={12} className="z-(--layer-tooltip)">
-          <BaseTooltip.Popup className="tooltip flex max-w-70 flex-col px-2.5 py-1.5 text-caption">
+          <BaseTooltip.Popup className="tooltip flex max-w-70 flex-col px-2.5 py-1.5 text-caption wrap-anywhere">
             {props.content}
             <BaseTooltip.Arrow className="tooltip-arrow">
               <TooltipArrow />

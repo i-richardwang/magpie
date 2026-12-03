@@ -79,12 +79,18 @@
   color: var(--color-ink-hint);
 }
 
-/* The options fade while the next are on their way, which the list says (`aria-busy`). */
+/*
+ * The options fade while the next are on their way, which the list says (`aria-busy`). Room for
+ * a scrollbar that takes room is kept whether or not the list scrolls, as much at each side, so
+ * the options keep their width as what is found grows past it and shrinks back, and stand as far
+ * in from each edge.
+ */
 .wren-listbox-list {
   overflow-y: auto;
   flex: 1;
   min-height: 0;
   scroll-padding-block: 4px;
+  scrollbar-gutter: stable both-edges;
   transition: opacity var(--duration-base) var(--ease-out);
 
   &[aria-busy='true'] {

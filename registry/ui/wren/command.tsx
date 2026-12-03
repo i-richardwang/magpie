@@ -6,7 +6,7 @@ import { useId, useRef } from 'react'
 import type { CommandGroup, CommandItem, CommandPaletteProps } from '../contract/command'
 import { CommandPaletteRoot, openInTab, resultCount, resultProps } from '../contract/command'
 import { useLabels } from '../contract/labels'
-import { overlayParts } from '../contract/overlay'
+import { useOverlayParts } from '../contract/overlay'
 import { useScrollName } from '../contract/scroll-area'
 import { SearchStatus } from '../contract/search'
 import { Tag } from './tag'
@@ -15,9 +15,10 @@ import { Tag } from './tag'
 // surface hung from 15% down the window over a black mask, the field typed into at its head
 // with the key that closes it, the results under it in groups, each its icon (16px in a 20px
 // box), its title and the line on it under the title, and a foot naming the keys that open and
-// move. While an answer is on its way, rows of placeholder stand under what was found last.
+// move. While an answer is on its way, what was found last stays, faded, until it comes; where
+// nothing has been found yet, rows of placeholder stand in the results' place.
 
-/** The rows of placeholder shown while an answer is on its way, each a little wider than the last, as the source's. */
+/** The rows of placeholder shown while the first answer is on its way, each a little wider than the last, as the source's. */
 const PLACEHOLDERS = [1, 2, 3]
 
 function Placeholders() {
@@ -39,6 +40,7 @@ function Placeholders() {
 export function CommandPalette(props: CommandPaletteProps) {
   const labels = useLabels()
   const { onOpenChange, term, groups, searching } = props
+  const { root, popup } = useOverlayParts(props)
   const keysNote = useId()
   const input = useRef<HTMLInputElement>(null)
   const typed = term.trim() !== ''
@@ -46,12 +48,17 @@ export function CommandPalette(props: CommandPaletteProps) {
   const scrollName = useScrollName()
 
   return (
-    <BaseDialog.Root {...overlayParts(props).root}>
+    <BaseDialog.Root {...root}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="wren-command-backdrop" />
         <BaseDialog.Viewport className="wren-command-viewport">
-          <BaseDialog.Popup aria-label={props['aria-label']} initialFocus={input} className="wren-command">
-            <CommandPaletteRoot term={term} onTermChange={props.onTermChange} groups={groups}>
+          <BaseDialog.Popup {...popup} aria-label={props['aria-label']} initialFocus={input} className="wren-command">
+            <CommandPaletteRoot
+              term={term}
+              onTermChange={props.onTermChange}
+              groups={groups}
+              onOpenChange={onOpenChange}
+            >
               <div className="wren-command-head">
                 <Autocomplete.Input
                   ref={input}
@@ -101,7 +108,6 @@ export function CommandPalette(props: CommandPaletteProps) {
                     </Autocomplete.Group>
                   )}
                 </Autocomplete.List>
-                {searching && found > 0 && <Placeholders />}
               </div>
               <div className="wren-command-foot">
                 <span id={keysNote} className="sr-only">

@@ -163,7 +163,7 @@ function find(term: string, pages: Listed[], style: StyleName): CommandGroup[] {
 function Search({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { style, ui, pages } = useChoices()
   const [term, setTerm] = useState('')
-  useCommandShortcut(() => onOpenChange(!open))
+  useCommandShortcut(() => onOpenChange(true))
   return (
     <ui.CommandPalette
       aria-label="Find a component"

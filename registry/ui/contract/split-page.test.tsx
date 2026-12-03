@@ -65,6 +65,27 @@ describe('the side panel’s width as it was made', () => {
     expect(localStorage.getItem('ui.side-panel-width')).toBeNull()
   })
 
+  test('is read once while it is drawn, not again each time it is drawn', () => {
+    const { result, rerender } = renderHook(() => useSidePanelWidth())
+    localStorage.setItem('ui.side-panel-width', '380')
+    rerender()
+    expect(result.current).toBeNull()
+  })
+
+  test('follows the width another tab keeps, and forgets', () => {
+    const { result } = renderHook(() => useSidePanelWidth())
+    localStorage.setItem('ui.side-panel-width', '380')
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: 'ui.side-panel-width', newValue: '380' }))
+    })
+    expect(result.current).toBe(380)
+    localStorage.clear()
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: null }))
+    })
+    expect(result.current).toBeNull()
+  })
+
   test('still holds for this visit where storage is refused', () => {
     const refused = refuseStorage('setItem')
     const { result } = renderHook(() => useSidePanelWidth())

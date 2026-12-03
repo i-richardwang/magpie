@@ -1,5 +1,5 @@
 import { keepPreviousData, QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
 import { advance, fakeClock } from '../../../testing/clock'
@@ -85,6 +85,72 @@ describe('a search as one types', () => {
     search.rerender({ term: '' })
     await advance(TYPING_MS + 100)
     expect(Object.keys(signals)).toEqual(['abc'])
+  })
+
+  test('reports a question it could not answer, never answering it with what was found before', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    // "ab" fails the first time it is asked, and is answered once the gate opens the next.
+    const again = Promise.withResolvers<void>()
+    let failed = false
+    const search = (asked: string) =>
+      queryOptions({
+        queryKey: ['made-up', asked],
+        queryFn: async () => {
+          if (asked === 'ab' && !failed) {
+            failed = true
+            throw new Error('unreachable')
+          }
+          if (asked === 'ab') await again.promise
+          return [`found ${asked}`]
+        },
+      })
+    const typed = renderHook(({ term }) => useTypedSearch(term, search), {
+      initialProps: { term: 'a' },
+      wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    })
+    await advance(TYPING_MS)
+    await waitFor(() => expect(typed.result.current.found).toEqual(['found a']))
+
+    typed.rerender({ term: 'ab' })
+    await advance(TYPING_MS)
+    await waitFor(() =>
+      expect(typed.result.current.failure).toEqual({ onRetry: expect.any(Function), retrying: false }),
+    )
+    expect(typed.result.current).toMatchObject({ found: undefined, searching: false })
+
+    act(() => typed.result.current.failure?.onRetry())
+    await waitFor(() => expect(typed.result.current.failure?.retrying).toBe(true))
+    again.resolve()
+    await waitFor(() => expect(typed.result.current).toEqual({ found: ['found ab'], searching: false }))
+    expect(typed.result.current.failure).toBeUndefined()
+  })
+
+  test('keeps the last answer while a changed filter is asked under the same term', async () => {
+    const client = new QueryClient()
+    const narrowed = Promise.withResolvers<void>()
+    const search = (filter: string) => (asked: string) =>
+      queryOptions({
+        queryKey: ['made-up', asked, filter],
+        queryFn: async () => {
+          if (filter === 'open' && asked === 'ab') await narrowed.promise
+          return [`found ${asked} in ${filter}`]
+        },
+      })
+    const typed = renderHook(({ term, filter }) => useTypedSearch(term, search(filter)), {
+      initialProps: { term: 'a', filter: 'all' },
+      wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    })
+    await advance(TYPING_MS)
+    await waitFor(() => expect(typed.result.current.found).toEqual(['found a in all']))
+    typed.rerender({ term: 'ab', filter: 'all' })
+    await advance(TYPING_MS)
+    await waitFor(() => expect(typed.result.current.found).toEqual(['found ab in all']))
+
+    // What was found for "ab" stays while the narrower question is on its way, not what "a" found.
+    typed.rerender({ term: 'ab', filter: 'open' })
+    expect(typed.result.current).toEqual({ found: ['found ab in all'], searching: true })
+    narrowed.resolve()
+    await waitFor(() => expect(typed.result.current).toEqual({ found: ['found ab in open'], searching: false }))
   })
 
   test('aborts a search typed past', async () => {

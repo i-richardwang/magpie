@@ -1,13 +1,29 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 
 import { pressOverWindow } from '../../../testing/modal'
 import { gone } from '../../../testing/queries'
 import { RouterLink } from '../../../testing/router'
 import { EACH_STYLE } from '../../../testing/styles'
+import type { Style } from './components'
 
-describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, MenuSeparator, Button }) => {
+/** Rows, each with a Menu whose Delete deletes its own row, its trigger included, and a Button after it. */
+function Rows({ ui: { Menu, MenuItem, Button } }: { ui: Style }) {
+  const [rows, setRows] = useState(['Ada', 'Bo', 'Cy'])
+  return rows.map((row) => (
+    <p key={row}>
+      <Menu trigger={<Button>{`More for ${row}`}</Button>}>
+        <MenuItem onClick={() => setRows((all) => all.filter((each) => each !== row))}>Delete</MenuItem>
+      </Menu>
+      <Button>{`Edit ${row}`}</Button>
+    </p>
+  ))
+}
+
+describe.each(EACH_STYLE)('a Menu drawn by %s', (_, ui) => {
+  const { Menu, MenuItem, MenuLink, MenuSeparator, Button } = ui
   /** A menu of three actions, one of them disabled, opened from a plain button. */
   const renderMenu = (actions: { rename?: () => void; archive?: () => void; remove?: () => void } = {}) =>
     render(
@@ -112,6 +128,20 @@ describe.each(EACH_STYLE)('a Menu drawn by %s', (_, { Menu, MenuItem, MenuLink, 
     await gone('menu')
     expect(document.activeElement).toBe(trigger)
     expect(rename).not.toHaveBeenCalled()
+  })
+
+  test('gives the focus, where its row has gone with its trigger, to the nearest control left', async () => {
+    const user = userEvent.setup()
+    render(<Rows ui={ui} />)
+    await press(user, 'More for Bo')
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'More for Cy' })))
+    // By the keys, from the trigger that now has the focus; the last row's next is none, so the
+    // focus goes to the control before it.
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('menu').contains(document.activeElement)).toBe(true))
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit Ada' })))
   })
 
   test('is modal while open: a press outside only closes it', async () => {

@@ -1,11 +1,143 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 
 import { pressOutside, testModal } from '../../../testing/modal'
 import { gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
+import type { Style } from './components'
 import { CHINESE } from './labels-zh'
+
+/** A page that opens a dialog from a button named Rename, the dialog's one control its Save. */
+function Renaming({ ui: { Dialog, DialogFooter, Button } }: { ui: Style }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rename</Button>
+      <Dialog open={open} onOpenChange={setOpen} title="Rename project">
+        <DialogFooter>
+          <Button variant="primary">Save</Button>
+        </DialogFooter>
+      </Dialog>
+    </>
+  )
+}
+
+/**
+ * Rows a page lists, each with a menu whose "Delete…" asks first, in a confirm the page holds,
+ * and an Edit that opens a dialog the page holds, whose own Delete deletes the row outright.
+ */
+function Rows({ ui }: { ui: Style }) {
+  const { Menu, MenuItem, Button, ConfirmDialog, Dialog, DialogFooter } = ui
+  const [rows, setRows] = useState(['Ada', 'Bo', 'Cy'])
+  const [asked, setAsked] = useState<string | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
+  const remove = (row: string | null) => setRows((all) => all.filter((each) => each !== row))
+  return (
+    <>
+      {rows.map((row) => (
+        <p key={row}>
+          <Menu trigger={<Button>{`More for ${row}`}</Button>}>
+            <MenuItem onClick={() => setAsked(row)}>Delete…</MenuItem>
+          </Menu>
+          <Button onClick={() => setEditing(row)}>{`Edit ${row}`}</Button>
+        </p>
+      ))}
+      <ConfirmDialog
+        open={asked !== null}
+        onOpenChange={() => setAsked(null)}
+        title="Delete?"
+        confirmLabel="Delete"
+        onConfirm={() => {
+          remove(asked)
+          setAsked(null)
+        }}
+      />
+      <Dialog open={editing !== null} onOpenChange={() => setEditing(null)} title="Edit">
+        <DialogFooter>
+          <Button
+            onClick={() => {
+              remove(editing)
+              setEditing(null)
+            }}
+          >
+            Delete
+          </Button>
+        </DialogFooter>
+      </Dialog>
+    </>
+  )
+}
+
+/** A dialog that lists tags, each with a menu whose Remove takes the tag out of the dialog. */
+function Tags({ ui: { Dialog, DialogFooter, Menu, MenuItem, Button } }: { ui: Style }) {
+  const [tags, setTags] = useState(['Red', 'Blue'])
+  return (
+    <Dialog open onOpenChange={() => {}} title="Tags">
+      {tags.map((tag) => (
+        <Menu key={tag} trigger={<Button>{`Options for ${tag}`}</Button>}>
+          <MenuItem onClick={() => setTags((all) => all.filter((each) => each !== tag))}>Remove</MenuItem>
+        </Menu>
+      ))}
+      <DialogFooter>
+        <Button variant="primary">Save</Button>
+      </DialogFooter>
+    </Dialog>
+  )
+}
+
+describe.each(EACH_STYLE)('a dialog the page holds, drawn by %s, opened from a row', (_, ui) => {
+  const focused = (name: string) =>
+    waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name })))
+
+  test('gives the focus, once its row has gone, to the nearest control left, from a menu’s row too', async () => {
+    const user = userEvent.setup()
+    render(<Rows ui={ui} />)
+    await user.click(screen.getByRole('button', { name: 'More for Bo' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete…' }))
+    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    await gone('alertdialog')
+    await focused('More for Cy')
+
+    await user.click(screen.getByRole('button', { name: 'Edit Cy' }))
+    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    await gone('dialog')
+    // The last row's next is none: the control before it.
+    await focused('Edit Ada')
+  })
+
+  test('gives the focus back to what opened the menu it was asked from, where that is still there', async () => {
+    const user = userEvent.setup()
+    render(<Rows ui={ui} />)
+    await user.click(screen.getByRole('button', { name: 'More for Bo' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete…' }))
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await gone('alertdialog')
+    await focused('More for Bo')
+  })
+})
+
+describe.each(EACH_STYLE)('a menu in a Dialog drawn by %s', (_, ui) => {
+  const focused = (name: string) =>
+    waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name })))
+
+  test('gives the focus back to its trigger in the dialog, or once that has gone, to the next control in it', async () => {
+    const user = userEvent.setup()
+    render(<Tags ui={ui} />)
+    await user.click(screen.getByRole('button', { name: 'Options for Red' }))
+    await screen.findByRole('menuitem', { name: 'Remove' })
+    await user.keyboard('{Escape}')
+    await gone('menu')
+    await focused('Options for Red')
+    expect(screen.getByRole('dialog', { name: 'Tags' })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Options for Red' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove' }))
+    await gone('menu')
+    await focused('Options for Blue')
+  })
+})
 
 describe.each(EACH_STYLE)('a Dialog drawn by %s', (_, ui) => {
   const { Dialog, DialogBody, DialogFooter, Button } = ui
@@ -32,6 +164,16 @@ describe.each(EACH_STYLE)('a Dialog drawn by %s', (_, ui) => {
     description: 'The new name shows everywhere the project is listed.',
     field: 'Name',
     action: 'Save',
+  })
+
+  test('takes the focus itself as it opens, lighting none of its controls, as a Sheet and a Drawer do', async () => {
+    const user = userEvent.setup()
+    render(<Renaming ui={ui} />)
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Rename project' })
+    await waitFor(() => expect(document.activeElement).toBe(dialog))
+    await user.keyboard('{Escape}')
+    await gone('dialog')
   })
 })
 

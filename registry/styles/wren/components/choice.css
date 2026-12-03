@@ -3,20 +3,23 @@
  * edged in the fainter line, which the pointer turns to a control's, over the control or over
  * the label it shares with its words; edged in the danger colour while invalid; filled in the
  * primary colour while chosen, or while a checkbox is mixed; faded on the fill while disabled.
- * Its shape and its mark are checkbox.css's and radio.css's. Then the label: the control, then
- * the words 8px after it, so a press on either chooses. Disabled, the words fade to ink-3 and
- * neither takes the pointer.
+ * In a line of text it stands on the line's middle (base.css). Its shape and its mark are
+ * checkbox.css's and radio.css's. Then the label: the control, then the words 8px after it, so a
+ * press on either chooses, the control centred on a slot as tall as the words' first line, where
+ * it stays as they wrap. Disabled, the words fade to ink-3 and neither takes the pointer.
  */
 
 .wren-choice-control {
+  --wren-choice-size: 16px;
+
   cursor: pointer;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
+  width: var(--wren-choice-size);
+  height: var(--wren-choice-size);
   margin: 0;
   padding: 0;
   border: 1px solid var(--color-line-soft);
@@ -28,6 +31,11 @@
     border-color var(--duration-base) var(--ease-out);
 
   @apply focus-ring;
+  @apply wren-line-mark;
+
+  .wren-choice-label > & {
+    margin-block: calc((1lh - var(--wren-choice-size)) / 2);
+  }
 
   &:hover:not([data-disabled], [data-checked], [data-indeterminate]),
   .wren-choice-label:hover > &:not([data-disabled], [data-checked], [data-indeterminate]) {
@@ -58,14 +66,16 @@
   user-select: none;
   display: inline-flex;
   gap: 8px;
-  align-items: center;
+  align-items: flex-start;
 
   &:has([data-disabled]) {
     cursor: not-allowed;
   }
 }
 
+/* The words give the label its baseline, so in a line of text, or a group's line, it stands as words do. */
 .wren-choice-text {
+  align-self: first baseline;
   color: var(--color-ink);
 
   .wren-choice-label:has([data-disabled]) > & {

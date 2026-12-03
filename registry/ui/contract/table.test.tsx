@@ -208,11 +208,15 @@ const shownNames = () =>
     .slice(1)
     .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
 
-/** A long list paged by its owner, as an app pages one: the page's rows, and the Pagination as the foot. */
-function Paged({ ui, count, sized = false }: { ui: Style; count: number; sized?: boolean }) {
+/**
+ * A long list paged by its owner, as an app pages one: the page's rows, and the Pagination as
+ * the foot. `list` names what was asked for, as an app's search or filter would.
+ */
+function Paged(props: { ui: Style; count: number; list?: string; sized?: boolean }) {
+  const { ui, count, list, sized = false } = props
   const [pageSize, setPageSize] = useState(10)
   const plants = Array.from({ length: count }, (_, index) => `Plant ${index + 1}`)
-  const paged = usePagedRows(plants, pageSize)
+  const paged = usePagedRows(plants, pageSize, { key: list })
   return (
     <ui.Table
       aria-label="Plants"
@@ -253,14 +257,25 @@ describe.each(EACH_STYLE)('a long list paged by its owner, drawn by %s', (_, ui)
     expect(shownNames()).toContain('Plant 21')
   })
 
-  test('opens on the first page again once the list holds another number of rows', async () => {
+  test('opens on the first page of another list, however many rows it holds', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Paged ui={ui} count={23} list="all" />)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(shownNames()[0]).toBe('Plant 11')
+    rerender(<Paged ui={ui} count={23} list="flowering" />)
+    expect(shownNames()[0]).toBe('Plant 1')
+  })
+
+  test('keeps its page as rows come and go, the last there is once too few are left for it', async () => {
     const user = userEvent.setup()
     const { rerender } = render(<Paged ui={ui} count={23} />)
     await user.click(screen.getByRole('button', { name: 'Next page' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    rerender(<Paged ui={ui} count={22} />)
+    expect(shownNames()).toEqual(['Plant 21', 'Plant 22'])
+    rerender(<Paged ui={ui} count={20} />)
     expect(shownNames()[0]).toBe('Plant 11')
     rerender(<Paged ui={ui} count={31} />)
-    expect(shownNames()[0]).toBe('Plant 1')
-    rerender(<Paged ui={ui} count={23} />)
-    expect(shownNames()[0]).toBe('Plant 1')
+    expect(shownNames()[0]).toBe('Plant 11')
   })
 })

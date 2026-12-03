@@ -6,8 +6,7 @@ import type { CopyButtonProps } from '../contract/copy-button'
 import { IconButton } from './icon-button'
 
 // A button that copies, drawn as a small IconButton and by styles/wren/components/copy-button.css:
-// a borderless square of 24px with a 14px icon, giving under a press as every Button does, its
-// name in a tooltip above it.
+// a borderless square of 24px with a 14px icon, its name in a tooltip above it.
 
 /** While the copy is fresh its icon is a tick on a lit ground; the toast is what says so. */
 export function CopyButton(props: CopyButtonProps) {

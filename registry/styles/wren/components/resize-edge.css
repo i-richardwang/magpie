@@ -5,7 +5,7 @@
  * wearer sets the side of it the seam is on, and anything it draws besides.
  */
 .wren-resize-edge {
-  --focus-ring-offset: -2px;
+  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
 
   touch-action: none;
   cursor: col-resize;

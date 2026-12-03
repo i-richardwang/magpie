@@ -97,10 +97,15 @@
   }
 }
 
+/*
+ * The results, scrolling. Room for a scrollbar that takes room is kept whether or not they
+ * scroll, as much at each side, so the rows keep their width and stand as far in from each edge.
+ */
 .wren-command-list {
   overflow-y: auto;
   max-height: 400px;
   padding: 8px;
+  scrollbar-gutter: stable both-edges;
 }
 
 .wren-command-empty {
@@ -111,8 +116,17 @@
   text-align: center;
 }
 
-.wren-command-groups:empty {
-  display: none;
+/* What was found last fades while the next answer is on its way, which the list says (`aria-busy`). */
+.wren-command-groups {
+  transition: opacity var(--duration-base) var(--ease-out);
+
+  &:empty {
+    display: none;
+  }
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
 }
 
 .wren-command-heading {

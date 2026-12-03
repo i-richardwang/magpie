@@ -86,13 +86,19 @@
   }
 
   &:hover:not([data-disabled]) {
-    scale: 1.04;
     color: var(--color-ink);
     background: var(--color-fill-secondary);
   }
 
-  &:active:not([data-disabled]) {
-    scale: var(--wren-overlay-close-press, 0.96);
+  /* It grows a little under the pointer and gives under a press; for a reader who prefers less motion, neither. */
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover:not([data-disabled]) {
+      scale: 1.04;
+    }
+
+    &:active:not([data-disabled]) {
+      scale: var(--wren-overlay-close-press, 0.96);
+    }
   }
 
   /* Busy, it takes no press, and says so by fading. */
@@ -116,19 +122,27 @@
 /*
  * A ScrollArea that takes the height the panel has left, or what it holds where the panel grows
  * with it, and scrolls beyond that; the header and the foot keep theirs. What scrolls in it does
- * not carry on to the page once it reaches an end.
+ * not carry on to the page once it reaches an end. What it holds keeps the ring's reach free
+ * over it (base.css): where it starts nearer the header than that, as a dialog's does, the body
+ * reaches up into the header's room by the rest, so what it holds stays where it stood.
  */
 .wren-overlay-body {
   flex: 1 1 auto;
+  margin-block-start: min(0px, var(--wren-overlay-body-start, 12px) - var(--focus-ring-reach));
 
   & > .wren-scroll-area-viewport {
     overscroll-behavior: contain;
   }
 }
 
-/* What the body holds, inset from its sides and ends, inside what scrolls. */
+/*
+ * What the body holds, inset from its sides and ends, inside what scrolls, which leaves what it
+ * holds the room to reach past its words again (base.css).
+ */
 .wren-overlay-body-content {
-  padding-block: var(--wren-overlay-body-start, 12px) var(--wren-overlay-body-end, 12px);
+  --wren-outdent: initial;
+
+  padding-block: max(var(--wren-overlay-body-start, 12px), var(--focus-ring-reach)) var(--wren-overlay-body-end, 12px);
   padding-inline: var(--wren-overlay-body-inset, var(--wren-overlay-inset));
 }
 

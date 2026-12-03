@@ -397,17 +397,20 @@
 }
 
 /*
- * One of the format bar's toggles, as Laper's (w6): at least 66px wide, its 16px icon over its
- * words (10px), 2px apart, inset 6px by 2px, round. Off, the words in the ink at 60%, a faint
- * shade under the pointer; on, the words in the ink and medium. The icon stays in the ink, as
- * Laper's inherits it. Its colours answer over 150ms; its ring is the brand at 65%, 2px out; a
- * disabled one is faded to 40%.
+ * One of the format bar's toggles, as Laper's (w6): at least 66px wide (D92), its 16px icon
+ * over its words (10px), 2px apart, inset 6px by 2px, round. Off, the words in the ink at 60%,
+ * a faint shade under the pointer; on, the words in the ink and medium, as wide as they are in
+ * medium all along (held-width-medium), so turning one on moves none beside it. The icon stays
+ * in the ink, as Laper's inherits it. Its colours answer over 150ms; its ring is the brand at
+ * 65%, 2px inside it, where the row that scrolls cannot cut it (D99); a disabled one is faded
+ * to 40%.
  */
 @utility format-toggle {
   @apply relative flex min-w-[66px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-ink transition-colors duration-(--duration-fast) ease-standard select-none;
 
+  /* The words stay 2px clear of the ring drawn inside the toggle's edge, however long they run (D92). */
   & > [data-slot='label'] {
-    @apply max-w-full truncate text-micro whitespace-nowrap;
+    @apply max-w-full truncate px-0.5 text-micro whitespace-nowrap;
     color: color-mix(in oklab, var(--color-ink) 60%, transparent);
   }
 
@@ -417,7 +420,7 @@
 
   &:focus-visible {
     outline: 2px solid color-mix(in oklab, var(--color-brand) 65%, transparent);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 
   @media (hover: hover) {

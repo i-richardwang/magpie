@@ -1,9 +1,17 @@
 /*
  * Pagination and PaginationLinks (ui/wren/pagination.tsx, pagination-links.tsx): the rows in
  * view out of how many, a row of page steps 4px apart, buttons or links, then the choice of a
- * page's size. The page in view is filled; a run of pages left out is a step that jumps five
- * pages, its dots turning into chevrons under the pointer.
+ * page's size, each going down a line where the foot has no room for it. The page in view is
+ * filled; a run of pages left out is a step that jumps five pages, its dots turning into
+ * chevrons under the pointer.
  */
+
+/* How wide a page's step is, and a jump's: worked out on the steps (below) and taken by each. */
+@property --wren-pagination-step {
+  inherits: true;
+  initial-value: 28px;
+  syntax: '<length>';
+}
 
 .wren-pagination {
   display: flex;
@@ -15,19 +23,44 @@
   line-height: var(--text-body--line-height);
 }
 
-/* Which rows are in view: small print, a little apart from the buttons after it. */
+/*
+ * Which rows are in view: small print, a little apart from the buttons after it, at its end. It
+ * is held as wide as it is at its widest, every figure the total's (its data-widest, unseen
+ * under it and no taller than nothing), so the foot wraps alike from page to page.
+ */
 .wren-pagination-total {
   flex: none;
   margin-inline-end: 8px;
   white-space: nowrap;
+  text-align: end;
   font-size: var(--text-caption);
   color: var(--color-ink-hint);
+
+  &::after {
+    content: attr(data-widest);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
 }
 
+/*
+ * A page's step is as wide as the last page's number in the page in view's weight
+ * (--wren-pagination-digits, set on the steps), and a jump as wide, so the steps take the same
+ * room whichever page is in view. The steps are set in that weight for it, so the `ch` here is a
+ * bold figure's; each step sets its own. Where even the fewest steps find no line wide enough,
+ * they go on to the next.
+ */
 .wren-pagination-steps {
+  --wren-pagination-step: max(28px, calc(var(--wren-pagination-digits) * 1ch + 12px));
+
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   align-items: center;
+  font-size: var(--text-control);
+  font-weight: 600;
 }
 
 /* A step: the secondary ink at rest, the ink on a faint fill under the pointer. */
@@ -74,6 +107,10 @@
   }
 }
 
+.wren-pagination-page {
+  min-width: var(--wren-pagination-step);
+}
+
 .wren-pagination-dots {
   font-size: 8px;
   line-height: 1;
@@ -87,6 +124,7 @@
 .wren-pagination-jump {
   display: inline-grid;
   place-items: center;
+  min-width: var(--wren-pagination-step);
   padding: 0;
   font-size: var(--text-body);
   line-height: 1;

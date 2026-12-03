@@ -11,6 +11,8 @@
   display: inline-flex;
   box-sizing: border-box;
   width: 100%;
+
+  @apply wren-reveal-host;
 }
 
 .wren-date-picker-trigger {
@@ -84,24 +86,24 @@
   color: var(--color-ink-3);
   transition: opacity var(--duration-base) var(--ease-out);
 
-  /* Where the day may be cleared, the cross takes its place under the pointer. */
-  .wren-date-picker-clearable:hover & {
-    opacity: 0;
+  /* Where the day may be cleared, the cross takes its place while it shows. */
+  .wren-date-picker-clearable & {
+    opacity: calc(1 - var(--wren-reveal-shown));
   }
 }
 
-/* Its clear button's disc (clear-button.css), over the calendar at the field's end. */
+/*
+ * Its clear button's disc (clear-button.css), over the calendar at the field's end, shown while
+ * the pointer or the keyboard is on the field (base.css).
+ */
 .wren-date-picker-clear {
   position: absolute;
   inset-block-start: 50%;
   inset-inline-end: 12px;
-  opacity: 0;
   translate: 0 -50%;
   transition: opacity var(--duration-base) var(--ease-out);
 
-  .wren-date-picker:hover > & {
-    opacity: 1;
-  }
+  @apply wren-reveal;
 }
 
 .wren-date-picker-positioner {

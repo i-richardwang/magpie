@@ -10,6 +10,8 @@
   display: inline-flex;
   box-sizing: border-box;
   width: 100%;
+
+  @apply wren-reveal-host;
 }
 
 .wren-select-md {
@@ -140,26 +142,22 @@
 }
 
 /*
- * Its clear button (clear-button.css), shown while the pointer is over the select or the
- * keyboard is on it, 6px before the chevron.
+ * Its clear button (clear-button.css), shown while the pointer or the keyboard is on the select
+ * (base.css), 6px before the chevron.
  */
 .wren-select-clear {
   position: absolute;
   inset-block: 0;
   inset-inline-end: calc(var(--wren-select-pad) + 20px);
   color: var(--color-ink-3);
-  opacity: 0;
   transition:
     color var(--duration-base) var(--ease-out),
     opacity var(--duration-base) var(--ease-out);
 
+  @apply wren-reveal;
+
   &:hover {
     color: var(--color-ink-2);
-  }
-
-  .wren-select:hover > &,
-  .wren-select:has(:focus-visible) > & {
-    opacity: 1;
   }
 }
 

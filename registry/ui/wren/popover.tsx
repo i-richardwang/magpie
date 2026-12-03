@@ -1,5 +1,6 @@
 import { Popover as BasePopover } from '@base-ui/react/popover'
 
+import { usePopupParts } from '../contract/overlay'
 import type { PopoverProps as ContractProps } from '../contract/popover'
 
 // What a press opens beside its trigger, drawn by styles/wren/components/popover.css: a card
@@ -28,14 +29,16 @@ export function Popover(props: PopoverProps) {
     side = 'bottom',
     align = 'center',
     openOnHover = false,
-    ...state
+    open,
+    onOpenChange,
   } = props
+  const { root, popup } = usePopupParts(onOpenChange)
   return (
-    <BasePopover.Root {...state}>
+    <BasePopover.Root open={open} {...root}>
       <BasePopover.Trigger openOnHover={openOnHover} delay={HOVER_DELAY} closeDelay={HOVER_DELAY} render={trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner side={side} align={align} sideOffset={10} className="wren-popover-positioner">
-          <BasePopover.Popup aria-label={name} className="wren-popover">
+          <BasePopover.Popup {...popup} aria-label={name} className="wren-popover">
             <BasePopover.Arrow className="wren-popover-arrow">
               <svg aria-hidden="true" width="12" height="6" viewBox="0 0 12 6">
                 <path d="M0 6L6 0L12 6Z" className="wren-popover-arrow-fill" />

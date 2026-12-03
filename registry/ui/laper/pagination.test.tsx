@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 
@@ -71,5 +71,21 @@ describe('a laper Pagination', () => {
     await user.clear(box)
     await user.type(box, '0{Enter}')
     expect(box.value).toBe('3')
+  })
+
+  test('reads a full-width digit as the digit it is, and leaves the Enter that commits a word to the input method', () => {
+    render(<Rows count={23} />)
+    const box = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page' })
+    fireEvent.change(box, { target: { value: '2' } })
+    fireEvent.compositionStart(box)
+    fireEvent.change(box, { target: { value: '2３' } })
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true })
+    expect(shown()[0]).toBe('Row 1')
+
+    fireEvent.compositionEnd(box)
+    expect(box.value).toBe('23')
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(box.value).toBe('3')
+    expect(shown()[0]).toBe('Row 21')
   })
 })

@@ -1,5 +1,6 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
+import { clsx } from 'clsx'
 import { Check, Minus } from 'lucide-react'
 
 import type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'
@@ -37,7 +38,10 @@ export function Checkbox(props: CheckboxProps) {
   )
 }
 
-/** Holds which boxes inside are ticked; how they are laid out is the caller's. */
+/**
+ * Holds which boxes inside are ticked; how they are laid out is the caller's. Its class draws
+ * nothing: it says what heads a row it stands in (choice.css).
+ */
 export function CheckboxGroup(props: CheckboxGroupProps) {
-  return <BaseCheckboxGroup {...props} />
+  return <BaseCheckboxGroup {...props} className={clsx('wren-choice-group', props.className)} />
 }

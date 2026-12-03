@@ -14,11 +14,11 @@ import { Spinner } from './spinner'
 // autocomplete.css, headed where it is given a heading, each suggestion led by its icon and with
 // its line under it where it has them. A press on the field opens it where there is something to
 // show, its first suggestion lit; a spinner stands at the field's end while the suggestions are on
-// their way.
+// their way, in a place kept for it.
 
 /** The contract's Autocomplete, with what may stand at the field's end. */
 export type AutocompleteProps = ContractProps & {
-  /** What stands after what is typed: an icon, a unit. A spinner takes its place while searching. */
+  /** What stands after what is typed: an icon, a unit. A spinner stands in its place while searching. */
   suffix?: React.ReactNode | undefined
 }
 
@@ -36,12 +36,14 @@ export function Autocomplete(props: AutocompleteProps) {
   } = props
   const labels = useLabels()
   const headingId = useId()
-  const end = searching ? <Spinner size="sm" /> : suffix
   return (
     <AutocompleteRoot options={options} searching={searching} empty={empty} {...root}>
       <BaseAutocomplete.InputGroup className={clsx(inputShell('md'), className)}>
         <BaseAutocomplete.Input aria-label={label} placeholder={placeholder} className="wren-input-control" />
-        {end && <span className="wren-input-slot">{end}</span>}
+        <span className="wren-input-slot wren-autocomplete-end">
+          {suffix && <span className="wren-input-slot wren-autocomplete-suffix">{suffix}</span>}
+          {searching && <Spinner size="sm" />}
+        </span>
       </BaseAutocomplete.InputGroup>
       <BaseAutocomplete.Portal>
         <BaseAutocomplete.Positioner sideOffset={4} className="wren-listbox-positioner">

@@ -12,8 +12,10 @@ import { keep, kept } from './stored'
 // and whether the side one can be made wider, are the style's.
 //
 // Where a style lets the side panel be made wider or narrower, the width it was made is kept
-// for the next visit, as the sidebar's is (sidebar.ts). A SplitPage is drawn by script alone,
-// so it reads the width kept as it is first drawn, and needs nothing in the document's head.
+// for the next visit, as the sidebar's is (sidebar.ts), and held while the page is open: read
+// once, and changed only where it is made, in this tab or, unlike the sidebar's, in another. A
+// SplitPage is drawn by script alone, so it reads the width kept as it is first drawn, and needs
+// nothing in the document's head.
 
 /** One panel of a SplitPage. */
 export interface SplitPane {
@@ -39,25 +41,51 @@ export interface PanelEmptyProps {
 
 const WIDTH_KEY = 'ui.side-panel-width'
 
-const listeners = new Set<() => void>()
-
-/** Calls `onChange` whenever the width kept changes. */
-function subscribe(onChange: () => void) {
-  listeners.add(onChange)
-  return () => {
-    listeners.delete(onChange)
-  }
-}
-
-/** The width made on this visit where storage refused to keep it; `undefined` while storage holds it. */
-let refused: number | null | undefined
-
-/** The width kept, or `null` where none is. */
-function width() {
-  if (refused !== undefined) return refused
+/** The width storage keeps, or `null` where it keeps none. */
+function stored() {
   const given = Number(kept(WIDTH_KEY))
   return given > 0 ? given : null
 }
+
+/**
+ * The width this page holds while a SplitPage draws it: storage's, read as the first one starts
+ * listening, then changed by `setSidePanelWidth` here and by another tab of the app keeping
+ * another. Where storage refuses to keep one, the width made on this visit is held all the same.
+ */
+let held: number | null = null
+/** The width made on this visit where storage refused to keep it; `undefined` while storage holds it. */
+let refused: number | null | undefined
+
+const listeners = new Set<() => void>()
+const notify = () => {
+  for (const listener of listeners) listener()
+}
+
+/** The width this visit has where nothing draws it: the one made here where storage refused it, else storage's. */
+const visit = () => (refused === undefined ? stored() : refused)
+
+/** Another tab kept another width, or forgot it (`key` null where all of storage was cleared). */
+function onStorage(event: StorageEvent) {
+  if (event.key !== WIDTH_KEY && event.key !== null) return
+  held = stored()
+  notify()
+}
+
+/** Calls `onChange` whenever the width held changes, here or in another tab. */
+function subscribe(onChange: () => void) {
+  if (listeners.size === 0) {
+    held = visit()
+    window.addEventListener('storage', onStorage)
+  }
+  listeners.add(onChange)
+  return () => {
+    listeners.delete(onChange)
+    if (listeners.size === 0) window.removeEventListener('storage', onStorage)
+  }
+}
+
+/** The width held, or, before anything draws it, the one it will hold. */
+const width = () => (listeners.size > 0 ? held : visit())
 
 /** The width in pixels the side panel was made, or `null` while it has the style's own. */
 export const useSidePanelWidth = () => useSyncExternalStore(subscribe, width, () => null)
@@ -70,7 +98,8 @@ export const useSidePanelWidth = () => useSyncExternalStore(subscribe, width, ()
 export function setSidePanelWidth(px: number | null) {
   const value = px === null ? null : Math.round(px)
   refused = keep(WIDTH_KEY, value === null ? null : String(value)) ? undefined : value
-  for (const listener of listeners) listener()
+  held = value
+  notify()
 }
 
 declare module './components' {

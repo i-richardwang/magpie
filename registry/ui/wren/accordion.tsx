@@ -20,7 +20,7 @@ export interface AccordionItem {
   children?: React.ReactNode | undefined
   /** Its heading cannot be pressed, and its words are greyed. */
   disabled?: boolean | undefined
-  /** What stands at its heading's end, shown while the pointer or the focus is on the heading: a button acting on the section. */
+  /** What stands at its heading's end, shown while the pointer or the keyboard's focus is on the heading: a button acting on the section. */
   action?: React.ReactNode | undefined
 }
 

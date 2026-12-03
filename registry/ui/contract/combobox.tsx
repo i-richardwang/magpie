@@ -68,14 +68,15 @@ export interface ComboboxProps {
  * others by its value and shown by its label; the chosen one highlighted as it opens, or the
  * first, and the first found as the search changes, so Enter takes it; and the owner asked to
  * search as each key is typed, and with `''` as the search is emptied, by Clear or as the popup
- * closes.
+ * closes. `readOnly` holds the choice where it is, as while a style's combobox saves one.
  */
 export function ComboboxRoot(
   props: Pick<ComboboxProps, 'options' | 'value' | 'onValueChange' | 'onTermChange' | 'disabled' | 'name'> & {
+    readOnly?: boolean | undefined
     children: React.ReactNode
   },
 ) {
-  const { options, value, onValueChange, onTermChange, disabled, name, children } = props
+  const { options, value, onValueChange, onTermChange, disabled, readOnly, name, children } = props
   return (
     <Combobox.Root
       items={options}
@@ -91,6 +92,7 @@ export function ComboboxRoot(
       // @ts-expect-error Base UI 1.9 implements "always" for opening and filtering, but types Combobox autoHighlight as boolean.
       autoHighlight="always"
       disabled={disabled}
+      readOnly={readOnly}
       name={name}
     >
       {children}

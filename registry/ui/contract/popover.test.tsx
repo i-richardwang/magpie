@@ -102,6 +102,27 @@ describe.each(EACH_STYLE)('a Popover drawn by %s', (_, ui) => {
     await focused(trigger)
   })
 
+  // A test's document, like Chrome on Android, cannot move focus without scrolling the page to
+  // it, so Base UI leaves focus where a press outside put it rather than scroll back to the
+  // trigger. Nothing else may take it there either.
+  test('leaves focus where a press outside put it, where a browser would scroll to give it back', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <p>Elsewhere</p>
+        <Popover aria-label="Span of days" trigger={<button type="button">Days</button>}>
+          <button type="button">Last 30 days</button>
+        </Popover>
+        <button type="button">After</button>
+      </>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Days' }))
+    await user.click(screen.getByText('Elsewhere'))
+    await gone('dialog')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(document.activeElement).toBe(document.body)
+  })
+
   test('opened from the keyboard, takes focus in and gives it back', async () => {
     const user = userEvent.setup()
     render(

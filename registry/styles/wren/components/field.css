@@ -24,10 +24,16 @@ fieldset.wren-field {
   gap: 8px;
 }
 
+/*
+ * In a row the label and the control share their first line: the label's first baseline meets
+ * the control's, the line its words stand on, or the middle of a control with no words of its
+ * own (base.css). What stands under either, the hint or the error, grows the row downward and
+ * moves neither.
+ */
 .wren-field-horizontal {
   flex-direction: row;
   gap: 12px;
-  align-items: center;
+  align-items: first baseline;
   justify-content: space-between;
 }
 
@@ -37,6 +43,7 @@ fieldset.wren-field {
   flex: 1;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
   max-width: 100%;
   text-align: start;
 }
@@ -71,13 +78,13 @@ fieldset.wren-field {
 
 /* The control with its error under it: at the row's end in a row, as wide as the field when stacked. */
 .wren-field-control {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  justify-items: end;
 
   .wren-field-vertical > & {
-    align-items: stretch;
+    justify-items: stretch;
     width: 100%;
   }
 }

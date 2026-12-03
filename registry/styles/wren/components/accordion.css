@@ -18,7 +18,11 @@
   flex-direction: column;
 }
 
-/* A heading is the button's ground: lit by the faintest fill under the pointer, unless its section cannot be opened. */
+/*
+ * A heading is the button's ground: lit by the faintest fill under the pointer, unless its
+ * section cannot be opened. What acts on its section shows while the pointer or the keyboard's
+ * focus is on it (base.css).
+ */
 .wren-accordion-header {
   position: relative;
   display: flex;
@@ -27,6 +31,8 @@
   font-size: inherit;
   font-weight: inherit;
   transition: background-color var(--duration-fast) var(--ease-out);
+
+  @apply wren-reveal-host;
 
   &:hover:not(:has([data-disabled])) {
     background-color: var(--color-fill-tertiary);
@@ -73,19 +79,16 @@
   }
 }
 
-/* What acts on a section, at its heading's end, shown while the pointer or the focus is on the heading. */
+/* What acts on a section, at its heading's end. */
 .wren-accordion-action {
   display: flex;
   flex-shrink: 0;
   gap: 4px;
   align-items: center;
   padding-inline-end: var(--wren-accordion-action-inset);
-  opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out);
 
-  .wren-accordion-header:is(:hover, :focus-within) > & {
-    opacity: 1;
-  }
+  @apply wren-reveal;
 }
 
 .wren-accordion-content {
@@ -93,14 +96,15 @@
 }
 
 /*
- * On the page: the heading reaches 8px past the words on each side, so they line up with the
- * text around the list while its fill and its button are larger than they are.
+ * On the page: the heading reaches past the words on each side as far as what holds the list
+ * leaves room for (base.css), 8px where it does, so they line up with the text around the list
+ * while its fill and its button are larger than they are.
  */
 .wren-accordion-borderless {
   --wren-accordion-action-inset: 8px;
 
   .wren-accordion-header {
-    margin-inline: -8px;
+    margin-inline: calc(-1 * var(--wren-outdent));
     border-radius: var(--radius-md);
   }
 
@@ -127,9 +131,16 @@
   }
 }
 
-/* Edged: the sections rows of one box 12px rounded, parted by the soft line, the words 16px in. */
+/*
+ * Edged: the sections rows of one box 12px rounded, parted by the soft line, the words 16px in,
+ * a section's content right under its heading. The first section takes the box's top corners,
+ * and the last its bottom ones while it is shut, and a heading's fill takes its section's. A
+ * heading's ring is drawn inside its row, square where it stops short of the row's end, at what
+ * acts on the section.
+ */
 .wren-accordion-outlined {
-  overflow: hidden;
+  --wren-accordion-corner: calc(var(--radius-lg) - 1px);
+
   border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-lg);
 
@@ -137,16 +148,33 @@
     border-block-start: 1px solid var(--color-line-soft);
   }
 
+  .wren-accordion-item:first-child {
+    border-start-start-radius: var(--wren-accordion-corner);
+    border-start-end-radius: var(--wren-accordion-corner);
+  }
+
+  .wren-accordion-item:last-child:not([data-open]) {
+    border-end-start-radius: var(--wren-accordion-corner);
+    border-end-end-radius: var(--wren-accordion-corner);
+  }
+
+  .wren-accordion-header {
+    border-radius: inherit;
+  }
+
   .wren-accordion-trigger {
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
     padding: 12px 16px;
 
-    &[data-panel-open] {
-      padding-block-end: 8px;
+    &:has(+ .wren-accordion-action) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
     }
   }
 
   .wren-accordion-content {
-    padding: 4px 16px 14px;
+    padding: 0 16px 14px;
   }
 }
 

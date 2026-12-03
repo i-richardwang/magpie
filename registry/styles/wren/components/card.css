@@ -20,10 +20,12 @@
 
 /*
  * An outlined block on the page's ground, 12px rounded, 20px in (16px on a phone): its name, then
- * 16px under it what it holds. It casts no shadow; a card that opens its page has its edge
- * deepened under the pointer, at once.
+ * 16px under it what it holds, which has room in it to reach past its words (base.css). It
+ * casts no shadow; a card that opens its page has its edge deepened under the pointer, at once.
  */
 .wren-card {
+  --wren-outdent: initial;
+
   position: relative;
   display: flex;
   flex-direction: column;

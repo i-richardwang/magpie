@@ -3,6 +3,7 @@ import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'
 import { clsx } from 'clsx'
 import { createContext, use } from 'react'
 
+import { focusIntoView } from '../contract/focus'
 import type { ToggleGroupProps as ContractGroupProps, ToggleProps } from '../contract/toggle-group'
 
 // A few toggles side by side, drawn by styles/wren/components/toggle-group.css, in one of three
@@ -34,6 +35,11 @@ export type ToggleGroupProps<Value extends string = string> = ContractGroupProps
   size?: keyof typeof SIZES | undefined
 }
 
+/**
+ * Where the toggles are more than the group shows, it scrolls sideways (toggle-group.css), and a
+ * toggle the keyboard reaches is scrolled whole into view, as the browser does not scroll one
+ * already partly in sight; a pressed one is left where it is, under the pointer.
+ */
 export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {
   const { 'aria-label': label, value, onValueChange, multiple = false, disabled, children, className } = props
   const variant = props.variant ?? (multiple ? 'segmented' : 'outlined')
@@ -46,6 +52,7 @@ export function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>
         onValueChange={onValueChange}
         multiple={multiple}
         disabled={disabled}
+        onFocus={focusIntoView}
         className={clsx(
           'wren-toggle-group',
           VARIANTS[variant],

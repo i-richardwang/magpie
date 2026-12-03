@@ -124,17 +124,18 @@ export function Sidebar(props: SidebarProps) {
  */
 function NarrowBar(props: SidebarProps) {
   const labels = useLabels()
-  const { open, setOpen, place } = useSidebarPanel()
+  const { root, popup, place } = useSidebarPanel(NARROW)
   return (
     <div className={`${BAR} md:hidden`}>
       {props.logo}
-      <BaseDialog.Root open={open} onOpenChange={setOpen}>
+      <BaseDialog.Root {...root}>
         <BaseDialog.Trigger aria-label={labels.menu} className={BAR_BUTTON}>
           <MenuIcon className="size-6" />
         </BaseDialog.Trigger>
         <BaseDialog.Portal>
           <BaseDialog.Backdrop className="fixed inset-0 z-(--layer-overlay) bg-nav-scrim backdrop-blur-sm transition-opacity duration-(--duration-drawer) ease-appear data-ending-style:opacity-0 data-starting-style:opacity-0" />
           <BaseDialog.Popup
+            {...popup}
             aria-label={labels.navigation}
             className="fixed inset-0 z-(--layer-modal) flex flex-col bg-page text-body text-ink outline-none transition-transform duration-(--duration-drawer) ease-drawer data-ending-style:translate-x-full data-starting-style:translate-x-full"
           >
@@ -169,6 +170,9 @@ function NarrowBar(props: SidebarProps) {
     </div>
   )
 }
+
+/** The windows the bar is drawn on, below the stylesheet's `md` (`md:hidden`). */
+const NARROW = '(width < 48rem)'
 
 /** The bar, on the page's surface under a faint line. */
 const BAR = 'flex h-[56px] shrink-0 items-center gap-3 border-b border-line-soft bg-page px-4'

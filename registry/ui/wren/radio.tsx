@@ -1,5 +1,6 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
+import { clsx } from 'clsx'
 
 import { useLabelledByChildren } from '../contract/content'
 import type { RadioGroupProps, RadioProps } from '../contract/radio'
@@ -9,9 +10,12 @@ import type { RadioGroupProps, RadioProps } from '../contract/radio'
 // words beside it, a label holds the two, so a press on either chooses it, and the words name
 // it outright, even inside a field whose own label names the group.
 
-/** Holds which radio inside is chosen; how they are laid out is the caller's. */
+/**
+ * Holds which radio inside is chosen; how they are laid out is the caller's. Its class draws
+ * nothing: it says what heads a row it stands in (choice.css).
+ */
 export function RadioGroup<Value>(props: RadioGroupProps<Value>) {
-  return <BaseRadioGroup<Value> {...props} />
+  return <BaseRadioGroup<Value> {...props} className={clsx('wren-choice-group', props.className)} />
 }
 
 export function Radio<Value>(props: RadioProps<Value>) {

@@ -6,15 +6,30 @@
  * is on is in the ink on a faint fill; one that is off in the hint's grey.
  */
 
+/*
+ * As wide as its toggles; where they outgrow their place the group scrolls sideways, its
+ * scrollbar hidden, as Tabs' track does (tabs.css), and each toggle's ring is drawn inside it,
+ * where the scrolling group cannot cut it off.
+ */
 .wren-toggle-group {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  > :is(.wren-toggle, .wren-segmented-option) {
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+  }
+}
+
+/* Not stretched in a column or a grid, unless what holds it places it otherwise: this weighs nothing. */
+:where(.wren-toggle-group) {
   align-self: flex-start;
   justify-self: start;
 }
 
 .wren-toggle-group-outlined {
-  overflow: hidden;
   border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-md);
 }
@@ -80,10 +95,6 @@
 
   .wren-toggle-group-outlined > & {
     border-radius: 0;
-
-    &:focus-visible {
-      outline-offset: -2px;
-    }
   }
 
   .wren-toggle-group-outlined > & + & {
@@ -91,11 +102,13 @@
   }
 }
 
-/* What it shows before its words, 14px. */
+/* What it shows before its words, 14px, on their line's middle (base.css). */
 .wren-toggle-icon {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+
+  @apply wren-line-mark;
 
   > svg {
     width: 14px;

@@ -1,15 +1,18 @@
 /* Button (ui/wren/button.tsx). The blocks are in the order they apply: the box, its size, its look, then what a prop adds, then its parts. */
 
 .wren-button {
-  /*
-   * The ring that says work is under way grows into its place, fades in a little sooner, and
-   * turns on the Spinner's turn (spinner.css), quicker.
-   */
-  --wren-button-spinner-grow: 380ms;
-  --wren-button-spinner-fade: 260ms;
+  /* The icon's size, whatever the button's, which a button drawn otherwise sets on its own class. */
+  --wren-button-icon-size: 14px;
+  /* The ring that says work is under way turns on the Spinner's turn (spinner.css), quicker. */
   --wren-button-spinner-period: 0.6s;
   /* The edge under the pointer: the control's edge with a little of the ink in it. */
   --wren-button-line-hover: color-mix(in srgb, var(--color-ink) 8%, var(--color-line));
+  /*
+   * The curve a press gives on and springs back on, over `--wren-button-press-time`: an ease
+   * out, and where the browser draws linear(), the spring it is drawn from (below).
+   */
+  --wren-button-press: var(--ease-out);
+  --wren-button-press-time: 250ms;
 
   cursor: pointer;
   position: relative;
@@ -28,7 +31,43 @@
     background-color var(--duration-base) var(--ease-soft),
     background-image var(--duration-base) var(--ease-soft),
     border-color var(--duration-base) var(--ease-soft),
-    box-shadow var(--duration-base) var(--ease-soft);
+    box-shadow var(--duration-base) var(--ease-soft),
+    scale var(--wren-button-press-time) var(--wren-button-press);
+
+  /*
+   * The spring, sampled into linear(): stiffness 600, damping 26, mass 0.6, about 5% past its
+   * mark before it settles. Only a browser that draws linear() is given it, so one that does not
+   * keeps the rest of the transition and eases the press out.
+   */
+  @supports (transition-timing-function: linear(0, 1)) {
+    --wren-button-press: linear(
+      0,
+      0.043,
+      0.148,
+      0.285,
+      0.431,
+      0.571,
+      0.697,
+      0.803,
+      0.887,
+      0.951,
+      0.997,
+      1.026,
+      1.043,
+      1.051,
+      1.052,
+      1.048,
+      1.042,
+      1.035,
+      1.027,
+      1.02,
+      1.014,
+      1.009,
+      1.005,
+      1.002,
+      1
+    );
+  }
 
   @apply focus-ring;
 
@@ -147,6 +186,22 @@
   }
 }
 
+/*
+ * The edged and filled looks give a little under a press and spring back as it is let go; the
+ * ghost look, repeated on every row, stays still. For a reader who prefers less motion, none
+ * changes its size at all.
+ */
+.wren-button-secondary,
+.wren-button-dashed,
+.wren-button-primary,
+.wren-button-danger {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not([data-disabled]) {
+      scale: 0.98;
+    }
+  }
+}
+
 .wren-button-block {
   width: 100%;
 }
@@ -155,10 +210,14 @@
   flex-direction: row-reverse;
 }
 
-/* With an icon and no label it is a square of its height. */
+/*
+ * With an icon and no label it is a square of its height, and, having no words, keeps the type
+ * of the line it stands in, so its icon stands on that line's middle (base.css).
+ */
 .wren-button-icon-only {
   aspect-ratio: 1;
   padding-inline: 0;
+  font-size: inherit;
 }
 
 /* What the button holds, set out as the button sets out its parts. */
@@ -168,46 +227,48 @@
   align-items: center;
 }
 
-/* The icon's box, which draws it at one size whatever the button's. */
+/*
+ * The icon's box, which draws it at one size whatever the button's, and holds the ring in its
+ * place while work is under way, so the button keeps its size. In a line it stands on the
+ * line's middle (base.css), as the label beside it does.
+ */
 .wren-button-icon {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
+  width: var(--wren-button-icon-size);
+  height: var(--wren-button-icon-size);
+
+  @apply wren-line-mark;
 
   > svg {
-    width: 14px;
-    height: 14px;
+    width: 100%;
+    height: 100%;
   }
 }
 
-/* The ring's place: nothing, and nothing of the gap beside it, until work is under way. */
-.wren-button-spinner-slot {
-  overflow: hidden;
-  width: 0;
-  margin-inline-end: -6px;
-  opacity: 0;
-  transition:
-    width var(--wren-button-spinner-grow) var(--ease-snap),
-    margin var(--wren-button-spinner-grow) var(--ease-snap),
-    opacity var(--wren-button-spinner-fade) var(--ease-snap);
-
-  .wren-button-icon-end > & {
-    margin-inline: -6px 0;
-  }
-
-  &.wren-button-spinner-slot-show {
-    width: 12px;
-    margin-inline: 0;
-    opacity: 1;
-  }
-}
-
+/* The ring that says work is under way, turning in the ink. */
 .wren-button-spinner {
-  display: inline-block;
+  display: block;
   width: 12px;
   height: 12px;
   border: 1.5px solid currentcolor;
   border-block-start-color: transparent;
   border-radius: 50%;
   animation: wren-spinner-turn var(--wren-button-spinner-period) linear infinite;
+
+  /*
+   * On a button with no icon it lies over the middle of the button, and the words it stands in
+   * for keep their place, hidden: they still name the button.
+   */
+  .wren-button > & {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+
+  & + .wren-button-label {
+    visibility: hidden;
+  }
 }

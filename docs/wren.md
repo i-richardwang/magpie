@@ -101,6 +101,20 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   ring goes round its `::after`, a box it acts for that reaches past it (a card's link), the
   offset set as `--focus-ring-offset`. A component that draws its ring on another element
   reads the `--focus-ring-*` variables.
+- **A ring is never cut.** `--focus-ring-reach` (`base.css`) is how far it stands out of what
+  it rings. What cuts off what it holds keeps that much free round it as padding; what scrolls
+  keeps it in view as `scroll-padding`, with whatever is laid over its edge added on that side
+  (a ScrollArea's fade); or what it holds draws its ring inward, `--focus-ring-offset` below
+  nothing (an edged Accordion's heading, a toggle in a group that scrolls, a table's row). A
+  fill that stands out past the words it lights (a Collapsible's button) reaches as far as
+  `--wren-outdent`, which what cuts off at its own edge sets to none for all it holds, and a
+  box in there with room at its sides (a card, a dialog's body, a row) sets it back.
+- **What shows only under the pointer** (a field's clear button, the actions on an
+  Accordion's heading, the sidebar's fold button, a code block's copy button) is one rule:
+  what it belongs to writes `@apply wren-reveal-host`, and it writes `@apply wren-reveal`
+  (`base.css`). It shows while the pointer is over what it belongs to or the keyboard's focus
+  is in it, and always where nothing can hover; until then it takes no press. It keeps its
+  room while hidden and comes by its opacity, so nothing beside it moves.
 - **Motion** in a sheet uses the duration and curve tokens, or a timing of the component's
   own declared on its class (`--wren-dialog-enter`); never a bare value. What moves on a
   spring gets its transition from `ui/wren/transitions.ts`, which ends it at once for a reader
@@ -176,7 +190,7 @@ again, so the numbers skip.
 | D17 | Account in the sidebar | The name alone, its row 48px | The name over a line on the account (12/16, grey), its row 58px where it has one | The contract's SidebarAccount `detail` |
 | D18 | Account menu | A 300px card pinned over the trigger: who is signed in, figures on their use, then the menu | A Menu under the trigger holding the app's rows | The contract's SidebarAccount: what the menu holds is the app's |
 | D19 | Narrow window | One 44px header holding the menu button, the page's title and its actions | A 44px bar (the menu button and the logo) over the page's own header | The contract's one list of places: the bar is the sidebar's, the header the page's |
-| D20 | The sidebar's fold button | Shown while the pointer is over the sidebar | Shown while the pointer or the focus is in it | A keyboard sees what has the focus |
+| D20 | The sidebar's fold button | Shown while the pointer is over the sidebar | Shown while the pointer is over the sidebar or the keyboard's focus is in it | A keyboard sees what has the focus |
 | D21 | Page header | 44px, a taller control spilling out of it | At least 44px, growing to hold a taller control | A control is never cut off |
 | D22 | Skip link, retry, danger | None in the app's frame or its settings groups | A skip link drawn as the docs site's, shown only while it has the focus; a section that could not be read says so on its empty line with a small Button to read it again; a danger section titled in `ink-danger` | The contract's AppShell and Section, from the source's own pieces |
 | D23 | Icon button disabled | Disabled natively: out of the Tab order, no tooltip | Said to be unavailable: focusable, its tooltip shows | The contract's Button |
@@ -208,9 +222,26 @@ again, so the numbers skip.
 | D52 | Today in a date panel | Only with `showNow` | Always | The contract's Today |
 | D53 | A date panel's caption | Opens a month's and a year's panel | Names the month; « » step a year | Year steps reach as far; fewer panels to learn |
 | D54 | A date picker in dark | Edged on the page | Edged, as the original, where wren's Input and Select are filled | It follows its original |
-| D55 | A code block under the keyboard | Its copy button and language stay hidden; only the button's ring shows | Shown while the focus is in the block, as under the pointer | One sees what Tab reached |
+| D55 | A code block under the keyboard | Its copy button and language stay hidden; only the button's ring shows | Shown while the keyboard's focus is in the block, as under the pointer, but for the language's name while the copy button has it, so nothing lies over the button's ring | One sees what Tab reached |
 | D56 | A disabled drop zone under the pointer | Its edge lit | Not lit | Nothing that cannot be used looks as if it could |
 | D57 | A file's bar in a drop zone | An 8px bar of its own | wren's Progress, 4px | One Progress in the style |
 | D58 | A filter only on or off | None: every filter opens a menu | FilterToggle, the filter's button without its arrow, saying whether it is pressed | A filter with no values to pick |
 | D59 | Clearing every filter | Clear in each filter's own menu | A Clear all at the row's end, where the app gives `onClear` | One press to start over |
 | D60 | A sortable column's header | Only the sorter is pressed, and it names the next order in a tooltip | The column's name and the sorter are one button, named by the name, with no tooltip | The contract's TableHead: a press on its name asks for the next order |
+| D61 | A Button at work | A ring grows in before the words, and the button widens by it; with an icon, it takes the icon's place | The ring in the icon's box; with no icon, over the words, which are hidden and still name the button. The button keeps its size | Work under way moves nothing beside it |
+| D62 | A button under a press | The two copies differ: one gives every look, the text one too, on a spring run by script; the other every look but the text one, while pressed (`:active`), on a quick ease | The edged and filled looks give a little (0.98) while pressed (`:active`), on a curve drawn from the first's spring (`--wren-button-press`); a ghost button, an IconButton, a toolbar's and the frame's buttons stay still | The press is the browser's, so it ends with the press, even on a button disabled under it; a button with no edge or fill has no box to give |
+| D63 | Scale under reduced motion | The same scale as with motion: a press, the pointer over a dialog's close button | No scale: a button, a Segmented's option, an overlay's close button stay their size | Less motion is none, not a quicker one |
+| D64 | SearchInput's keys | Laid over the field's end, over what is typed | In the field's end, after what is typed, which stops short of them; the clear button takes their place | Nothing typed is hidden under them |
+| D65 | The end of a SearchInput or an Autocomplete | Made as what stands there comes: a spinner, the clear button | Kept, as wide as what can stand there | What is typed does not move as a search starts or ends |
+| D66 | A CommandPalette searching again | Rows of placeholder under what was found last | What was found last, faded, until the answer comes; placeholders only where nothing has been found yet | The list does not grow and shrink with each key, and what was found stays (the contract) |
+| D67 | Pagination's pages | The ends and two pages each side of the one in view, 5 to 9 in all; a step as wide as its number | Always as many, near an end too; a page's step as wide as the last page's number, and the count of rows held to its widest. Where the foot has no line for them, one page each side, then none, then the page in view alone | No step moves as the pages turn, and none is cut on a narrow card |
+| D68 | The sidebar's fold button and the account's arrow | Opened by their width as the pointer comes into the sidebar, 0 to 32px and 0 to 14px | Their room kept while hidden; they fade in | A long name's end does not jump each time the pointer comes in |
+| D69 | What shows only under the pointer, on a touch screen | Never shown, but for a code block's copy button; a date picker's clear button, unseen over its icon, still takes a tap | Always shown where nothing can hover; until it shows, it takes no press | Nothing brings it out on a touch screen, and nothing unseen acts |
+| D70 | An edged Accordion's heading as it opens | Its padding below drops from 12 to 8px | 12px, open or shut | The item under it does not jump |
+| D71 | A Collapsible's button or an Accordion's heading in what cuts off at its edge (a ScrollArea, a side panel) | Its fill stands 8px out past its words, and is cut there | Its fill within its holder, its words 8px in | A fill and its ring are never cut |
+| D72 | A ToggleGroup wider than its place | Cut off at its edge | Scrolls sideways, its scrollbar hidden, each toggle ringed inside it | All of it can be reached, as Tabs' track (D13) |
+| D73 | A table's row | As tall as what it holds: 47px with words, 49 with a small control, 57 with a middle one | 49px whatever its line holds, a middle control too: a cell's line, set as any line of text is, centred on the row, each mark in it on the line's middle (D76); only what is taller than a control (two lines) makes its row taller | A row does not change height as its cells change, and nothing in one row stands higher than the rest |
+| D74 | A field in a row (a Field laid out `horizontal`, a SettingRow) | The name centred on the control and what is under it: an error moves both, and beside a tall textarea the name stands halfway down | The name's first line and the control's share a baseline: the line the control's words stand on (what is typed, a select's choice, a textarea's first line, a choice's first option, a button's label, plain words), or the middle of a control with no words (a Switch, a box, a colour, an icon alone, D76). The row is as tall as the two set so, a row of words or a small Button no taller than they need. A hint or an error grows the row downward | Nothing moves as an error comes and goes, and no row is taller than what it holds |
+| D75 | A section's head | As tall as its tallest control, 57 to 72px, the controls centred on the title and its line | 57px whatever it holds: the controls on a slot as tall as the title's line, beside it, a taller one standing out into the head's padding | Sections side by side start their cards level |
+| D76 | Beside a line of text | A Checkbox's or Radio's box centred on all its words; a Tag and a Status on the line's baseline, spreading the lines apart; an Avatar on a line of its own | The box on the first line; a Tag on the line's middle, standing out of a shorter line; a Status filling the line from its top, its dot on the line's middle; a mark with no words (an Avatar, a Swatch, a colour to choose, a dot alone, a Switch, a box with no words, an icon's box, a Skeleton) on the line's middle, whatever its size, by a strut of the line's type it holds, and what starts with one (a Button's icon, an Input's prefix) on its words' line | Each stays on its line as the words wrap, and lines stay evenly spaced |
+| D77 | A Status by a page's title | 4px from the title, as whatever stands by it | 12px, as far as a Tag's words stand; its dot 8px from its own words | Its dot reads with its words, not with the title |

@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 
+import { composing } from './typing'
+
 // Keys to press, in every style: a hint set beside what they do (a search's Cmd K, a menu
 // item's Enter) or in a sentence ("Press Enter to send"). A style draws each key as its source
 // draws a keycap; what the keys are called, and how they are read out, is the contract's.
@@ -113,17 +115,53 @@ export function useAppleKeyboard(): boolean {
   return useSyncExternalStore(unchanging, appleNow, () => false)
 }
 
+/** Whether keys pressed at `target` are typed: in a field, a text area, a select or what is edited in place. */
+export function typedAt(target: EventTarget | null) {
+  return target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))
+}
+
 /**
- * Calls `onPress` on the shortcut `keys` pressed wherever the focus is, on an Apple keyboard or
- * another (`pressedKeys`), the browser's own use of the keys held back. Without keys it listens
- * for nothing.
+ * Whether a modal is open over the page, by the layer Base UI lays under a modal popup (a
+ * dialog, a sheet, a drawer, a confirm, a menu, a select's list), and under no other, so that a
+ * press outside lands on it: marked `data-base-ui-inert`, as what it hides is, but alone in
+ * being presented and nothing else, and made inert as its popup closes.
  */
-export function useShortcut(keys: readonly string[] | undefined, onPress: () => void) {
+const modalOpen = () => document.querySelector('[role="presentation"][data-base-ui-inert]:not([inert])') !== null
+
+/**
+ * Whose a shortcut is: the page's, heard while nothing modal is open over the page; or an open
+ * modal's own (the palette's key that closes it), heard while one is.
+ */
+export type ShortcutPlace = 'page' | 'modal'
+
+/**
+ * Whether a key pressed is free for a shortcut held in `place` to act on: not composed by an
+ * input method, not already acted on by what has the focus (its default held back, as an
+ * editor's own Mod+K is), not typed where it would be a character (`alone`, a shortcut of a key
+ * with no modifier), and pressed while its place is in front: the page, or a modal over it.
+ */
+export function shortcutHeard(event: KeyboardEvent, alone: boolean, place: ShortcutPlace = 'page') {
+  if (event.defaultPrevented || composing(event) || (alone && typedAt(event.target))) return false
+  return modalOpen() === (place === 'modal')
+}
+
+/**
+ * Calls `onPress` on the shortcut `keys` pressed wherever the focus is while its `place` is in
+ * front, on an Apple keyboard or another (`pressedKeys`), the browser's own use of the keys held
+ * back. It acts on keys nothing else took (`shortcutHeard`): none composed by an input method,
+ * none whose default what has the focus already held back (an editor's own Mod+K), and a key
+ * held down acts once. A shortcut of a key alone, with no modifier, is not heard where it would
+ * be typed (a `/` in a text area). A page's shortcut is not heard while a modal is open over the
+ * page: the keys are the modal's. Without keys it listens for nothing.
+ */
+export function useShortcut(keys: readonly string[] | undefined, onPress: () => void, place: ShortcutPlace = 'page') {
   const apple = useAppleKeyboard()
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (!keys || !pressedKeys(event, keys, apple)) return
+    const alone = !keys.map(keyOf).some((key) => ['mod', 'Meta', 'Control', 'Alt'].includes(key))
+    if (!shortcutHeard(event, alone, place)) return
     event.preventDefault()
-    onPress()
+    if (!event.repeat) onPress()
   })
   const listening = keys !== undefined
   useEffect(() => {

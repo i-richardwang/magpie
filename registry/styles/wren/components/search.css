@@ -1,12 +1,14 @@
 /*
  * SearchInput (ui/wren/search.tsx): the field, drawn in the input's shell filled on every page,
- * then the glass before what is typed, the button that empties it, and the keys in its corner.
+ * then the glass before what is typed, and the field's end, which holds the keys and the button
+ * that empties it.
  */
 
 .wren-search {
-  position: relative;
   display: block;
   max-width: 100%;
+
+  @apply wren-reveal-host;
 }
 
 .wren-search-form {
@@ -28,17 +30,10 @@
   }
 }
 
-/* The glass, in the faintest ink, 4px further from what is typed than the shell's gap. */
+/* The glass, a slot of the input's (input.css), in the faintest ink, 4px further from what is typed than the shell's gap. */
 .wren-search-glyph {
-  display: inline-flex;
-  align-items: center;
   margin-inline-end: 4px;
   color: var(--color-ink-4);
-
-  > svg {
-    width: 14px;
-    height: 14px;
-  }
 
   /* At work, the sign of it in the glass's place and colour. */
   .wren-spinner {
@@ -46,31 +41,43 @@
   }
 }
 
-/* Its clear button's disc (clear-button.css), shown while the pointer is over the field or it has the focus. */
-.wren-search-clear {
-  visibility: hidden;
+/*
+ * The field's end, always there and as wide as the wider of what it holds, the keys or the
+ * clear button's 16px disc, so what is typed keeps its room whichever shows, and the field its
+ * size.
+ */
+.wren-search-end {
+  display: inline-grid;
+  place-items: center end;
+  min-width: 16px;
 
-  .wren-input:is(:hover, :focus-within) & {
-    visibility: visible;
+  > * {
+    grid-area: 1 / 1;
   }
 }
 
-/* The keys, 6px in from the end, over a blur of what is behind them; gone once the field has the focus. */
+/* Its clear button's disc (clear-button.css), shown while the pointer or the keyboard is on the field (base.css). */
+.wren-search-clear {
+  transition: opacity var(--duration-base) var(--ease-out);
+
+  @apply wren-reveal;
+}
+
+/*
+ * The keys, 6px in from the field's edge, in the hint's grey; hidden, keeping their room, once
+ * the field has the focus or something typed.
+ */
 .wren-search-keys {
-  pointer-events: none;
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 6px;
-  transform: translateY(-50%);
   display: inline-flex;
+  margin-inline-end: -6px;
   color: var(--color-ink-hint);
-  backdrop-filter: saturate(150%) blur(10px);
 
   .wren-kbd-cap {
     color: inherit;
   }
 
-  .wren-search:focus-within > & {
-    display: none;
+  .wren-search:focus-within &,
+  &:has(+ .wren-search-clear) {
+    visibility: hidden;
   }
 }

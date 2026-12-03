@@ -36,7 +36,7 @@ export function Tag(props: TagProps) {
           {icon}
         </span>
       )}
-      {children}
+      <span className="wren-tag-words">{children}</span>
     </span>
   )
 }

@@ -5,34 +5,21 @@
  * its turning ring is as large as the icon it stands in for.
  */
 
-.wren-icon-button {
-  --wren-icon-button-glyph: 14px;
-
-  .wren-button-icon > svg {
-    width: var(--wren-icon-button-glyph);
-    height: var(--wren-icon-button-glyph);
-  }
-
-  .wren-button-spinner-slot-show,
-  .wren-button-spinner {
-    width: var(--wren-icon-button-glyph);
-  }
-
-  .wren-button-spinner {
-    height: var(--wren-icon-button-glyph);
-    border-width: max(1.5px, calc(var(--wren-icon-button-glyph) / 10));
-  }
+.wren-icon-button .wren-button-spinner {
+  width: var(--wren-button-icon-size);
+  height: var(--wren-button-icon-size);
+  border-width: max(1.5px, calc(var(--wren-button-icon-size) / 10));
 }
 
 .wren-icon-button-md {
-  --wren-icon-button-glyph: 20px;
+  --wren-button-icon-size: 20px;
 
   height: 36px;
   border-radius: var(--radius-sm);
 }
 
 .wren-icon-button-lg {
-  --wren-icon-button-glyph: 24px;
+  --wren-button-icon-size: 24px;
 
   height: 44px;
   border-radius: var(--radius-md);

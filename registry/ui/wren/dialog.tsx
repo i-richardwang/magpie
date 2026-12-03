@@ -8,7 +8,7 @@ import { DraftsScope, useDialogParts } from '../contract/dialog'
 import type { DialogFormProps } from '../contract/form'
 import { DialogFormRoot } from '../contract/form'
 import { useLabels } from '../contract/labels'
-import { overlayParts } from '../contract/overlay'
+import { useOverlayParts } from '../contract/overlay'
 import { Button } from './button'
 import { OverlayBody, OverlayFooter, OverlayHeader } from './overlay'
 
@@ -55,7 +55,7 @@ function useRefusal(refused: boolean) {
  */
 export function Dialog(props: DialogProps) {
   const { title, description, size = 'md', busy = false, children } = props
-  const { root, outside, drafts } = useDialogParts(props)
+  const { root, outside, popup, drafts } = useDialogParts(props)
   const refusal = useRefusal(root.disablePointerDismissal)
   return (
     <BaseDialog.Root {...root}>
@@ -63,6 +63,7 @@ export function Dialog(props: DialogProps) {
         <BaseDialog.Backdrop className="wren-dialog-backdrop" />
         <BaseDialog.Viewport {...outside} {...refusal.viewport} className="wren-dialog-viewport">
           <BaseDialog.Popup
+            {...popup}
             className={clsx('wren-dialog', SIZES[size], refusal.className)}
             onAnimationEnd={refusal.onAnimationEnd}
           >
@@ -98,7 +99,7 @@ export function DialogForm(props: DialogFormProps) {
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const labels = useLabels()
   const { busy = false, title, description, confirmLabel, onConfirm, variant = 'primary' } = props
-  const { root, outside } = overlayParts(props)
+  const { root, outside, popup } = useOverlayParts(props)
   const refusal = useRefusal(true)
   const cancel = useRef<HTMLButtonElement>(null)
   return (
@@ -107,6 +108,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         <AlertDialog.Backdrop className="wren-dialog-backdrop" />
         <AlertDialog.Viewport {...outside} {...refusal.viewport} className="wren-dialog-viewport">
           <AlertDialog.Popup
+            {...popup}
             initialFocus={cancel}
             className={clsx('wren-dialog wren-dialog-confirm', refusal.className)}
             onAnimationEnd={refusal.onAnimationEnd}

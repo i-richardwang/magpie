@@ -90,6 +90,23 @@
 }
 
 /*
+ * Words held as wide as the widest they become, so a change in them moves nothing beside them:
+ * under them, unseen and taking no height, that widest (their data-widest) in its weight
+ * (held-width-semibold). A sub-page in view and a toggle that is on turn heavier; a count of
+ * rows grows to its longest.
+ */
+@utility held-width-* {
+  &::after {
+    content: attr(data-widest);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: --value(--font-weight-*);
+  }
+}
+
+/*
  * A sidebar page's icon giving way to a chevron under the pointer, as Laper's NavButton does
  * (framer variants lve, cve, uve): the icon shrinks, tilts and slides out on the exit (150ms,
  * easeOut) as the chevron slides in on the enter (200ms, settle) and draws itself out from its
@@ -143,13 +160,31 @@
 }
 
 /*
+ * What scrolls (a ScrollArea's viewport), while the focus is in it: what the keyboard brings
+ * into view is brought clear of its edges by as far as a mark of focus reaches round it, a
+ * field's glow being the farthest (--glow-reach), so the mark shows whole, and clear of a
+ * footer pinned over its foot by as tall as the footer stands (--pinned-foot, which the footer
+ * sets), so the focus is never under it (WCAG 2.4.11, D105). A list whose focus stays in its
+ * search (the command palette's) is scrolled flush to the option it lights, as Laper's is. An
+ * area that fades (scroll-fade) keeps its own.
+ */
+@utility scroll-room {
+  &:focus-within {
+    scroll-padding: var(--glow-reach);
+    scroll-padding-bottom: calc(var(--pinned-foot, 0px) + var(--glow-reach));
+  }
+}
+
+/*
  * An area that scrolls down, its content fading out over the last 1.5rem at its top or its
  * bottom while there is more past that edge, as far as there is more, so it closes up when the
  * end is reached. The overflow is Base UI's ScrollArea's own measure, which until the page has
- * run is taken to be more than the fade at the end.
+ * run is taken to be more than the fade at the end. What the keyboard brings into view there
+ * is brought clear of the fade as well as of the reach of its ring (scroll-room).
  */
 @utility scroll-fade {
   --fade: --spacing(6);
+  scroll-padding: calc(var(--fade) + var(--glow-reach)) var(--glow-reach);
   mask-image: linear-gradient(
     to bottom,
     transparent,

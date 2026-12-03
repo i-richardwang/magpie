@@ -17,6 +17,7 @@ import {
 } from './calendar'
 import { clearKeys } from './clearable'
 import { useLabels } from './labels'
+import { innermostEscape, useFinalFocus } from './overlay'
 
 // One day of the calendar, chosen, in every style. The value is the day written YYYY-MM-DD
 // (calendar.ts): a day, not a moment, so no time zone moves it between the viewer, the server
@@ -94,12 +95,13 @@ export function useDatePicker(props: DatePickerProps) {
 
 /**
  * Base UI's Popover root as the contract has it, which a style draws its picker's parts inside:
- * open as the picker says, and asked to open or close through it.
+ * open as the picker says, and asked to open or close through it, as a popup's root hears it
+ * (`innermostEscape`).
  */
 export function DatePickerRoot(props: { picker: ReturnType<typeof useDatePicker>; children: React.ReactNode }) {
   const { picker, children } = props
   return (
-    <Popover.Root open={picker.open} onOpenChange={picker.setOpen}>
+    <Popover.Root open={picker.open} onOpenChange={innermostEscape(picker.setOpen)}>
       {children}
     </Popover.Root>
   )
@@ -164,7 +166,8 @@ export interface CalendarDay {
  * grid, and the steps as buttons; it may ask for six weeks always (`fixed`). Each time the
  * calendar opens, the keyboard is put back on the day chosen, or today; the focus follows it to
  * the day it moves to, and lands on it as the calendar opens. `popup` is for the Popover's
- * popup the calendar is drawn in: it names it (`Labels.pickDate`) and puts the focus there.
+ * popup the calendar is drawn in: it names it (`Labels.pickDate`), puts the focus there, and
+ * gives it back as a popup's is given back (`useFinalFocus`).
  */
 export function useCalendar(options: {
   /** Whether the calendar is open: it stays drawn while it closes, and may be opened again then. */
@@ -186,6 +189,7 @@ export function useCalendar(options: {
     if (open) setFocused(clampDate(value ?? today, min, max))
   }
   const focusRef = useRef<HTMLButtonElement>(null)
+  const { ref, finalFocus } = useFinalFocus()
   const moved = useRef(false)
   const captionId = useId()
   const page = monthOf(focused)
@@ -241,7 +245,7 @@ export function useCalendar(options: {
     nextMonth: step(1, labels.nextMonth),
     previousYear: step(-12, labels.previousYear),
     nextYear: step(12, labels.nextYear),
-    popup: { 'aria-label': labels.pickDate, initialFocus: focusRef },
+    popup: { 'aria-label': labels.pickDate, initialFocus: focusRef, ref, finalFocus },
     /** Today, where it may be chosen. */
     today: { disabled: !isWithin(today, min, max), onClick: () => onChoose(today) },
     grid: {

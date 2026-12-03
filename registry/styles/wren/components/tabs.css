@@ -44,7 +44,7 @@
  * inside it, where the scrolling track cannot clip it.
  */
 .wren-tabs-tab {
-  --focus-ring-offset: -2px;
+  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
 
   margin: 0;
   border: 0;

@@ -5,7 +5,7 @@ import { useRender } from '@base-ui/react/use-render'
 import type { RowButtonProps, RowLinkProps, RowListProps, RowListSkeletonProps, RowProps } from '../contract/row-list'
 import { RowListRoot } from '../contract/row-list'
 import { SectionEmpty } from './section'
-import { controlWidth } from './setting-row'
+import { CONTROL_SIDE, controlWidth, inlineName } from './setting-row'
 
 /**
  * The rows of a list in a card, a line between each two and none after the last, as
@@ -29,15 +29,17 @@ const CONTROL_ROW = 'flex flex-col gap-2 @sm:flex-row @sm:items-center @sm:justi
  */
 const FACT_ROW = 'flex justify-between gap-20 py-6'
 
-/** A Row's name and a small control (`inline`): side by side at every width, centred, as Laper's settings rows set a button. */
-const INLINE_ROW = 'flex items-center justify-between gap-6'
+/** A Row's name and a small control (`inline`): side by side at every width, aligned to their start, as a SettingRow's (inlineName). */
+const INLINE_ROW = 'flex items-start justify-between gap-6'
 
 /**
  * One entry of a RowList: inset as far as the card's header, 12px as Laper's list rows, lit as
  * a row of data is. It is there at once, as Laper's list rows are; only cards arrive in turn.
  * A fact sets its name and value apart on one line; with a `control`, what the row holds is
- * its name, the control beside it placed as a SettingRow's (controlWidth): at its width, or at
- * its own where it is inline and given none (a danger zone's button); a fact's control comes
+ * its name, the control beside it placed as a SettingRow's (controlWidth, inlineName): at its
+ * width, or at its own where it is inline and given none (a danger zone's button), level with
+ * the top of the name however many lines it runs to (CONTROL_SIDE). Not inline, the control's
+ * side is a block, so a field fills it and a Button keeps its own width. A fact's control comes
  * just before what it is, at its own width. Beyond the contract it takes `className`, more
  * classes for the row, which lay out what it holds.
  */
@@ -61,8 +63,10 @@ export function Row(props: RowProps & { className?: string | undefined }) {
         </>
       ) : (
         <>
-          {children}
-          {control && <div className={`min-w-0 ${controlWidth(width, inline)}`}>{control}</div>}
+          {inline ? <div className={`min-w-0 ${inlineName(width)}`}>{children}</div> : children}
+          {control && (
+            <div className={`${inline ? CONTROL_SIDE : 'min-w-0'} ${controlWidth(width, inline)}`}>{control}</div>
+          )}
         </>
       )}
     </li>

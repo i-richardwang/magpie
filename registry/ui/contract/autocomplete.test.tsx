@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
@@ -153,6 +153,45 @@ describe.each(EACH_STYLE)('an Autocomplete drawn by %s', (_, { Autocomplete, Fie
     await user.keyboard('{Enter}')
     expect(field().value).toBe('des')
     expect(onValueChange.mock.lastCall?.[0]).toBe('des')
+  })
+
+  test('is emptied by Escape while its list is shut, as Base UI’s is', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Owner Autocomplete={Autocomplete} onValueChange={onValueChange} />)
+    await user.type(field(), 'xyz{Escape}')
+    expect(field().value).toBe('')
+    expect(onValueChange.mock.lastCall?.[0]).toBe('')
+  })
+
+  test('leaves a composition’s Escape to the input method, its text kept', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Owner Autocomplete={Autocomplete} onValueChange={onValueChange} />)
+    await user.type(field(), 'xyz')
+    onValueChange.mockClear()
+    fireEvent.keyDown(field(), { key: 'Escape', isComposing: true })
+    fireEvent.keyDown(field(), { key: 'Escape', keyCode: 229 })
+    expect(field().value).toBe('xyz')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  test('lists suggestions that come while it is typed in, and not once it has been left', async () => {
+    const user = userEvent.setup()
+    const later = (options: AutocompleteOption[]) => <Owner Autocomplete={Autocomplete} given={{ options }} />
+    const { rerender } = render(later([]))
+    await user.type(field(), 'des')
+    rerender(later([{ value: 'design' }]))
+    await waitFor(async () => expect(await listed()).toEqual(['design']))
+    await user.keyboard('{Escape}')
+    await gone('listbox')
+
+    await user.type(field(), 'k')
+    rerender(later([]))
+    await user.tab()
+    rerender(later([{ value: 'desk' }]))
+    await gone('listbox')
+    expect(field().getAttribute('aria-expanded')).toBe('false')
   })
 
   test('lists a suggestion’s line under it, and its icon before it, drawn only', async () => {

@@ -14,11 +14,12 @@ export type NumberFieldProps = ContractProps & {
 /**
  * A step, as Laper's NumberStepper draws its arrows: a 36px square on 8px corners, the muted
  * grey edged by the line, its chevron 16px in the secondary ink. Under the pointer it grows a
- * little and a ring of the brand spreads round it, and it gives under a press. Where the value
- * can go no further that way, or cannot be changed, it fades and answers nothing.
+ * little and a ring of the brand spreads round it, and it gives under a press (keeping its size
+ * for those who ask for less motion). Where the value can go no further that way, or cannot be
+ * changed, it fades and answers nothing.
  */
 const STEP =
-  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-tray text-ink-2 transition-[transform,box-shadow,opacity] duration-(--duration-quick) ease-standard focus-visible:outline-none not-data-disabled:not-data-readonly:hover:scale-105 not-data-disabled:not-data-readonly:hover:shadow-halo not-data-disabled:not-data-readonly:active:scale-95 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-readonly:cursor-default data-readonly:opacity-60'
+  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-tray text-ink-2 transition-[transform,box-shadow,opacity] duration-(--duration-quick) ease-standard focus-visible:outline-none not-data-disabled:not-data-readonly:motion-safe:hover:scale-105 not-data-disabled:not-data-readonly:hover:shadow-halo not-data-disabled:not-data-readonly:motion-safe:active:scale-95 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-readonly:cursor-default data-readonly:opacity-60'
 
 /**
  * The value between the steps, as the NumberStepper's: as wide as the steps leave it, on 8px

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
@@ -50,7 +50,7 @@ function Palette(props: { ui: Style; searching?: boolean; followed?: (id: number
   const { ui, searching = false, followed = () => {} } = props
   const [open, setOpen] = useState(false)
   const [term, setTerm] = useState('')
-  useCommandShortcut(() => setOpen((was) => !was))
+  useCommandShortcut(() => setOpen(true))
   return (
     <>
       <output data-testid="open">{String(open)}</output>
@@ -143,6 +143,39 @@ describe.each(EACH_STYLE)('a CommandPalette drawn by %s', (_, ui) => {
     expect(opened).toHaveBeenCalledWith(`${location.origin}/things/3`, '_blank', 'noopener')
     expect(followed).not.toHaveBeenCalled()
     expect(isOpen()).toBe(true)
+  })
+
+  test('leaves Ctrl+Enter to an input method composing a word', async () => {
+    const user = userEvent.setup()
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+    render(<Palette ui={ui} />)
+    await user.keyboard('{Control>}k{/Control}')
+    await user.type(await field(), 'axe')
+    await screen.findByRole('option', { name: /Axe/ })
+    fireEvent.keyDown(await field(), { key: 'Enter', ctrlKey: true, isComposing: true })
+    expect(opened).not.toHaveBeenCalled()
+  })
+
+  test('opens once while Ctrl+K is held, and stays open', async () => {
+    render(<Palette ui={ui} />)
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
+    const found = await field()
+    await waitFor(() => expect(document.activeElement).toBe(found))
+    for (let held = 0; held < 3; held++) fireEvent.keyDown(found, { key: 'k', ctrlKey: true, repeat: true })
+    expect(isOpen()).toBe(true)
+  })
+
+  test('does not open over a dialog, whose keys Ctrl+K are while it is open', () => {
+    render(
+      <>
+        <Palette ui={ui} />
+        <ui.Dialog open title="Rename project" onOpenChange={() => {}}>
+          <input aria-label="Name" />
+        </ui.Dialog>
+      </>,
+    )
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Name' }), { key: 'k', ctrlKey: true })
+    expect(isOpen()).toBe(false)
   })
 
   test('scrolls its results under a name of its own for the router', async () => {

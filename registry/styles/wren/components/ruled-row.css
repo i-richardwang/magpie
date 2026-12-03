@@ -1,19 +1,23 @@
 /*
  * The row a group of settings holds, a RowList's row and a SettingRow: what it holds 16px in
  * from the card's sides and 16px over and under, ruled from the row before it by the fainter
- * line, the rule 16px in as well (`--wren-ruled-row-rule` is how strongly); then the control's
- * column at its end, and a phone's card, where a row that stacks stands its name over its
- * control.
+ * line, the rule 16px in as well (`--wren-ruled-row-rule` is how strongly), its two ends
+ * centred on each other unless its wearer aligns them otherwise (`--wren-ruled-row-align`); then
+ * the control's column at its end, and a phone's card, where a row that stacks stands its name
+ * over its control.
  */
 
 .wren-ruled-row {
   --wren-ruled-row-inset: 16px;
   --wren-ruled-row-rule: 1;
+  --wren-ruled-row-align: center;
+  /* Its inset leaves what it holds room to reach past its words (base.css). */
+  --wren-outdent: initial;
 
   position: relative;
   display: flex;
   gap: 12px;
-  align-items: center;
+  align-items: var(--wren-ruled-row-align);
   justify-content: space-between;
   padding: 16px var(--wren-ruled-row-inset);
 
@@ -33,13 +37,15 @@
  * fills; where the row keeps a control's own size (`-own`), it is that size at the row's end.
  */
 .wren-ruled-row-end {
+  display: grid;
   flex: none;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
   width: max(34%, 240px);
   max-width: 100%;
 
   .wren-ruled-row-own > & {
-    align-items: flex-end;
+    justify-items: end;
     width: auto;
   }
 }
@@ -52,7 +58,7 @@
     align-items: stretch;
 
     > .wren-ruled-row-end {
-      align-items: stretch;
+      justify-items: stretch;
       width: 100%;
     }
   }

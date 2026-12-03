@@ -1,5 +1,6 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
+import { useHandFocus } from '../contract/focus'
 import { useLabels } from '../contract/labels'
 import type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'
 import { Button } from './button'
@@ -27,6 +28,7 @@ const SECTION_CONTENT: Record<SectionContent, string> = {
  */
 export function Section(props: SectionProps) {
   const titleId = useId()
+  const heading = useRef<HTMLHeadingElement>(null)
   return (
     <section aria-labelledby={titleId} className="flex flex-col rounded-2xl bg-tray p-1 shadow-inset">
       {/*
@@ -35,7 +37,7 @@ export function Section(props: SectionProps) {
       */}
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 [--color-skeleton:var(--color-selected)]">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={titleId} className="text-caption font-medium">
+          <h2 ref={heading} id={titleId} className="text-caption font-medium">
             {props.title}
           </h2>
           {props.description && <p className="text-caption leading-snug text-ink-2">{props.description}</p>}
@@ -48,7 +50,7 @@ export function Section(props: SectionProps) {
         It fills the tray, so trays side by side in a grid end on one line.
       */}
       <div className={`@container flex-1 ${props.failure ? CARD : SECTION_CONTENT[props.content ?? 'rows']}`}>
-        {props.failure ? <SectionFailure {...props.failure} /> : props.children}
+        {props.failure ? <SectionFailure {...props.failure} heading={heading} /> : props.children}
       </div>
     </section>
   )
@@ -67,14 +69,20 @@ export function SectionEmpty({ children }: SectionEmptyProps) {
  * What a card shows when what it holds could not be read, where it would start and as tall as
  * a SectionEmpty: that it could not be read, in grey, and at the line's end the one way to put
  * it right, a small ghost button as Laper's Refresh is. Why it failed (a database's or a
- * network's words) is nothing the viewer can act on, so it is not shown.
+ * network's words) is nothing the viewer can act on, so it is not shown. Once it is read, the
+ * button goes, and where it held the focus the section's title takes it.
  */
-function SectionFailure({ onRetry, retrying }: Retry) {
+function SectionFailure({
+  onRetry,
+  retrying,
+  heading,
+}: Retry & { heading: React.RefObject<HTMLHeadingElement | null> }) {
   const labels = useLabels()
+  const retry = useHandFocus(heading)
   return (
     <div className="flex items-center justify-between gap-4 px-6 py-6.5">
       <p className="text-caption text-ink-2">{labels.readFailed}</p>
-      <Button variant="ghost" size="sm" loading={retrying} onClick={onRetry}>
+      <Button ref={retry} variant="ghost" size="sm" loading={retrying} onClick={onRetry}>
         {labels.retry}
       </Button>
     </div>

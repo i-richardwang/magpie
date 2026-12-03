@@ -3,9 +3,10 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Form as BaseForm } from '@base-ui/react/form'
 import { clsx } from 'clsx'
 import { ChevronDown, Info } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
 import { hasContent } from '../contract/content'
+import { useHandFocus } from '../contract/focus'
 import type { DialogFormFooterProps, DraftState, PageFormProps, PageFormSkeletonProps } from '../contract/form'
 import { SaveFailure, saveButtonProps } from '../contract/form'
 import { useLabels } from '../contract/labels'
@@ -116,10 +117,14 @@ export function FormGroup(props: FormGroupProps) {
 /**
  * A page form's footer, at its end: while the draft differs from what was saved, a note that
  * it is unsaved and the way back to what was saved; then Save, pressable once the draft is
- * ready, at work while it saves. Why the last save failed stands at the footer's start.
+ * ready, at work while it saves. Why the last save failed stands at the footer's start. The
+ * way back goes once the draft is as saved, by its own press or a save; where it held the
+ * focus, Save takes it.
  */
 function PageFormFooter({ form }: { form: DraftState }) {
   const labels = useLabels()
+  const save = useRef<HTMLButtonElement>(null)
+  const reset = useHandFocus(save)
   return (
     <div className="wren-form-footer">
       <SaveFailure form={form} className="wren-form-failure" />
@@ -127,12 +132,12 @@ function PageFormFooter({ form }: { form: DraftState }) {
         <>
           <Info aria-hidden="true" size={12} className="wren-form-unsaved-icon" />
           <span className="wren-form-unsaved">{labels.unsavedChanges}</span>
-          <Button variant="ghost" className="wren-form-reset" disabled={form.saving} onClick={form.reset}>
+          <Button ref={reset} variant="ghost" className="wren-form-reset" disabled={form.saving} onClick={form.reset}>
             {labels.reset}
           </Button>
         </>
       )}
-      <Button {...saveButtonProps(form)} variant="primary">
+      <Button ref={save} {...saveButtonProps(form)} variant="primary">
         {labels.save}
       </Button>
     </div>

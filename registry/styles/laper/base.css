@@ -80,8 +80,8 @@
 
     /* One ring for every control: 2px of the brand at 40%, hugging its edge (Laper's component ring, used everywhere: deviation D3). */
     :focus-visible {
-      outline: 2px solid var(--color-ring);
-      outline-offset: 0;
+      outline: var(--ring-width) solid var(--color-ring);
+      outline-offset: var(--ring-offset);
     }
 
     /*

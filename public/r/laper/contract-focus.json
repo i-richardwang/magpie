@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-focus",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/focus.ts",
+      "content": "import { useCallback } from 'react'\n\n// Where the focus goes as what holds it changes, in every style: a control that leaves the page\n// while it has the focus hands it on, and what the keyboard reaches in a row that scrolls is\n// brought wholly into view.\n\n/**\n * A ref for a control that may leave the page while it holds the focus (a form's Reset once the\n * draft is as saved, a Section's retry once what failed is read): as it leaves holding the\n * focus, the focus goes to `next`, rather than to the document, where the keyboard would start\n * again from the top. What takes no focus of its own (a heading) takes it for as long as it\n * holds it, and is no stop for Tab or a press before or after.\n */\nexport function useHandFocus(next: React.RefObject<HTMLElement | null>) {\n  return useCallback(\n    (element: HTMLElement | null) => {\n      if (!element) return\n      return () => {\n        const to = next.current\n        if (!to || element !== element.ownerDocument.activeElement) return\n        if (!to.hasAttribute('tabindex') && to.tabIndex < 0) {\n          to.tabIndex = -1\n          to.addEventListener('blur', () => to.removeAttribute('tabindex'), { once: true })\n        }\n        to.focus()\n      }\n    },\n    [next],\n  )\n}\n\n/**\n * What a row that scrolls gives as `onFocus`: what the keyboard reaches in it is brought wholly\n * into view, as the browser does not scroll what is already partly in sight. What is pressed is\n * left where it is, so what is under the pointer stays the one pressed. A document that lays\n * nothing out (a test's) has nothing to scroll it with.\n */\nexport function focusIntoView(event: React.FocusEvent) {\n  const reached = event.target\n  if (reached instanceof HTMLElement && reached.matches(':focus-visible'))\n    reached.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/focus.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

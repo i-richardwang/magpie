@@ -24,8 +24,9 @@ const SUGGESTION = 'popup-item-hover flex w-full cursor-pointer items-center gap
 
 /**
  * Typed into, it reports the text through `onValueChange`, its owner answering with `options`,
- * `searching` while they are on their way; a spinner stands at the field's end meanwhile. The
- * list opens as one types, or on a press, while it has something to show.
+ * `searching` while they are on their way; a spinner stands at the field's end meanwhile, in
+ * room the text always leaves it, so the text does not move as a search starts. The list opens
+ * as one types, or on a press, while it has something to show.
  */
 export function Autocomplete(props: AutocompleteProps) {
   const {
@@ -45,7 +46,7 @@ export function Autocomplete(props: AutocompleteProps) {
         <BaseAutocomplete.Input
           aria-label={label}
           placeholder={placeholder}
-          className={`${FIELD_INPUT} truncate ${searching ? 'pr-9' : ''}`}
+          className={`${FIELD_INPUT} truncate pr-9`}
         />
         {searching && (
           <span className="absolute inset-y-0 right-1 flex items-center text-ink-3">

@@ -26,9 +26,14 @@
   min-width: 0;
 }
 
-/* A fact: its name in a 160px column, in bold, what it is after it; on a narrow card, the name over it. */
+/*
+ * A fact: its name in a 160px column, in bold, what it is after it, then its command, each from
+ * the row's head; on a narrow card, the name over what it is, which keeps the command beside it.
+ */
 .wren-row-fact {
-  gap: 24px;
+  --wren-ruled-row-align: flex-start;
+
+  gap: 12px 24px;
   min-height: 48px;
 }
 
@@ -42,20 +47,18 @@
   min-width: 0;
 }
 
-/* A control stands in the row's column at its end; a fact's command, and an inline control given no width, keep their own size. */
-.wren-row-end {
-  display: flex;
-  flex-direction: column;
+/* A fact's command stands beside the first line of what the fact is, centred on a slot that line's height. */
+.wren-row-fact > .wren-row-end {
+  grid-template-rows: 1lh;
+  align-items: unsafe center;
 }
 
 @media (width < 768px) {
   .wren-row-fact {
-    flex-direction: column;
-    gap: 12px;
-    align-items: stretch;
+    flex-wrap: wrap;
 
     > .wren-row-label {
-      flex-basis: auto;
+      flex-basis: 100%;
     }
   }
 }
@@ -98,13 +101,18 @@
 
 /*
  * In a Table's row the way in covers the whole row, which the table lights under the pointer;
- * the row is lit and ringed while it has the keyboard.
+ * the row is lit and ringed while it has the keyboard, the ring inside it, where the table's
+ * frame cannot cut it off.
  */
 .wren-table-row:has(.wren-row-target) {
   position: relative;
 
   > .wren-table-cell {
     position: static;
+  }
+
+  .wren-row-target {
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
   }
 
   .wren-row-target::after {

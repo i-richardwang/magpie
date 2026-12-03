@@ -6,7 +6,7 @@ import { Tooltip } from './tooltip'
 
 // A button shown as an icon alone, drawn by styles/wren/components/icon-button.css: wren's bare
 // icon square (button.css), its icon in ink-3 until the pointer is over it, in three sizes,
-// its name in a tooltip, giving under a press on a Button's spring.
+// its name in a tooltip.
 
 /** The sizes past a small Button's square, which `sm` is as it stands. */
 const SIZES: Record<IconButtonSize, string | undefined> = {
@@ -20,8 +20,8 @@ const look = (size: IconButtonSize, className: string | undefined) =>
   clsx('wren-button-icon-only wren-button-glyph wren-icon-button', SIZES[size], className)
 
 /**
- * A Button of the ghost look holding its icon alone, so a press gives as a Button's does and,
- * loading, the turning ring takes the icon's place. Pressed, it stands on the secondary fill.
+ * A Button of the ghost look holding its icon alone, so it keeps a Button's states and, loading,
+ * the turning ring stands in the icon's box. Pressed, it stands on the secondary fill.
  */
 export function IconButton(props: IconButtonProps) {
   const { label, icon, size = 'md', side, keys, pressed, className, ...rest } = props

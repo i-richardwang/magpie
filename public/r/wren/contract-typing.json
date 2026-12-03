@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-typing",
+  "registryDependencies": [
+    "@magpie-wren/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/typing.ts",
+      "content": "import { useRef, useState } from 'react'\n\n// Text typed through an input method (a pinyin or a kana keyboard), in every style. While a\n// word is being composed, the keys pressed are the input method's, and what the field shows is\n// not yet what was typed. So a key a field acts on is acted on only outside a composition, and a\n// field whose caller acts on each change (a search as it is typed) is told only what was\n// committed, as Base UI's Combobox keeps its own input.\n\n/**\n * Whether a key belongs to a composition under way, and so is the input method's. `isComposing`\n * says so where the browser keeps the UI Events order; Safari sends the key that ends a\n * composition after the composition has ended, reported as an input method's keys are, by key\n * code 229.\n */\nexport function composing(event: React.KeyboardEvent | KeyboardEvent) {\n  const key = 'nativeEvent' in event ? event.nativeEvent : event\n  return key.isComposing || key.keyCode === 229\n}\n\n/**\n * Android's keyboards compose every word they suggest, so holding a composition back there would\n * hold back all typing; Base UI's Combobox does not hold it back there either.\n */\nconst composesEveryWord = () => typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent)\n\ntype TextElement = HTMLInputElement | HTMLTextAreaElement\n\n/**\n * What a text field whose value its caller holds takes, so that the caller is told only what is\n * committed: while a word is composed the field shows it as the input method has it, and\n * `onValueChange` hears it once it is committed; outside a composition it hears every change.\n */\nexport function useCommittedText<E extends TextElement = HTMLInputElement>(\n  value: string,\n  onValueChange: (value: string) => void,\n) {\n  const composition = useRef(false)\n  const [composed, setComposed] = useState<string | null>(null)\n  return {\n    value: composed ?? value,\n    onCompositionStart: (event: React.CompositionEvent<E>) => {\n      if (composesEveryWord()) return\n      composition.current = true\n      setComposed(event.currentTarget.value)\n    },\n    onChange: (event: React.ChangeEvent<E>) => {\n      if (composition.current) setComposed(event.currentTarget.value)\n      else onValueChange(event.currentTarget.value)\n    },\n    onCompositionEnd: (event: React.CompositionEvent<E>) => {\n      if (!composition.current) return\n      composition.current = false\n      setComposed(null)\n      onValueChange(event.currentTarget.value)\n    },\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/typing.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

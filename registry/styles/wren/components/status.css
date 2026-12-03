@@ -3,6 +3,7 @@
  * ink, 8px apart, or the dot alone, in the same hue (`--wren-status-mark`).
  */
 
+/* Its words in the body's type, on a line as tall as the body's, which it fills where it stands in one. */
 .wren-status {
   display: inline-flex;
   gap: 8px;
@@ -11,6 +12,7 @@
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
   white-space: nowrap;
+  vertical-align: top;
 }
 
 .wren-status-neutral {
@@ -45,13 +47,14 @@
   }
 }
 
-/* The dot, before the words or alone. */
+/* The dot, before the words or alone; alone in a line, on its middle (base.css). */
 .wren-status-dot {
   display: inline-block;
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  vertical-align: middle;
   background: var(--wren-status-mark);
+
+  @apply wren-line-mark;
 }

@@ -1,8 +1,28 @@
 /*
- * Autocomplete (ui/wren/autocomplete.tsx): what is its own in the list it opens (listbox.css)
- * under the input's shell (input.css). Suggestions are glanced at while typing, so the list
- * is kept shorter than a select's, scrolling past 320px.
+ * Autocomplete (ui/wren/autocomplete.tsx): the end of its field, in the input's shell
+ * (input.css), then what is its own in the list it opens under it (listbox.css). Suggestions
+ * are glanced at while typing, so the list is kept shorter than a select's, scrolling past 320px.
  */
+
+/*
+ * The field's end, always there and as wide as the wider of what it may hold, a small Spinner's
+ * 14px or the caller's suffix, so what is typed keeps its room and the field its size: while
+ * the suggestions are on their way the spinner stands in the suffix's place.
+ */
+.wren-autocomplete-end {
+  display: inline-grid;
+  place-items: center;
+  min-width: 14px;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+/* The caller's suffix, a slot of the input's (input.css), hidden while the spinner stands in its place. */
+.wren-autocomplete-suffix:has(+ .wren-spinner) {
+  visibility: hidden;
+}
 
 /*
  * Suggestions keep pace with the typing: they come a little sooner, and the field places them

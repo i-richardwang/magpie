@@ -121,17 +121,15 @@
 }
 
 /*
- * A folding group's panel follows the height Base UI measures. It reaches a focus ring past
- * the fields on each side but the top, so clipping the fold leaves their rings whole, and
- * gives that reach back as it folds.
+ * A folding group's panel follows the height Base UI measures. It reaches as far as a focus
+ * ring does (`--focus-ring-reach`, base.css) past the fields on each side but the top, so
+ * clipping the fold leaves their rings whole, and gives that reach back as it folds.
  */
 .wren-form-group-panel {
-  --wren-form-group-reach: calc(var(--focus-ring-width) + var(--focus-ring-offset));
-
   overflow: hidden;
   height: var(--collapsible-panel-height);
-  margin-inline: calc(-1 * var(--wren-form-group-reach));
-  margin-block-end: calc(-1 * var(--wren-form-group-reach));
+  margin-inline: calc(-1 * var(--focus-ring-reach));
+  margin-block-end: calc(-1 * var(--focus-ring-reach));
   transition:
     height var(--duration-slow) var(--ease-out),
     margin-block-end var(--duration-slow) var(--ease-out);
@@ -144,7 +142,7 @@
 }
 
 .wren-form-group-panel-content {
-  padding: 0 var(--wren-form-group-reach) var(--wren-form-group-reach);
+  padding: 0 var(--focus-ring-reach) var(--focus-ring-reach);
 }
 
 .wren-form-group-body {

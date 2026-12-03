@@ -8,40 +8,49 @@
 .wren-tooltip-positioner {
   --wren-tooltip-max-width: 320px;
   /*
-   * The card's spring, sampled into linear(): stiffness 700, damping 38, about 4% past its mark
-   * before it settles. It opens the card in `--wren-tooltip-enter`, and a group's card glides
-   * on it in `--wren-tooltip-glide`. Declared here, so the positioner a group's card glides
-   * with reads it too.
+   * The curve the card moves on: it opens the card in `--wren-tooltip-enter`, and a group's
+   * card glides on it in `--wren-tooltip-glide`. Declared here, so the positioner a group's
+   * card glides with reads it too. An ease out, and where the browser draws linear(), the
+   * spring it is drawn from (below).
    */
-  --wren-tooltip-spring: linear(
-    0,
-    0.041,
-    0.14,
-    0.268,
-    0.407,
-    0.541,
-    0.662,
-    0.765,
-    0.849,
-    0.915,
-    0.964,
-    0.998,
-    1.02,
-    1.032,
-    1.038,
-    1.039,
-    1.036,
-    1.032,
-    1.027,
-    1.022,
-    1.016,
-    1.012,
-    1.008,
-    1.005,
-    1.003
-  );
+  --wren-tooltip-move: var(--ease-out);
 
   z-index: var(--z-index-popup);
+
+  /*
+   * The spring, sampled into linear(): stiffness 700, damping 38, about 4% past its mark before
+   * it settles. Only a browser that draws linear() is given it, so one that does not keeps the
+   * rest of each transition and eases the card out.
+   */
+  @supports (transition-timing-function: linear(0, 1)) {
+    --wren-tooltip-move: linear(
+      0,
+      0.041,
+      0.14,
+      0.268,
+      0.407,
+      0.541,
+      0.662,
+      0.765,
+      0.849,
+      0.915,
+      0.964,
+      0.998,
+      1.02,
+      1.032,
+      1.038,
+      1.039,
+      1.036,
+      1.032,
+      1.027,
+      1.022,
+      1.016,
+      1.012,
+      1.008,
+      1.005,
+      1.003
+    );
+  }
 
   /* Never shown while what it describes is scrolled out of sight, or gone. */
   &[data-anchor-hidden] {
@@ -52,9 +61,9 @@
 
 .wren-tooltip {
   /*
-   * How long it takes to open, on the card's spring, and to go. The spring drives the movement
-   * only; the fade is on a curve that never overshoots, as one that did would seem to stall
-   * short of full and then jump to it.
+   * How long it takes to open, on the card's curve (`--wren-tooltip-move`), and to go. That
+   * curve drives the movement only; the fade is on one that never overshoots, as one that did
+   * would seem to stall short of full and then jump to it.
    */
   --wren-tooltip-enter: 280ms;
   --wren-tooltip-exit: 100ms;
@@ -83,7 +92,7 @@
   box-shadow:
     var(--shadow-sm),
     0 0 0 1px var(--color-raised-line);
-  transition-timing-function: var(--wren-tooltip-fade), var(--wren-tooltip-spring);
+  transition-timing-function: var(--wren-tooltip-fade), var(--wren-tooltip-move);
   transition-duration: var(--duration-base), var(--wren-tooltip-enter);
   transition-property: opacity, transform;
 
@@ -147,7 +156,7 @@
 }
 
 /*
- * A group's card, gliding from one trigger to the next on the card's spring, slowed to settle
+ * A group's card, gliding from one trigger to the next on the card's curve, slowed to settle
  * in `--wren-tooltip-glide` (stiffness 380 and damping 28 keep its damping ratio, and so its
  * shape). The positioner moves; the card's box grows or shrinks between the size Base UI
  * writes for the old words (`--popup-width`, `--popup-height`) and the new, a frame later; and
@@ -162,7 +171,7 @@
   will-change: transform, opacity;
   width: min(var(--positioner-width), var(--wren-tooltip-max-width), var(--available-width));
   height: var(--positioner-height);
-  transition-timing-function: var(--wren-tooltip-spring);
+  transition-timing-function: var(--wren-tooltip-move);
   transition-duration: var(--wren-tooltip-glide);
   transition-property: inset-block-start, inset-inline-start, inset-inline-end, inset-block-end, transform;
 
@@ -176,7 +185,7 @@
   width: var(--popup-width, auto);
   height: var(--popup-height, auto);
   transition-timing-function:
-    var(--wren-tooltip-fade), var(--wren-tooltip-spring), var(--wren-tooltip-spring), var(--wren-tooltip-spring);
+    var(--wren-tooltip-fade), var(--wren-tooltip-move), var(--wren-tooltip-move), var(--wren-tooltip-move);
   transition-duration:
     var(--duration-base), var(--wren-tooltip-enter), var(--wren-tooltip-glide), var(--wren-tooltip-glide);
   transition-property: opacity, transform, width, height;
@@ -199,7 +208,7 @@
     opacity: 1;
     filter: blur(0);
     transition:
-      transform var(--wren-tooltip-glide) var(--wren-tooltip-spring),
+      transform var(--wren-tooltip-glide) var(--wren-tooltip-move),
       opacity calc(var(--wren-tooltip-glide) / 2) var(--wren-tooltip-fade),
       filter calc(var(--wren-tooltip-glide) / 2) var(--wren-tooltip-fade);
   }

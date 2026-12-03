@@ -37,6 +37,17 @@ describe.each(EACH_STYLE)('a Section drawn by %s', (_, { Section, SectionEmpty, 
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
+  test('gives the focus its retry held to its title once what failed is read', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Section title="Members" failure={{ onRetry: () => {}, retrying: false }} />)
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    rerender(<Section title="Members">Every member</Section>)
+    const title = screen.getByRole('heading', { level: 2, name: 'Members' })
+    expect(document.activeElement).toBe(title)
+    await user.tab()
+    expect(title.hasAttribute('tabindex')).toBe(false)
+  })
+
   test('shows the read under way, and takes no press while it is', async () => {
     const user = userEvent.setup()
     const onRetry = vi.fn()
