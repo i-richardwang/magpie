@@ -4,12 +4,14 @@ import { createContext, use, useEffect, useEffectEvent, useLayoutEffect, useRef,
 import { keyShortcuts } from '../contract/kbd'
 import { prefersReducedMotion } from '../contract/motion'
 import type { TooltipProps } from '../contract/tooltip'
+import { useTooltipParts } from '../contract/tooltip'
 import { Kbd } from './kbd'
 
 // A short label, drawn by styles/wren/components/tooltip.css: a small card on the raised
 // surface, 6px off what it describes, that rises from that side on a spring as it opens and
 // sinks back faster as it goes. Inside a TooltipGroup the tooltips share one card, which glides
-// from one to the next. A shortcut follows the words in one cap.
+// from one to the next. A shortcut follows the words in one cap. It opens on the pointer's rest
+// or as the keys bring the focus there, not on a focus given back (D78).
 
 /**
  * How long the pointer rests before it opens, and lingers after leaving before it goes. Each
@@ -35,22 +37,31 @@ const GROUP = createContext<GroupHandle | null>(null)
 export function Tooltip(props: TooltipProps) {
   const { content, side = 'top', keys, children } = props
   const group = use(GROUP)
-  const shortcut = keys && keyShortcuts(keys)
-  if (group) {
-    return (
+  if (!group) return <SingleTooltip {...props} />
+  return (
+    <BaseTooltip.Trigger
+      handle={group}
+      payload={{ content, side, keys }}
+      delay={OPEN_DELAY}
+      closeDelay={CLOSE_DELAY}
+      aria-keyshortcuts={keys && keyShortcuts(keys)}
+      render={children}
+    />
+  )
+}
+
+/** A Tooltip outside a TooltipGroup: a Root and a card of its own. */
+function SingleTooltip(props: TooltipProps) {
+  const { content, side = 'top', keys, children } = props
+  const { root } = useTooltipParts()
+  return (
+    <BaseTooltip.Root {...root}>
       <BaseTooltip.Trigger
-        handle={group}
-        payload={{ content, side, keys }}
         delay={OPEN_DELAY}
         closeDelay={CLOSE_DELAY}
-        aria-keyshortcuts={shortcut}
+        aria-keyshortcuts={keys && keyShortcuts(keys)}
         render={children}
       />
-    )
-  }
-  return (
-    <BaseTooltip.Root>
-      <BaseTooltip.Trigger delay={OPEN_DELAY} closeDelay={CLOSE_DELAY} aria-keyshortcuts={shortcut} render={children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={6} className="wren-tooltip-positioner">
           <BaseTooltip.Popup className="wren-tooltip">
@@ -108,15 +119,12 @@ export function TooltipGroup({ children }: { children: React.ReactNode }) {
   useDestroyOnLostTrigger(trigger, destroy)
   const popupRef = useRef<HTMLDivElement>(null)
   const repop = useRepopOnFarSwitch(trigger, popupRef) || undefined
+  const { root } = useTooltipParts((open, { trigger }) => setTrigger(open ? (trigger ?? null) : null))
   return (
     <GROUP value={handle}>
       {/* The triggers stand outside Root: a new handle remounts Root, and they must outlive it. */}
       {children}
-      <BaseTooltip.Root
-        handle={handle}
-        key={key}
-        onOpenChange={(open, { trigger }) => setTrigger(open ? (trigger ?? null) : null)}
-      >
+      <BaseTooltip.Root handle={handle} key={key} {...root}>
         {({ payload }) =>
           payload && (
             <BaseTooltip.Portal>

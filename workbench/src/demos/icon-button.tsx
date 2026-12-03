@@ -2,19 +2,12 @@ import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
 import type { Side } from '../../../registry/ui/contract/placement'
-import { Case, Icon, Send, Trash, wait } from '../demo'
+import { Case, Icon, More, Send, Trash, wait } from '../demo'
 
 export const title = 'IconButton'
 export const group = 'Actions'
 
 const Refresh = () => <Icon d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
-const More = () => (
-  <Icon>
-    <circle cx="5" cy="12" r="1" />
-    <circle cx="12" cy="12" r="1" />
-    <circle cx="19" cy="12" r="1" />
-  </Icon>
-)
 const Columns = () => <Icon d="M4 4h16v16H4zM12 4v16" />
 const Open = () => <Icon d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
 

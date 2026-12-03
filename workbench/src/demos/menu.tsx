@@ -2,19 +2,12 @@ import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
 import type { Align, Side } from '../../../registry/ui/contract/placement'
-import { Case, Copy, Icon, Pencil, Send, Trash } from '../demo'
+import { Case, Copy, Icon, More, Pencil, Send, Trash } from '../demo'
 
 export const title = 'Menu'
 export const group = 'Overlays'
 
 const Arrow = () => <Icon d="M5 12h14M13 6l6 6-6 6" />
-const Dots = () => (
-  <Icon>
-    <circle cx="5" cy="12" r="1" />
-    <circle cx="12" cy="12" r="1" />
-    <circle cx="19" cy="12" r="1" />
-  </Icon>
-)
 
 const REPORTS = [
   'Weekly sales',
@@ -93,7 +86,7 @@ export default function MenuDemo({ ui }: { ui: Style }) {
       <Case title="From an icon alone" note="The button is named by its aria-label, and says it opens a menu.">
         <ui.Menu
           align="end"
-          trigger={<ui.Button variant="ghost" aria-label="More about Weekly sales" icon={<Dots />} />}
+          trigger={<ui.Button variant="ghost" aria-label="More about Weekly sales" icon={<More />} />}
         >
           <ui.MenuItem onClick={() => setChosen('Rename')}>Rename</ui.MenuItem>
           <ui.MenuItem onClick={() => setChosen('Duplicate')}>Duplicate</ui.MenuItem>

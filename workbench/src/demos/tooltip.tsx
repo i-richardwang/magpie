@@ -1,6 +1,6 @@
 import type { Style } from '../../../registry/ui/contract/components'
 import type { Side } from '../../../registry/ui/contract/placement'
-import { Case, Send } from '../demo'
+import { Case, More, Send } from '../demo'
 
 export const title = 'Tooltip'
 export const group = 'Overlays'
@@ -34,6 +34,15 @@ export default function TooltipDemo({ ui }: { ui: Style }) {
         <ui.Tooltip content="Send now">
           <ui.Button variant="ghost" aria-label="Send now" icon={<Send />} />
         </ui.Tooltip>
+      </Case>
+      <Case
+        title="Back from a menu"
+        note="Escape or a choice gives the focus back to the button, ringed, with no tooltip: the reader has just used it. Tab away and back, or rest the pointer on it, and it shows."
+      >
+        <ui.Menu trigger={<ui.IconButton label="More actions" icon={<More />} />}>
+          <ui.MenuItem>Export</ui.MenuItem>
+          <ui.MenuItem>Duplicate</ui.MenuItem>
+        </ui.Menu>
       </Case>
       <Case title="Sides" note="Each opens on its side, and turns to the other where the window ends too soon.">
         {SIDES.map((side) => (

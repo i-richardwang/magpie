@@ -76,6 +76,20 @@ What an installed app meets, and what it changes for it:
   the icon's 16px on Laper's 2px stroke. A busy `IconButton` keeps its size on a phone, where
   laper's type is 15px and its icons with it: its arc is drawn in the icon's slot, as a
   `Button`'s is, where it stood at the icon's desktop size and grew the button up to 1px.
+- A `Tooltip` opens as the pointer rests on what it describes, or as the keys move the focus
+  there (Tab, or the arrows in a toolbar or a group), and no longer on a focus given to it any
+  other way: back as a menu, a dialog or a confirm closes, as the window returns, or by a
+  script. A test that focuses an element with `focus()` and waits for its tooltip moves the
+  focus by the keys instead (`user.tab()`), or rests the pointer on it. An app that draws a
+  tooltip of its own on Base UI takes the same from `useTooltipParts` in
+  `./contract/tooltip`.
+- A `ContextMenu` opens on Shift+F10 or the ContextMenu key with the focus in its area, in
+  every browser, under what has the focus, its first row lit, and gives the focus back as it
+  closes; a field in the area keeps both keys. A right click or a long press in a popup opened
+  from within the area (a row's own Menu) no longer opens it over that popup. An app's own Base
+  UI context menu takes the same from `useContextMenuParts` in `./contract/context-menu`. A
+  context menu is a shortcut: every action in it is also on a control in view, as a Menu behind
+  a "more" IconButton on the row or the card, which the app lays out.
 
 ## 0.4.0 — 2026-12-01
 
