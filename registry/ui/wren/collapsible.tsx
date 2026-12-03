@@ -4,8 +4,8 @@ import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible'
 // styles/wren/components/collapsible.css: the button a row as wide as its words, a small solid
 // triangle after them in the grey of an icon that turns to point down while the section is
 // open, lit by the faintest fill under the pointer; the section grows from nothing as it opens,
-// its content rising into place as it fades in, and shrinks back as it closes. It is Base UI's
-// Collapsible, so the button says whether it is open and which section it opens.
+// its content coming down into place as it fades in, and shrinks back as it closes. It is Base
+// UI's Collapsible, so the button says whether it is open and which section it opens.
 
 export interface CollapsibleProps
   extends Omit<BaseCollapsible.Root.Props, 'className' | 'style' | 'render' | 'children'> {

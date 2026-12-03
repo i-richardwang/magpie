@@ -43,6 +43,24 @@ What an installed app meets, and what it changes for it:
   and `useCommittedText` for a field of the app's own typed through an input method, and
   `useHandFocus` and `focusIntoView` for a control that leaves the page while it holds the
   focus and a row that scrolls.
+- Under reduced motion nothing on the page transitions, the app's own elements with the
+  rest, where each transition took 0.01ms: what a transition would lead to is there at once,
+  and no transition event is sent, so a `transitionend` listener of the app's is not called.
+  What waits for a change to be over acts on the change itself, or, on a Base UI part of the
+  app's own, on its `onOpenChangeComplete`, called with or without motion. An animation still
+  ends at once, with its `animationend`.
+- A laper `ScrollArea` holds what it is given in Base UI's `ScrollArea.Content`, as a wren one
+  does: as what it holds grows past it or shrinks back within it, the keyboard reaches it or
+  passes it over, where it kept to how it first was. Scrolling down, that content is at least
+  as tall as the area, so what the app puts in it fills it with `min-h-full`.
+- A wren `Collapsible` and an `Accordion`'s section grow open and shrink shut in every
+  browser, where outside Chromium they opened at once. They and a collapsible `FormGroup` cut
+  off what they hold only while they move: open, a ring, a fill or a shadow in them is whole,
+  and what is wider than the section stands out of it.
+- No component is held wider than its place by what it holds: a wren `Status` wraps words
+  longer than its room, its mark on their first line; a laper `Radio` or `Checkbox` drawn as a
+  card cuts them short in a grid's track or a row too; and a laper `ToggleGroup` with more
+  toggles than its room scrolls them there.
 
 ## 0.4.0 — 2026-12-01
 

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import type { AutocompleteOption } from '../../../registry/ui/contract/autocomplete'
 import type { Style } from '../../../registry/ui/contract/components'
 import { Case, Icon, useSlowSearch } from '../demo'
@@ -49,6 +51,8 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
   const required = useSlowSearch(suggestions(SUBJECTS), 0)
   const narrow = useSlowSearch(suggestions(SUBJECTS), 0)
   const file = useSlowSearch(suggestions(FILES), 0)
+  const loose = useSlowSearch(suggestions(SUBJECTS), 0)
+  const [searching, setSearching] = useState(false)
   return (
     <>
       <Case
@@ -102,6 +106,22 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
         <p className="text-caption text-ink-2">
           Value: “{slow.term}” · {slow.searching ? 'searching' : `${slow.found.length} suggestions`}
         </p>
+      </Case>
+      <Case
+        title="Given no width"
+        note="Type, then tick Searching: it keeps its width as the button that empties it and the sign of work come and go."
+      >
+        <ui.Autocomplete
+          aria-label="Subject"
+          placeholder="Weekly numbers"
+          options={loose.found}
+          searching={searching}
+          value={loose.term}
+          onValueChange={loose.search}
+        />
+        <ui.Checkbox checked={searching} onCheckedChange={setSearching}>
+          Searching
+        </ui.Checkbox>
       </Case>
       <Case
         title="Listed by a label of its own, named by aria-label alone"

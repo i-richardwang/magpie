@@ -1,0 +1,209 @@
+// What a change of state leaves where it was, measured on the workbench's own demos as a person
+// changes them there: a box ticked, a word typed, a field emptied and left (geometry.ts). Each
+// is measured in a demo of a page; a page a style does not list is not measured in that style,
+// and a style left out where it lists the page is named, with why, beside the demo.
+
+import type { Locator, Page } from 'playwright'
+
+/** Where an element lies, from the top left of the demo it stands in. */
+interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** A demo, by the address of its page and its title, and the styles it is measured in where not every one. */
+interface Demo {
+  page: string
+  title: string
+  styles?: readonly string[] | undefined
+}
+
+export interface Invariant {
+  /** What is held, as the report names it. */
+  name: string
+  demos: readonly Demo[]
+  /** Changes the demo's state as a person would, and says what moved and by how much. */
+  check: (demo: Locator, page: Page) => Promise<string[]>
+}
+
+/** Less than this is no move: the same state lays out the same, to the pixel's fraction. */
+const EXACT = 0.01
+
+/** Long enough, in the page's own time, for what a change sets off to have run: a frame, a check as a field is left. */
+const RUN_ON = 1000
+
+const rectsOf = (elements: Locator) =>
+  elements.evaluateAll((all) =>
+    all.map((element) => {
+      const demo = element.closest('section:has(> h2)')?.getBoundingClientRect() ?? new DOMRect()
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return { x: x - demo.x, y: y - demo.y, width, height }
+    }),
+  )
+
+const namesOf = (elements: Locator) =>
+  elements.evaluateAll((all) =>
+    all.map((element) => (element.getAttribute('aria-label') ?? element.textContent ?? '').replace(/\s+/g, ' ').trim()),
+  )
+
+/** Lets what a change set off run, and ends what it set moving, as reduced motion would within a frame. */
+async function settle(page: Page) {
+  await page.clock.runFor(RUN_ON)
+  await page.evaluate(() => window.geometry.settle())
+}
+
+/** Ticks or unticks a demo's box named `name`, from the keyboard. */
+async function tick(demo: Locator, name: string) {
+  await demo.getByRole('checkbox', { name, exact: true }).press('Space')
+  await settle(demo.page())
+}
+
+const px = (value: number) => `${Math.round(value * 100) / 100}px`
+
+/** Each of `keys` of `then` not as it was in `before`, as a line of the report. */
+function moves(what: string, before: Rect, then: Rect, when: string, keys: readonly (keyof Rect)[]) {
+  return keys
+    .filter((key) => Math.abs(then[key] - before[key]) > EXACT)
+    .map((key) => {
+      const by = then[key] - before[key]
+      return `${what}: its ${key} ${px(before[key])} → ${px(then[key])} (${by > 0 ? '+' : ''}${px(by)}) ${when}`
+    })
+}
+
+export const INVARIANTS: readonly Invariant[] = [
+  {
+    name: 'A Button and an IconButton keep their box as they start and stop work',
+    demos: [
+      // laper's button shows its spinner before its words, as Laper's does (docs/laper.md).
+      { page: 'button', title: 'Loading in each look and size, with an icon and without', styles: ['wren'] },
+      // laper's IconButton turns its arc at 14 to 18px, its icon's size where laper's type is 16px (D79);
+      // on a phone, where it is 15px, the arc is up to 1.125px larger than the icon it stands in for.
+      { page: 'icon-button', title: 'Loading', styles: ['wren'] },
+      { page: 'button-looks', title: 'Dashed, and the icon after the words' },
+    ],
+    async check(demo) {
+      const buttons = demo.getByRole('button')
+      const busy = demo.locator('[aria-busy="true"]')
+      const names = await namesOf(buttons)
+      const before = await rectsOf(buttons)
+      await tick(demo, 'Loading')
+      if ((await busy.count()) === 0) return ['ticking Loading put no button to work']
+      const working = await rectsOf(buttons)
+      await tick(demo, 'Loading')
+      if ((await busy.count()) > 0) return ['unticking Loading left a button at work']
+      const after = await rectsOf(buttons)
+      const box = ['x', 'y', 'width', 'height'] as const
+      return before.flatMap((rect, index) => {
+        const what = `button ${index + 1} of ${before.length}, "${names[index]}"`
+        return [
+          ...moves(what, rect, working[index] ?? rect, 'as it starts work', box),
+          ...moves(what, rect, after[index] ?? rect, 'once it stops', box),
+        ]
+      })
+    },
+  },
+  {
+    name: "Pagination's controls keep their place from page to page",
+    demos: [{ page: 'pagination', title: 'Many pages, at the first, the middle and the last' }],
+    async check(demo) {
+      const shown = demo.locator('xpath=./div[last()]/*')
+      const controls = (at: number) => shown.nth(at).locator('button, input, a[href]')
+      const names = await namesOf(controls(0))
+      const first = await rectsOf(controls(0))
+      const ends = (rects: Rect[]) => rects.map((rect) => ({ ...rect, x: rect.x + rect.width }))
+      const firstEnds = ends(first)
+      const problems: string[] = []
+      const pages = await shown.count()
+      for (let at = 1; at < pages; at++) {
+        const then = await rectsOf(controls(at))
+        const when = `on ${at === pages - 1 ? 'the last page' : 'a middle page'}, from the first`
+        if (then.length !== first.length) {
+          problems.push(`${first.length} controls on the first page, ${then.length} ${when}`)
+          continue
+        }
+        const thenEnds = ends(then)
+        for (const [index, rect] of first.entries()) {
+          const what = `control ${index + 1}, "${names[index]}"`
+          problems.push(...moves(what, rect, then[index]!, when, ['x']))
+          problems.push(...moves(`${what}, at its end,`, firstEnds[index]!, thenEnds[index]!, when, ['x']))
+        }
+      }
+      return problems
+    },
+  },
+  {
+    name: 'A SearchInput and an Autocomplete keep their width empty, typed and searching',
+    demos: [
+      { page: 'search', title: 'Given no width' },
+      { page: 'autocomplete', title: 'Given no width' },
+    ],
+    async check(demo, page) {
+      const field = demo.locator('xpath=./div[last()]/*[1]')
+      const width = async () => (await rectsOf(field))[0]!
+      const empty = await width()
+      await field.locator('input').focus()
+      await page.keyboard.type('weekly')
+      await settle(page)
+      const typed = await width()
+      // Tab leaves the field for the box after it, closing a list it opened.
+      await page.keyboard.press('Tab')
+      await tick(demo, 'Searching')
+      const searching = await width()
+      return [
+        ...moves('the field', empty, typed, 'once "weekly" is typed', ['width']),
+        ...moves('the field', empty, searching, 'while it searches', ['width']),
+      ]
+    },
+  },
+  {
+    name: "A table's rows are one height, whether they hold words, small controls or fields being edited",
+    demos: [{ page: 'table', title: 'Words, small controls, and a row being edited' }],
+    async check(demo) {
+      const rows = demo.locator('tbody > tr')
+      const names = await rows.evaluateAll((all) =>
+        all.map((row) => {
+          const cell = row.querySelector('td')
+          return (cell?.querySelector('input')?.value ?? cell?.textContent ?? '').trim()
+        }),
+      )
+      const [first, ...rest] = await rectsOf(rows)
+      if (!first) return ['the table has no rows']
+      return rest.flatMap((rect, index) =>
+        moves(`row ${index + 2}, "${names[index + 1]}"`, first, rect, `beside row 1, "${names[0]}"`, ['height']),
+      )
+    },
+  },
+  {
+    name: 'A field in a row keeps its name where it stands as an error comes',
+    demos: [
+      { page: 'field-in-a-row', title: 'Required and left empty' },
+      { page: 'setting-row', title: 'Required and left empty' },
+    ],
+    async check(demo, page) {
+      const input = demo.getByRole('textbox')
+      const where = () =>
+        input.evaluate((control: HTMLInputElement) => {
+          const demo = control.closest('section:has(> h2)')?.getBoundingClientRect() ?? new DOMRect()
+          const named = control.labels?.[0] ?? document.getElementById(control.getAttribute('aria-labelledby') ?? '')
+          const at = (element: Element) => {
+            const { x, y, width, height } = element.getBoundingClientRect()
+            return { x: x - demo.x, y: y - demo.y, width, height }
+          }
+          return { control: at(control), name: named ? at(named) : null }
+        })
+      const before = await where()
+      if (!before.name) return ['its control has no name drawn beside it']
+      await input.fill('')
+      await input.press('Tab')
+      await settle(page)
+      if ((await demo.locator('[aria-invalid="true"]').count()) === 0) return ['emptied and left, it shows no error']
+      const after = await where()
+      return [
+        ...moves('its name', before.name, after.name ?? before.name, 'once the error shows', ['y']),
+        ...moves('its control', before.control, after.control, 'once the error shows', ['y']),
+      ]
+    },
+  },
+]

@@ -61,9 +61,22 @@
   min-height: 0;
 }
 
+/*
+ * Its foot is the card's, so it takes the card's corner there (shell.css): the main one's at its
+ * start and the side one's at its end. Where the side one stands under the main one, the card
+ * is square.
+ */
 .wren-split-scroll {
   flex: 1;
   min-height: 0;
+
+  [data-pane='main'] & {
+    border-end-start-radius: var(--wren-shell-page-corner, 0);
+  }
+
+  [data-pane='side'] & {
+    border-end-end-radius: var(--wren-shell-page-corner, 0);
+  }
 }
 
 /*

@@ -118,6 +118,9 @@ fixture/                   an app before it installs Magpie, written against the
 scripts/fixture.ts         checks standalone helpers, a Button-only runtime index and full style installs in clean apps
 scripts/places.ts          where what is built lands in an app, which both scripts read
 workbench/                 every component of the contract on a page of its own, drawn by either style
+scripts/geometry.ts        walks every page of the workbench in Chromium, both styles and two widths, for
+                           rings cut off and pages too wide (probe.ts), then measures what a change of
+                           state must leave in place (invariants.ts)
 ```
 
 ```sh
@@ -127,6 +130,7 @@ bun run typecheck
 bun run test
 bun run check       # Biome; `bun run format` to fix
 bun run fixture     # installed into an app, each style type-checks, holds to its lock and builds
+bun run geometry    # in a real browser, no ring cut off, no page too wide, nothing moved by a change of state
 ```
 
 A primitive may import adjacent primitives, the shared contract and packages. The build

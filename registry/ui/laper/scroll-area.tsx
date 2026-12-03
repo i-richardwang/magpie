@@ -9,11 +9,13 @@ import { useScrollName } from '../contract/scroll-area'
 // lane, shown as soon as the pointer is over the area or it scrolls, and faded out 800ms
 // after the pointer has left or the scrolling has stopped. The viewport is positioned, so
 // whatever inside is absolutely placed without a positioned ancestor of its own (an sr-only
-// label) is held in it rather than reaching out and making the window scroll. While there is
-// more to scroll to, the keyboard reaches the viewport, and its ring is drawn inside it, where
-// the edge of what holds it cannot cut it off. What the keyboard brings into view inside it is
-// brought clear of its edges by as far as a ring or a glow reaches, and of a footer pinned over
-// its foot (scroll-room), or of its fade where it fades.
+// label) is held in it rather than reaching out and making the window scroll. Its content is
+// Base UI's, whose size is watched, so as what it holds grows past the viewport or shrinks back
+// within it, the keyboard reaches the viewport or passes it over, and the thumb and the fade
+// follow. While there is more to scroll to, the keyboard reaches the viewport, and its ring is
+// drawn inside it, where the edge of what holds it cannot cut it off. What the keyboard brings
+// into view inside it is brought clear of its edges by as far as a ring or a glow reaches, and
+// of a footer pinned over its foot (scroll-room), or of its fade where it fades.
 
 /**
  * The lane: 10px across, the thumb 2px in from its edges. It comes in at once and goes 800ms
@@ -32,6 +34,16 @@ const THUMB_REACH = {
   vertical: 'w-full before:inset-y-0 before:-right-0.5 before:-left-1.5',
   horizontal: 'h-full before:inset-x-0 before:-top-1.5 before:-bottom-0.5',
 }
+/**
+ * The content. Down, it is at least as tall as the viewport, so what it holds can fill the area
+ * (a page's body, its form reaching the foot), and it is let narrow below its widest line rather
+ * than taking Base UI's `fit-content`: something wide that cannot break would otherwise widen
+ * the area past what holds it. Across, it keeps `fit-content`, the width it scrolls through.
+ */
+const CONTENT = {
+  vertical: { className: 'grow', style: { minWidth: 0 } },
+  horizontal: {},
+}
 
 /** The contract's ScrollArea. */
 export function ScrollArea(props: ScrollAreaProps) {
@@ -43,9 +55,9 @@ export function ScrollArea(props: ScrollAreaProps) {
     <BaseScrollArea.Root className={`${vertical ? 'flex min-h-0 flex-col' : 'min-w-0'} ${className}`}>
       <BaseScrollArea.Viewport
         {...(scrollRestoration ? scrollName : undefined)}
-        className={`relative focus-visible:-outline-offset-2 ${vertical ? 'min-h-0 flex-1 overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : 'scroll-room'}`}
+        className={`relative focus-visible:-outline-offset-2 ${vertical ? 'flex min-h-0 flex-1 flex-col overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : 'scroll-room'}`}
       >
-        {children}
+        <BaseScrollArea.Content {...CONTENT[orientation]}>{children}</BaseScrollArea.Content>
       </BaseScrollArea.Viewport>
       <BaseScrollArea.Scrollbar orientation={orientation} className={SCROLLBAR}>
         <BaseScrollArea.Thumb className={`${THUMB} ${THUMB_REACH[orientation]}`} />

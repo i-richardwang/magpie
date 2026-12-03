@@ -45,6 +45,26 @@ function Slow({ ui }: { ui: Style }) {
   )
 }
 
+/** A field given no width, searching while Searching is ticked. */
+function Unsized({ ui }: { ui: Style }) {
+  const [value, setValue] = useState('')
+  const [searching, setSearching] = useState(false)
+  return (
+    <>
+      <ui.SearchInput
+        aria-label="Search the team"
+        placeholder="Search the team"
+        value={value}
+        onValueChange={setValue}
+        searching={searching}
+      />
+      <ui.Checkbox checked={searching} onCheckedChange={setSearching}>
+        Searching
+      </ui.Checkbox>
+    </>
+  )
+}
+
 export default function SearchDemo({ ui }: { ui: Style }) {
   return (
     <>
@@ -57,6 +77,12 @@ export default function SearchDemo({ ui }: { ui: Style }) {
       </Case>
       <Case title="While the list follows what was typed" note="The sign of work until the list has caught up.">
         <Slow ui={ui} />
+      </Case>
+      <Case
+        title="Given no width"
+        note="Type, then tick Searching: it keeps its width as the button that empties it and the sign of work come and go."
+      >
+        <Unsized ui={ui} />
       </Case>
     </>
   )

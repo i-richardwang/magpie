@@ -1,6 +1,7 @@
 import { CalendarClock } from 'lucide-react'
 import { useState } from 'react'
 
+import { Button } from '../../../../registry/ui/wren/button'
 import { Collapsible } from '../../../../registry/ui/wren/collapsible'
 import { Case } from '../../demo'
 
@@ -18,7 +19,7 @@ export default function CollapsibleDemo() {
         layout="stack"
       >
         <Collapsible summary="Show details" open={open} onOpenChange={setOpen}>
-          The section grows from nothing as it opens, its content rising into place as it fades in.
+          The section grows from nothing as it opens, its content coming down into place as it fades in.
         </Collapsible>
       </Case>
       <Case title="Open, with an icon" note="The triangle turns to point down." layout="stack">
@@ -36,6 +37,20 @@ export default function CollapsibleDemo() {
               <li key={run}>{run}</li>
             ))}
           </ol>
+        </Collapsible>
+      </Case>
+      <Case
+        title="Open, holding controls"
+        note="At rest it cuts off nothing it holds, so a control at its edge shows its ring whole; only while it opens or closes is what it holds cut off at its height."
+        layout="stack"
+      >
+        <Collapsible defaultOpen summary="Export">
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm">Download CSV</Button>
+            <Button size="sm" variant="ghost">
+              Copy a link
+            </Button>
+          </div>
         </Collapsible>
       </Case>
     </>

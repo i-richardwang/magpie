@@ -88,7 +88,7 @@ export function Accordion(props: AccordionProps) {
             </BaseAccordion.Trigger>
             {item.action && <div className="wren-accordion-action">{item.action}</div>}
           </BaseAccordion.Header>
-          <BaseAccordion.Panel className="wren-collapsible-panel">
+          <BaseAccordion.Panel className="wren-collapsible-panel wren-accordion-panel">
             <div className="wren-collapsible-content wren-accordion-content">{item.children}</div>
           </BaseAccordion.Panel>
         </BaseAccordion.Item>

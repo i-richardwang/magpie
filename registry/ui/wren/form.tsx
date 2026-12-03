@@ -107,9 +107,7 @@ export function FormGroup(props: FormGroupProps) {
           {command}
         </span>
       </legend>
-      <Collapsible.Panel className="wren-form-group-panel">
-        <div className="wren-form-group-panel-content">{body}</div>
-      </Collapsible.Panel>
+      <Collapsible.Panel className="wren-collapsible-panel">{body}</Collapsible.Panel>
     </Collapsible.Root>
   )
 }

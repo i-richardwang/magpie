@@ -106,8 +106,10 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   keeps it in view as `scroll-padding`, with whatever is laid over its edge added on that side
   (a ScrollArea's fade); or what it holds draws its ring inward, `--focus-ring-offset` below
   nothing (an edged Accordion's heading, a toggle in a group that scrolls, a table's row). A
-  fill that stands out past the words it lights (a Collapsible's button) reaches as far as
-  `--wren-outdent`, which what cuts off at its own edge sets to none for all it holds, and a
+  section that folds (a Collapsible's, an Accordion's, a FormGroup's) cuts off what it holds
+  only while its height moves (`collapsible.css`, D91), so what it holds keeps no room for a
+  ring. A fill that stands out past the words it lights (a Collapsible's button) reaches as far
+  as `--wren-outdent`, which what cuts off at its own edge sets to none for all it holds, and a
   box in there with room at its sides (a card, a dialog's body, a row) sets it back.
 - **What shows only under the pointer** (a field's clear button, the actions on an
   Accordion's heading, the sidebar's fold button, a code block's copy button) is one rule:
@@ -245,3 +247,6 @@ again, so the numbers skip.
 | D75 | A section's head | As tall as its tallest control, 57 to 72px, the controls centred on the title and its line | 57px whatever it holds: the controls on a slot as tall as the title's line, beside it, a taller one standing out into the head's padding | Sections side by side start their cards level |
 | D76 | Beside a line of text | A Checkbox's or Radio's box centred on all its words; a Tag and a Status on the line's baseline, spreading the lines apart; an Avatar on a line of its own | The box on the first line; a Tag on the line's middle, standing out of a shorter line; a Status filling the line from its top, its dot on the line's middle; a mark with no words (an Avatar, a Swatch, a colour to choose, a dot alone, a Switch, a box with no words, an icon's box, a Skeleton) on the line's middle, whatever its size, by a strut of the line's type it holds, and what starts with one (a Button's icon, an Input's prefix) on its words' line | Each stays on its line as the words wrap, and lines stay evenly spaced |
 | D77 | A Status by a page's title | 4px from the title, as whatever stands by it | 12px, as far as a Tag's words stand; its dot 8px from its own words | Its dot reads with its words, not with the title |
+| D91 | A section that folds (a Collapsible's, an Accordion's, a collapsible FormGroup's) | Cut off at its edge, open or moving; a Collapsible's and an Accordion's grow by the browser's own easing to their height, where it eases to `auto`, and open at once elsewhere | Grows and shrinks on the height Base UI measures, in every browser; cuts off what it holds only while it moves | A ring, a fill or a shadow in an open section is whole, and every browser opens it alike |
+| D92 | The content of a Collapsible's or an Accordion's section as it opens | Rises 6px into place as it fades in | Comes down 6px into place as it fades in, with the edge that uncovers it; it goes back up as it fades out, as the source's | Below its place, it is measured into the section's height, which then grows 6px past it and falls back |
+| D93 | Where the pointer finds a ScrollArea's scrollbar | 16px across, centred on the 3px bar, standing 3.5px past the area | 16px across, from the area's edge in over the bar | Nothing stands past the area, so what holds it and cuts off at its edge has nothing hidden to scroll to |
