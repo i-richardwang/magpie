@@ -23,6 +23,18 @@ export default function PasswordInputDemo({ ui }: { ui: Style }) {
           <ui.PasswordInput className="max-w-64" autoComplete="current-password" defaultValue="correct horse" />
         </ui.Field>
       </Case>
+      <Case
+        title="In a form, among other fields"
+        note="As tall as the fields round it, on the same corners, in every state."
+        layout="stack"
+      >
+        <ui.Field label="Email">
+          <ui.Input className="max-w-64" type="email" autoComplete="username" defaultValue="ada@example.com" />
+        </ui.Field>
+        <ui.Field label="Password">
+          <ui.PasswordInput className="max-w-64" autoComplete="current-password" defaultValue="correct horse" />
+        </ui.Field>
+      </Case>
       <Case title="Named by aria-label alone">
         <ui.PasswordInput aria-label="API secret" className="w-64" autoComplete="off" defaultValue="sk-demo-0412" />
       </Case>

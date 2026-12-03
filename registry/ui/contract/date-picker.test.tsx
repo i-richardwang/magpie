@@ -96,6 +96,37 @@ describe.each(EACH_STYLE)('a DatePicker drawn by %s', (_, { DatePicker, Field, U
     await focusedOn('Friday, November 21, 2025')
   })
 
+  test('shows every month in six weeks, the days either side filling them', async () => {
+    const user = userEvent.setup()
+    render(<DatePicker aria-label="Shoot day" defaultValue="2026-02-12" />)
+    await user.click(trigger())
+    const dialog = await calendar()
+    // February 2026 spans four weeks from a Sunday: two of March's fill the six.
+    expect(day('Sunday, February 1, 2026')).toBeTruthy()
+    expect(day('Saturday, March 14, 2026')).toBeTruthy()
+    // March spans five weeks, August six.
+    for (const month of ['February', 'March', 'April', 'May', 'June', 'July', 'August']) {
+      const grid = within(dialog).getByRole('grid', { name: `${month} 2026` })
+      expect(within(grid).getAllByRole('gridcell')).toHaveLength(42)
+      await user.click(within(dialog).getByRole('button', { name: 'Next month' }))
+    }
+  })
+
+  test('chooses a day of the next month pressed where it stands, turning no page under the pointer', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<DatePicker aria-label="Shoot day" defaultValue="2026-02-12" onValueChange={onValueChange} />)
+    await user.click(trigger())
+    const dialog = await calendar()
+    // Pressed, it takes the focus, as a button does in Chrome, before it is released.
+    await user.pointer({ keys: '[MouseLeft>]', target: day('Saturday, March 7, 2026') })
+    expect(document.activeElement).toBe(day('Saturday, March 7, 2026'))
+    expect(within(dialog).getByRole('grid', { name: 'February 2026' })).toBeTruthy()
+    await user.pointer({ keys: '[/MouseLeft]', target: day('Saturday, March 7, 2026') })
+    expect(onValueChange).toHaveBeenCalledWith('2026-03-07')
+    await gone('dialog')
+  })
+
   test('has one stop for Tab in its grid', async () => {
     const user = userEvent.setup()
     render(<DatePicker aria-label="Shoot day" />)

@@ -61,6 +61,21 @@ What an installed app meets, and what it changes for it:
   longer than its room, its mark on their first line; a laper `Radio` or `Checkbox` drawn as a
   card cuts them short in a grid's track or a row too; and a laper `ToggleGroup` with more
   toggles than its room scrolls them there.
+- A `DatePicker` shows every month in six weeks in every style, the days either side filling
+  them, where `laper`'s was as many weeks tall as the month. `weeksOf` and `useCalendar` no
+  longer take `fixed`. A press on one of those days chooses it, where the page turned to its
+  month under the pointer as the press began, and the press was lost.
+- `laper`'s `CommandPalette` hangs from near the top of the window, where it stood in its
+  middle: its top is where the middle put it at its tallest (134px of a 900px window), and its
+  field stays there as what it finds grows and shrinks. Its card is as tall as what it holds,
+  its list at most 60% of the window, as Laper's.
+- `laper`'s `PasswordInput` is drawn as its `Input`, 36px on 12px corners, its text regular,
+  where it was Laper's sign-in field, 48px (44px on a wide screen) on 24px corners. A sign-in
+  page drawn with it shows an ordinary field.
+- `laper`'s busy `Button` with an icon keeps its size at `lg` below 1280px, its arc drawn at
+  the icon's 16px on Laper's 2px stroke. A busy `IconButton` keeps its size on a phone, where
+  laper's type is 15px and its icons with it: its arc is drawn in the icon's slot, as a
+  `Button`'s is, where it stood at the icon's desktop size and grew the button up to 1px.
 
 ## 0.4.0 — 2026-12-01
 

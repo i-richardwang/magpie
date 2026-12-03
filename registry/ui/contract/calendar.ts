@@ -85,18 +85,14 @@ export function dateByKey(date: CalendarDate, key: string, shift: boolean, weekS
 export const monthOf = (date: CalendarDate): CalendarMonth => date.slice(0, 7)
 
 /**
- * The weeks a month's page shows, each seven days from `weekStart`: the weeks it spans, the
- * days of the months either side filling the first and the last, or always six (`fixed`), so a
- * calendar keeps its height from month to month.
+ * The weeks a month's page shows: six, each seven days from `weekStart`, from the week its
+ * first day is in, the days of the months either side filling what the month does not. A month
+ * spans four to six weeks; shown in six, every page is as tall as the next, so stepping through
+ * the months moves nothing in or round the calendar.
  */
-export function weeksOf(month: CalendarMonth, weekStart: number, fixed = false): CalendarDate[][] {
+export function weeksOf(month: CalendarMonth, weekStart: number): CalendarDate[][] {
   const first = startOfWeek(`${month}-01`, weekStart)
-  const last = endOfWeek(addDays(addMonths(`${month}-01`, 1), -1), weekStart)
-  const weeks: CalendarDate[][] = []
-  for (let start = first; weeks.length < 6 && (fixed || start <= last); start = addDays(start, 7)) {
-    weeks.push(Array.from({ length: 7 }, (_, offset) => addDays(start, offset)))
-  }
-  return weeks
+  return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, day) => addDays(first, week * 7 + day)))
 }
 
 /** Whether a day lies within the bounds given, each one in; written YYYY-MM-DD, days compare as text. */

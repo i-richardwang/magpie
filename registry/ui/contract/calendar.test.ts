@@ -41,15 +41,21 @@ describe('a calendar day', () => {
     expect(endOfWeek('2026-11-15', 1)).toBe('2026-11-15')
   })
 
-  test('lays a month out in the weeks it spans, or always six', () => {
-    const weeks = weeksOf('2026-11', 0)
-    expect(weeks).toHaveLength(5)
-    expect(weeks[0]?.[0]).toBe('2026-11-01')
-    expect(weeks[4]?.[6]).toBe('2026-12-05')
-    const six = weeksOf('2026-11', 0, true)
-    expect(six).toHaveLength(6)
-    expect(six[5]?.[6]).toBe('2026-12-12')
+  test('lays every month out in six weeks, from the week its first day is in', () => {
+    // November 2026 spans five weeks from a Sunday, February four, August six.
+    const november = weeksOf('2026-11', 0)
+    expect(november).toHaveLength(6)
+    expect(november[0]?.[0]).toBe('2026-11-01')
+    expect(november[5]?.[6]).toBe('2026-12-12')
+    const february = weeksOf('2026-02', 0)
+    expect(february).toHaveLength(6)
+    expect(february[0]?.[0]).toBe('2026-02-01')
+    expect(february[5]?.[6]).toBe('2026-03-14')
+    const august = weeksOf('2026-08', 0)
+    expect(august[0]?.[0]).toBe('2026-07-26')
+    expect(august[5]?.[6]).toBe('2026-09-05')
     expect(weeksOf('2026-02', 1)[0]?.[0]).toBe('2026-01-26')
+    for (const week of august) expect(week).toHaveLength(7)
   })
 
   test('is kept within bounds', () => {

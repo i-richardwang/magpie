@@ -163,11 +163,14 @@ export interface CalendarDay {
  * chosen, or today, within the bounds), the page it is in, and what the keys and the steps do
  * to it. A style draws `weeks` in `grid`'s `<table>`, each day a `cell` holding the `day`
  * button (`data-selected` on the day chosen, for the style's sheets), its `caption` naming the
- * grid, and the steps as buttons; it may ask for six weeks always (`fixed`). Each time the
- * calendar opens, the keyboard is put back on the day chosen, or today; the focus follows it to
- * the day it moves to, and lands on it as the calendar opens. `popup` is for the Popover's
- * popup the calendar is drawn in: it names it (`Labels.pickDate`), puts the focus there, and
- * gives it back as a popup's is given back (`useFinalFocus`).
+ * grid, and the steps as buttons. Every month is shown in six weeks (`weeksOf`), so a step to
+ * another month moves neither the steps nor the card, and a day of a month either side is
+ * chosen by a press where it stands, the page staying as it is under the pointer; the keys
+ * turn the page to the month of the day they reach. Each time the calendar opens, the
+ * keyboard is put back on the day chosen, or today; the focus follows it to the day it moves
+ * to, and lands on it as the calendar opens. `popup` is for the Popover's popup the calendar is
+ * drawn in: it names it (`Labels.pickDate`), puts the focus there, and gives it back as a
+ * popup's is given back (`useFinalFocus`).
  */
 export function useCalendar(options: {
   /** Whether the calendar is open: it stays drawn while it closes, and may be opened again then. */
@@ -176,9 +179,8 @@ export function useCalendar(options: {
   min?: CalendarDate | undefined
   max?: CalendarDate | undefined
   onChoose: (date: CalendarDate) => void
-  fixed?: boolean | undefined
 }) {
-  const { open, value, min, max, onChoose, fixed = false } = options
+  const { open, value, min, max, onChoose } = options
   const labels = useLabels()
   const words = dateWords(labels.locale)
   const today = todayDate()
@@ -224,7 +226,7 @@ export function useCalendar(options: {
     return { short: labels.weekdays[(labels.weekStart + column) % 7] ?? '', long: words.weekday(date) }
   })
 
-  const weeks: CalendarDay[][] = weeksOf(page, labels.weekStart, fixed).map((week) =>
+  const weeks: CalendarDay[][] = weeksOf(page, labels.weekStart).map((week) =>
     week.map((date) => ({
       date,
       number: Number(date.slice(8)),
@@ -268,8 +270,10 @@ export function useCalendar(options: {
       'aria-current': day.today ? ('date' as const) : undefined,
       'data-selected': day.selected || undefined,
       onClick: () => onChoose(day.date),
+      // The keyboard follows a day the pointer focuses in the month shown. A day of a month
+      // either side turns no page: the press goes on to choose it where it stands.
       onFocus: () => {
-        if (!day.focused) setFocused(day.date)
+        if (!day.focused && !day.outside) setFocused(day.date)
       },
     }),
   }

@@ -13,6 +13,7 @@ import { POPUP_LAYER } from './popup'
 // opening 6px under it, at its start, the popup's card holding one month and, at its foot,
 // Today and Clear. The calendar is drawn at the 32px cells it is written for (--cell-size);
 // Laper's own collapses them to their figures, as Tailwind 4 drops the variable's v3 syntax.
+// Every month is shown in six weeks, the days either side in grey (D122).
 
 /**
  * The field: Laper's date trigger, 36px on 12px corners, edged and lightly lifted on the page,
@@ -39,7 +40,7 @@ const STEP =
 const DAY =
   'flex size-8 items-center justify-center rounded-md text-caption leading-none font-normal transition-colors duration-(--duration-fast) ease-standard select-none not-data-selected:hover:bg-hover disabled:pointer-events-none disabled:opacity-50 focus:relative focus:z-(--layer-raised) focus:outline-none focus:ring-3 focus:ring-brand/50 focus-visible:ring-1 focus-visible:ring-brand data-selected:bg-brand data-selected:text-brand-ink'
 
-/** The day picker's month: its caption between its steps, the weekdays, and the weeks 4px apart, 12px in. */
+/** The day picker's month: its caption between its steps, the weekdays, and its six weeks 4px apart, 12px in. */
 function Calendar({ calendar }: { calendar: ReturnType<typeof useCalendar> }) {
   return (
     <div className="relative p-3">
