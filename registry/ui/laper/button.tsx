@@ -11,7 +11,7 @@ import type {
   ButtonProps as ContractProps,
 } from '../contract/button'
 import { hasContent } from '../contract/content'
-import { Spinner } from './spinner'
+import { SpinnerArc } from './spinner'
 
 // Buttons, as Laper's (its Pt): Laper's squircle in the looks and sizes the pages use. The
 // brand's green is kept for the one action a screen leads to. Only the filled looks (primary,
@@ -59,7 +59,8 @@ interface Geometry {
 
 /**
  * Laper's sizes: the box, its padding without an icon, with a leading one and with an icon
- * alone, the icon's size, and the spinner's in pixels (its ES).
+ * alone, the icon's size, and the spinner's in pixels (its ES), where there is no icon for it
+ * to stand in place of.
  */
 const SIZES: Record<ButtonSize, Geometry> = {
   /** Laper's small. */
@@ -144,9 +145,10 @@ export type ButtonProps = Omit<ContractProps, 'variant' | 'size'> & Look
 
 /**
  * The icon is sized and padded for the button's size as Laper's are, an icon alone in even
- * padding with no room kept for words. Loading, as Laper's (its ButtonContent): the spinner
- * stands in the icon's place, or before the words where there is none, widening the button by
- * itself and the gap; the words at half; a faint band sweeping across beneath them.
+ * padding with no room kept for words. Loading, as Laper's (its ButtonContent): the arc stands
+ * in the icon's slot, drawn at the icon's size, so a button with an icon keeps its size (D120);
+ * where there is none, it stands before the words at its own, widening the button by itself
+ * and the gap. The words at half; a faint band sweeping across beneath them.
  */
 export function Button(props: ButtonProps) {
   const {
@@ -194,14 +196,14 @@ export function Button(props: ButtonProps) {
           <span className="shimmer-band absolute inset-0" />
         </span>
       )}
-      {loading ? (
-        <span className="relative flex shrink-0 items-center justify-center">
-          <Spinner size={geometry.spinner} />
+      {icon ? (
+        <span className={`relative flex shrink-0 items-center justify-center [&>svg]:size-full ${geometry.icon}`}>
+          {loading ? <SpinnerArc /> : icon}
         </span>
       ) : (
-        icon && (
-          <span className={`relative flex shrink-0 items-center justify-center [&>svg]:size-full ${geometry.icon}`}>
-            {icon}
+        loading && (
+          <span className="relative flex shrink-0 items-center justify-center">
+            <SpinnerArc size={geometry.spinner} />
           </span>
         )
       )}

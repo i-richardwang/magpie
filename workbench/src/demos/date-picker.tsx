@@ -27,6 +27,12 @@ export default function DatePickerDemo({ ui }: { ui: Style }) {
       <Case title="A day chosen" note="Pressed, it opens on the day chosen, the focus on it.">
         <Held ui={ui} label="Shoot day" initial="2026-11-12" />
       </Case>
+      <Case
+        title="A month of four weeks"
+        note="February 2026 is shown in six weeks, as every month is, the days either side filling them: stepping through the months moves neither the steps nor the card, opened under the field or over it, and a day of March pressed is chosen where it stands."
+      >
+        <Held ui={ui} label="Invoice day" initial="2026-02-12" />
+      </Case>
       <Case title="Nothing chosen" note="The placeholder; it opens on today, marked as today.">
         <Held ui={ui} label="Scouting day" initial={null} />
         <Held ui={ui} label="Wrap day" initial={null} placeholder="Choose the last day" />

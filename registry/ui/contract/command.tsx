@@ -9,8 +9,10 @@ import { composing } from './typing'
 // result opening its page. Every style draws it on Base UI's command palette, a Dialog holding an
 // Autocomplete whose list is inline and always open (Base UI's docs: Autocomplete, Command
 // palette): the field typed into at its head, what was found under it in groups, scrolling under a
-// name of its own (useScrollName). To a keyboard and a screen reader the field is a combobox named
-// by `aria-label`, focused as it opens; the arrow keys move the highlight, which rests on the first
+// name of its own (useScrollName). The popup hangs in the Dialog's Viewport from near the top of
+// the window, never from its middle, so the field stays where it is as what was found grows and
+// shrinks under it. To a keyboard and a screen reader the field is a combobox named by
+// `aria-label`, focused as it opens; the arrow keys move the highlight, which rests on the first
 // result found; Enter opens the highlighted result; Escape closes it. Each result is a link, an
 // `<a>` (`href`) or the router's link in its place (`render`), so a press with Cmd or Ctrl (or the
 // middle button) opens it in a new tab as any link does, and Cmd or Ctrl with Enter does the same

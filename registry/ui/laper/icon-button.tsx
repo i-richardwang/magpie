@@ -4,7 +4,7 @@ import { useRender } from '@base-ui/react/use-render'
 
 import { useBusyName } from '../contract/busy'
 import type { IconButtonLinkProps, IconButtonProps, IconButtonSize } from '../contract/icon-button'
-import { Spinner } from './spinner'
+import { SpinnerArc } from './spinner'
 import { Tooltip } from './tooltip'
 
 // A button shown as an icon alone, as Laper's (its IconButton, To): the icon in ink on a 12px
@@ -12,10 +12,10 @@ import { Tooltip } from './tooltip'
 // buttons are drawn the same (toolbar.tsx).
 
 /** Laper's sizes: the padding round the icon, and the icon (14, 16 and 18px). */
-const SIZES: Record<IconButtonSize, { pad: string; icon: string; spinner: number }> = {
-  sm: { pad: 'p-1', icon: 'size-3.5', spinner: 14 },
-  md: { pad: 'p-1.5', icon: 'size-4', spinner: 16 },
-  lg: { pad: 'p-2', icon: 'size-4.5', spinner: 18 },
+const SIZES: Record<IconButtonSize, { pad: string; icon: string }> = {
+  sm: { pad: 'p-1', icon: 'size-3.5' },
+  md: { pad: 'p-1.5', icon: 'size-4' },
+  lg: { pad: 'p-2', icon: 'size-4.5' },
 }
 
 /**
@@ -66,7 +66,7 @@ export function IconButton(props: IconButtonProps) {
         focusableWhenDisabled
         className={`${iconButtonLook(size)} ${disabled && !loading ? 'opacity-50' : ''} ${className}`}
       >
-        {loading ? <Spinner size={SIZES[size].spinner} /> : <IconButtonGlyph size={size}>{icon}</IconButtonGlyph>}
+        <IconButtonGlyph size={size}>{loading ? <SpinnerArc /> : icon}</IconButtonGlyph>
         {busy.status && <span className="sr-only" {...busy.status} />}
       </BaseButton>
     </Tooltip>

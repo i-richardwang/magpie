@@ -104,7 +104,7 @@ export default function CommandDemo({ ui }: { ui: Style }) {
     <>
       <Case
         title="Answered at once"
-        note="Opened from its button. A result opens its page; with Cmd or Ctrl, in a new tab."
+        note="Opened from its button, hung from near the top of the window: the field stays where it is as what is found grows and shrinks under it. A result opens its page; with Cmd or Ctrl, in a new tab."
       >
         <Frame initial="/" shell={() => <Palette ui={ui} delay={0} label="Search" />} />
       </Case>

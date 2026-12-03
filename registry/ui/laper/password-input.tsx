@@ -4,15 +4,14 @@ import { Toggle } from '@base-ui/react/toggle'
 import type { PasswordInputProps } from '../contract/password-input'
 import { usePasswordToggle } from '../contract/password-input'
 import { EyeIcon, EyeOffIcon } from './icons'
+import { FIELD_INPUT } from './input'
 
 /**
- * A password as Laper's sign-in form takes one: the field's well (its green edge and glow
- * under the pointer and in focus) 48px tall, 44px on a wide screen, on 24px corners, the text
- * 13px in medium weight 14px in; and 12px from its end the form's eye: 20px,
- * grey, ink under the pointer; open while what is typed is hidden, struck through while it is
- * shown. The text stops 40px from the end, short of the eye. The eye is Base UI's toggle,
- * reached by the keyboard after the field, read out as pressed while it shows, and off while
- * the field is.
+ * A password, drawn as Laper's Input is in every state (D121), and 12px from its end the eye
+ * of Laper's password field: 20px, grey, ink under the pointer; open while what is typed is
+ * hidden, struck through while it is shown. The text stops 40px from the end, short of the
+ * eye. The eye is Base UI's toggle, reached by the keyboard after the field, read out as
+ * pressed while it shows, and off while the field is.
  */
 export function PasswordInput(props: PasswordInputProps) {
   const { className = '', ...rest } = props
@@ -22,7 +21,7 @@ export function PasswordInput(props: PasswordInputProps) {
       <BaseInput
         {...rest}
         type={type}
-        className="field h-12 w-full rounded-2xl px-3.5 pr-10 text-body font-medium text-ink placeholder:text-ink-2 lg:h-11"
+        className={`${FIELD_INPUT} pr-10`}
         render={(input, state) => (
           <>
             <input {...input} />

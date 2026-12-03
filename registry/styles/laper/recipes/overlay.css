@@ -26,6 +26,15 @@
     --color-alert-scrim: rgb(0 0 0 / 0.4);
     /* The command palette's foot, where its keys are named: Laper's bg-muted/50. */
     --color-command-foot: color-mix(in oklab, var(--color-tray) 50%, transparent);
+    /* The tallest the command palette's list grows, Laper's max-h-[60vh]: the card is as tall as what it holds. */
+    --command-list-height: 60vh;
+    /*
+     * Where the command palette hangs from (D123): the top Laper's centred card has at its
+     * tallest, half of what the window leaves round its list and the 91px round that (the
+     * field's row, 48px, the foot, 41px, and the card's two edges), 134px of a 900px window. A
+     * shorter one keeps that top, and what it finds grows down under the field.
+     */
+    --command-top: max(0px, (100vh - var(--command-list-height) - 91px) / 2);
     /* What travels far and lands soft: a toast moving in its stack, on the curve Laper's toasts move on. */
     --ease-toast: cubic-bezier(0.22, 1, 0.36, 1);
     /* The cross on a toast's close button turning to the toast's tone (Laper's toast-icon-color, 3.33s). */

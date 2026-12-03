@@ -78,9 +78,7 @@ export const INVARIANTS: readonly Invariant[] = [
     demos: [
       // laper's button shows its spinner before its words, as Laper's does (docs/laper.md).
       { page: 'button', title: 'Loading in each look and size, with an icon and without', styles: ['wren'] },
-      // laper's IconButton turns its arc at 14 to 18px, its icon's size where laper's type is 16px (D79);
-      // on a phone, where it is 15px, the arc is up to 1.125px larger than the icon it stands in for.
-      { page: 'icon-button', title: 'Loading', styles: ['wren'] },
+      { page: 'icon-button', title: 'Loading' },
       { page: 'button-looks', title: 'Dashed, and the icon after the words' },
     ],
     async check(demo) {
