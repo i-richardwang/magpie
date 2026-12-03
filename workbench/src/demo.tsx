@@ -73,6 +73,13 @@ export function Icon({ d, children, ...props }: React.ComponentProps<'svg'> & { 
 
 /** The icons more than one page passes. */
 export const Copy = () => <Icon d="M8 8h12v12H8zM4 16V4h12" />
+export const More = () => (
+  <Icon>
+    <circle cx="5" cy="12" r="1" />
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="19" cy="12" r="1" />
+  </Icon>
+)
 export const Pencil = () => <Icon d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
 export const Plus = () => <Icon d="M12 5v14M5 12h14" />
 export const Send = () => <Icon d="M4 12l16-8-6 16-3-7-7-1z" />

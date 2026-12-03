@@ -1,12 +1,14 @@
 import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
-import { Case, Copy, Icon, Pencil, Trash } from '../demo'
+import { Case, Copy, Icon, More, Pencil, Trash } from '../demo'
 
 export const title = 'ContextMenu'
 export const group = 'Overlays'
 
 const Folder = () => <Icon d="M3 7h6l2 2h10v10H3z" />
+
+const DRAFTS = ['Spring catalogue', 'Autumn price list', 'Winter stock count']
 
 /** An area to right-click, standing for what a page lists: a panel of its own. */
 function Area({ children }: { children: React.ReactNode }) {
@@ -20,31 +22,52 @@ function Area({ children }: { children: React.ReactNode }) {
 export default function ContextMenuDemo({ ui }: { ui: Style }) {
   const [chosen, setChosen] = useState('nothing yet')
   const [open, setOpen] = useState(false)
+  const [drafts, setDrafts] = useState(DRAFTS)
+  /** A draft's actions, the same behind its More button as in its context menu. */
+  const actions = (draft: string) => (
+    <>
+      <ui.MenuLink href="#/context-menu">Open</ui.MenuLink>
+      <ui.MenuItem onClick={() => setChosen(`Rename ${draft}`)}>Rename</ui.MenuItem>
+      <ui.MenuSeparator />
+      <ui.MenuItem variant="danger" onClick={() => setDrafts((all) => all.filter((each) => each !== draft))}>
+        Delete
+      </ui.MenuItem>
+    </>
+  )
   return (
     <>
       <Case
-        title="On a card"
-        note="A right click opens it where the pointer is; the arrow keys move through the rows, Enter chooses, Escape closes it."
+        title="A shortcut to a row's actions"
+        note="Every action is behind the row's More button, which the keyboard and a touch screen reach; the context menu is only a shortcut to them. A right click opens it where the pointer is; Shift+F10 or the ContextMenu key opens it under what has the focus in the row, its first action lit. Delete removes the row, and the focus goes on to the next."
+        layout="stack"
       >
-        <ui.ContextMenu
-          menu={
-            <>
-              <ui.MenuLink href="#/context-menu">Open</ui.MenuLink>
-              <ui.MenuItem onClick={() => setChosen('Rename')}>Rename</ui.MenuItem>
-              <ui.MenuSeparator />
-              <ui.MenuItem variant="danger" onClick={() => setChosen('Delete')}>
-                Delete
-              </ui.MenuItem>
-            </>
-          }
-        >
-          <ui.CardGrid aria-label="Drafts">
-            <ui.Card title="Spring catalogue" description="Edited 5 hours ago">
-              <p className="text-caption text-ink-2">Two chapters, eleven pages.</p>
-            </ui.Card>
-          </ui.CardGrid>
-        </ui.ContextMenu>
-        <p className="text-caption text-ink-2">Chosen: {chosen}</p>
+        <ui.Section title="Drafts">
+          <ui.RowList empty="No drafts left.">
+            {drafts.map((draft) => (
+              <ui.Row key={draft}>
+                <ui.ContextMenu menu={actions(draft)}>
+                  <div className="flex items-center justify-between gap-3">
+                    <ui.TextLink href="#/context-menu">{draft}</ui.TextLink>
+                    <ui.Menu
+                      align="end"
+                      trigger={<ui.IconButton size="sm" label={`More actions on ${draft}`} icon={<More />} />}
+                    >
+                      {actions(draft)}
+                    </ui.Menu>
+                  </div>
+                </ui.ContextMenu>
+              </ui.Row>
+            ))}
+          </ui.RowList>
+        </ui.Section>
+        <div className="flex items-center gap-4">
+          <p className="text-caption text-ink-2">Chosen: {chosen}</p>
+          {drafts.length < DRAFTS.length && (
+            <ui.Button size="sm" onClick={() => setDrafts(DRAFTS)}>
+              Put the drafts back
+            </ui.Button>
+          )}
+        </div>
       </Case>
       <Case title="Rows with icons">
         <ui.ContextMenu

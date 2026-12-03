@@ -2,19 +2,21 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 
 import { keyShortcuts } from '../contract/kbd'
 import type { TooltipProps } from '../contract/tooltip'
+import { useTooltipParts } from '../contract/tooltip'
 
 /**
  * A word on what something means, shown above it once the pointer has rested on it for 600ms
- * (Base UI's wait on the trigger), as Laper's are: a small card with an arrow at the trigger,
- * 10px off it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just
- * vanishes). On another side with `side`, its arrow turned to the trigger, and on the opposite
- * one wherever the window ends too soon. A word longer than the card's line (an address) is
- * broken to stay in it (D100). A shortcut (`keys`) is said by the element alone: Laper's
- * tooltips show none.
+ * (Base UI's wait on the trigger), as Laper's are, or at once as the keys bring the focus to it,
+ * and not on a focus given back to it (D107): a small card with an arrow at the trigger, 10px
+ * off it. It fades out as it goes (Laper's Radix tooltip; its title tooltip just vanishes). On
+ * another side with `side`, its arrow turned to the trigger, and on the opposite one wherever
+ * the window ends too soon. A word longer than the card's line (an address) is broken to stay
+ * in it (D100). A shortcut (`keys`) is said by the element alone: Laper's tooltips show none.
  */
 export function Tooltip(props: TooltipProps) {
+  const { root } = useTooltipParts()
   return (
-    <BaseTooltip.Root>
+    <BaseTooltip.Root {...root}>
       <BaseTooltip.Trigger aria-keyshortcuts={props.keys && keyShortcuts(props.keys)} render={props.children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={props.side} sideOffset={10} collisionPadding={12} className="z-(--layer-tooltip)">
