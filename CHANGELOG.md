@@ -7,7 +7,12 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
-## Unreleased
+## 0.5.0 — 2026-12-04
+
+Every state stays steady under the hand and in view: input-method composition, focus return and
+scrolling, rings, loading boxes, hook identity, single frames, equal-column statistics, cut
+lines shown whole on demand, fixed table columns, and a browser geometry check over every page
+of the workbench.
 
 What an installed app meets, and what it changes for it:
 

@@ -1,6 +1,6 @@
 // The laper style's lock, written by Magpie's build: the release it is of, and the SHA-256 of each file it installs, by its place under the app's src/.
 
-export const VERSION = '0.4.0'
+export const VERSION = '0.5.0'
 
 export const LOCK: Record<string, string> = {
   'components/ui/contract/action.ts': '1f99dbb1a557102c06f6a84ada9ecdc8cdfc0375514351d4589abcc9ccedb058',
