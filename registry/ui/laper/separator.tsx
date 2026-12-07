@@ -31,7 +31,7 @@ export function Separator(
     <BaseSeparator
       data-separator=""
       orientation={orientation}
-      className={`shrink-0 border-line ${style} ${orientation === 'horizontal' ? 'w-full border-t' : 'self-stretch border-l'} ${className}`}
+      className={`shrink-0 border-line ${style} ${orientation === 'horizontal' ? 'own:w-full border-t' : 'self-stretch border-l'} ${className}`}
     />
   )
 }

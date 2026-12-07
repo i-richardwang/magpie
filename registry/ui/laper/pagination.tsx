@@ -71,7 +71,8 @@ function ButtonStep({ label, page, disabled, children, onPage }: StepProps & { o
  * leaving, a number past the last page brought back to it, and nothing or 0 put back as it was.
  * What an input method composes is left as it shows until it is committed, and then read as
  * digits, a full-width one (３) as the digit it is. It shows the ring while it has the focus,
- * however it came by it, as a field does.
+ * however it came by it, as a field does. A number longer than the box is cut short with an
+ * ellipsis while it is left, and scrolls under the caret while it has the focus.
  */
 function PageNumber({ page, last, onPage }: { page: number; last: number; onPage: (page: number) => void }) {
   const labels = useLabels()
@@ -96,7 +97,7 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
       onKeyDown={(event) => {
         if (event.key === 'Enter' && !composing(event)) take()
       }}
-      className={`${JOINED} w-12 px-1 text-center text-caption tabular-nums focus:z-(--layer-raised) focus:ring-2 focus:ring-ring focus:outline-none`}
+      className={`${JOINED} w-12 px-1 text-center text-ellipsis text-caption tabular-nums focus:z-(--layer-raised) focus:ring-2 focus:ring-ring focus:outline-none`}
     />
   )
 }

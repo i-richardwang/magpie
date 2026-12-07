@@ -7,14 +7,16 @@ import type { DatePickerProps } from '../contract/date-picker'
 import { DatePickerRoot, DatePickerTrigger, useCalendar, useDatePicker } from '../contract/date-picker'
 import { useLabels } from '../contract/labels'
 import { ClearButton } from './clear-button'
+import { triggerBox } from './trigger'
 import { Truncate, TruncateTrigger } from './truncate'
 
-// One day, chosen from a calendar, drawn by styles/wren/components/date-picker.css: a field in
-// the look of wren's select, the day written YYYY-MM-DD and a calendar at its end, which a
-// filled cross takes the place of under the pointer where the day may be cleared. It opens a
-// card on the raised surface, 6px under it at its start: the month and the year between the
-// steps a year and a month back and on, the weekdays, six weeks of round days, the chosen one
-// filled in the ink, today's figure bold, and at its foot, Today.
+// One day, chosen from a calendar, drawn by styles/wren/components/date-picker.css in the field
+// a choice is shown in (styles/wren/parts/trigger.css), edged on the page: the day written
+// YYYY-MM-DD and a calendar at its end, which a filled cross takes the place of under the
+// pointer where the day may be cleared. It opens a card on the raised surface, 6px under it at
+// its start: the month and the year between the steps a year and a month back and on, the
+// weekdays, six weeks of round days, the chosen one filled in the ink, today's figure bold, and
+// at its foot, Today.
 
 /** The steps either side of the month's name, outermost first: a year, then a month. */
 function Steps(props: { calendar: ReturnType<typeof useCalendar>; side: 'back' | 'on' }) {
@@ -114,7 +116,14 @@ export function DatePicker(props: DatePickerProps) {
   const { min, max, disabled = false, name, className } = props
   const picker = useDatePicker(props)
   return (
-    <span className={clsx('wren-date-picker', picker.canClear && 'wren-date-picker-clearable', className)}>
+    <span
+      className={clsx(
+        triggerBox('md', 'field'),
+        'wren-date-picker',
+        picker.canClear && 'wren-date-picker-clearable',
+        className,
+      )}
+    >
       <DatePickerRoot picker={picker} name={name}>
         <TruncateTrigger>
           <DatePickerTrigger
@@ -122,12 +131,12 @@ export function DatePicker(props: DatePickerProps) {
             disabled={disabled}
             name={name}
             aria-label={props['aria-label']}
-            className="wren-date-picker-trigger"
+            className="wren-trigger-control wren-date-picker-trigger"
           >
-            <span className="wren-date-picker-value" data-placeholder={picker.chosen === null || undefined}>
+            <span className="wren-trigger-value" data-placeholder={picker.chosen === null || undefined}>
               <Truncate>{picker.chosen ?? picker.placeholder}</Truncate>
             </span>
-            <Calendar aria-hidden="true" size={14} className="wren-date-picker-icon" />
+            <Calendar aria-hidden="true" className="wren-date-picker-icon" />
           </DatePickerTrigger>
         </TruncateTrigger>
         <BasePopover.Portal>
@@ -138,7 +147,7 @@ export function DatePicker(props: DatePickerProps) {
       </DatePickerRoot>
       {picker.canClear && (
         // Over the calendar, not in the trigger, as a button may not hold another.
-        <ClearButton disc onClear={() => picker.choose(null)} className="wren-date-picker-clear" />
+        <ClearButton disc onClear={() => picker.choose(null)} className="wren-trigger-clear" />
       )}
     </span>
   )

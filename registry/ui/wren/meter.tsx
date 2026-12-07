@@ -4,7 +4,7 @@ import { clsx } from 'clsx'
 import type { MeterProps, MeterSize, MeterTone } from '../contract/meter'
 
 // A measurement within a known range, drawn as wren's Progress is, by its classes
-// (styles/wren/components/progress.css): a thin round bar on a faint track, in the brand
+// (styles/wren/parts/progress.css): a thin round bar on a faint track, in the brand
 // colour unless the caller gives the reading a tone, which takes one of the status hues
 // (meter.css).
 

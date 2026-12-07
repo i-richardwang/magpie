@@ -7,30 +7,19 @@ import { clearKeys } from '../contract/clearable'
 import type { SelectProps as ContractProps, SelectValue } from '../contract/select'
 import { selectKey } from '../contract/select'
 import { ClearButton } from './clear-button'
+import type { TriggerLook } from './trigger'
+import { triggerBox } from './trigger'
 import { Truncate, TruncateTrigger } from './truncate'
 
-// One choice from a list, drawn by styles/wren/components/select.css: a trigger in the look of
-// wren's input, edged on a light page and filled on a dark one, its chevron turning over as
-// the list opens under it (listbox.css), on the raised surface, at least as wide as the
-// trigger and as wide as its longest option, the chosen option ticked.
-
-const SIZES = {
-  sm: 'wren-select-sm',
-  md: 'wren-select-md',
-}
-
-const VARIANTS = {
-  field: 'wren-select-field',
-  ghost: 'wren-select-ghost',
-}
+// One choice from a list, in the field a choice is shown in (styles/wren/parts/trigger.css):
+// the choice and a chevron that turns over as the list opens under it (listbox.css), on the
+// raised surface, at least as wide as the field and as wide as its longest option
+// (styles/wren/components/select.css), the chosen option ticked.
 
 /** The contract's Select, with what only wren's takes. */
 export type SelectProps<Value extends SelectValue = string> = ContractProps<Value> & {
-  /**
-   * `field` unless given: in a form, drawn as the inputs around it. `ghost` has no shell until
-   * the pointer is over it, for a toolbar or a table's cell, where a row of shells is noise.
-   */
-  variant?: keyof typeof VARIANTS | undefined
+  /** `field` unless given; `ghost` for a toolbar or a table's cell. */
+  variant?: TriggerLook | undefined
   /**
    * Offers to empty the choice: a cross in the trigger while something is chosen, and
    * Backspace or Delete on the trigger, each reporting `null`. Only a select whose value can
@@ -70,19 +59,17 @@ export function Select<Value extends SelectValue = string>(props: SelectProps<Va
   const clear = () => choose(null)
 
   return (
-    <span
-      className={clsx('wren-select', SIZES[size], VARIANTS[variant], canClear && 'wren-select-clearable', className)}
-    >
+    <span className={clsx(triggerBox(size, variant, canClear), className)}>
       <BaseSelect.Root<Value> items={options} value={chosen} onValueChange={choose} disabled={disabled} name={name}>
         <TruncateTrigger>
-          <BaseSelect.Trigger aria-label={label} {...clearKeys(canClear, clear)} className="wren-select-trigger">
-            <span className="wren-select-value">
+          <BaseSelect.Trigger aria-label={label} {...clearKeys(canClear, clear)} className="wren-trigger-control">
+            <span className="wren-trigger-value">
               <Truncate>
                 <BaseSelect.Value placeholder={placeholder} />
               </Truncate>
             </span>
-            <BaseSelect.Icon className="wren-select-chevron">
-              <ChevronDown aria-hidden="true" size={14} />
+            <BaseSelect.Icon className="wren-trigger-chevron">
+              <ChevronDown aria-hidden="true" />
             </BaseSelect.Icon>
           </BaseSelect.Trigger>
         </TruncateTrigger>
@@ -116,7 +103,7 @@ export function Select<Value extends SelectValue = string>(props: SelectProps<Va
       </BaseSelect.Root>
       {canClear && (
         // Beside the trigger, not in it, as a button may not hold another.
-        <ClearButton onClear={clear} className="wren-select-clear" />
+        <ClearButton onClear={clear} className="wren-trigger-clear" />
       )}
     </span>
   )

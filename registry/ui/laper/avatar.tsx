@@ -27,9 +27,9 @@ export function lettersOf(name: string) {
  * 14px, 16px on a disc of 40 and 17px on one of 44.
  */
 const AVATAR_SIZE = {
-  md: 'size-9 text-title leading-none',
-  lg: 'size-10 text-heading leading-none',
-  xl: 'size-11 text-[17px] leading-none ring-1 ring-line',
+  md: 'own:size-9 text-title leading-none',
+  lg: 'own:size-10 text-heading leading-none',
+  xl: 'own:size-11 text-[17px] leading-none ring-1 ring-line',
 }
 
 /** The colours a disc is washed in, in Laper's order: its greens, teals, olives, golds and oranges, purples, roses, reds, blues and grey-greens. */

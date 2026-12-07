@@ -1,8 +1,8 @@
 /*
  * Input (ui/wren/input.tsx): the shell a field is drawn in, then its sizes, then the control
- * inside it and what stands beside the control. The shell is edged on a light page and filled
- * on a dark one, where an edge alone would not show; a component drawn in it that looks
- * otherwise sets its properties (search.css).
+ * inside it with the placeholder drawn over it, and what stands beside them. The shell is edged
+ * on a light page and filled on a dark one, where an edge alone would not show; a component
+ * drawn in it that looks otherwise sets its properties on its own class (search.css).
  */
 
 .wren-input {
@@ -12,11 +12,11 @@
   --wren-input-ground: var(--color-field-ground);
   --wren-input-ground-hover: var(--color-field-ground-hover);
   /*
-   * Its edge and halo while its control has focus. A filled shell, on a dark page, shows focus
-   * by the caret alone: no edge lights and no halo is drawn.
+   * Its edge and halo while its control has focus: the edge in the brand colour and the halo
+   * round it, edged or filled, so the focus shows on either page and not by the caret alone.
    */
-  --wren-input-edge-focus: light-dark(var(--color-brand), transparent);
-  --wren-input-halo: light-dark(var(--color-halo), transparent);
+  --wren-input-edge-focus: var(--color-brand);
+  --wren-input-halo: var(--color-halo);
   /* How large an icon given a slot beside the control is. */
   --wren-input-icon-size: 14px;
 
@@ -26,7 +26,9 @@
   align-items: center;
   box-sizing: border-box;
   width: 100%;
-  padding-inline: 12px;
+  /* How tall it stands, and how far in from its sides what it holds stands: its size sets both. */
+  height: var(--wren-input-height);
+  padding-inline: var(--wren-input-inset);
   border: 1px solid var(--wren-input-edge);
   color: var(--color-ink);
   background: var(--wren-input-ground);
@@ -39,7 +41,7 @@
    * Disabled is read from the control the shell holds, not from anything in it: a number
    * field's step is disabled at its bound while the field is not.
    */
-  &:hover:not(:focus-within, :has(> .wren-input-control[data-disabled])) {
+  &:hover:not(:focus-within, :has(.wren-input-control[data-disabled])) {
     background: var(--wren-input-ground-hover);
 
     /* A field found wrong keeps its danger edge under the pointer. */
@@ -48,16 +50,25 @@
     }
   }
 
+  /*
+   * With the focus it is lit, as every field is, typed into or opened (trigger.css): its edge
+   * the brand's and the halo round it. A field found wrong keeps its danger edge, so there the
+   * halo alone shows the focus, in danger's colour (tokens.css). Where the system sets the
+   * colours, the halo is not drawn and every edge is alike, so the keyboard's ring, unseen
+   * elsewhere, shows the focus instead.
+   */
   &:focus-within {
     border-color: var(--wren-input-edge-focus);
     box-shadow: 0 0 0 2px var(--wren-input-halo);
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:has([data-invalid]) {
     border-color: var(--color-danger);
 
     &:focus-within {
-      box-shadow: 0 0 0 2px var(--color-danger-soft);
+      box-shadow: 0 0 0 2px var(--color-halo-danger);
     }
   }
 
@@ -65,7 +76,7 @@
    * What is typed in a disabled field is in the faintest ink, greyed further by the field's
    * fade: it is not read to be acted on.
    */
-  &:has(> .wren-input-control[data-disabled]) {
+  &:has(.wren-input-control[data-disabled]) {
     cursor: not-allowed;
     color: var(--color-ink-4);
     opacity: 0.66;
@@ -73,32 +84,65 @@
 }
 
 .wren-input-sm {
-  height: 24px;
-  padding-inline: 8px;
+  --wren-input-height: 24px;
+  --wren-input-inset: 8px;
+
   border-radius: var(--radius-sm);
   font-size: var(--text-caption);
 }
 
 .wren-input-md {
-  height: 32px;
+  --wren-input-height: 32px;
+  --wren-input-inset: 12px;
+
   border-radius: var(--radius-md);
   font-size: var(--text-body);
 }
 
 /* A form that has the screen to itself: the one size set larger than running text. */
 .wren-input-lg {
-  height: 40px;
+  --wren-input-height: 40px;
+  --wren-input-inset: 12px;
+
   border-radius: var(--radius-lg);
   font-size: 1rem;
 }
 
+/*
+ * The control and its placeholder, drawn over it (ui/wren/input.tsx), one on the other: what
+ * takes the room its shell leaves, as wide as a share of it rather than as the control's own
+ * width, some twenty characters, so a shell squeezed by what holds it gives way rather than
+ * standing out of it, and one given no width still takes that. A field that draws no shell of
+ * its own stands it on its own line too (the search heading a Combobox's list, a CommandPalette's
+ * field), setting its type and how far in its words stand (`--wren-input-control-inset`) on
+ * what holds it, for the control and the placeholder alike.
+ */
+.wren-input-stack {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+/*
+ * The control: a bare line typed into, filling the stack, or its shell where it stands alone (a
+ * Textarea's). What is typed longer than its room is cut with an ellipsis while the control is
+ * left, and scrolls under the caret while it has the focus.
+ */
 .wren-input-control {
   flex: 1;
+  width: 100%;
   min-width: 0;
-  padding: 0;
+  padding-block: 0;
+  padding-inline: var(--wren-input-control-inset, 0px);
   border: none;
   font: inherit;
   color: inherit;
+  text-overflow: ellipsis;
   appearance: none;
   background: transparent;
   outline: none;
@@ -106,6 +150,47 @@
   /* A placeholder stands in for a value until one is typed, so it is in the faintest ink. */
   &::placeholder {
     color: var(--color-ink-4);
+  }
+
+  /*
+   * In a stack, its own placeholder is kept, for what it says and to tell when it shows, but
+   * unseen: the one drawn over it shows instead.
+   */
+  .wren-input-stack > &::placeholder {
+    color: transparent;
+  }
+}
+
+/*
+ * The placeholder drawn over the control while the control shows its own, on exactly its pixels:
+ * as far in, and on the control's own line, as the browser stands its placeholder on the
+ * baseline of what is typed. It is generated content, as the browser's is, which a search of the
+ * page does not find nor a copy take. The browser cuts its own placeholder with an ellipsis only
+ * while the field is left, and at the letter while it has the caret; this one is cut with an
+ * ellipsis wherever the caret is. As the browser's, it takes no width of its own, so a field
+ * given no width is as wide as its control, however long the placeholder. It fades with a
+ * disabled field, as the field's words do (the shell's fade).
+ */
+.wren-input-placeholder {
+  pointer-events: none;
+  visibility: hidden;
+  contain: inline-size;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline: var(--wren-input-control-inset, 0px);
+  color: var(--color-ink-4);
+
+  &::before {
+    content: attr(data-placeholder);
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .wren-input-control:placeholder-shown + & {
+    visibility: visible;
   }
 }
 
@@ -122,8 +207,26 @@
 
   @apply wren-line-mark;
 
-  > svg:not(.wren-spinner) {
+  > svg {
     width: var(--wren-input-icon-size);
     height: var(--wren-input-icon-size);
   }
+}
+
+/*
+ * Words in a slot, a unit or a label, keep to one line, as the field does. They take their room
+ * before what is typed grows into it (they grow by a weight far above the control's), up to their
+ * own width. Where the shell has no room for them, they give way to what is typed, which keeps a
+ * third of the shell, and share what is left evenly, so short words stay whole while long ones
+ * give way. What does not fit is cut (truncate.css), shown whole as the pointer rests on the
+ * shell or the keys bring the focus into it (ui/wren/input.tsx).
+ */
+.wren-input-slot-text {
+  flex: 1000 1 0;
+  min-width: 0;
+  max-width: max-content;
+}
+
+.wren-input:has(> .wren-input-slot-text) > .wren-input-stack {
+  min-width: calc(100% / 3);
 }

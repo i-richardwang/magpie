@@ -3,17 +3,22 @@
 // drawing more than one component wears is a part (`styles/wren/parts/track.css`), which its
 // wearers extend and which a module of the same name may hand them (`ui/wren/track.tsx`). The
 // entry imports the parts into a layer under the components', so a component's sheet outranks
-// every part it extends by the cascade alone. Four rules hold the drawing together, so that a
-// change to one component reaches another only through what that one offers:
+// every part it extends by the cascade alone. Five rules hold the drawing together, so that a
+// change to one component reaches another only through what that one offers, and nothing
+// rests on which sheet comes first:
 //
 // 1. A class is drawn by one sheet: it is the subject of that sheet's selectors alone.
 // 2. A module names its own sheet's classes and the parts', no other component's.
 // 3. A class a module puts on another component places it, as an app's class does: where it
 //    stands and how big, the custom properties that component reads, and `wren-reveal`. What
-//    is inside that component is drawn by that component.
-// 4. The entry imports every part into the parts layer, then every component into the
-//    components layer, each after the sheets of what its module renders and otherwise by name,
-//    so that order is read from the code and never chosen.
+//    is inside that component is drawn by that component. A part, under every component, could
+//    not place one, so a part's module may render a component but puts no class on it.
+// 4. Two parts' classes on one element set nothing in common, since between two parts only
+//    their order would decide.
+// 5. The entry imports every part into the parts layer, then every component into the
+//    components layer, each after the sheets of what its module renders (through any module
+//    with no sheet of its own) and otherwise by name, so that order is read from the code and
+//    never chosen.
 
 import { parse } from '@babel/parser'
 import type { AtRule, Node, Root, Rule } from 'postcss'
@@ -34,8 +39,8 @@ export interface Module {
 }
 
 /** The layers the entry imports parts and components into. */
-export const PARTS_LAYER = 'components.parts'
-export const COMPONENTS_LAYER = 'components'
+const PARTS_LAYER = 'components.parts'
+const COMPONENTS_LAYER = 'components'
 
 /** What a class put on another component may set: where it stands and how big. */
 const PLACEMENT = new Set([
@@ -57,8 +62,6 @@ const PLACEMENT_UTILITIES = new Set(['wren-reveal'])
 
 /** A class a module names; one ending in `-` is the start of names the module completes. Not a custom property's name. */
 const CLASS_NAME = /(?<![\w-])wren-[a-z0-9]+(?:-[a-z0-9]+)*-?/g
-
-const isWren = (name: string) => name.startsWith('wren-')
 
 function enclosingRule(node: Node): Rule | undefined {
   for (let parent = node.parent; parent; parent = parent.parent) if (parent.type === 'rule') return parent as Rule
@@ -84,7 +87,11 @@ function resolved(rule: Rule, memo: Map<Rule, string[]>): string[] {
           let nested = false
           copy.walkNesting((nesting) => {
             nested = true
-            nesting.replaceWith(...selectorParser().astSync(parent).first.nodes.map((node) => node.clone()))
+            nesting.replaceWith(
+              ...selectorParser()
+                .astSync(parent)
+                .first.nodes.map((node) => node.clone()),
+            )
           })
           return nested ? copy.toString().trim() : `${parent} ${copy.toString().trim()}`
         }),
@@ -109,7 +116,7 @@ function classesOf(selector: string) {
     while (last > 0 && nodes[last - 1]?.type !== 'combinator') last -= 1
     nodes.forEach((node, index) => {
       const here = inSubject && index >= last
-      if (node.type === 'class' && isWren(node.value)) (here ? subject : context).add(node.value)
+      if (node.type === 'class' && node.value.startsWith('wren-')) (here ? subject : context).add(node.value)
       else if (node.type === 'pseudo' && MATCHES_ANY.has(node.value.toLowerCase()))
         for (const inner of node.nodes) visit(inner, here)
     })
@@ -120,7 +127,7 @@ function classesOf(selector: string) {
 
 interface Drawn {
   rule: Rule
-  selectors: string[]
+  selector: string
   subject: Set<string>
   context: Set<string>
 }
@@ -130,15 +137,7 @@ function drawingsOf(sheet: Sheet) {
   const drawings: Drawn[] = []
   sheet.css.walkRules((rule) => {
     if (inKeyframes(rule)) return
-    const selectors = resolved(rule, memo)
-    const subject = new Set<string>()
-    const context = new Set<string>()
-    for (const selector of selectors) {
-      const classes = classesOf(selector)
-      for (const name of classes.subject) subject.add(name)
-      for (const name of classes.context) context.add(name)
-    }
-    drawings.push({ rule, selectors, subject, context })
+    for (const selector of resolved(rule, memo)) drawings.push({ rule, selector, ...classesOf(selector) })
   })
   return drawings
 }
@@ -192,11 +191,14 @@ interface Read {
   imports: Set<string>
   /** Classes it puts on another module's component, through `className` or a prop named for one. */
   placed: { on: string; component: string; classes: Set<string> }[]
+  /** The classes it puts on each element, by the line that puts them. */
+  worn: { line: number; classes: Set<string> }[]
 }
 
+type Program = ReturnType<typeof parse>['program']
+
 /** A module as the rules read it, given what its siblings' constants name. */
-function read(module: Module, exported: (from: string, name: string) => Set<string> | undefined): Read {
-  const program = parse(module.code, { sourceType: 'module', plugins: ['typescript', 'jsx'] }).program
+function read(program: Program, exported: (from: string, name: string) => Set<string> | undefined): Read {
   const sources = new Map<string, string>()
   const constants: Constants = new Map()
   for (const statement of program.body)
@@ -219,28 +221,35 @@ function read(module: Module, exported: (from: string, name: string) => Set<stri
         }
   }
   const placed: Read['placed'] = []
+  const worn: Read['worn'] = []
   const visit = (node: unknown) => {
     if (!node || typeof node !== 'object') return
     if (Array.isArray(node)) {
       for (const each of node) visit(each)
       return
     }
-    const element = node as { type?: string; name?: { type: string; name?: unknown }; attributes?: unknown[] }
-    const component =
-      element.type === 'JSXOpeningElement' && element.name?.type === 'JSXIdentifier' ? String(element.name.name) : ''
-    const on = sources.get(component)
-    if (on)
+    const element = node as {
+      type?: string
+      name?: { type: string; name?: unknown }
+      attributes?: unknown[]
+      loc?: { start: { line: number } }
+    }
+    if (element.type === 'JSXOpeningElement') {
+      const component = element.name?.type === 'JSXIdentifier' ? String(element.name.name) : ''
+      const on = sources.get(component)
       for (const attribute of element.attributes ?? []) {
         const { type, name, value } = attribute as { type: string; name?: { name?: unknown }; value?: unknown }
-        if (type === 'JSXAttribute' && typeof name?.name === 'string' && /^className$|ClassName$/.test(name.name)) {
-          const classes = namedIn(value, constants)
-          if (classes.size > 0) placed.push({ on, component, classes })
-        }
+        if (type !== 'JSXAttribute' || typeof name?.name !== 'string') continue
+        const classes = /^className$|ClassName$/.test(name.name) ? namedIn(value, constants) : new Set<string>()
+        if (classes.size === 0) continue
+        if (on) placed.push({ on, component, classes })
+        if (name.name === 'className') worn.push({ line: element.loc?.start.line ?? 0, classes })
       }
+    }
     for (const [key, value] of Object.entries(node)) if (!NOT_CODE.has(key)) visit(value)
   }
   visit(program)
-  return { named: namedIn(program, constants), constants, imports: new Set(sources.values()), placed }
+  return { named: namedIn(program, constants), constants, imports: new Set(sources.values()), placed, worn }
 }
 
 /** Names in an order where each comes after those it depends on, and otherwise alphabetically. */
@@ -254,6 +263,37 @@ function ordered(names: string[], dependsOn: (name: string) => string[]) {
     left.delete(next)
   }
   return order
+}
+
+/** The longhands a shorthand sets, beyond those named by its own name and a `-` (`padding-block`). */
+const LONGHANDS: Record<string, RegExp> = {
+  inset: /^(top|right|bottom|left)$/,
+  border: /^border-(width|style|color|top|right|bottom|left|block|inline)/,
+  'border-radius': /^border-.+-radius$/,
+  gap: /^(row|column)-gap$/,
+  'place-items': /^(align|justify)-items$/,
+  'place-content': /^(align|justify)-content$/,
+  'place-self': /^(align|justify)-self$/,
+  flex: /^flex-(grow|shrink|basis)$/,
+  'flex-flow': /^flex-(direction|wrap)$/,
+  font: /^font-|^line-height$/,
+  transition: /^transition-/,
+}
+
+/** Whether setting one property sets some of what another sets. */
+function meets(one: string, other: string): boolean {
+  const named = (shorthand: string, longhand: string) =>
+    longhand.startsWith(`${shorthand}-`) &&
+    /^(padding|margin|inset|scroll-padding|scroll-margin|overflow|background|outline|grid-template|grid-area|text-decoration|border-(block|inline|top|right|bottom|left))/.test(
+      shorthand,
+    )
+  return (
+    one === other ||
+    named(one, other) ||
+    named(other, one) ||
+    LONGHANDS[one]?.test(other) === true ||
+    LONGHANDS[other]?.test(one) === true
+  )
 }
 
 const listed = (classes: Iterable<string>) => [...classes].map((name) => `.${name}`).join(', ')
@@ -290,7 +330,9 @@ export function ownershipBreaks({
     owners.set(name, owner)
     const others = [...by].filter((sheet) => sheet !== owner).sort()
     if (others.length > 0)
-      breaks.push(`.${name} is ${owner}.css's, and ${others.map((sheet) => `${sheet}.css`).join(' and ')} draw${others.length > 1 ? '' : 's'} it too`)
+      breaks.push(
+        `.${name} is ${owner}.css's, and ${others.map((sheet) => `${sheet}.css`).join(' and ')} draw${others.length > 1 ? '' : 's'} it too`,
+      )
   }
   const ownersOf = (name: string) =>
     name.endsWith('-')
@@ -302,11 +344,28 @@ export function ownershipBreaks({
   // 2. A module names its own sheet's classes and the parts'. A module is read after those it
   //    imports, so the classes their constants name are known.
   const reads = new Map<string, Read>()
-  const byName = new Map(modules.map((module) => [module.name, module]))
-  const importsOf = (name: string) =>
-    [...(byName.get(name)?.code.matchAll(/from '\.\/([\w-]+)'/g) ?? [])].map(([, from]) => from!)
-  for (const name of ordered([...byName.keys()], (name) => importsOf(name).filter((from) => byName.has(from))))
-    reads.set(name, read(byName.get(name)!, (from, constant) => reads.get(from)?.constants.get(constant)))
+  const programs = new Map(
+    modules.map(
+      ({ name, code }) =>
+        [name, parse(code, { sourceType: 'module', plugins: ['typescript', 'jsx'] }).program] as const,
+    ),
+  )
+  const dependencies = new Map(
+    [...programs].map(
+      ([name, program]) =>
+        [
+          name,
+          program.body.flatMap((node) =>
+            node.type === 'ImportDeclaration' && node.source.value.startsWith('./') ? [node.source.value.slice(2)] : [],
+          ),
+        ] as const,
+    ),
+  )
+  for (const name of ordered([...programs.keys()], (name) => dependencies.get(name)!))
+    reads.set(
+      name,
+      read(programs.get(name)!, (from, constant) => reads.get(from)?.constants.get(constant)),
+    )
   for (const [name, { named }] of reads) {
     const foreign = new Map<string, Set<string>>()
     for (const each of named)
@@ -329,11 +388,11 @@ export function ownershipBreaks({
     knobs.get(on)?.has(knob) ||
     sheets.some((sheet) => sheet.part && knobs.get(sheet.name)?.has(knob))
   for (const [sheet, drawn] of drawings)
-    for (const { rule, selectors, subject, context } of drawn) {
+    for (const { rule, selector, subject, context } of drawn) {
       const inside = [...context].find((name) => placing.has(name))
       if (inside && ![...subject].some((name) => owners.get(name) === sheet.name)) {
         const { by, component } = placing.get(inside)!
-        breaks.push(`${sheet.name}.css draws inside ${component}, which ${by}.tsx puts .${inside} on: ${selectors[0]}`)
+        breaks.push(`${sheet.name}.css draws inside ${component}, which ${by}.tsx puts .${inside} on: ${selector}`)
       }
       const placed = [...subject].find((name) => placing.has(name))
       if (!placed) continue
@@ -349,24 +408,58 @@ export function ownershipBreaks({
             if (!PLACEMENT_UTILITIES.has(utility)) breaks.push(`${where} applies ${utility}`)
     }
 
-  //    A part, under every component, would place a component's root in vain: it renders parts.
-  for (const [name, { imports }] of reads)
+  //    A part, under every component, would place a component's root in vain.
+  for (const [name, { placed }] of reads)
     if (isPart(name))
-      for (const from of [...imports].sort())
-        if (sheetNamed.has(from) && !isPart(from)) breaks.push(`${name}.tsx, a part's, renders ${from}, a component`)
+      for (const { on, component, classes } of placed)
+        if (sheetNamed.has(on) && !isPart(on))
+          breaks.push(`${name}.tsx, a part's, puts ${listed(classes)} on ${component}, a component, which outranks it`)
 
-  // 4. The entry imports the parts, then the components, each after what its module renders.
+  // 4. Two parts' classes on one element set nothing in common.
+  const setBy = new Map<string, Set<string>>()
+  for (const drawn of drawings.values())
+    for (const { rule, subject } of drawn)
+      for (const name of subject)
+        for (const node of rule.nodes ?? [])
+          if (node.type === 'decl' && !node.prop.startsWith('--'))
+            setBy.set(name, (setBy.get(name) ?? new Set()).add(node.prop.toLowerCase()))
+  for (const [name, { worn }] of reads)
+    for (const { line, classes } of worn) {
+      const byPart = new Map<string, string[]>()
+      for (const each of classes) {
+        const owner = owners.get(each)
+        if (owner && isPart(owner)) byPart.set(owner, [...(byPart.get(owner) ?? []), each])
+      }
+      const parts = [...byPart].sort(([a], [b]) => a.localeCompare(b))
+      for (const [index, [one, ones]] of parts.entries())
+        for (const [other, others] of parts.slice(index + 1)) {
+          const set = (names: string[]) => names.flatMap((each) => [...(setBy.get(each) ?? [])])
+          const shared = [...new Set(set(ones).filter((prop) => set(others).some((each) => meets(prop, each))))]
+          if (shared.length > 0)
+            breaks.push(
+              `${name}.tsx:${line} puts ${one}.css's ${listed(ones)} and ${other}.css's ${listed(others)} on one element, and both set ${shared.sort().join(', ')}`,
+            )
+        }
+    }
+
+  // 5. The entry imports the parts, then the components, each after what its module renders.
   const imports = entry.nodes.flatMap((node) => {
     if (node.type !== 'atrule' || node.name !== 'import') return []
-    const [, name, layer] = /^'\.\/(?:parts|components)\/([\w-]+)\.css'(?:\s+layer\(([\w.]+)\))?$/.exec(node.params) ?? []
+    const [, , name, layer] =
+      /^(['"])\.\/(?:parts|components)\/([\w-]+)\.css\1(?:\s+layer\(([\w.]+)\))?$/.exec(node.params) ?? []
     return name ? [{ name, layer }] : []
   })
+  /** The sheets drawing what a module renders: its imports', and through a module with no sheet, what that one renders. */
+  const rendersSheets = (name: string, seen = new Set<string>()): string[] =>
+    [...(reads.get(name)?.imports ?? [])].flatMap((from) => {
+      if (seen.has(from)) return []
+      seen.add(from)
+      return sheetNamed.has(from) ? [from] : rendersSheets(from, seen)
+    })
   for (const part of [true, false]) {
     const layer = part ? PARTS_LAYER : COMPONENTS_LAYER
     const names = sheets.filter((sheet) => sheet.part === part).map((sheet) => sheet.name)
-    const order = ordered(names, (name) =>
-      [...(reads.get(name)?.imports ?? [])].filter((from) => from !== name && names.includes(from)),
-    )
+    const order = ordered(names, (name) => rendersSheets(name).filter((from) => from !== name && names.includes(from)))
     const imported = imports.filter((each) => isPart(each.name) === part)
     const outside = imported.filter((each) => each.layer !== layer).map((each) => each.name)
     if (outside.length > 0) breaks.push(`index.css imports ${outside.join(', ')} outside layer(${layer})`)

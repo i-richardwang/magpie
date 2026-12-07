@@ -81,9 +81,8 @@ export function Statistic(props: StatisticProps) {
 }
 
 /**
- * Figures side by side, as lobe-ui's dashboard lays out its figures (PageSkeleton's statGrid): on
- * columns all as wide, 12px apart, as many to a line as are 180px at least, so a figure arriving
- * or changing moves none beside it.
+ * Figures side by side, as a dashboard lays out its figures: on columns all as wide, 12px apart,
+ * as many to a line as are 180px at least, so a figure arriving or changing moves none beside it.
  */
 export function StatisticGrid(props: StatisticGridProps) {
   return <StatisticGridRoot {...props} className="wren-statistic-grid" />

@@ -4,8 +4,7 @@
  * a panel on an edge of the screen, its veil, the viewport it is laid in and how it moves. What
  * one of them sets apart it sets on its own class:
  *
- * - `--wren-overlay-inset`, how far its words stand from its sides, and `--wren-overlay-body-inset`
- *   where its body's differ;
+ * - `--wren-overlay-inset`, how far its words stand from its sides;
  * - `--wren-overlay-header-block`, the room over and under its title, `--wren-overlay-body-start`
  *   and `--wren-overlay-body-end`, over and under what its body holds;
  * - `--wren-overlay-rule`, the border under its header and over its foot (a hairline of the
@@ -127,12 +126,10 @@
  * reaches up into the header's room by the rest, so what it holds stays where it stood.
  */
 .wren-overlay-body {
+  --wren-scroll-area-overscroll: contain;
+
   flex: 1 1 auto;
   margin-block-start: min(0px, var(--wren-overlay-body-start, 12px) - var(--focus-ring-reach));
-
-  & > .wren-scroll-area-viewport {
-    overscroll-behavior: contain;
-  }
 }
 
 /*
@@ -143,7 +140,7 @@
   --wren-outdent: initial;
 
   padding-block: max(var(--wren-overlay-body-start, 12px), var(--focus-ring-reach)) var(--wren-overlay-body-end, 12px);
-  padding-inline: var(--wren-overlay-body-inset, var(--wren-overlay-inset));
+  padding-inline: var(--wren-overlay-inset);
 }
 
 .wren-overlay-footer {

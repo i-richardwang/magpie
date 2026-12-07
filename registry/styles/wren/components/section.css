@@ -8,6 +8,12 @@
  * show, the canvas's black.
  */
 .wren-section {
+  /* How far the card stands in from the tray's sides and foot, and how wide its edge is. */
+  --wren-section-card-inset: 3px;
+  --wren-section-card-edge: 1px;
+  /* How far in from the card's edge what it holds stands: its rows, its figure, a table's cells. */
+  --wren-section-content-inset: 16px;
+
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -16,8 +22,9 @@
 }
 
 /*
- * 16px in from the tray's edges: the title over its line, the controls at the end, 12px apart,
- * beside the title's first line.
+ * The title over its line, the controls at the end, 12px apart, beside the title's first line:
+ * 16px under the tray's top, and as far in from its sides as what the card holds stands, so the
+ * title starts where the rows' words do and the controls end where theirs do.
  */
 .wren-section-header {
   display: flex;
@@ -25,7 +32,12 @@
   gap: 12px;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 16px;
+  padding-block: 16px;
+  padding-inline: calc(
+    var(--wren-section-card-inset) +
+    var(--wren-section-card-edge) +
+    var(--wren-section-content-inset)
+  );
 }
 
 .wren-section-heading {
@@ -83,9 +95,9 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  margin-inline: 3px;
-  margin-block-end: 3px;
-  border: 1px solid var(--color-line-soft);
+  margin-inline: var(--wren-section-card-inset);
+  margin-block-end: var(--wren-section-card-inset);
+  border: var(--wren-section-card-edge) solid var(--color-line-soft);
   border-radius: var(--radius-md);
   background: var(--color-page);
   box-shadow:
@@ -98,7 +110,7 @@
 /* A figure, 16px in from the card's edges, which leaves what it holds room to reach past its words (base.css). */
 .wren-section-figure {
   --wren-outdent: initial;
-  --frame-inset: 16px;
+  --frame-inset: var(--wren-section-content-inset);
 
   padding: var(--frame-inset);
 }
@@ -109,21 +121,22 @@
 }
 
 /*
- * Inside another framed surface (docs/contract.md, Frames), a titled group (D82), as lobe-ui's
- * borderless FormGroup: no tray and no card, its head over a rule in the fainter line, then
- * what it holds; the rule 16px in, as the head is and as rows rule theirs (ruled-row.css).
+ * Inside another framed surface (docs/contract.md, Frames), a titled group (D82), as a form's
+ * borderless group: no tray and no card, its head over a rule in the fainter line, then what it
+ * holds; the rule as far in as the head and the rows are, as rows rule theirs (ruled-row.css).
  * Directly in the frame it runs out to the frame's edges, through any padding of it, so its
  * head and rows stand as far in as the frame's own; among a frame's rows it is one of them,
  * ruled by the frame from the row before it as they are (ruled-row.css).
  */
 .wren-section:where([data-frame] *) {
+  --wren-section-card-inset: 0px;
+  --wren-section-card-edge: 0px;
+
   border-radius: 0;
   background: none;
 
   > .wren-section-card {
     position: relative;
-    margin: 0;
-    border: 0;
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -132,7 +145,7 @@
       content: '';
       position: absolute;
       inset-block-start: 0;
-      inset-inline: 16px;
+      inset-inline: var(--wren-section-content-inset);
       height: 1px;
       background: var(--color-line-soft);
     }
@@ -151,7 +164,7 @@
   }
 }
 
-/* One quiet line where what the card holds would start, 16px in. */
+/* One quiet line where what the card holds would start, 16px in, as a row's words stand. */
 .wren-section-empty {
   margin: 0;
   padding: 16px;

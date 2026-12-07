@@ -5,7 +5,7 @@ import type { TextareaProps as ContractProps } from '../contract/textarea'
 import { splitTextareaProps } from '../contract/textarea'
 import { inputShell } from './input'
 
-// Text of several lines, drawn in the input's shell (styles/wren/components/input.css) with
+// Text of several lines, drawn in the input's shell (styles/wren/parts/input.css) with
 // styles/wren/components/textarea.css: as tall as its `rows`, two lines where none are given,
 // and never resized by hand. Grown to fit what is typed where `autoSize` asks.
 
@@ -31,7 +31,11 @@ export function Textarea(props: TextareaProps) {
       style={bounds as React.CSSProperties}
     >
       {/* Base UI's field control, rendered as a textarea, so the field around it names, describes and judges it. */}
-      <BaseField.Control {...control} className="wren-input-control" render={<textarea rows={rows} {...rest} />} />
+      <BaseField.Control
+        {...control}
+        className="wren-input-control wren-textarea-control"
+        render={<textarea rows={rows} {...rest} />}
+      />
     </div>
   )
 }

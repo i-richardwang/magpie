@@ -4,7 +4,7 @@ import { useId } from 'react'
 import type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'
 import { AutocompleteRoot } from '../contract/autocomplete'
 import { SearchStatus } from '../contract/search'
-import { FIELD_INPUT } from './input'
+import { FIELD_INPUT, FieldPlaceholder, PLACEHELD, PLACEHOLDER_STACK } from './input'
 import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
 import { SearchSkeleton, SearchSpinner } from './search'
 
@@ -25,8 +25,9 @@ const SUGGESTION = 'popup-item-hover flex w-full cursor-pointer items-center gap
 /**
  * Typed into, it reports the text through `onValueChange`, its owner answering with `options`,
  * `searching` while they are on their way; a spinner stands at the field's end meanwhile, in
- * room the text always leaves it, so the text does not move as a search starts. The list opens
- * as one types, or on a press, while it has something to show.
+ * room what is typed always leaves it, so the text does not move as a search starts. The
+ * placeholder runs on into that room while nothing is searched for, cut short there with an
+ * ellipsis. The list opens as one types, or on a press, while it has something to show.
  */
 export function Autocomplete(props: AutocompleteProps) {
   const {
@@ -42,11 +43,15 @@ export function Autocomplete(props: AutocompleteProps) {
   const headingId = useId()
   return (
     <AutocompleteRoot options={options} searching={searching} empty={empty} {...root}>
-      <BaseAutocomplete.InputGroup className={`relative ${className}`}>
+      <BaseAutocomplete.InputGroup className={`relative ${PLACEHOLDER_STACK} own:h-9 own:w-full ${className}`}>
         <BaseAutocomplete.Input
           aria-label={label}
           placeholder={placeholder}
-          className={`${FIELD_INPUT} truncate pr-9`}
+          className={`${FIELD_INPUT} h-full truncate pr-9 ${PLACEHELD}`}
+        />
+        <FieldPlaceholder
+          text={placeholder}
+          className={`border border-transparent pl-3 text-body text-ink-2 ${searching ? 'pr-9' : 'pr-3'}`}
         />
         {searching && (
           <span className="absolute inset-y-0 right-1 flex items-center text-ink-3">

@@ -7,6 +7,98 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## Unreleased
+
+Every component looks right where it is used, with nothing added round it: each wren element is
+drawn by one sheet, its parts beneath its components, held by a check the build runs; spacing,
+alignment and what scrolls are the components' own; hover never looks chosen; and the workbench
+is checked in both schemes for words out of their box, neighbours over each other and rows
+squashed in place of scrolling, with a report of how every page changed for a reader to look
+over.
+
+What an installed app meets, and what it changes for it:
+
+- A size an app passes in `className` wins over a laper component's own, whatever order the
+  sheet is written in. Before, a laper `Input`, `Select` trigger, `Textarea`, `CopyField`,
+  `Avatar`, `Meter`, `ScrollArea` and others kept their own width or height whatever the class
+  said: `<Input className="w-48" />` was as wide as its place. A class an app passed and saw no
+  effect from now takes effect.
+- An app that installs over 0.5.0 deletes the wren sheets that moved from
+  `styles/wren/components/` to `styles/wren/parts/` (`button`, `choice`, `clear-button`,
+  `field`, `input`, `listbox`, `menu`, `overlay`, `progress`, `resize-edge`, `ruled-row`,
+  `scroll-area`) and `components/copy-button.css`, which its lock test names. wren's class
+  names are its own: an app's sheet names none of them, nor its code the constants that held
+  them (`TABS_LIST` and `TAB`, gone from `tabs.tsx`) or the hook that places a track's thumb
+  (`useThumb`, now in `track.tsx`).
+- A `SplitPage` lays out its panels by the page's width, not the window's: laper's stand side
+  by side once the page is 48rem wide, where they did from a 1024px window, and wren's stack
+  where the page is under 620px, where they did below a 992px window. A split page in a narrow
+  frame on a wide window stacks, where its main panel was squeezed to a few pixels. A panel's
+  header keeps its title first, its actions beside it while they fit and under it past that.
+- A `Segmented` never cuts a label below about five characters: past that its track scrolls
+  sideways, as `Tabs`' does, each option then whole. No tab, sub-page link or toggle is wider
+  than its row: one that is is cut and shown whole on demand. The chosen one is brought into
+  view by scrolling the row alone, and the one the keyboard reaches by scrolling the row and the
+  page to it, in the row's middle where wider than the room between its fades; while the
+  keyboard is in the row it does not fade. A shared row carries `data-overflows` while it
+  scrolls.
+- A row of items that scrolls sideways (a track, a `ToggleGroup` wider than its place) fades at
+  an end with more past it. A `ScrollArea` scrolling across (a table wider than its frame, a
+  code block) casts a shade at each side with more past it instead, and brings the focus into
+  view clear of it; `fade` now concerns scrolling down alone.
+- A table's column keeps eight characters, or twelve where nothing can hover (all it holds where
+  that is less), before the table scrolls, whether the table is laid out by its columns' widths
+  or from what it holds. It kept five, and only where widths were set, so a table given none let
+  a column, and a field in it, go narrower than a word. On a touch screen a table's words wrap
+  at their spaces, and the table scrolls before a column breaks a word.
+- A row opened by a `RowButton` or a `RowLink` is ringed while its way in has the keyboard, at
+  the row's corners: a list's first and last row, or a table's last, at the corners of a card it
+  stands flush in, square elsewhere. A table's row wider than its frame is ringed as far as it
+  shows, all four sides in sight and over the shade at the frame's sides.
+- A laper `SplitPage`'s side panel stands its header with its entries, 12px in beside the main
+  panel; under it, its words line up with the page's gutter.
+- A `SearchInput` given no width is as wide as its place in every style, and keeps its width as
+  the focus comes and goes and as its end changes; wren's counts as 240px where its place is as
+  wide as what it holds.
+- A field's placeholder is drawn by the field and cut with an ellipsis wherever the caret is, in
+  every style; the input keeps its `placeholder`, so a test that finds it by its placeholder
+  still does.
+- The tooltip of cut words stands over the first of them that shows, not at the middle of the
+  row or card it opens from, and clear of that row, field or card, so it covers neither its
+  edge nor its ring.
+- laper's `Radio` and `Checkbox` cards laid in a row are each as wide as their words, sharing
+  what is left, rather than one width each; a label breaks a word only where the word is wider
+  than its card.
+- laper's `Statistic` takes `align` (`start`, `end`), as Laper sets the last two of four at
+  their columns' ends while the grid's figures share one line. wren's `IconButton` takes `lit`,
+  drawn on as a pressed toggle is without being one, and `glass`, on a blur of what runs on
+  under it; its `CopyButton` takes `glass`.
+- A laper `Tag` no longer pulls itself 2px into the line over and under it, so the gaps an app
+  sets between tags hold. A link that is all of a laper `Truncate`'s words is cut in itself,
+  its ellipsis in the link's colour.
+- A laper sidebar's place under the pointer is lit a step off the sidebar, never as the current
+  page is filled, and the current page's word is medium and its icon in ink; in the narrow
+  menu the current page takes the accent, as in the column. The search at the top of its
+  column shows in dark. A wren sidebar's place under the pointer stands on the faintest fill,
+  and the current one on the next, its word in medium weight.
+- A wren `Field` on its own stands flush, as any control does: a Form and a FormGroup stand
+  their fields apart. An app that stacked bare Fields in a column of its own sets the gap it
+  wants between them.
+- wren's fields show the keyboard's focus on a dark page, and a `SearchInput` in both schemes;
+  a `Select`, a `Combobox` and a `DatePicker` show it as a typed field does, by the brand's edge
+  and halo rather than a ring, and a field found wrong keeps its red edge with a red halo.
+  A `Field` laid out in a row stands its control in a column a third of the row wide, never
+  under 240px, so fields one under another line up; below 576px its label stands over it.
+  Words beside what is typed (an Input's prefix and suffix, an Autocomplete's suffix) are cut,
+  the longest first, so what is typed keeps a third of the field; they no longer wrap.
+- wren's filled `Accordion`, its `Collapsible` and its `FormGroup` stand their content under
+  their headings' words, with even room over and under; their marks and actions stand on a
+  heading's first line, and an Accordion's end marks in one column whether a section has an
+  action or not.
+- Hover on a filter, a track's item, a toggle and an `IconButton` or a toolbar's button no
+  longer looks chosen: a bare icon stands on the faintest fill under the pointer, a step short
+  of a pressed one's.
+
 ## 0.5.0 — 2026-12-04
 
 Every state stays steady under the hand and in view: input-method composition, focus return and

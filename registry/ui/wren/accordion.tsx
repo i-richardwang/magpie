@@ -5,10 +5,10 @@ import { ChevronDown, ChevronRight, Play } from 'lucide-react'
 // Sections one under another, each opened and closed by the heading that names it, drawn by
 // styles/wren/components/accordion.css. A heading is a row whose words line up with the text
 // around it, lit by a faint fill reaching 8px past them under the pointer, a grey mark beside
-// them that turns as its section opens; the section opens as a Collapsible's does
-// (collapsible.css). On a fill, each heading stands on a faint tile; edged, the sections are
-// rows of one rounded box, parted by a line. It is Base UI's Accordion: each heading is a stop
-// for Tab, and says whether its section is open and which section it opens.
+// them that turns as its section opens; the section folds open (fold.css), its content starting
+// under the heading's words. On a fill, each heading stands on a faint tile; edged, the sections
+// are rows of one rounded box, parted by a line. It is Base UI's Accordion: each heading is a
+// stop for Tab, and says whether its section is open and which section it opens.
 
 /** One section: its heading, and what it holds. */
 export interface AccordionItem {
@@ -32,17 +32,13 @@ const VARIANTS = {
 
 /**
  * Where the mark that turns as a section opens stands, before the words, at the heading's end,
- * or a small triangle after them: the mark's class and glyph, and what its place changes in the
- * rest of the list (a section's content under the words, a heading within the list).
+ * or a small triangle after the last of them: its glyph, and the list's class for its place,
+ * which also says where a section's content starts.
  */
 const INDICATORS = {
-  start: { mark: 'wren-accordion-indicator-start', glyph: <ChevronRight />, list: 'wren-accordion-indented' },
-  end: { mark: 'wren-accordion-indicator-end', glyph: <ChevronDown />, list: undefined },
-  inline: {
-    mark: 'wren-accordion-indicator-inline',
-    glyph: <Play fill="currentColor" strokeWidth={1} />,
-    list: 'wren-accordion-inline',
-  },
+  start: { list: 'wren-accordion-mark-start', glyph: <ChevronRight /> },
+  end: { list: 'wren-accordion-mark-end', glyph: <ChevronDown /> },
+  inline: { list: 'wren-accordion-mark-inline', glyph: <Play fill="currentColor" strokeWidth={1} /> },
   none: null,
 }
 
@@ -63,7 +59,7 @@ export function Accordion(props: AccordionProps) {
   const { items, variant = 'borderless', indicator = 'start', multiple = true, className, ...rest } = props
   const mark = INDICATORS[indicator]
   const glyph = mark && (
-    <span aria-hidden="true" className={clsx('wren-accordion-indicator', mark.mark)}>
+    <span aria-hidden="true" className="wren-accordion-indicator">
       {mark.glyph}
     </span>
   )
@@ -83,13 +79,16 @@ export function Accordion(props: AccordionProps) {
           <BaseAccordion.Header className="wren-accordion-header">
             <BaseAccordion.Trigger className="wren-accordion-trigger">
               {indicator === 'start' && glyph}
-              {item.title}
-              {indicator !== 'start' && glyph}
+              <span className="wren-accordion-title">
+                {item.title}
+                {indicator === 'inline' && <span className="wren-accordion-tail">{glyph}</span>}
+              </span>
+              {indicator === 'end' && glyph}
             </BaseAccordion.Trigger>
             {item.action && <div className="wren-accordion-action">{item.action}</div>}
           </BaseAccordion.Header>
-          <BaseAccordion.Panel className="wren-collapsible-panel wren-accordion-panel">
-            <div className="wren-collapsible-content wren-accordion-content">{item.children}</div>
+          <BaseAccordion.Panel className="wren-fold wren-accordion-panel">
+            <div className="wren-fold-content wren-accordion-content">{item.children}</div>
           </BaseAccordion.Panel>
         </BaseAccordion.Item>
       ))}

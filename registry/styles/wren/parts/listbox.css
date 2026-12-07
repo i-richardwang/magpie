@@ -2,7 +2,7 @@
  * The list of options a field opens (ui/wren/select.tsx, combobox.tsx, autocomplete.tsx): the
  * positioner Base UI places, the card in it, what the card says in place of options, the list,
  * an option and its parts. The card opens from its field a little shorter and folds back
- * faster as it goes.
+ * faster as it goes. A wearer extends an element with a class of its own on it.
  */
 
 .wren-listbox-positioner {
@@ -25,6 +25,8 @@
   --wren-listbox-enter: var(--duration-base);
   --wren-listbox-exit: 140ms;
   --wren-listbox-scale: 0.92;
+  /* How far in from the card's edges the options stand. */
+  --wren-listbox-pad: 4px;
   /* The ink of the line under an option's label. */
   --wren-listbox-detail: var(--color-ink-2);
 
@@ -35,7 +37,7 @@
   width: var(--anchor-width);
   max-width: var(--available-width);
   max-height: min(var(--available-height), 512px);
-  padding: 4px;
+  padding: var(--wren-listbox-pad);
   border-radius: var(--radius-md);
   background: var(--color-raised);
   outline: none;
@@ -89,7 +91,7 @@
   overflow-y: auto;
   flex: 1;
   min-height: 0;
-  scroll-padding-block: 4px;
+  scroll-padding-block: var(--wren-listbox-pad);
   scrollbar-gutter: stable both-edges;
   transition: opacity var(--duration-base) var(--ease-out);
 

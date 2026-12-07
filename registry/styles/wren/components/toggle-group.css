@@ -1,26 +1,17 @@
 /*
- * ToggleGroup (ui/wren/toggle-group.tsx), in its three looks. `outlined`: the toggles joined in
+ * ToggleGroup (ui/wren/toggle-group.tsx), in two of its looks. `outlined`: the toggles joined in
  * one box, edged by the soft line and parted by it. `borderless`: the toggles apart, 2px
- * between, each rounded. `segmented`: the toggles on the faint track a Segmented is drawn on,
- * each one that is on lifted on its own ground (segmented.css draws the track). A toggle that
- * is on is in the ink on a faint fill; one that is off in the hint's grey.
+ * between, each rounded. A toggle that is on is in the ink on a faint fill; one that is off in
+ * the hint's grey, its words darker under the pointer, on no fill. Its third look, `segmented`,
+ * is the track a Segmented is drawn on (parts/track.css).
  */
 
-/*
- * As wide as its toggles; where they outgrow their place the group scrolls sideways, its
- * scrollbar hidden, as Tabs' track does (tabs.css), and each toggle's ring is drawn inside it,
- * where the scrolling group cannot cut it off.
- */
+/* What the look draws round the toggles: as wide as they are, and never wider than what holds it. */
 .wren-toggle-group {
   display: inline-flex;
-  align-items: center;
+  box-sizing: border-box;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  > :is(.wren-toggle, .wren-segmented-option) {
-    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
-  }
+  border-radius: var(--radius-md);
 }
 
 /* Not stretched in a column or a grid, unless what holds it places it otherwise: this weighs nothing. */
@@ -29,26 +20,62 @@
   justify-self: start;
 }
 
+/* How wide the soft line is that edges the group and parts its toggles, and how far apart they stand. */
 .wren-toggle-group-outlined {
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-md);
+  --wren-toggle-group-edge: 1px;
+  --wren-toggle-group-parting: 1px;
+  --wren-toggle-group-gap: 0px;
+
+  border: var(--wren-toggle-group-edge) solid var(--color-line-soft);
 }
 
 .wren-toggle-group-borderless {
-  gap: 2px;
+  --wren-toggle-group-edge: 0px;
+  --wren-toggle-group-parting: 0px;
+  --wren-toggle-group-gap: 2px;
 }
 
-.wren-toggle-sm {
+/* The toggles' height and how far in their words stand. */
+.wren-toggle-group-sm {
   --wren-toggle-height: 24px;
   --wren-toggle-padding: 6px;
 }
 
-.wren-toggle-md {
+.wren-toggle-group-md {
   --wren-toggle-height: 28px;
   --wren-toggle-padding: 8px;
 }
 
+/*
+ * The row the toggles stand in: the group inside its edge, rounded as it is there. Where they
+ * outgrow it, it scrolls sideways with its scrollbar hidden and fades at an end with more past
+ * it, as a track's row does (track.css), over the blank between two toggles' words (each one's
+ * padding, and the gap or the line between them) and a little more.
+ */
+.wren-toggle-group-row {
+  --wren-toggle-group-apart: calc(var(--wren-toggle-group-gap) + var(--wren-toggle-group-parting));
+  --wren-fade-blank: calc(2 * var(--wren-toggle-padding) + var(--wren-toggle-group-apart));
+
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--wren-toggle-group-gap);
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: calc(var(--radius-md) - var(--wren-toggle-group-edge));
+  scrollbar-width: none;
+
+  @apply wren-fade-inline;
+}
+
+/*
+ * A toggle, its words whole, but never wider than the row (100%: the row has no inset), its
+ * words cut there (`-words`) and shown whole on demand. Its ring is drawn inside it, where the
+ * row, which may scroll, cannot cut it off.
+ */
 .wren-toggle {
+  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
   cursor: pointer;
   user-select: none;
   display: inline-flex;
@@ -57,6 +84,7 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  max-width: 100%;
   height: var(--wren-toggle-height);
   padding: 1px var(--wren-toggle-padding);
   border: 0;
@@ -79,9 +107,12 @@
     background: var(--color-fill-secondary);
   }
 
-  &:hover:not([data-disabled]) {
+  /*
+   * Under the pointer, one that is off darkens its words and takes no ground, which is what being
+   * on looks like; one that is on deepens its ground, as pressing it turns it off.
+   */
+  &:hover:not([data-disabled], [data-pressed]) {
     color: var(--color-ink-2);
-    background: var(--color-fill-secondary);
   }
 
   &[data-pressed]:hover:not([data-disabled]) {
@@ -93,13 +124,30 @@
     color: var(--color-ink-4);
   }
 
-  .wren-toggle-group-outlined > & {
+  /* Joined in the outlined box: square, but at its ends, where a toggle takes the box's corners inside its edge, its ring too. */
+  .wren-toggle-group-outlined > .wren-toggle-group-row > & {
     border-radius: 0;
+
+    &:first-child {
+      border-start-start-radius: inherit;
+      border-end-start-radius: inherit;
+    }
+
+    &:last-child {
+      border-start-end-radius: inherit;
+      border-end-end-radius: inherit;
+    }
   }
 
-  .wren-toggle-group-outlined > & + & {
-    border-inline-start: 1px solid var(--color-line-soft);
+  .wren-toggle-group-outlined > .wren-toggle-group-row > & + & {
+    border-inline-start: var(--wren-toggle-group-parting) solid var(--color-line-soft);
   }
+}
+
+/* Its words, let narrower than they are where the toggle is, so the Truncate in them cuts them. */
+.wren-toggle-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* What it shows before its words, 14px, on their line's middle (base.css). */
@@ -113,20 +161,5 @@
   > svg {
     width: 14px;
     height: 14px;
-  }
-}
-
-/* On the segmented track: a Segmented's option, the one that is on lifted on the raised ground, which takes the pointer too. */
-.wren-segmented > .wren-segmented-option {
-  &[data-pressed] {
-    background: var(--color-raised);
-
-    &:not([data-disabled]) {
-      color: var(--color-ink);
-    }
-  }
-
-  &:hover:not([data-disabled]) {
-    background: var(--color-raised);
   }
 }

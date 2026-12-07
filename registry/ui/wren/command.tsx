@@ -9,6 +9,7 @@ import { useLabels } from '../contract/labels'
 import { useOverlayParts } from '../contract/overlay'
 import { useScrollName } from '../contract/scroll-area'
 import { SearchStatus } from '../contract/search'
+import { InputStack } from './input'
 import { Tag } from './tag'
 
 // The command palette, drawn by styles/wren/components/command.css: a card on the raised
@@ -60,15 +61,17 @@ export function CommandPalette(props: CommandPaletteProps) {
               onOpenChange={onOpenChange}
             >
               <div className="wren-command-head">
-                <Autocomplete.Input
-                  ref={input}
-                  aria-label={props['aria-label']}
-                  aria-describedby={keysNote}
-                  placeholder={props.placeholder}
-                  enterKeyHint="go"
-                  onKeyDown={openInTab}
-                  className="wren-command-input"
-                />
+                <InputStack placeholder={props.placeholder}>
+                  <Autocomplete.Input
+                    ref={input}
+                    aria-label={props['aria-label']}
+                    aria-describedby={keysNote}
+                    placeholder={props.placeholder}
+                    enterKeyHint="go"
+                    onKeyDown={openInTab}
+                    className="wren-input-control"
+                  />
+                </InputStack>
                 <Tag aria-hidden="true">ESC</Tag>
               </div>
               <div {...scrollName} className="wren-command-list">

@@ -21,6 +21,19 @@ function Plain({ ui, initial }: { ui: Style; initial: string }) {
   )
 }
 
+function Narrow({ ui, initial }: { ui: Style; initial: string }) {
+  const [value, setValue] = useState(initial)
+  return (
+    <ui.SearchInput
+      className="w-40"
+      aria-label="Search every report"
+      placeholder="Search every report the team has written"
+      value={value}
+      onValueChange={setValue}
+    />
+  )
+}
+
 /** A list narrowed as one types, answered after a wait as a server would. */
 function Slow({ ui }: { ui: Style }) {
   const { term, found, searching, search } = useSlowSearch(
@@ -83,6 +96,13 @@ export default function SearchDemo({ ui }: { ui: Style }) {
         note="Type, then tick Searching: it keeps its width as the button that empties it and the sign of work come and go."
       >
         <Unsized ui={ui} />
+      </Case>
+      <Case
+        title="Narrow, with a long placeholder and a long search"
+        note="The placeholder is cut with an ellipsis at the field's end, whether or not the field has the focus, and what is typed scrolls inside it, clear of the button that empties it."
+      >
+        <Narrow ui={ui} initial="" />
+        <Narrow ui={ui} initial="Quarterly revenue by region, team and product line" />
       </Case>
     </>
   )

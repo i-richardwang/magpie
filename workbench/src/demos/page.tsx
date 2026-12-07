@@ -44,6 +44,41 @@ function WithSubpages({ ui }: { ui: Style }) {
   )
 }
 
+const LEDGER = [
+  { to: '/reports', label: 'Summary' },
+  { to: '/reports/revenue', label: 'Revenue by region' },
+  { to: '/reports/refunds', label: 'Refunds and chargebacks' },
+  { to: '/reports/payouts', label: 'Payouts to partners' },
+  { to: '/reports/taxes', label: 'Taxes collected' },
+  { to: '/reports/adjustments', label: 'Manual adjustments' },
+  { to: '/reports/exports', label: 'Scheduled exports' },
+  { to: '/reports/audit', label: 'Audit trail' },
+] as const
+
+/** A long title with a Status by it, and more sub-pages than the column holds, a late one in view. */
+function Crowded({ ui }: { ui: Style }) {
+  const path = useFramePath()
+  const here = LEDGER.find((each) => each.to === path) ?? LEDGER[0]
+  return (
+    <AppFrame ui={ui} className="h-130">
+      <ui.Page
+        title="Quarterly reconciliation of the northern region's ledger"
+        status={<ui.Status tone="warning">Waiting for the bank's export</ui.Status>}
+        actions={<ui.Button size="sm">Export</ui.Button>}
+        subpages={LEDGER.map((each) => (
+          <ui.PageLink key={each.to} render={<Link to={each.to} activeOptions={{ exact: true }} />}>
+            {each.label}
+          </ui.PageLink>
+        ))}
+      >
+        <ui.Section title={here.label}>
+          <ui.SectionEmpty>Nothing to reconcile.</ui.SectionEmpty>
+        </ui.Section>
+      </ui.Page>
+    </AppFrame>
+  )
+}
+
 /** Enough sections to scroll under the header. */
 function Long({ ui }: { ui: Style }) {
   return (
@@ -78,6 +113,13 @@ export default function PageDemo({ ui }: { ui: Style }) {
     <>
       <Case title="Its title, its state, its controls and its sub-pages" layout="wide">
         <AppWindow initial="/schedules" shell={() => <WithSubpages ui={ui} />} />
+      </Case>
+      <Case
+        title="A long title, a Status by it, more sub-pages than fit"
+        note="The title wraps whole; the sub-pages scroll sideways, the one in view brought into it."
+        layout="wide"
+      >
+        <AppWindow initial="/reports/exports" shell={() => <Crowded ui={ui} />} />
       </Case>
       <Case title="Content scrolling under the header" layout="wide">
         <AppWindow initial="/overview" shell={() => <Long ui={ui} />} />

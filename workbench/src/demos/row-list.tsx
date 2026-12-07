@@ -12,17 +12,23 @@ const ENTRIES = [
   { name: 'Pipeline health', when: '2026-02-27 11:05', change: '+30' },
 ] as const
 
+const LONG_NAME = 'Quarterly revenue by region, plan and sales channel, beside the year before'
+const UNBROKEN = 'R-20260302-0042-NORTHLAKE-EASTSHORE-OBSERVATION-SERIES-B'
+
 const CADENCES = [
   { value: 'daily', label: 'Daily' },
   { value: 'weekly', label: 'Weekly' },
   { value: 'monthly', label: 'Monthly' },
 ]
 
-/** An entry's name over when it happened, as an app lays a row out in the contract's roles. */
+/**
+ * An entry's name, whole over as many lines as it takes, over when it happened, as an app lays a
+ * row out in the contract's roles.
+ */
 function Entry({ name, when }: { name: string; when: string }) {
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <span className="truncate font-medium">{name}</span>
+      <span className="font-medium">{name}</span>
       <span className="text-caption text-ink-2">{when}</span>
     </span>
   )
@@ -38,12 +44,12 @@ function Change({ figure }: { figure: string }) {
 }
 
 /**
- * A placeholder bar on the line box of the words it stands for, set in their type (`className`),
- * so a row while it is read is as tall as it will be.
+ * A placeholder bar on the line box of the words it stands for, set in their type (the body's, or
+ * the caption's), so a row while it is read is as tall as it will be.
  */
-function SkeletonLine({ ui, bar, className = '' }: { ui: Style; bar: string; className?: string }) {
+function SkeletonLine({ ui, bar, caption = false }: { ui: Style; bar: string; caption?: boolean }) {
   return (
-    <span className={`flex h-lh items-center ${className}`}>
+    <span className={`flex h-lh items-center ${caption ? 'text-caption' : ''}`}>
       <ui.Skeleton className={bar} />
     </span>
   )
@@ -96,9 +102,42 @@ export default function RowListDemo({ ui }: { ui: Style }) {
                 <Entry name="Pipeline health" when="Opens its page" />
               </ui.RowLink>
             </ui.Row>
+            <ui.Row
+              inline
+              control={
+                <ui.Button size="sm" variant="secondary" onClick={() => setOpened('the share dialog')}>
+                  Share
+                </ui.Button>
+              }
+            >
+              <ui.RowButton onClick={() => setOpened(LONG_NAME)}>
+                <Entry name={LONG_NAME} when="A control of its own at its end, over the row's way in" />
+              </ui.RowButton>
+            </ui.Row>
           </ui.RowList>
         </ui.Section>
         <p className="text-caption text-ink-2">{opened ? `Opened ${opened}` : 'Nothing opened yet'}</p>
+      </Case>
+      <Case
+        title="Long words"
+        note="A fact's name wraps whole in its column; a value with no spaces breaks where it must; a name beside a control wraps, the control keeping its column."
+        layout="stack"
+      >
+        <ui.Section title="Report">
+          <ui.RowList>
+            <ui.Row label="Where the numbers for every region were first collected">North lake</ui.Row>
+            <ui.Row label="Source">{UNBROKEN}</ui.Row>
+            <ui.Row label="Serial" control={<ui.CopyButton label="Serial" value={UNBROKEN} />}>
+              {UNBROKEN}
+            </ui.Row>
+            <ui.Row
+              width="select"
+              control={<ui.Select aria-label="Cadence" defaultValue="weekly" options={CADENCES} />}
+            >
+              <Entry name={LONG_NAME} when="Sent to 12 readers" />
+            </ui.Row>
+          </ui.RowList>
+        </ui.Section>
       </Case>
       <Case title="Facts" note="A fact's name leads its row, and what it is ends it." layout="stack">
         <ui.Section title="Report">
@@ -159,7 +198,11 @@ export default function RowListDemo({ ui }: { ui: Style }) {
           </ui.RowList>
         </ui.Section>
       </Case>
-      <Case title="Rows of a table, each opening its page" layout="wide">
+      <Case
+        title="Rows of a table, each opening its page"
+        note="The link's hit area is the whole row, lit under the pointer and ringed inside it with the keyboard; a long name is cut and shown whole on demand; a button in a later cell is its own."
+        layout="wide"
+      >
         <ui.Section title="Reports" content="table">
           <ui.Table
             aria-label="Reports"
@@ -167,22 +210,33 @@ export default function RowListDemo({ ui }: { ui: Style }) {
             head={
               <>
                 <ui.TableHead>Report</ui.TableHead>
-                <ui.TableHead numeric>Change</ui.TableHead>
+                <ui.TableHead numeric width="6rem">
+                  Change
+                </ui.TableHead>
+                <ui.TableHead width="7rem">Action</ui.TableHead>
               </>
             }
           >
-            {ENTRIES.map((entry) => (
+            {[...ENTRIES, { name: LONG_NAME, change: '+2' }].map((entry) => (
               <ui.TableRow key={entry.name}>
                 <ui.TableCell>
-                  <ui.RowLink href="#/row-list">{entry.name}</ui.RowLink>
+                  <ui.Truncate>
+                    <ui.RowLink href="#/row-list">{entry.name}</ui.RowLink>
+                  </ui.Truncate>
                 </ui.TableCell>
                 <ui.TableCell numeric>
                   <Change figure={entry.change} />
+                </ui.TableCell>
+                <ui.TableCell>
+                  <ui.Button size="sm" onClick={() => setOpened(`a copy of ${entry.name}`)}>
+                    Copy
+                  </ui.Button>
                 </ui.TableCell>
               </ui.TableRow>
             ))}
           </ui.Table>
         </ui.Section>
+        <p className="text-caption text-ink-2">{opened ? `Opened ${opened}` : 'Nothing opened yet'}</p>
       </Case>
       <Case title="Nothing in the list" layout="stack">
         <ui.Section title="History">
@@ -195,7 +249,7 @@ export default function RowListDemo({ ui }: { ui: Style }) {
             <Spread figure="">
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <SkeletonLine ui={ui} bar="h-4 w-2/5" />
-                <SkeletonLine ui={ui} bar="h-3 w-24" className="text-caption" />
+                <SkeletonLine ui={ui} bar="h-3 w-24" caption />
               </span>
             </Spread>
           </ui.RowListSkeleton>

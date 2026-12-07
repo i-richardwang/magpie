@@ -73,7 +73,7 @@
 }
 
 /* A series' dot, in a legend and a readout. */
-.wren-series-dot {
+.wren-legend-dot {
   flex: none;
   width: 10px;
   height: 10px;

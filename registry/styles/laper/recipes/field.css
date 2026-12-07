@@ -92,9 +92,13 @@
 /*
  * An option with its words, drawn as a card, as Laper's option rows are (its export dialog's
  * formats): a card in the page's colour on 12px corners, edged by the line and lifted by
- * shadow-sm, 12px in, its 12px words in the secondary ink, cut short where they do not fit,
- * before the mark at its end. As wide as what holds it, it is never held wider by its words, in
- * a grid's track or a row. Under the pointer it lies on the hover grey, its words in ink.
+ * shadow-sm, 12px in, its 12px words in the secondary ink before the mark at its end, over as
+ * many lines as they take: they wrap at their spaces, and a word is broken only where it is
+ * wider than the card. It fills what holds it (a grid's track, a column); in a row, each card
+ * starts as wide as its words and the row's room left over is shared among them, so a word is
+ * broken only where the row has not the room for every card's words. It is never held wider by
+ * its words, so a row too narrow for them never runs past its edge. Under the pointer it lies
+ * on the hover grey, its words in ink.
  * Chosen, it is edged in the brand and glows (Laper's glow-primary), its words in ink and
  * medium. Its colours ease over 150ms. While its field finds it wrong, its edge is red. The
  * mark inside is the control, and its focus ring is drawn round the card. In a frame of rows
@@ -103,7 +107,7 @@
  * stands in lights (D112). Disabled, either fades to 60%.
  */
 @utility option-row {
-  @apply flex w-full min-w-0 cursor-pointer items-center text-left text-caption select-none;
+  @apply flex min-w-0 flex-auto cursor-pointer items-center text-left text-caption select-none;
 
   &:has(> [data-disabled]) {
     cursor: default;

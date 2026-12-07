@@ -58,14 +58,14 @@ interface Geometry {
 }
 
 /**
- * Laper's sizes: the box, its padding without an icon, with a leading one and with an icon
- * alone, the icon's size, and the spinner's in pixels (its ES), where there is no icon for it
- * to stand in place of.
+ * Laper's sizes: the box (its height its own, so one its caller gives wins), its padding without
+ * an icon, with a leading one and with an icon alone, the icon's size, and the spinner's in
+ * pixels (its ES), where there is no icon for it to stand in place of.
  */
 const SIZES: Record<ButtonSize, Geometry> = {
   /** Laper's small. */
   sm: {
-    box: 'h-7 gap-1.5 text-caption',
+    box: 'own:h-7 gap-1.5 text-caption',
     pad: 'px-3',
     padIcon: 'pl-2.5 pr-3.5',
     padAlone: 'px-2.5',
@@ -74,7 +74,7 @@ const SIZES: Record<ButtonSize, Geometry> = {
   },
   /** Laper's medium. */
   md: {
-    box: 'h-8 gap-2 text-body',
+    box: 'own:h-8 gap-2 text-body',
     pad: 'px-4',
     padIcon: 'pl-3 pr-5',
     padAlone: 'px-3',
@@ -83,7 +83,7 @@ const SIZES: Record<ButtonSize, Geometry> = {
   },
   /** Laper's large. */
   lg: {
-    box: 'h-9 gap-2 text-body xl:h-10',
+    box: 'own:h-9 gap-2 text-body own:xl:h-10',
     pad: 'px-4 xl:px-5',
     padIcon: 'pl-3.5 pr-5 xl:pl-4 xl:pr-6',
     padAlone: 'px-3.5 xl:px-4',
@@ -97,7 +97,7 @@ export const EDGED_BUTTON = VARIANTS.secondary
 
 /** A header pill's own geometry (Laper's credits and Desktop pills, which are not its Pt): one size, the icon kept in the even padding. */
 const PILL: Geometry = {
-  box: 'h-8 gap-1.5 text-caption',
+  box: 'own:h-8 gap-1.5 text-caption',
   pad: 'px-3',
   padIcon: 'px-3',
   padAlone: 'px-3',

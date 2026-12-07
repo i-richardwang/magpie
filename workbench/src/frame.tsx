@@ -96,6 +96,22 @@ export function AppFrame({
 }
 
 /**
+ * The app's frame round a page with its sidebar out of the way, for a page that lays panels
+ * side by side once its window has room (a SplitPage), which the examples' boxes, narrower than
+ * a window, leave no room for beside a sidebar: the shell, sized by `className`, and in the
+ * sidebar's place a strip as wide as the inset both styles keep round the page (8px), so the
+ * page stands as far in from the window's start as from its other edges. On a narrow window,
+ * where the shell would show a bar over the page, the strip takes no room.
+ */
+export function PageFrame({ ui, className, children }: { ui: Style; className: string; children: React.ReactNode }) {
+  return (
+    <ui.AppShell className={className} sidebar={<span aria-hidden="true" className="w-2 shrink-0" />}>
+      {children}
+    </ui.AppShell>
+  )
+}
+
+/**
  * A wordmark of the kind an app passes as its logo: an 18px mark and the name at 14px, 22px tall,
  * the same under every style as an app's logo is; the app of the examples is a notebook.
  */

@@ -106,6 +106,7 @@ export default function SelectDemo({ ui }: { ui: Style }) {
       <Case title="Small" note="Among small controls: a popover's, a toolbar's, a card's head.">
         <ui.Select
           aria-label="Period"
+          className="w-36"
           size="sm"
           defaultValue="week"
           options={[
@@ -144,11 +145,23 @@ export default function SelectDemo({ ui }: { ui: Style }) {
         </ui.Field>
         <p className="text-caption text-ink-2">Value: {zone}</p>
       </Case>
-      <Case title="Long labels in a narrow trigger">
+      <Case
+        title="Long labels and a long placeholder in a narrow trigger"
+        note="Each is cut at the chevron and shown whole in a tooltip; the list is as wide as its longest label needs."
+      >
         <ui.Select
           aria-label="Report"
           className="w-48"
           defaultValue="long"
+          options={[
+            { value: 'long', label: 'Quarterly revenue by region, team and product line' },
+            { value: 'short', label: 'Weekly numbers' },
+          ]}
+        />
+        <ui.Select
+          aria-label="Report to compare"
+          className="w-48"
+          placeholder="Choose the report to compare this one with"
           options={[
             { value: 'long', label: 'Quarterly revenue by region, team and product line' },
             { value: 'short', label: 'Weekly numbers' },

@@ -6,7 +6,7 @@ export const group = 'Layout'
 
 /** A side panel's column, as wide as one beside a page's main panel. */
 function Pane({ children }: { children: React.ReactNode }) {
-  return <div className="@container w-80 rounded-lg border border-line bg-page">{children}</div>
+  return <div className="w-80 max-w-full rounded-lg border border-line bg-page">{children}</div>
 }
 
 const READERS = [
@@ -75,6 +75,35 @@ export default function PaneListDemo({ ui }: { ui: Style }) {
               description="Team plan"
               unavailable={{
                 reason: 'Not read for 3 days',
+                action: (
+                  <ui.ButtonLink href="#/pane-list" size="sm">
+                    Check
+                  </ui.ButtonLink>
+                ),
+              }}
+            />
+          </ui.PaneList>
+        </Pane>
+      </Case>
+      <Case
+        title="Long words"
+        note="A name wraps whole; a quiet line is cut and shown whole on demand, or wraps whole where nothing can hover; what an entry holds goes under its name before the name has less than five characters' room."
+        layout="stack"
+      >
+        <Pane>
+          <ui.PaneList aria-label="Long accounts">
+            <ui.PaneItem
+              avatar={<ui.Avatar name="Northern regional office" />}
+              title={<ui.PaneLink href="#/pane-list">Northern regional office, east wing, second floor</ui.PaneLink>}
+              description="Team plan, billed every month to the finance department's card"
+            >
+              31 of 50 seats
+            </ui.PaneItem>
+            <ui.PaneItem
+              title="Supercalifragilisticexpialidocious-workspace"
+              description="Team plan"
+              unavailable={{
+                reason: 'Not read since its token expired',
                 action: (
                   <ui.ButtonLink href="#/pane-list" size="sm">
                     Check

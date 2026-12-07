@@ -1,6 +1,7 @@
 /*
- * Page (ui/wren/page.tsx): the page, its header and what the header holds, the column what the
- * page holds is set in, and its sub-pages, drawn on Tabs' track (segmented.css, tabs.css).
+ * Page (ui/wren/page.tsx): the column what a page holds stands in; the page; its header and what
+ * the header holds, which a SplitPage's panels are headed by too; what scrolls under the header,
+ * and the column in it; and its sub-pages, on the track of views that scrolls (parts/track.css).
  */
 
 .wren-page {
@@ -11,67 +12,112 @@
 }
 
 /*
- * 44px, 8px in from the card's edges, with no line under it: the title and its state at the
- * start, the controls at the end. While the sidebar is folded beside the card, the button
- * opening it stands at the start of the row at the card's top (shell.css), a page's or a split
- * page's main panel's, 2px before the title.
+ * 44px, with no line under it: the title and its state at the start, the controls at the end;
+ * 8px in from the card's edges, unless it stands over a column. The controls stand 8px apart,
+ * and the title stands off them by twice that, so they read as one group beside it; where they
+ * go under it, 4px under.
  */
 .wren-page-header {
+  --wren-page-controls-gap: 8px;
+
   display: flex;
   flex: none;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 4px calc(2 * var(--wren-page-controls-gap));
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
   min-height: 44px;
   padding: 8px;
-
-  @media (width >= 992px) {
-    :root[data-style='wren'][data-sidebar='collapsed'] .wren-shell-page :is(.wren-page, [data-pane='main']) > & {
-      padding-inline-start: calc(8px + 28px + 2px);
-    }
-  }
 }
 
-/* The title and its state, 4px apart, as a header's leading group sets what stands by the title. */
+/*
+ * The page's own header, or a SplitPage's main panel's: its title and its controls at the start
+ * and the end of the column under it. Where the card sets `--wren-page-header-clearance` (the
+ * shell, while the button opening the folded sidebar stands at the start of its top row), the
+ * title stands at least that far in, clear of the button.
+ */
+.wren-page-header-main {
+  --wren-page-column-start: max(var(--wren-page-gutter), (100% - var(--wren-page-measure)) / 2);
+
+  padding-inline: max(var(--wren-page-column-start), var(--wren-page-header-clearance, 0px))
+    var(--wren-page-column-start);
+}
+
+/*
+ * A side panel's header: its title and its controls as far in from its sides as the words of
+ * what it heads (`--wren-page-side-inset`, which a SplitPage's side panel sets to its list's).
+ */
+.wren-page-header-side {
+  padding-inline: var(--wren-page-side-inset, 16px);
+}
+
+/*
+ * The title and its state, the state 4px after the title, as a header's leading group sets what
+ * stands by the title; where the two do not fit on one line, the state goes under the title,
+ * starting where it starts. A Tag's box stands 4px from the title; a Status has no box, so it
+ * stands as far off as a Tag's words do, 8px more, and its dot, 8px from its own words, reads
+ * with them rather than with the title. The gap is between the two only on one line, so neither
+ * stands farther in where the state goes under the title.
+ *
+ * It takes what the controls leave on their line past the space it stands off them by, the
+ * title wrapping in it, while the title keeps 10rem there (all of it, where it is shorter;
+ * `.wren-page-title`); only past that do the controls go under it, on a line of their own.
+ */
 .wren-page-heading {
   display: flex;
+  flex: 1 1 min-content;
+  flex-wrap: wrap;
   gap: 4px;
   align-items: center;
   min-width: 0;
+
+  &:has(> .wren-page-status > .wren-status) {
+    column-gap: calc(4px + 8px);
+  }
 }
 
-/* The title in the body's size, a little heavier, 4px in from the header's own inset: whole, over as many lines as it takes. */
+/*
+ * The title in the body's size, a little heavier: whole, over as many lines as it takes. Under
+ * its words, unseen and as tall as nothing, the title again (`data-title`) on one line, cut at
+ * 10rem, holds it at least that wide, or as wide as it is where it is shorter.
+ */
 .wren-page-title {
   margin: 0;
-  padding-inline-start: 4px;
   font-size: var(--text-body);
   font-weight: 500;
   line-height: var(--text-body--line-height);
   color: var(--color-ink);
   overflow-wrap: anywhere;
+
+  &::after {
+    content: attr(data-title);
+    display: block;
+    max-width: 10rem;
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+    white-space: nowrap;
+  }
 }
 
 /*
- * The state by the title. A Tag's box stands 4px from it; a Status has no box, so it stands as
- * far off as a Tag's words do, 8px more, and its dot, 8px from its own words, reads with them
- * rather than with the title.
+ * The state: as wide as its words where it has the room, and narrower where it has not, its
+ * words cut there (or, where nothing can hover, wrapping whole; truncate.css). Its least width
+ * is none, so it never holds the heading wider than the title does: the controls stay beside
+ * the two while the title keeps its 10rem.
  */
 .wren-page-status {
-  display: flex;
-  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
   align-items: center;
-
-  > .wren-status {
-    margin-inline-start: 8px;
-  }
+  min-width: 0;
 }
 
 .wren-page-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wren-page-controls-gap);
   align-items: center;
   justify-content: flex-end;
   margin-inline-start: auto;
@@ -101,27 +147,21 @@
 }
 
 /*
- * The column what the page holds stands in: at most 1024px, centred, 24px in from the card's
- * sides and its top and 128px clear of its foot, its sections 36px apart.
+ * The column what the page holds stands in (above), the gutter under the card's top and 128px
+ * clear of its foot, its sections 36px apart.
  */
 .wren-page-content {
   display: flex;
   flex-direction: column;
   gap: 36px;
   box-sizing: border-box;
-  max-width: calc(1024px + 2 * 24px);
+  max-width: calc(var(--wren-page-measure) + 2 * var(--wren-page-gutter));
   margin-inline: auto;
-  padding-block: 24px 128px;
-  padding-inline: 24px;
+  padding-block: var(--wren-page-gutter) 128px;
+  padding-inline: var(--wren-page-gutter);
 }
 
 /* The sub-pages, at the head of the column, 16px over what the one in view holds, as page tabs stand over their panel. */
 .wren-page-subpages {
-  display: flex;
   margin-block-end: calc(16px - 36px);
-}
-
-/* Before the thumb is in place, the sub-page in view draws the thumb's ground itself. */
-.wren-segmented:not([data-measured]) > .wren-page-link[aria-current='page'] {
-  background: var(--color-raised);
 }

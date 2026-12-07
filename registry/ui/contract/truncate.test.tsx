@@ -4,6 +4,8 @@ import { describe, expect, test } from 'vitest'
 import { advance, clockedUser, fakeClock } from '../../../testing/clock'
 import { gone } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
+import type { TruncateAnchor } from './truncate'
+import { TruncateRoot, truncateProps } from './truncate'
 
 // Words are cut where they run past their box, which jsdom never lays out: a test says how wide
 // (or tall) the words would run and how much room they have, as a browser would measure them.
@@ -28,6 +30,12 @@ function layOutDown(element: HTMLElement, runs: number, room: number) {
   Object.defineProperty(element, 'scrollHeight', { configurable: true, get: () => runs })
   Object.defineProperty(element, 'clientHeight', { configurable: true, get: () => room })
 }
+
+/**
+ * What holds the words `element` is or is in, which a style cuts them in: what the Truncate
+ * draws, or the one element its words are (a link), where the style cuts them in that.
+ */
+const holderOf = (element: HTMLElement) => element.closest('[data-truncate]') as HTMLElement
 
 /** How many times the words are drawn: once in the page, and again in the tooltip while it shows them whole. */
 const drawn = (words: string) => screen.queryAllByText(words).length
@@ -130,7 +138,7 @@ describe.each(EACH_STYLE)('a Truncate drawn by %s', (_, { Truncate }) => {
       </Truncate>,
     )
     const link = screen.getByRole('link', { name: CJK })
-    layOutAcross(link.parentElement as HTMLElement, 480, 120)
+    layOutAcross(holderOf(link), 480, 120)
     await tabTo(user, link)
     expect(drawn(CJK)).toBe(2)
     await user.keyboard('{Escape}')
@@ -146,11 +154,85 @@ describe.each(EACH_STYLE)('a Truncate drawn by %s', (_, { Truncate }) => {
       </Truncate>,
     )
     const link = screen.getByRole('link', { name: CJK })
-    layOutAcross(link.parentElement as HTMLElement, 480, 120)
+    layOutAcross(holderOf(link), 480, 120)
     act(() => link.focus())
     await rest()
     expect(document.activeElement).toBe(link)
     expect(drawn(CJK)).toBe(1)
+  })
+})
+
+/** Gives `element` a box at `left` and `top`, `width` by `height`, as a browser would lay it out. */
+function placeAt(element: Element, left: number, top: number, width: number, height: number) {
+  element.getBoundingClientRect = () => new DOMRect(left, top, width, height)
+  Object.defineProperty(element, 'clientWidth', { configurable: true, get: () => width })
+  Object.defineProperty(element, 'clientHeight', { configurable: true, get: () => height })
+}
+
+describe('the card of words cut', () => {
+  test('stands across at the first words cut, as far as what holds them shows them, and down at what it opens from', async () => {
+    const user = clockedUser()
+    let anchor: TruncateAnchor | undefined
+    render(
+      <div data-testid="frame" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
+        <TruncateRoot
+          card={(_, at) => {
+            anchor = at
+            return null
+          }}
+        >
+          <button type="button">
+            <span {...truncateProps(1, false)}>{CJK}</span>
+            <span {...truncateProps(1, false)}>{LATIN}</span>
+          </button>
+        </TruncateRoot>
+      </div>,
+    )
+    const latin = screen.getByText(LATIN)
+    layOutAcross(screen.getByText(CJK), 120, 120)
+    layOutAcross(latin, 480, 120)
+    placeAt(screen.getByTestId('frame'), 0, 0, 200, 100)
+    placeAt(screen.getByRole('button'), 0, 30, 400, 40)
+    placeAt(latin, 150, 40, 120, 20)
+    await user.hover(screen.getByRole('button'))
+    await rest()
+    expect(anchor?.contextElement).toBe(latin)
+    expect(anchor?.getBoundingClientRect()).toMatchObject({ left: 150, right: 200, width: 50, top: 30, bottom: 70 })
+    placeAt(latin, 240, 40, 120, 20)
+    placeAt(screen.getByRole('button'), 0, 10, 400, 40)
+    expect(anchor?.getBoundingClientRect()).toMatchObject({ left: 240, right: 360, top: 10, bottom: 50 })
+  })
+
+  test('passes over words cut that what holds them has scrolled out of view', async () => {
+    const user = clockedUser()
+    let anchor: TruncateAnchor | undefined
+    let listed: readonly string[] = []
+    render(
+      <div data-testid="frame" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
+        <TruncateRoot
+          card={(words, at) => {
+            listed = words
+            anchor = at
+            return null
+          }}
+        >
+          <button type="button">
+            <span {...truncateProps(1, false)}>{CJK}</span>
+            <span {...truncateProps(1, false)}>{LATIN}</span>
+          </button>
+        </TruncateRoot>
+      </div>,
+    )
+    const [cjk, latin] = [screen.getByText(CJK), screen.getByText(LATIN)]
+    layOutAcross(cjk, 480, 120)
+    layOutAcross(latin, 480, 120)
+    placeAt(screen.getByTestId('frame'), 0, 0, 200, 100)
+    placeAt(cjk, -200, 40, 120, 20)
+    placeAt(latin, 40, 40, 120, 20)
+    await user.hover(screen.getByRole('button'))
+    await rest()
+    expect(anchor?.contextElement).toBe(latin)
+    expect(listed).toEqual([CJK, LATIN])
   })
 })
 
@@ -350,7 +432,7 @@ describe.each(EACH_STYLE)('words cut under a link stretched over what holds them
         <Card title={<CardLink href="#/reports/1">{LATIN}</CardLink>} description={CJK} />
       </CardGrid>,
     )
-    const title = screen.getByRole('link', { name: LATIN }).parentElement as HTMLElement
+    const title = holderOf(screen.getByRole('link', { name: LATIN }))
     const line = screen.getByText(CJK)
     layOutDown(title, 44, 44)
     layOutAcross(line, 120, 120)

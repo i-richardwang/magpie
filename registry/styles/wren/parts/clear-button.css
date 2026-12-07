@@ -1,17 +1,32 @@
 /*
- * ClearButton (ui/wren/clear-button.tsx): the cross that empties a field, bare, or cut out of
- * a 16px disc in the faintest ink. Its wearer places it, colours a bare one and says when it
- * shows.
+ * ClearButton (ui/wren/clear-button.tsx): the cross that empties a field, bare in ink-3, or cut
+ * out of a 16px disc in the faintest ink; each a step deeper under the pointer. It shows only
+ * while the pointer or the keyboard is on the field it empties, which writes `wren-reveal-host`
+ * (base.css), and fades in and out as it does. Where there is nothing to clear, its room can be
+ * held without it. Where it stands is its wearer's to say.
  */
 
 .wren-clear-button {
   cursor: pointer;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
+  margin: 0;
   padding: 0;
   border: none;
+  color: var(--color-ink-3);
   background: none;
+  transition:
+    color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+
+  @apply wren-reveal;
+
+  &:hover {
+    color: var(--color-ink-2);
+  }
 }
 
 .wren-clear-button-disc {
@@ -20,4 +35,14 @@
   border-radius: 50%;
   color: var(--color-page);
   background: var(--color-ink-4);
+
+  &:hover {
+    color: var(--color-page);
+    background: var(--color-ink-3);
+  }
+}
+
+/* Its room, the button's box with nothing in it to see or press. */
+.wren-clear-button-room {
+  visibility: hidden;
 }

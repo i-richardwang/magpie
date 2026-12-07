@@ -34,6 +34,8 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
   const [approver, setApprover] = useState<ComboboxOption | null>(null)
   const narrow = useSlowSearch(matching, 0)
   const [lead, setLead] = useState<ComboboxOption | null>(PEOPLE[5] ?? null)
+  const deputies = useSlowSearch(matching, 0)
+  const [deputy, setDeputy] = useState<ComboboxOption | null>(null)
   return (
     <>
       <Case
@@ -132,7 +134,10 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
           />
         </ui.Field>
       </Case>
-      <Case title="A long name in a narrow field" note="Chosen, and in the list with its detail.">
+      <Case
+        title="A long name and a long placeholder in a narrow field"
+        note="Chosen, cut before the cross that empties it, and in the list with its detail; the placeholder cut at the chevron, and the search's in the list with an ellipsis at its end, as the search has the focus."
+      >
         <ui.Combobox
           aria-label="Lead"
           className="w-56"
@@ -141,6 +146,17 @@ export default function ComboboxDemo({ ui }: { ui: Style }) {
           onTermChange={narrow.search}
           value={lead}
           onValueChange={setLead}
+          empty="No one by that name."
+        />
+        <ui.Combobox
+          aria-label="Deputy"
+          className="w-56"
+          placeholder="Choose who stands in while the lead is away"
+          searchPlaceholder="Search everyone in the company by name"
+          options={deputies.found}
+          onTermChange={deputies.search}
+          value={deputy}
+          onValueChange={setDeputy}
           empty="No one by that name."
         />
       </Case>

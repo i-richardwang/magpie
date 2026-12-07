@@ -5,8 +5,9 @@ import type { SkeletonProps } from '../contract/skeleton'
 const SKELETON_SHAPES = {
   /**
    * Words or a figure, set in the line they will fill: as tall as the type around it unless
-   * its owner gives it a height (skeleton-text), so the line keeps the height it will have;
-   * Laper's text placeholders' 4px corners.
+   * its owner gives it a height (skeleton-text), so the line keeps the height it will have, and
+   * no wider than the line, where the words would be cut (a narrow column's); Laper's text
+   * placeholders' 4px corners.
    */
   text: 'skeleton-text inline-block align-middle rounded-sm',
   /** A field or a select, as large as its owner makes it (Laper's rounded-xl). */

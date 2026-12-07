@@ -58,11 +58,19 @@ export default function PasswordInputDemo({ ui }: { ui: Style }) {
         </ui.Field>
         <p className="text-caption text-ink-2">{passphrase.length} characters</p>
       </Case>
-      <Case title="A long password in a narrow input" note="The text scrolls under the button, never beneath it.">
+      <Case
+        title="A long password and a long placeholder in a narrow input"
+        note="The text scrolls under the button, never beneath it; the placeholder is cut with an ellipsis before it, whether or not the input has the focus."
+      >
         <ui.PasswordInput
           aria-label="Recovery phrase"
           className="w-48"
           defaultValue="orbit-lantern-meadow-quartz-ember-willow-harbor"
+        />
+        <ui.PasswordInput
+          aria-label="New recovery phrase"
+          className="w-48"
+          placeholder="Twelve words or more, none of them your name"
         />
       </Case>
     </>

@@ -1,0 +1,191 @@
+/*
+ * The field a choice is shown in and opened from (ui/wren/trigger.ts): a Select's, a
+ * Combobox's, a DatePicker's. The box, which holds the control and the clear button laid over
+ * the control's end; its sizes and looks, which the control reads; then the control, the room
+ * for the choice, the chevron and the clear button. The control is drawn as wren's input is,
+ * edged on a light page and filled on a dark one; a wearer that looks otherwise sets the look's
+ * properties on its own class (date-picker.css).
+ */
+
+.wren-trigger {
+  /* The chevron's size, and the bare clear button's. */
+  --wren-trigger-mark: 14px;
+  /*
+   * How far in from the end of what the control holds the clear button's end stands: before the
+   * chevron, by the gap that parts them, unless a wearer lays it over a mark of its own.
+   */
+  --wren-trigger-clear-inset: calc(var(--wren-trigger-mark) + 6px);
+
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 100%;
+
+  @apply wren-reveal-host;
+}
+
+.wren-trigger-md {
+  --wren-trigger-pad: 11px;
+}
+
+.wren-trigger-sm {
+  --wren-trigger-pad: 8px;
+}
+
+/* Edged on a light page, filled on a dark one, where an edge alone would not show. */
+.wren-trigger-field {
+  --wren-trigger-edge: var(--color-field-edge);
+  --wren-trigger-edge-hover: var(--color-field-edge-hover);
+  --wren-trigger-ground: var(--color-field-ground);
+  --wren-trigger-ground-hover: var(--color-field-ground-hover);
+  --wren-trigger-ground-open: light-dark(var(--color-fill-tertiary), var(--color-fill-secondary));
+  --wren-trigger-ground-disabled: light-dark(
+    color-mix(in srgb, var(--color-page) 60%, transparent),
+    color-mix(in srgb, var(--color-fill-tertiary) 55%, transparent)
+  );
+}
+
+/* No shell until the pointer is over it. */
+.wren-trigger-ghost {
+  --wren-trigger-edge: transparent;
+  --wren-trigger-edge-hover: transparent;
+  --wren-trigger-ground: transparent;
+  --wren-trigger-ground-hover: var(--color-fill-tertiary);
+  --wren-trigger-ground-open: var(--color-fill-tertiary);
+  --wren-trigger-ground-disabled: color-mix(in srgb, var(--color-fill-tertiary) 55%, transparent);
+}
+
+.wren-trigger-control {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding-inline: var(--wren-trigger-pad);
+  border: 1px solid var(--wren-trigger-edge);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  text-align: start;
+  color: var(--color-ink);
+  background: var(--wren-trigger-ground);
+  outline: none;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+
+  &:hover:not([data-disabled], [data-popup-open]) {
+    background: var(--wren-trigger-ground-hover);
+  }
+
+  &:hover:not([data-disabled], [data-popup-open], [data-invalid], :focus-visible) {
+    border-color: var(--wren-trigger-edge-hover);
+  }
+
+  &[data-popup-open]:not([data-disabled]) {
+    background: var(--wren-trigger-ground-open);
+  }
+
+  /*
+   * With the keyboard's focus it is lit as a field typed into is (input.css): its edge the
+   * brand's and the halo round it; found wrong, its danger edge kept and the halo in danger's
+   * colour, which alone shows the focus there. Where the system sets the colours, the keyboard's
+   * ring shows it instead.
+   */
+  &:focus-visible {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 2px var(--color-halo);
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &[data-invalid] {
+    border-color: var(--color-danger);
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-halo-danger);
+    }
+  }
+
+  /* A disabled choice is in the faintest ink, as a disabled field's text is. */
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+    background: var(--wren-trigger-ground-disabled);
+  }
+}
+
+.wren-trigger-md .wren-trigger-control {
+  min-height: 32px;
+  padding-block: 4px;
+  font-size: var(--text-body);
+  line-height: 20px;
+}
+
+.wren-trigger-sm .wren-trigger-control {
+  min-height: 24px;
+  padding-block: 0;
+  font-size: var(--text-caption);
+  line-height: 18px;
+}
+
+/* The room for the choice, its words cut where they run past it (truncate.css). */
+.wren-trigger-value {
+  flex: 1;
+  min-width: 0;
+
+  /*
+   * A placeholder stands in for a choice until one is made, so it is in the faintest ink: what
+   * holds the choice marks itself so, or the room is marked.
+   */
+  &[data-placeholder],
+  & [data-placeholder] {
+    color: var(--color-ink-4);
+  }
+
+  /*
+   * Room after it for the clear button that stands before the chevron: the button, as wide as
+   * the chevron, and the gap that parts them; the room's own gap parts it from the choice.
+   */
+  .wren-trigger-clearable & {
+    margin-inline-end: var(--wren-trigger-clear-inset);
+  }
+}
+
+/* The chevron, turning over as the list opens and fading with the choice. */
+.wren-trigger-chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-ink-2);
+  transition: transform var(--duration-base) var(--ease-out);
+
+  > svg {
+    width: var(--wren-trigger-mark);
+    height: var(--wren-trigger-mark);
+  }
+
+  .wren-trigger-control[data-popup-open] & {
+    transform: rotate(180deg);
+  }
+
+  .wren-trigger-control[data-disabled] & {
+    color: var(--color-ink-3);
+  }
+}
+
+/*
+ * The clear button (clear-button.css), laid over the control's end on the middle of its line:
+ * its end `--wren-trigger-clear-inset` in from the end of what the control holds, past the
+ * control's 1px edge and its padding.
+ */
+.wren-trigger-clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(1px + var(--wren-trigger-pad) + var(--wren-trigger-clear-inset));
+  margin-block: auto;
+}

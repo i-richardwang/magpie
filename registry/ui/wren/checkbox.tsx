@@ -1,12 +1,11 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
-import { clsx } from 'clsx'
 import { Check, Minus } from 'lucide-react'
 
 import type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'
 import { useLabelledByChildren } from '../contract/content'
 
-// A box to tick, drawn by styles/wren/components/choice.css and checkbox.css: a small square
+// A box to tick, drawn by styles/wren/parts/choice.css and checkbox.css: a small square
 // edged in the fainter line, filled in the primary colour with a tick, or a dash while it is
 // mixed. With words beside it, a label holds the two, so a press on either ticks the box, and
 // the words name it outright, even inside a field or a group whose own label names the whole.
@@ -38,10 +37,7 @@ export function Checkbox(props: CheckboxProps) {
   )
 }
 
-/**
- * Holds which boxes inside are ticked; how they are laid out is the caller's. Its class draws
- * nothing: it says what heads a row it stands in (choice.css).
- */
+/** Holds which boxes inside are ticked; how they are laid out is the caller's. */
 export function CheckboxGroup(props: CheckboxGroupProps) {
-  return <BaseCheckboxGroup {...props} className={clsx('wren-choice-group', props.className)} />
+  return <BaseCheckboxGroup {...props} />
 }

@@ -17,7 +17,7 @@ import { Truncate, TruncateTrigger } from './truncate'
  */
 export const FIELD_TRIGGERS = {
   md: `${FIELD_INPUT} gap-2 border-line-soft`,
-  sm: 'field h-7 w-full gap-2 rounded-xl border-line-soft px-3 text-caption text-ink',
+  sm: 'field own:h-7 own:w-full gap-2 rounded-xl border-line-soft px-3 text-caption text-ink',
 }
 
 /** The other triggers, each of the one size. */
@@ -28,7 +28,7 @@ const SELECT_TRIGGERS = {
    * In a row of small controls, beside its name: Laper's dropdown select as its pagination
    * sizes it (h-8 w-20), a field a step shorter and as wide as the few characters it holds.
    */
-  compact: 'field h-8 w-20 gap-2 rounded-xl px-3 text-body',
+  compact: 'field own:h-8 own:w-20 gap-2 rounded-xl px-3 text-body',
 }
 
 /**

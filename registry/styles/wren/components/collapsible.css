@@ -1,92 +1,119 @@
 /*
- * Collapsible (ui/wren/collapsible.tsx): the whole, the button that opens it and its triangle,
- * then the section that folds, which an Accordion's sections and a collapsible FormGroup wear
- * too (accordion.css, form.css), and the content in it, which an Accordion's wears too.
+ * Collapsible (ui/wren/collapsible.tsx): the whole and its geometry, the button that opens it
+ * and its triangle, then its section's fold (fold.css) and the content in it.
  */
 
 /*
- * As wide as its words, 4px by 8px in, 8px rounded, lit by the faintest fill under the pointer;
- * drawn out to each side as far as what holds it leaves room for (`--wren-outdent`, base.css),
- * 8px where it does, so its words stand in line with what it opens and the fill reaches past
- * them.
+ * The button's words stand 8px in from its sides and 4px over and under, what it holds 8px
+ * apart; its section stands as far under it, the content as far in as the button's words, so
+ * what it holds starts where they do.
+ */
+.wren-collapsible {
+  --wren-collapsible-inset: 8px;
+  --wren-collapsible-block: 4px;
+  --wren-collapsible-gap: 8px;
+}
+
+/*
+ * As wide as its words, 8px rounded, lit by the faintest fill under the pointer; drawn out to
+ * each side as far as what holds it leaves room for (`--wren-outdent`, base.css), 8px where it
+ * does, so its words stand in line with the text round it and the fill reaches past them.
+ * Words that wrap stand from its start, a word longer than the line broken, and the triangle
+ * after the last of them. Its ring stands out of it no farther than that room, and inside it
+ * where there is none: in what cuts off at its edge, the button stands at that edge.
  */
 .wren-collapsible-trigger {
   cursor: pointer;
-  display: flex;
-  gap: 8px;
-  align-items: center;
+  display: block;
   width: fit-content;
   margin-inline: calc(-1 * var(--wren-outdent));
-  padding: 4px 8px;
+  padding: var(--wren-collapsible-block) var(--wren-collapsible-inset);
   border: none;
   border-radius: var(--radius-md);
   font: inherit;
   color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
   background: none;
   transition: background-color var(--duration-fast) var(--ease-out);
 
-  @apply focus-ring;
+  @apply focus-ring wren-outdent-ring;
 
   &:hover {
     background: var(--color-fill-tertiary);
   }
 }
 
-/* A solid triangle in an 18px box, pointing at the words while closed and down while open. */
+/*
+ * An icon before the words, 16px in the grey of an icon, on the middle of their first line
+ * (base.css), as far from them as what the button holds stands apart.
+ */
+.wren-collapsible-icon {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-end: var(--wren-collapsible-gap);
+  color: var(--color-ink-3);
+
+  @apply wren-line-mark;
+
+  > svg {
+    grid-area: 1 / 1;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * What holds the triangle after the last word, and keeps it on that word's line: it starts with a
+ * word joiner, which no line may break on either side of, and holds nothing else a line breaks at.
+ */
+.wren-collapsible-tail {
+  white-space: nowrap;
+
+  &::before {
+    content: '\2060' / '';
+  }
+}
+
+/*
+ * A solid triangle in an 18px box, as far after the words as what the button holds stands apart,
+ * in the grey of an icon, on the middle of the line (base.css), pointing at the words while
+ * closed and down while open.
+ */
 .wren-collapsible-arrow {
-  flex: none;
+  display: inline-grid;
+  place-items: center;
   width: 18px;
   height: 18px;
+  margin-inline-start: var(--wren-collapsible-gap);
   color: var(--color-ink-3);
   transition: rotate var(--duration-slow) var(--ease-standard);
 
-  [data-panel-open] > & {
+  @apply wren-line-mark;
+
+  > svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-panel-open] > .wren-collapsible-tail > & {
     rotate: 90deg;
   }
 }
 
-/*
- * The section that folds, a Collapsible's, an Accordion's (accordion.css) and a FormGroup's
- * (form.css). It grows from nothing to the height Base UI measures as it opens, and shrinks back
- * as it closes, over 200ms, in every browser; one open from the first does not grow. It cuts off
- * what it holds only while its height moves: from the moment it starts to close, and as it opens
- * until its height has arrived, its `overflow` a discrete transition (`allow-discrete`) that waits
- * out the height's. Open and at rest, nothing in it is cut, so a ring, a fill or a shadow that
- * stands out of what it holds is whole.
- */
+/* The section folds on the height Base UI measures for a Collapsible's panel. */
 .wren-collapsible-panel {
-  height: var(--collapsible-panel-height);
-  transition:
-    height var(--duration-slow) var(--ease-out),
-    overflow 0s var(--duration-slow) allow-discrete;
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    overflow: hidden;
-    height: 0;
-  }
-
-  &[data-ending-style] {
-    transition-delay: 0s;
-  }
+  --wren-fold-height: var(--collapsible-panel-height);
 }
 
 /*
- * Its content comes down 6px into place as it fades in, with the edge that uncovers it, and goes
- * back up as it fades out. It stands above its place, not below it, while Base UI measures the
- * section's height, so the height measured is the content's own and the section stops where its
- * content does.
+ * The content, at the body's size, starts under the button's words, wherever they stand: in
+ * line with the text round it, or the button's inset in where nothing leaves its fill room.
  */
 .wren-collapsible-content {
+  padding-block-start: var(--wren-collapsible-gap);
+  padding-inline: calc(var(--wren-collapsible-inset) - var(--wren-outdent));
   font-size: var(--text-body);
   line-height: 1.6;
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    translate var(--duration-slow) var(--ease-out);
-
-  [data-starting-style] > &,
-  [data-ending-style] > & {
-    translate: 0 -6px;
-    opacity: 0;
-  }
 }

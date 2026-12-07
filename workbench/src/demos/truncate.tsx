@@ -32,10 +32,12 @@ function Whole({ ui }: { ui: Style }) {
     <Narrow>
       <ui.Checkbox>{LATIN}</ui.Checkbox>
       <ui.Checkbox>{CJK}</ui.Checkbox>
-      <ui.RowList>
-        <ui.Row label={LATIN}>Owner of the weekly numbers since the spring</ui.Row>
-        <ui.Row label={CJK}>2026-12-03</ui.Row>
-      </ui.RowList>
+      <ui.Section title="People">
+        <ui.RowList>
+          <ui.Row label={LATIN}>Owner of the weekly numbers since the spring</ui.Row>
+          <ui.Row label={CJK}>2026-12-03</ui.Row>
+        </ui.RowList>
+      </ui.Section>
     </Narrow>
   )
 }
@@ -43,7 +45,7 @@ function Whole({ ui }: { ui: Style }) {
 /** Names heading a row: whole, with five characters' room kept for them; their quiet line is cut. */
 function Panel({ ui }: { ui: Style }) {
   return (
-    <div className="@container w-60 max-w-full rounded-lg border border-line bg-page">
+    <div className="w-60 max-w-full rounded-lg border border-line bg-page">
       <ui.PaneList aria-label="Readers">
         {[LATIN, CJK].map((name) => (
           <ui.PaneItem key={name} avatar={<ui.Avatar name={name} />} title={name} description={`${name}, editor`}>
@@ -176,7 +178,7 @@ export default function TruncateDemo({ ui }: { ui: Style }) {
     <>
       <Case
         title="Names and labels, whole"
-        note="A choice’s label and a fact’s name wrap over as many lines as they take, rather than lose any of themselves. A fact’s name keeps room for five characters however long what it is."
+        note="A choice’s label and a fact’s name wrap over as many lines as they take, rather than lose any of themselves. In a column too narrow for a fact’s name and what it is side by side, what it is goes under the name."
         layout="stack"
       >
         <Whole ui={ui} />

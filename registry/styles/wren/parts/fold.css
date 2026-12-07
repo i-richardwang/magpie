@@ -1,4 +1,50 @@
 /*
- * The fold: a panel that opens and closes by its height. A Collapsible's, an Accordion's and a
- * FormGroup's sections wear it.
+ * The fold: a panel that opens and closes by its height, and the content in it. A Collapsible's,
+ * an Accordion's and a FormGroup's sections wear it, each naming on its own class the height
+ * Base UI measures for its panel (`--wren-fold-height`), since a panel inside another's would
+ * otherwise read the outer one's.
  */
+
+/*
+ * It grows from nothing to that height as it opens, and shrinks back as it closes, over 200ms,
+ * in every browser; one open from the first does not grow. It cuts off what it holds only while
+ * its height moves: from the moment it starts to close, and as it opens until its height has
+ * arrived, its `overflow` a discrete transition (`allow-discrete`) that waits out the height's.
+ * Open and at rest, nothing in it is cut, so a ring, a fill or a shadow that stands out of what
+ * it holds is whole.
+ */
+.wren-fold {
+  height: var(--wren-fold-height);
+  transition:
+    height var(--duration-slow) var(--ease-out),
+    overflow 0s var(--duration-slow) allow-discrete;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    overflow: hidden;
+    height: 0;
+  }
+
+  &[data-ending-style] {
+    transition-delay: 0s;
+  }
+}
+
+/*
+ * Its content comes down 6px into place as it fades in, with the edge that uncovers it, and goes
+ * back up as it fades out. It stands above its place, not below it, while Base UI measures the
+ * panel's height, so the height measured is the content's own and the panel stops where its
+ * content does. What spaces the content from what is round it is its padding, inside the height,
+ * so the space opens and closes with the panel.
+ */
+.wren-fold-content {
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+
+  [data-starting-style] > &,
+  [data-ending-style] > & {
+    translate: 0 -6px;
+    opacity: 0;
+  }
+}

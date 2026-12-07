@@ -69,12 +69,12 @@ const FRAMES: Record<Tone, { frame: string; notice?: string; ink: string; fill: 
  */
 const SHAPES = {
   banner: {
-    frame: 'flex w-fit max-w-2xl items-start gap-2.5 rounded-lg px-4 py-2.5 text-caption leading-relaxed',
+    frame: 'flex own:w-fit own:max-w-2xl items-start gap-2.5 rounded-lg px-4 py-2.5 text-caption leading-relaxed',
     mark: 'mt-0.5',
     actions: 'ml-auto',
   },
   capsule: {
-    frame: 'inline-flex w-fit max-w-full items-center gap-2 rounded-2xl px-3 py-1.5 text-body',
+    frame: 'inline-flex own:w-fit own:max-w-full items-center gap-2 rounded-2xl px-3 py-1.5 text-body',
     mark: '',
     actions: 'ml-1 framed:ml-auto',
   },
@@ -90,7 +90,7 @@ const SHAPES = {
  * heads or ends the frame, there rounded as the frame is.
  */
 const BAND =
-  'framed:flex framed:w-full framed:max-w-none framed:rounded-(--box-radius) framed:animate-none on-rows:rounded-none on-rows:px-6 on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]'
+  'framed:flex own:framed:w-full own:framed:max-w-none framed:rounded-(--box-radius) framed:animate-none on-rows:rounded-none on-rows:px-6 on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]'
 
 /**
  * The contract's Alert, in its tone's shape (SHAPES), frame and words (FRAMES): the mark

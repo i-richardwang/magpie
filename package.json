@@ -11,7 +11,8 @@
     "format": "biome check --write",
     "typecheck": "tsc --noEmit && tsc --noEmit -p registry/lock && tsc --noEmit -p scripts && tsc --noEmit -p workbench",
     "fixture": "bun scripts/fixture.ts",
-    "geometry": "bun scripts/geometry.ts"
+    "geometry": "bun scripts/geometry.ts",
+    "compare": "bun scripts/compare.ts"
   },
   "devDependencies": {
     "@babel/parser": "7.29.14",

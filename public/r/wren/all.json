@@ -59,6 +59,7 @@
     "@magpie-wren/contract-readout",
     "@magpie-wren/contract-row-list",
     "@magpie-wren/contract-scroll-area",
+    "@magpie-wren/contract-scrolling-row",
     "@magpie-wren/contract-search",
     "@magpie-wren/contract-section",
     "@magpie-wren/contract-segmented",
@@ -162,7 +163,9 @@
     "@magpie-wren/toggle-group",
     "@magpie-wren/toolbar",
     "@magpie-wren/tooltip",
+    "@magpie-wren/track",
     "@magpie-wren/transitions",
+    "@magpie-wren/trigger",
     "@magpie-wren/truncate"
   ],
   "type": "registry:item"

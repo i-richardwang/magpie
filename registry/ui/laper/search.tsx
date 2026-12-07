@@ -9,6 +9,7 @@ import type { SearchInputProps } from '../contract/search'
 import { clearOnEscape } from '../contract/search'
 import { useCommittedText } from '../contract/typing'
 import { CloseIcon, SearchIcon } from './icons'
+import { FieldPlaceholder, PLACEHELD, PLACEHOLDER_STACK } from './input'
 import { Skeleton } from './skeleton'
 import { Spinner } from './spinner'
 import { termWords } from './tree'
@@ -28,23 +29,36 @@ import { termWords } from './tree'
  */
 type SearchLook = 'field' | 'palette'
 
-const LOOKS: Record<SearchLook, { row: string; icon: string | null; input?: string; end?: string }> = {
+const LOOKS: Record<
+  SearchLook,
+  { row: string; icon: string | null; input: string; placeholder: string; end?: string }
+> = {
   // As tall as its 12px line and 8px over and under, what stands at its end overhanging that
-  // padding rather than growing it; as wide as its place, which a block fills unless given a width.
+  // padding rather than growing it; as wide as its place unless given a width, never as what it
+  // holds.
   field: {
-    row: 'gap-2 rounded-md border border-line bg-page px-3 py-2 text-caption focus-within:ring-1 focus-within:ring-brand',
+    row: 'own:w-full own:min-w-0 gap-2 rounded-md border border-line bg-page px-3 py-2 text-caption focus-within:ring-1 focus-within:ring-brand',
     icon: null,
-    input: 'h-lh placeholder:text-ink/50',
+    input: 'h-lh',
+    placeholder: 'text-ink/50',
     end: '-my-2',
   },
   // The glass in ink, as Laper's palette draws it (its colour is the row's own).
-  palette: { row: 'w-full gap-3 px-4 py-3 text-body', icon: 'size-4 text-ink' },
+  palette: {
+    row: 'own:w-full gap-3 px-4 py-3 text-body',
+    icon: 'size-4 text-ink',
+    input: 'h-full',
+    placeholder: 'text-ink-2',
+  },
 }
 
 /**
  * A search's row. `input` is what renders the field (the palette's Autocomplete.Input; a plain
- * Input by default), and `end` what stands at its end. A press anywhere on the row but on a
- * button there puts the caret in the field.
+ * Input by default), and `end` what stands at its end, given only while something stands there,
+ * so the field runs to the row's end while nothing does: what it shows is cut short there with
+ * an ellipsis, what was typed while the field is left, the placeholder wherever the caret is
+ * (FieldPlaceholder). A press anywhere on the row but on a button there puts the caret in the
+ * field.
  */
 export function SearchField(props: {
   look?: SearchLook | undefined
@@ -65,7 +79,7 @@ export function SearchField(props: {
         type: 'text',
         autoComplete: 'off',
         spellCheck: false,
-        className: `min-w-0 flex-1 bg-transparent text-ink outline-none [&::-webkit-search-cancel-button]:appearance-none ${LOOKS[look].input ?? 'h-full placeholder:text-ink-2'}`,
+        className: `w-full min-w-0 bg-transparent text-ellipsis text-ink outline-none [&::-webkit-search-cancel-button]:appearance-none ${PLACEHELD} ${LOOKS[look].input}`,
       },
       props.inputProps,
     ),
@@ -82,7 +96,10 @@ export function SearchField(props: {
       }}
     >
       {LOOKS[look].icon && <SearchIcon className={LOOKS[look].icon} />}
-      {input}
+      <span className={`${PLACEHOLDER_STACK} min-w-0 flex-1`}>
+        {input}
+        <FieldPlaceholder text={props.inputProps.placeholder} className={LOOKS[look].placeholder} />
+      </span>
       {props.end && (
         <span className={`-mr-1 flex shrink-0 items-center gap-1 text-ink-2 ${LOOKS[look].end ?? ''}`}>
           {props.end}
@@ -136,11 +153,11 @@ export function SearchSkeleton() {
 }
 
 /**
- * A page's search of what it lists: the field, a spinner while the list follows what was
- * typed, and once something is typed the button that empties it (Escape empties it too), in a
- * place at its end kept whether or not either stands there, so the field never grows as one
- * types. Its owner is told what is typed once it is committed, not each key of a word being
- * composed.
+ * A page's search of what it lists: the field, and at its end a spinner while the list follows
+ * what was typed, or once something is typed the button that empties it (Escape empties it too).
+ * Room is kept for them only while they show, the field being as wide as its place whatever
+ * stands in it, so it never grows as one types. Its owner is told what is typed once it is
+ * committed, not each key of a word being composed.
  */
 export function SearchInput(props: SearchInputProps) {
   const { value, onValueChange, searching = false } = props
@@ -156,11 +173,7 @@ export function SearchInput(props: SearchInputProps) {
         ...text,
         onKeyDown: clearOnEscape(value, () => onValueChange('')),
       }}
-      end={
-        <span className="flex size-7">
-          {searching ? <SearchSpinner /> : value && <ClearButton onClick={() => onValueChange('')} />}
-        </span>
-      }
+      end={searching ? <SearchSpinner /> : value !== '' && <ClearButton onClick={() => onValueChange('')} />}
     />
   )
 }

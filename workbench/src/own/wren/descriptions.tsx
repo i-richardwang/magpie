@@ -62,6 +62,21 @@ export default function DescriptionsDemo() {
         />
       </Case>
       <Case
+        title="Boxed, three columns, with long values"
+        note="Every cell ruled from the ones beside and above it; a value with no spaces breaks where it must."
+        layout="wide"
+      >
+        <Descriptions
+          items={[
+            ...STATS,
+            { key: 'path', label: 'Path', children: '/reports/2026/weekly-sales-by-region-and-channel-final-v3.pdf' },
+            { key: 'owner', label: 'Owner', children: 'Ada Lin, for the sales team' },
+          ]}
+          column={3}
+          bordered
+        />
+      </Case>
+      <Case
         title="Boxed, in a section's card"
         note="Inside a frame its edge goes, a frame in a frame; its rules and its names' fill stay."
         layout="wide"

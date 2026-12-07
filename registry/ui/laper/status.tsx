@@ -29,7 +29,7 @@ const ICON_TONES = {
  * A state's dot, Laper's presence dot: 8px, round in its tone's colour, cut out of what it
  * sits on by a 2px ring of the page's colour.
  */
-const dot = (tone: Tone) => `${INLINE_MARK} size-2 rounded-full ring-2 ring-page ${DOT_TONES[tone]}`
+const dot = (tone: Tone) => `${INLINE_MARK} own:size-2 rounded-full ring-2 ring-page ${DOT_TONES[tone]}`
 
 /** The dot beside words that say the state, drawn only. */
 function ToneDot({ tone }: { tone: Tone }) {

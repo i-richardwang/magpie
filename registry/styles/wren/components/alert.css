@@ -36,7 +36,7 @@
 
 /*
  * Inside a framed surface (docs/contract.md, Frames), where a hairline of its own would be a
- * frame in a frame, its tint and mark alone, as lobe-ui's banner Alert (D81): in padded content
+ * frame in a frame, its tint and mark alone, as a banner is (D81): in padded content
  * rounded concentric with the frame (--box-radius). Directly among a frame's rows it is
  * one of them: 16px in as they are, square but where it heads or ends the frame, there rounded
  * as the frame is, and ruled by the frame from the row before it as they are (ruled-row.css).

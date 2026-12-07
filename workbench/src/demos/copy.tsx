@@ -20,7 +20,10 @@ export default function CopyDemo({ ui }: { ui: Style }) {
       </Case>
       <Case title="In a row of a list" layout="stack">
         {['Weekly numbers', 'Monthly review', 'Quarterly revenue'].map((report, index) => (
-          <div key={report} className="flex items-center justify-between gap-4 border-b border-line pb-2">
+          <div
+            key={report}
+            className="flex items-center justify-between gap-4 border-line border-b pb-2 last:border-b-0 last:pb-0"
+          >
             <span className="text-ink">{report}</span>
             <span className="flex items-center gap-2 text-caption text-ink-2">
               R-04{20 + index}

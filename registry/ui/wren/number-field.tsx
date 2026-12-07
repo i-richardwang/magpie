@@ -5,9 +5,9 @@ import { useLabels } from '../contract/labels'
 import type { NumberFieldProps as ContractProps } from '../contract/number-field'
 import { useNumberFieldProps } from '../contract/number-field'
 import type { InputSize } from './input'
-import { inputShell } from './input'
+import { InputStack, inputShell } from './input'
 
-// A number typed or stepped, drawn in the input's shell (styles/wren/components/input.css) with
+// A number typed or stepped, drawn in the input's shell (styles/wren/parts/input.css) with
 // styles/wren/components/number-field.css: the number set in figures of one width, and at the
 // shell's end a slim column of a step up over a step down. The steps answer the
 // pointer only; the keyboard steps with the arrow keys, as Base UI has it.
@@ -25,7 +25,9 @@ export function NumberField(props: NumberFieldProps) {
   return (
     <BaseNumberField.Root {...rest}>
       <BaseNumberField.Group className={inputShell(size)}>
-        <BaseNumberField.Input {...input} className="wren-input-control" />
+        <InputStack placeholder={input.placeholder}>
+          <BaseNumberField.Input {...input} className="wren-input-control" />
+        </InputStack>
         <span className="wren-number-field-steps">
           <BaseNumberField.Increment aria-label={labels.increase} className="wren-number-field-step">
             <ChevronUp aria-hidden="true" size={12} />

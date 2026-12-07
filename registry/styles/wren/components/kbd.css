@@ -1,4 +1,8 @@
-/* Kbd (ui/wren/kbd.tsx): the keys, then a key's cap, then the borderless look, then what a cap holds. */
+/*
+ * Kbd (ui/wren/kbd.tsx): the keys, then a key's cap, then the borderless look, then what a cap
+ * holds. A cap's words are in ink-2, or in `--wren-kbd-ink` where what holds the keys sets it (a
+ * search field's corner, in the hint's grey).
+ */
 
 .wren-kbd {
   display: inline-flex;
@@ -13,7 +17,7 @@
   align-items: center;
 }
 
-/* A cap: as tall as 1.8 of its 12px type, at least as wide, filled faintly, its words in ink-2. Keys sharing one cap stand 6px apart in it. */
+/* A cap: as tall as 1.8 of its 12px type, at least as wide, filled faintly. Keys sharing one cap stand 6px apart in it. */
 .wren-kbd-cap {
   display: inline-flex;
   gap: 6px;
@@ -27,7 +31,7 @@
   border-radius: var(--radius-sm);
   font-size: var(--text-caption);
   line-height: 1.1;
-  color: var(--color-ink-2);
+  color: var(--wren-kbd-ink, var(--color-ink-2));
   white-space: nowrap;
   background: var(--color-fill-tertiary);
 }

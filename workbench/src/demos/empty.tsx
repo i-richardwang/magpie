@@ -78,8 +78,8 @@ export default function EmptyDemo({ ui }: { ui: Style }) {
           <ui.Button>Search every team</ui.Button>
         </ui.Empty>
       </Case>
-      <Case title="Taking a height" note="Given h-64 by its caller, as where it fills a panel." layout="stack">
-        <ui.Empty className="h-64" icon={<Document />} title="No reports yet" />
+      <Case title="Taking a height" note="Given h-96 by its caller, as where it fills a panel." layout="stack">
+        <ui.Empty className="h-96" icon={<Document />} title="No reports yet" />
       </Case>
       <Case
         title="Where the last item goes away"

@@ -17,7 +17,7 @@ export function Textarea(props: TextareaProps) {
     // Base UI's field control, rendered as a textarea, so the field around it names, describes and judges it.
     <BaseField.Control
       {...control}
-      className={`field block w-full resize-y rounded-xl px-3 py-2 text-body leading-relaxed text-ink placeholder:text-ink-2 ${className}`}
+      className={`field block own:w-full resize-y rounded-xl px-3 py-2 text-body leading-relaxed text-ink placeholder:text-ink-2 ${className}`}
       render={<textarea rows={rows} {...rest} />}
     />
   )

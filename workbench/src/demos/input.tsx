@@ -50,12 +50,26 @@ export default function InputDemo({ ui }: { ui: Style }) {
           <ui.Input className="max-w-64" defaultValue="Monthly review" />
         </ui.Field>
       </Case>
-      <Case title="Long content in a narrow input" note="The text scrolls inside the input; it never widens it.">
+      <Case
+        title="Long content and a long placeholder in a narrow input"
+        note="The text scrolls inside the input, and the placeholder is cut with an ellipsis at its end, whether or not the input has the focus; neither widens it."
+      >
         <ui.Input
           aria-label="Report name"
           className="w-48"
           defaultValue="Quarterly revenue by region, team and product line, with forecasts for the next two quarters"
         />
+        <ui.Input
+          aria-label="Report subtitle"
+          className="w-48"
+          placeholder="What readers should know before they open the report"
+        />
+      </Case>
+      <Case title="Given no width, in a column" note="As wide as the column, however long what it holds.">
+        <div className="grid w-40 gap-2">
+          <ui.Input aria-label="Owner" defaultValue="Maximiliana Oyelaran-Featherstonehaugh" />
+          <p className="text-caption text-ink-2">The column is 160px wide.</p>
+        </div>
       </Case>
     </>
   )

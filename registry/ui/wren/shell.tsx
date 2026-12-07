@@ -388,9 +388,8 @@ export function SidebarAccount(props: SidebarAccountProps) {
 }
 
 /**
- * Who the menu belongs to, at its head, as LobeHub heads its user panel: their avatar, their
- * name in bold over the line on the account, each whole over as many lines as it takes. It is
- * not an action.
+ * Who the menu belongs to, at its head: their avatar, their name in bold over the line on the
+ * account, each whole over as many lines as it takes. It is not an action.
  */
 function AccountHead({ name, avatar, detail }: Omit<SidebarAccountProps, 'children'>) {
   return (

@@ -1,19 +1,21 @@
 /*
- * Spinner (ui/wren/spinner.tsx): Lucide's loader in the secondary ink, 14px beside a small
- * label or a status, 20px in a field or a line of text, 32px alone in a panel. It turns once
- * a second, slower than the quick turn inside a pressed button, as an icon left turning does.
- * Its turn is the one that ring turns on too (button.css).
+ * Spinner (ui/wren/spinner.tsx): Lucide's loader in the secondary ink, or in `--wren-spinner-ink`
+ * where what holds it sets it; 14px beside a small label or a status, 20px in a field or a line
+ * of text, 32px alone in a panel. It turns once a second, slower than the quick turn inside a
+ * pressed button, as an icon left turning does. Its turn is the one that ring turns on too
+ * (button.css).
  */
 
-.wren-spinner {
-  --wren-spinner-period: 1s;
-
+/*
+ * The box it turns in, as big as it. The corners its square sweeps past the box as it turns
+ * hold none of the circle, and are cut off, so nothing round it scrolls or spills with the turn.
+ */
+.wren-spinner-box {
   display: block;
-  flex-shrink: 0;
+  flex: none;
+  overflow: clip;
   width: var(--wren-spinner-size);
   height: var(--wren-spinner-size);
-  color: var(--color-ink-2);
-  animation: wren-spinner-turn var(--wren-spinner-period) linear infinite;
 }
 
 .wren-spinner-sm {
@@ -28,9 +30,20 @@
   --wren-spinner-size: 32px;
 }
 
+.wren-spinner {
+  --wren-spinner-period: 1s;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--wren-spinner-ink, var(--color-ink-2));
+  animation: wren-spinner-turn var(--wren-spinner-period) linear infinite;
+}
+
+/* Named, the progress Base UI says it is, holding the box. */
 .wren-spinner-named {
   display: inline-flex;
-  flex-shrink: 0;
+  flex: none;
 }
 
 @keyframes wren-spinner-turn {

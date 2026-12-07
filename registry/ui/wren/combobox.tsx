@@ -1,20 +1,23 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { clsx } from 'clsx'
-import { Check, ChevronDown, X } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 
-import { clearKeys, useClearButtonProps } from '../contract/clearable'
+import { clearKeys } from '../contract/clearable'
 import type { ComboboxOption, ComboboxProps } from '../contract/combobox'
 import { ComboboxRoot } from '../contract/combobox'
 import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
+import { ClearButton } from './clear-button'
+import { InputStack } from './input'
 import { Spinner } from './spinner'
+import { triggerBox } from './trigger'
 import { Truncate, TruncateTrigger } from './truncate'
 
-// One choice from many, found by a search, drawn as a select that searches: the select's
-// trigger (styles/wren/components/select.css), showing the choice and a chevron that turns
-// over as it opens, the cross that empties the choice before the chevron, and the list a
-// select opens (listbox.css), headed by the search, ruled off under it, the focus in it, a
-// spinner at its end while the options are on their way (combobox.css). Each option's line
+// One choice from many, found by a search, drawn as a select that searches: the field a choice
+// is shown in (styles/wren/parts/trigger.css), the choice and a chevron that turns over as it
+// opens, the cross that empties the choice before the chevron, and the list a select opens
+// (listbox.css), headed by the search, ruled off under it, the focus in it, a spinner at its end
+// while the options are on their way (styles/wren/components/combobox.css). Each option's line
 // stands under its label, the chosen one ticked.
 
 export function Combobox(props: ComboboxProps) {
@@ -34,7 +37,6 @@ export function Combobox(props: ComboboxProps) {
     className,
   } = props
   const labels = useLabels()
-  const clearButton = useClearButtonProps()
   const canClear = clearable && value !== null && !disabled
   return (
     <ComboboxRoot
@@ -45,47 +47,45 @@ export function Combobox(props: ComboboxProps) {
       disabled={disabled}
       name={name}
     >
-      <span
-        className={clsx('wren-select wren-select-md wren-select-field', canClear && 'wren-select-clearable', className)}
-      >
+      <span className={clsx(triggerBox('md', 'field', canClear), className)}>
         <TruncateTrigger>
           <BaseCombobox.Trigger
             aria-label={label}
             {...clearKeys(canClear, () => onValueChange(null))}
-            className="wren-select-trigger wren-combobox-trigger"
+            className="wren-trigger-control"
           >
-            <span className="wren-select-value" data-placeholder={value === null || undefined}>
+            <span className="wren-trigger-value" data-placeholder={value === null || undefined}>
               <Truncate>
                 <BaseCombobox.Value placeholder={placeholder} />
               </Truncate>
             </span>
-            <BaseCombobox.Icon className="wren-select-chevron">
-              <ChevronDown aria-hidden="true" size={14} />
+            <BaseCombobox.Icon className="wren-trigger-chevron">
+              <ChevronDown aria-hidden="true" />
             </BaseCombobox.Icon>
           </BaseCombobox.Trigger>
         </TruncateTrigger>
         {canClear && (
           // Beside the trigger, not in it, as a button may not hold another.
-          <BaseCombobox.Clear {...clearButton} className="wren-clear-button wren-select-clear">
-            <X aria-hidden="true" size={14} />
-          </BaseCombobox.Clear>
+          <ClearButton render={<BaseCombobox.Clear />} className="wren-trigger-clear" />
         )}
       </span>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner side="bottom" align="start" sideOffset={6} className="wren-listbox-positioner">
           <BaseCombobox.Popup aria-label={label} className="wren-listbox">
             <div className="wren-combobox-search">
-              <BaseCombobox.Input
-                aria-label={label && labels.searchFor(label)}
-                placeholder={searchPlaceholder}
-                className="wren-combobox-search-input"
-              />
+              <InputStack placeholder={searchPlaceholder}>
+                <BaseCombobox.Input
+                  aria-label={label && labels.searchFor(label)}
+                  placeholder={searchPlaceholder}
+                  className="wren-input-control"
+                />
+              </InputStack>
               {searching && <Spinner size="sm" />}
             </div>
             <BaseCombobox.Status className="sr-only">
               <SearchStatus searching={searching} found={options.length} />
             </BaseCombobox.Status>
-            <BaseCombobox.Empty className="wren-listbox-empty">
+            <BaseCombobox.Empty className="wren-listbox-empty wren-combobox-empty">
               {/* The status says it is searching; this line shows it, where nothing is listed yet. */}
               {searching ? <span aria-hidden="true">{labels.searching}</span> : empty}
             </BaseCombobox.Empty>

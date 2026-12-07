@@ -43,41 +43,61 @@
   }
 }
 
+/*
+ * What scrolling on past an end does: carries on to what holds the area unless its wearer sets
+ * `--wren-scroll-area-overscroll` on its own class (`contain`, for a panel over the page). Each
+ * area sets it again, so an area inside another scrolls as it is told, not as the outer one.
+ */
 .wren-scroll-area {
+  --wren-scroll-area-overscroll: auto;
+
   position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-height: 0;
+
+  /*
+   * The viewport's ring, while it has the keyboard's focus, drawn here over it and inside its
+   * edge: a viewport fills a box that often cuts off what overflows it, and what it holds may
+   * fade at its ends, which would fade a ring of its own with it. It takes the area's corners,
+   * so where what places the area rounds it, its ring follows them. Scrolling across, the shade
+   * is drawn on the same layer, under the ring.
+   */
+  &:has(> .wren-scroll-area-viewport:focus-visible)::after {
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    animation: var(--focus-ring-animation);
+  }
 }
 
-/*
- * Scrolling the focus into view, it leaves the ring's reach in view round it (base.css). It takes
- * the area's corners, so where what places the area rounds it, its ring follows them.
- */
+/* Scrolling the focus into view, it leaves the ring's reach in view round it (base.css). */
 .wren-scroll-area-viewport {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   border-radius: inherit;
-  overscroll-behavior: auto;
+  overscroll-behavior: var(--wren-scroll-area-overscroll);
   outline: none;
   scroll-padding: var(--focus-ring-reach);
-
-  @apply focus-ring;
-
-  /*
-   * The ring is drawn inside: a viewport fills a box that often cuts off what overflows it. Set
-   * only while it is focused, so what it holds keeps its own rings' offset.
-   */
-  &:focus-visible {
-    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
-  }
 }
 
-/* What it holds runs to its edges, which cut it off: nothing in it has room to reach past them (base.css). */
+/*
+ * What it holds runs to its edges, which cut it off: nothing in it has room to reach past them
+ * (base.css). It takes the area's corners from the viewport, so where what places the area
+ * rounds it, what the area holds may take them in turn (a table's last row).
+ */
 .wren-scroll-area-content {
   --wren-outdent: 0px;
+
+  border-radius: inherit;
 }
 
 /*
@@ -113,6 +133,23 @@
     animation-range:
       0 var(--wren-scroll-area-fade),
       calc(100% - var(--wren-scroll-area-fade)) 100%;
+  }
+}
+
+/*
+ * Scrolling across, what it holds may set its words anywhere (a table's columns, a code block's
+ * lines), so the area casts a shade over it from a side with more past it (base.css), drawn over
+ * the viewport with the ring; what the keyboard reaches is scrolled clear of the shade, its ring
+ * too. The area is a layer of its own, so a ring its wearer raises over the shade (a table's
+ * row's) stays in it.
+ */
+.wren-scroll-area-across {
+  isolation: isolate;
+
+  @apply wren-shade-inline;
+
+  & > .wren-scroll-area-viewport {
+    @apply wren-shade-inline-scroller;
   }
 }
 

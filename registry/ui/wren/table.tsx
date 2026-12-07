@@ -19,27 +19,33 @@ import { Truncate, TruncateTrigger } from './truncate'
 // The contract's table, drawn by styles/wren/components/table.css: laid straight on what holds
 // it, with no frame, the column names on a faint band over a rule, a rule under every row,
 // roomy cells, and the row under the pointer lit. Wider than what holds it, it scrolls
-// sideways in wren's ScrollArea, which the keyboard reaches while it does; the foot stands
-// under the rows, at the end. Its rows are a frame of rows (docs/contract.md, Frames), so what
-// a cell holds draws no frame of its own. Its columns are laid out from what they hold until one
-// is given its width (a TableHead's `width`), and then by the widths given; a cell's words longer
+// sideways in wren's ScrollArea, which the keyboard reaches while it does, shaded from a side
+// with more past it, its columns' words falling where they may; the foot stands under the
+// rows, at the end. Its rows are a frame of rows (docs/contract.md, Frames), so what a cell
+// holds draws no frame of its own. Its columns are laid out from what they hold until one is
+// given its width (a TableHead's `width`), and then by the widths given; a cell's words longer
 // than their column are cut, and shown whole on demand (Truncate).
 
 /**
  * The contract's Table. With no rows it is `empty`, centred under the column names, which are
- * drawn only: with nothing under them there is no table to read, and nothing to sort.
+ * drawn only: with nothing under them there is no table to read, and nothing to sort. Where the
+ * frame is narrower than the names, they scroll sideways under a finger or a wheel, but are no
+ * stop for the keyboard, holding nothing to read; what is said in the rows' stead stays in the
+ * frame.
  */
 export function Table(props: TableProps) {
   const { head, empty, foot, children, ...name } = props
   if (hasNoChildren(children)) {
     return (
       <div className="wren-table">
-        <div aria-hidden="true" inert className="wren-table-names">
-          <table className="wren-table-grid">
-            <thead>
-              <tr>{head}</tr>
-            </thead>
-          </table>
+        <div className="wren-table-names">
+          <div tabIndex={-1} className="wren-table-names-row">
+            <table aria-hidden="true" inert className="wren-table-grid">
+              <thead>
+                <tr>{head}</tr>
+              </thead>
+            </table>
+          </div>
         </div>
         <div className="wren-table-empty">{empty}</div>
       </div>
@@ -47,7 +53,7 @@ export function Table(props: TableProps) {
   }
   return (
     <div className="wren-table">
-      <ScrollArea orientation="horizontal">
+      <ScrollArea orientation="horizontal" className="wren-table-scroll">
         <table {...name} {...frame('rows')} className="wren-table-grid">
           <thead>
             <tr>{head}</tr>
@@ -60,10 +66,13 @@ export function Table(props: TableProps) {
   )
 }
 
-/** The contract's TableSkeleton: the table's column names over `rows` rows of `children`, at most `SKELETON_ROWS`. */
+/**
+ * The contract's TableSkeleton: the table's column names over `rows` rows of `children`, at most
+ * `SKELETON_ROWS`, out of reach of assistive technology and the keyboard, even where it scrolls.
+ */
 export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
   return (
-    <div aria-hidden="true">
+    <div aria-hidden="true" inert>
       <Table head={head} empty={null}>
         {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's rows are places, not items; they never move

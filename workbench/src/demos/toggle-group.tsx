@@ -15,6 +15,14 @@ const Code = () => <Icon d="m16 18 6-6-6-6M8 6l-6 6 6 6" strokeLinejoin="round" 
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 
+const MARKS = [
+  { value: 'comments', label: 'Resolved comments' },
+  { value: 'suggestions', label: 'Suggested edits' },
+  { value: 'formatting', label: 'Formatting marks' },
+  { value: 'count', label: 'Word count' },
+  { value: 'numbers', label: 'Line numbers' },
+] as const
+
 /** A group whose value is held here, opening on `start`, with what is on shown under it. */
 function Held<Value extends string>(props: {
   ui: Style
@@ -80,6 +88,24 @@ export default function ToggleGroupDemo({ ui }: { ui: Style }) {
             <ui.Toggle key={day} value={day} label={day} />
           ))}
         </Held>
+      </Case>
+      <Case
+        title="Long labels, more than fit"
+        note="Five toggles in a column narrower than they are: one on at a time, then several on."
+        layout="stack"
+      >
+        <div className="grid w-72 gap-4">
+          <Held ui={ui} label="Shown in the margin" start={['suggestions']}>
+            {MARKS.map((mark) => (
+              <ui.Toggle key={mark.value} value={mark.value} label={mark.label} />
+            ))}
+          </Held>
+          <Held ui={ui} label="Shown in the text" start={['comments', 'count']} multiple>
+            {MARKS.map((mark) => (
+              <ui.Toggle key={mark.value} value={mark.value} label={mark.label} />
+            ))}
+          </Held>
+        </div>
       </Case>
     </>
   )

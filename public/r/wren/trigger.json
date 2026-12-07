@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trigger",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-wren/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/wren/trigger.ts",
+      "content": "import { clsx } from 'clsx'\n\n// The field a choice is shown in and opened from, drawn by styles/wren/parts/trigger.css: a box\n// holding the control, which shows the choice and a chevron at its end, and the clear button\n// laid over the control's end. A Select, a Combobox and a DatePicker wear it.\n\nconst SIZES = {\n  sm: 'wren-trigger-sm',\n  md: 'wren-trigger-md',\n}\n\nconst LOOKS = {\n  field: 'wren-trigger-field',\n  ghost: 'wren-trigger-ghost',\n}\n\ntype TriggerSize = keyof typeof SIZES\n\n/**\n * `field`, in a form, is drawn as the inputs around it. `ghost` has no shell until the pointer is\n * over it, for a toolbar or a table's cell, where a row of shells is noise.\n */\nexport type TriggerLook = keyof typeof LOOKS\n\n/** The classes of the box, in a size and a look; `clearable` where a clear button stands before the chevron. */\nexport const triggerBox = (size: TriggerSize, look: TriggerLook, clearable = false) =>\n  clsx('wren-trigger', SIZES[size], LOOKS[look], clearable && 'wren-trigger-clearable')\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/wren/trigger.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

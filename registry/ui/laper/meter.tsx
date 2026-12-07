@@ -17,7 +17,7 @@ const TONE_FILLS: Record<MeterTone, string> = {
 }
 
 /** A bar's height: Laper's Settings → Usage meter (10px), or its Getting started bar (6px) where room is short. */
-const METER_SIZES: Record<MeterSize, string> = { md: 'h-2.5', sm: 'h-1.5' }
+const METER_SIZES: Record<MeterSize, string> = { md: 'own:h-2.5', sm: 'own:h-1.5' }
 
 /**
  * How much of something is used, as a bar filling up: Laper's Settings → Usage meter, on the
@@ -46,5 +46,5 @@ export function MeterSkeleton({
   size?: MeterSize | undefined
   className?: string | undefined
 }) {
-  return <Skeleton shape="control" className={`block w-full ${METER_SIZES[size]} ${className}`} />
+  return <Skeleton shape="control" className={`block own:w-full ${METER_SIZES[size]} ${className}`} />
 }

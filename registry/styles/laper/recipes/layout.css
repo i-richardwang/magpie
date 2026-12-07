@@ -1,6 +1,7 @@
 /* How pages, sections and lists are laid out and arrive. Owned by the layout (the shell and its sidebar, Page, Section, Card, Separator, rows, tables, scroll areas) primitives; tokens only this recipe needs are declared here. */
 @theme inline reference {
   --color-selected-soft: var(--color-selected-soft);
+  --color-nav-hover: var(--color-nav-hover);
   --color-hover-soft: var(--color-hover-soft);
   --color-line-faint: var(--color-line-faint);
   --color-line-ghost: var(--color-line-ghost);
@@ -14,8 +15,15 @@
 
 @layer theme {
   :root[data-style='laper'] {
-    /* A sidebar page under the pointer: Laper's sidebar-accent/66. */
+    /* The app's search in the sidebar under the pointer: Laper's sidebar-accent/66. */
     --color-selected-soft: color-mix(in oklab, var(--color-selected) 66%, transparent);
+    /*
+     * A sidebar page under the pointer, lit, as the sidebar's own button is under it: in the
+     * light scheme toward the page, the panel's colour, a step lighter than the canvas while the
+     * page one is on stands a step darker; in the dark one a step toward the page one is on, at
+     * 40%, well short of it (D126).
+     */
+    --color-nav-hover: light-dark(var(--color-panel), color-mix(in oklab, var(--color-selected) 40%, transparent));
     /* A row of data lit under the pointer, in a list or a table: Laper's muted/50. */
     --color-hover-soft: color-mix(in oklab, var(--color-tray) 50%, transparent);
     /* The line at half strength (Laper's border/50): the panel's edge, between a table's rows, over a card skeleton's foot. */
@@ -51,9 +59,10 @@
  * Where there is more room than the page's column (--container-page), the gutter grows to
  * centre the column in it (D27). The room is 100cqi of the nearest container: the panel for
  * its header, the area its content scrolls in for the content, one width unless sub-pages
- * take a column of it. The gutter is a registered length, worked out where page-body sets
+ * take a column of it. The gutter is a registered length, worked out where page-gutter sets
  * it, so a footer pinned at the foot of a page reaches the page's edges through it and
- * --page-foot.
+ * --page-foot. page-body keeps what it holds in the gutter; page-gutter only works it out, for
+ * what stands in the page's column at an inset of its own choosing (a SplitPage's side panel).
  */
 @property --gutter {
   syntax: '<length>';
@@ -61,11 +70,10 @@
   initial-value: 0px;
 }
 
-@utility page-body {
+@utility page-gutter {
   --gutter-min: --spacing(4);
   --gutter: max(var(--gutter-min), (100cqi - var(--container-page)) / 2);
   --page-foot: --spacing(12);
-  padding-inline: var(--gutter);
 
   @variant md {
     --gutter-min: --spacing(6);
@@ -75,6 +83,11 @@
   @variant lg {
     --gutter-min: --spacing(8);
   }
+}
+
+@utility page-body {
+  @apply page-gutter;
+  padding-inline: var(--gutter);
 }
 
 /* The sidebar folded to its icons (D14): data-sidebar on <html>, set before the page paints and remembered. */
@@ -121,19 +134,46 @@
  * A Truncate's words (data-truncate, the lines they take), cut short with an ellipsis where they
  * run past their line, or broken over their lines (--lines) and cut at the last. Where nothing
  * can hover, no tooltip shows them, so words with nothing round them to show them whole either
- * (data-truncate-wraps) wrap whole.
+ * (data-truncate-wraps) wrap whole. They are cut, never scrolled, so a link among them keeps
+ * its place when it is brought into view. Cut rather than scrolled, they would no longer give
+ * way in a row or a grid, so they are let shrink to nothing there, as what scrolls is.
+ *
+ * Words on one line leave a ring's reach round their cut, so a link among them has its ring
+ * (D3) drawn whole. Words over several lines are cut at their box's own edge: the lines past
+ * the last laid out under it, a reach round it would show the tops of the next.
+ *
+ * Words that are one link (data-truncate-one: the name in a table's row that opens its detail)
+ * are cut in that link, its box as wide as they are, up to their line: the ellipsis is drawn in
+ * its colour, and its own ring runs round what of the words shows.
  */
 @utility truncate-words {
-  overflow: hidden;
+  overflow: clip;
+  min-width: 0;
+  min-height: 0;
   display: block;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &[data-truncate='1'] {
+    /* Its box named, as Chrome drops a reach that is a calc() without one. */
+    overflow-clip-margin: padding-box var(--ring-reach);
+  }
 
   &:not([data-truncate='1']) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--lines);
     white-space: normal;
+  }
+
+  &[data-truncate-one] {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+
+    &:not([data-truncate='1']) {
+      display: -webkit-inline-box;
+    }
   }
 
   @media (hover: none) {
@@ -144,18 +184,59 @@
       white-space: normal;
       overflow-wrap: anywhere;
     }
+
+    /*
+     * A table's words wrap at their spaces: its column keeps room for the longest of them, and
+     * the table scrolls sideways before a word breaks. (Words that may break anywhere would let
+     * the column fall to a character's width.)
+     */
+    &[data-truncate-wraps]:where(td *, th *) {
+      overflow-wrap: break-word;
+    }
+
+    &[data-truncate-wraps][data-truncate-one] {
+      display: inline-block;
+    }
   }
 }
 
 /*
  * A table's columns: laid out from what they hold, until one of them is given its width (a
  * TableHead's, data-width). Then they keep the widths given, whatever the rows of a page or an
- * order hold, and those given none share the rest, each at least five characters wide; where
- * the frame is narrower than all that, the table scrolls sideways rather than squeeze them.
- * What a row's cells hold is laid out in its column and never widens it, so that least width is
- * the columns' alone.
+ * order hold, and those given none share the rest. A column with no width of its own keeps a
+ * least width (--column-least): eight characters, room to read a name by, or twelve where
+ * nothing can hover and a name wraps whole, room for a few of its words a line. Where the frame
+ * is narrower than all that, the table scrolls sideways rather than squeeze them.
+ *
+ * Laid out from what they hold, each column keeps that least, or all it holds where that is
+ * less: a short name and a figure keep their own widths, and a field, which has no width of its
+ * own and fills what it is given, gets the least to be typed in. Where a browser cannot size a
+ * box by what it holds (calc-size), the name's column (the first) alone keeps the least.
+ *
+ * Laid out by their widths, every column given none keeps the least, and what a row's cells
+ * hold is laid out in its column and never widens it, so that least width is the columns' alone.
  */
 @utility table-columns {
+  --column-least: 8ic;
+
+  @media (hover: none) {
+    --column-least: 12ic;
+  }
+
+  &:not(:has(> thead > tr > th[data-width])) {
+    @supports (min-width: calc-size(max-content, size)) {
+      & > :is(thead, tbody) > tr > :is(th, td) > * {
+        min-width: calc-size(max-content, min(size, var(--column-least)));
+      }
+    }
+
+    @supports not (min-width: calc-size(max-content, size)) {
+      & > thead > tr > th:first-child > * {
+        min-width: var(--column-least);
+      }
+    }
+  }
+
   &:has(> thead > tr > th[data-width]) {
     table-layout: fixed;
     width: max-content;
@@ -166,7 +247,7 @@
     }
 
     & > thead > tr > th:not([data-width]) > * {
-      min-width: 5ic;
+      min-width: var(--column-least);
     }
   }
 }
@@ -261,6 +342,179 @@
 }
 
 /*
+ * A row of items that scrolls sideways (a segmented track's, a page's sub-pages across the top,
+ * a format bar's toggles), what it holds fading out at an end with more past it, as far as there
+ * is more, so what is cut there reads as more to come, and it closes up as that end is reached.
+ * The fade spans the widest blank the wearer leaves between the words of two items side by side
+ * (--fade-blank, which it writes from its own padding and gap; 1rem where it writes none) and
+ * 0.5rem more, so wherever the end falls, it lands on words. The mask fades whatever the row
+ * draws itself, so a ground with an edge or rounded ends stands round the row and keeps them
+ * whole. Scrolling drives the depth at each end (registered, so it runs smoothly; the keyframes
+ * stand at the top level, where nesting cannot hold them); where the browser cannot drive an
+ * animation by scrolling, nothing fades. What is brought into view, the keyboard's focus or the
+ * one chosen, stands clear of the fade and of the reach of its ring where it fits between the
+ * two, and in the middle where it does not (useScrollingRow), the fades then falling on its own
+ * insets first, and on its words' ends only where the row is narrower than it and both fades.
+ * While the keyboard is on an item in it, it does not fade at all, so the ring is never faded.
+ */
+@property --fade-x-start {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@property --fade-x-end {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@keyframes fade-x-start-in {
+  from {
+    --fade-x-start: 0px;
+  }
+  to {
+    --fade-x-start: var(--fade);
+  }
+}
+
+@keyframes fade-x-end-out {
+  from {
+    --fade-x-end: var(--fade);
+  }
+  to {
+    --fade-x-end: 0px;
+  }
+}
+
+@utility scroll-fade-x {
+  --fade: calc(var(--fade-blank, --spacing(4)) + --spacing(2));
+  --fade-towards: right;
+  scroll-padding-inline: calc(var(--fade) + var(--ring-reach));
+
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to var(--fade-towards),
+      transparent 0,
+      #000 var(--fade-x-start),
+      #000 calc(100% - var(--fade-x-end)),
+      transparent 100%
+    );
+    animation-name: fade-x-start-in, fade-x-end-out;
+    animation-duration: 1ms, 1ms;
+    animation-timing-function: linear, linear;
+    animation-fill-mode: both, both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--fade),
+      calc(100% - var(--fade)) 100%;
+  }
+
+  /* While the keyboard is on an item in it, it does not fade, so that item's ring is whole wherever it stands. */
+  &:has(> :focus-visible) {
+    mask-image: none;
+  }
+
+  &:dir(rtl) {
+    --fade-towards: left;
+  }
+}
+
+/*
+ * What scrolls sideways where its words may fall anywhere (a table wider than its frame, whose
+ * columns leave slack no measure knows), so a fade over its ends could land on blank: a shade
+ * cast over it from a side with more past it, as a table casts one from a column that stands
+ * while the rows pass under it, 1rem wide, the shade colour at the edge clearing to nothing. It
+ * appears and deepens to full as the distance to that end grows to its width, scrolling driving
+ * it; where the browser cannot drive an animation by scrolling, nothing is shaded. What holds the
+ * scroller draws it over what scrolls (scroll-shade-x, positioned), so it stays at the edge while
+ * the content passes under it, on the layer a ring of the scroller's is drawn on, under the ring;
+ * the scroller names the scrolling it follows (scroll-shade-x-scroller) and brings what it brings
+ * into view clear of the shade and of the reach of its ring. What holds the scroller is a layer
+ * of its own, so a ring raised over the shade (a table's row's, ring-row-in-view) stays in it.
+ */
+@property --shade-x-start {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<number>';
+}
+
+@property --shade-x-end {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<number>';
+}
+
+@keyframes shade-x-start-in {
+  from {
+    --shade-x-start: 0;
+  }
+  to {
+    --shade-x-start: 1;
+  }
+}
+
+@keyframes shade-x-end-out {
+  from {
+    --shade-x-end: 1;
+  }
+  to {
+    --shade-x-end: 0;
+  }
+}
+
+@utility scroll-shade-x {
+  --shade: --spacing(4);
+  --shade-from: left;
+  --shade-to: right;
+  position: relative;
+  isolation: isolate;
+  timeline-scope: --shade-x;
+
+  @supports (animation-timeline: scroll()) and (timeline-scope: --shade-x) {
+    animation-name: shade-x-start-in, shade-x-end-out;
+    animation-duration: 1ms, 1ms;
+    animation-timing-function: linear, linear;
+    animation-fill-mode: both, both;
+    animation-timeline: --shade-x, --shade-x;
+    animation-range:
+      0 var(--shade),
+      calc(100% - var(--shade)) 100%;
+
+    &::after {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        linear-gradient(
+          to var(--shade-to),
+          color-mix(in srgb, var(--color-shade) calc(var(--shade-x-start) * 100%), transparent),
+          transparent
+        )
+        var(--shade-from) / var(--shade) 100% no-repeat,
+        linear-gradient(
+          to var(--shade-from),
+          color-mix(in srgb, var(--color-shade) calc(var(--shade-x-end) * 100%), transparent),
+          transparent
+        )
+        var(--shade-to) / var(--shade) 100% no-repeat;
+    }
+  }
+
+  &:dir(rtl) {
+    --shade-from: right;
+    --shade-to: left;
+  }
+}
+
+@utility scroll-shade-x-scroller {
+  scroll-timeline: --shade-x inline;
+  scroll-padding-inline: calc(var(--shade) + var(--ring-reach));
+}
+
+/*
  * Content arriving, one item after another: it rises into its place and fades in, each a
  * beat after the one before (--stagger-i, from 0), as Laper's lists do. The beat stops
  * growing after a dozen, so a long list is never waited on.
@@ -292,6 +546,72 @@
 
   &:has(*:focus-visible) {
     background-color: var(--color-hover-soft);
+  }
+}
+
+/*
+ * While its way in has the keyboard (a RowButton, a RowLink: `data-row-target`, its hit area the
+ * row), a row is ringed (D3) inside its edge, at its own corners: square, but where it takes a
+ * card's from what holds it (a list's first and last row, a table's last), and over anything
+ * laid over the row (the shade a ScrollArea casts across a table's). The row is positioned, as
+ * the hit area is laid over it.
+ */
+@utility row-ring {
+  &:has([data-row-target]:focus-visible)::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    outline: var(--ring-width) solid var(--color-ring);
+    outline-offset: calc(-1 * var(--ring-width));
+  }
+}
+
+/*
+ * A table's row, which may be wider than the ScrollArea that scrolls it across, is ringed by the
+ * area instead, as far across as the area shows it (ring-row-in-view): while its way in has the
+ * keyboard, the row is the anchor the area places the ring by. Where the browser cannot place a
+ * box by another (anchor positioning), the row rings itself, whole (row-ring).
+ */
+@utility row-in-view {
+  &:has([data-row-target]:focus-visible) {
+    anchor-name: --row-in-view;
+  }
+
+  @supports not (anchor-name: --row-in-view) {
+    @apply row-ring;
+  }
+}
+
+/*
+ * What scrolls a table's rows across (its ScrollArea) rings the row whose way in has the keyboard
+ * (row-in-view) where it shows: across the area's width, at the row's height, so all four sides
+ * are in sight however far the row runs past an edge, over the shade cast at the area's sides
+ * (scroll-shade-x), 2px inside the row's edge, as a row rings itself. Its corners are the row's:
+ * the last row's, the bottom corners the area takes where the table ends a card (Table).
+ */
+@utility ring-row-in-view {
+  @supports (anchor-name: --row-in-view) {
+    &:has([data-row-target]:focus-visible)::before {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      z-index: 1;
+      top: anchor(--row-in-view top);
+      bottom: anchor(--row-in-view bottom);
+      inset-inline: 0;
+      corner-shape: inherit;
+      outline: var(--ring-width) solid var(--color-ring);
+      outline-offset: calc(-1 * var(--ring-width));
+    }
+
+    &:has(tr:last-child [data-row-target]:focus-visible)::before {
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
   }
 }
 

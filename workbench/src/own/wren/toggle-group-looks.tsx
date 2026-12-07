@@ -8,6 +8,8 @@ export const title = 'ToggleGroup looks'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 
+const CHANNELS = ['Email digest', 'Push notifications', 'Weekly summary', 'Mentions only'] as const
+
 function View(props: { size?: 'sm' | 'md'; variant?: 'outlined' | 'borderless' }) {
   const [value, setValue] = useState(['preview'])
   return (
@@ -36,6 +38,27 @@ function Days(props: { size?: 'sm' | 'md'; variant?: 'outlined' | 'segmented' })
   )
 }
 
+/** Four long labels in a column narrower than they are, two on. */
+function Channels(props: { size?: 'sm' | 'md'; variant?: 'borderless' | 'segmented' }) {
+  const [value, setValue] = useState<string[]>(['Email digest', 'Mentions only'])
+  return (
+    <div className="w-64">
+      <ToggleGroup
+        aria-label="Channels"
+        value={value}
+        onValueChange={setValue}
+        multiple
+        size={props.size}
+        variant={props.variant}
+      >
+        {CHANNELS.map((channel) => (
+          <Toggle key={channel} value={channel} label={channel} />
+        ))}
+      </ToggleGroup>
+    </div>
+  )
+}
+
 export default function ToggleGroupLooksDemo() {
   return (
     <>
@@ -54,6 +77,14 @@ export default function ToggleGroupLooksDemo() {
       </Case>
       <Case title="Several on, outlined" layout="stack">
         <Days variant="outlined" />
+      </Case>
+      <Case
+        title="Long labels, more than fit"
+        note="In a column narrower than the toggles, each look scrolls sideways and keeps every label whole."
+        layout="stack"
+      >
+        <Channels size="sm" />
+        <Channels variant="borderless" />
       </Case>
     </>
   )

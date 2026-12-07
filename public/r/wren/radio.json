@@ -2,8 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "radio",
   "dependencies": [
-    "@base-ui/react@1.9.0",
-    "clsx@^2"
+    "@base-ui/react@1.9.0"
   ],
   "registryDependencies": [
     "@magpie-wren/lock",
@@ -14,7 +13,7 @@
   "files": [
     {
       "path": "registry/ui/wren/radio.tsx",
-      "content": "import { Radio as BaseRadio } from '@base-ui/react/radio'\nimport { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'\nimport { clsx } from 'clsx'\n\nimport { useLabelledByChildren } from '../contract/content'\nimport type { RadioGroupProps, RadioProps } from '../contract/radio'\n\n// One choice of several, drawn by styles/wren/components/choice.css and radio.css: a small\n// circle edged as a checkbox is, filled in the primary colour with a dot when chosen. With\n// words beside it, a label holds the two, so a press on either chooses it, and the words name\n// it outright, even inside a field whose own label names the group.\n\n/**\n * Holds which radio inside is chosen; how they are laid out is the caller's. Its class draws\n * nothing: it says what heads a row it stands in (choice.css).\n */\nexport function RadioGroup<Value>(props: RadioGroupProps<Value>) {\n  return <BaseRadioGroup<Value> {...props} className={clsx('wren-choice-group', props.className)} />\n}\n\nexport function Radio<Value>(props: RadioProps<Value>) {\n  const { children, ...rest } = props\n  const { labelled, control, words } = useLabelledByChildren(children)\n  const circle = (\n    <BaseRadio.Root<Value> {...control} {...rest} className=\"wren-choice-control wren-radio\">\n      <BaseRadio.Indicator className=\"wren-radio-indicator\" />\n    </BaseRadio.Root>\n  )\n  if (!labelled) return circle\n  return (\n    // biome-ignore lint/a11y/noLabelWithoutControl: the circle inside is the control, named by the words through aria-labelledby\n    <label className=\"wren-choice-label\">\n      {circle}\n      <span {...words} className=\"wren-choice-text\">\n        {children}\n      </span>\n    </label>\n  )\n}\n",
+      "content": "import { Radio as BaseRadio } from '@base-ui/react/radio'\nimport { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'\n\nimport { useLabelledByChildren } from '../contract/content'\nimport type { RadioGroupProps, RadioProps } from '../contract/radio'\n\n// One choice of several, drawn by styles/wren/parts/choice.css and radio.css: a small\n// circle edged as a checkbox is, filled in the primary colour with a dot when chosen. With\n// words beside it, a label holds the two, so a press on either chooses it, and the words name\n// it outright, even inside a field whose own label names the group.\n\n/** Holds which radio inside is chosen; how they are laid out is the caller's. */\nexport function RadioGroup<Value>(props: RadioGroupProps<Value>) {\n  return <BaseRadioGroup<Value> {...props} />\n}\n\nexport function Radio<Value>(props: RadioProps<Value>) {\n  const { children, ...rest } = props\n  const { labelled, control, words } = useLabelledByChildren(children)\n  const circle = (\n    <BaseRadio.Root<Value> {...control} {...rest} className=\"wren-choice-control wren-radio\">\n      <BaseRadio.Indicator className=\"wren-radio-indicator\" />\n    </BaseRadio.Root>\n  )\n  if (!labelled) return circle\n  return (\n    // biome-ignore lint/a11y/noLabelWithoutControl: the circle inside is the control, named by the words through aria-labelledby\n    <label className=\"wren-choice-label\">\n      {circle}\n      <span {...words} className=\"wren-choice-text\">\n        {children}\n      </span>\n    </label>\n  )\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/radio.tsx"
     }

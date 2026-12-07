@@ -5,13 +5,15 @@
 
 /*
  * Its words in the body's type, on a line as tall as the body's, which it fills where it stands
- * in one. Words longer than the room wrap, as the text round them does, the mark on the first
- * line's middle.
+ * in one. It is as wide as its words, and never wider than what holds it: words longer than the
+ * room are cut short there, as a dense line's are (truncate.css), the mark kept whole before
+ * them. Where nothing can hover they wrap whole, the mark on the first line's middle.
  */
 .wren-status {
   display: inline-flex;
   gap: 8px;
   align-items: flex-start;
+  max-width: 100%;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--color-ink);

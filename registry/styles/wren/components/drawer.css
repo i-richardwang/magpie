@@ -13,13 +13,12 @@
    */
   --wren-drawer-bleed: 48px;
   /*
-   * What it holds keeps to a column 1024px wide in the middle of a wide screen, and to 16px
-   * from the panel's sides on a narrower one. A percentage here is of what each part is laid
-   * in, which is the panel's width for all of them.
+   * What it holds keeps to a column 1024px wide in the middle of a wide screen, its title, its
+   * body's words and its foot all 16px in from the column's sides, and from the panel's on a
+   * narrower one. A percentage here is of what each part is laid in, which is the panel's width
+   * for all of them.
    */
-  --wren-overlay-inset: max(16px, calc((100% - 1024px) / 2));
-  /* The body's column is the same 1024px, its words a further 16px in from its sides. */
-  --wren-overlay-body-inset: calc(16px + max(0px, (100% - 1024px) / 2));
+  --wren-overlay-inset: calc(16px + max(0px, (100% - 1024px) / 2));
   --wren-overlay-edge-x: 0;
   --wren-overlay-edge-y: 1;
   /* Just out of sight below the screen's edge, where it starts and ends. */

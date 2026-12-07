@@ -8,13 +8,19 @@ not designed here.
 
 ## Principles
 
-1. **Draw what the source draws.** The source is the library both apps' copies were taken
-   from, as its current release draws it: a component's look, geometry and motion are read
-   from it live, in both schemes and every state. The apps' copies are older; they move to
-   this drawing when they take wren. Where the library has no component, part, size or state
-   the contract asks for, it is drawn from the library's nearest part (a Meter as its progress
-   line) and recorded in the register below. Where nothing comes near, it is not drawn here
-   until the owner agrees how.
+1. **Draw what the source draws, as its product uses it.** The source is the library both
+   apps' copies were taken from, as its current release draws it: a component's look, geometry
+   and motion are read from it live, in both schemes and every state. The apps' copies are
+   older; they move to this drawing when they take wren. The library's demos show a component
+   bare; LobeHub, the product built on it, pads, spaces and aligns it where it uses it, and
+   since an app's class may only place a component (the contract), wren draws that into the
+   component. What is read comes in this order: the product's real use; then the rules every
+   page keeps (nothing drawn over another, no words out of their box, even spacing in a box,
+   what should line up within a pixel, hover unlike chosen, no ring cut off); then the
+   library's demo, which yields to both, the difference recorded in the register below. Where
+   the library has no component, part, size or state the contract asks for, it is drawn from
+   the library's nearest part (a Meter as its progress line) and recorded in the register.
+   Where nothing comes near, it is not drawn here until the owner agrees how.
 2. **The contract decides what it takes.** Names, props and behaviour are the contract's and
    Base UI's, not the source's: `variant` not `type`, `sm` not `small`, `onValueChange` not
    `onChange`. What only wren has is added beside the contract's props.
@@ -33,8 +39,9 @@ not designed here.
 ```
 registry/styles/wren/index.css          the style's sheet an app imports, after the contract's role names: the sheets below, in this order
 registry/styles/wren/tokens.css         tokens: wren's own names, and the values of the contract's roles and wren's own, grouped by what they are
-registry/styles/wren/base.css           the page components are drawn against, the focus ring, reduced motion
-registry/styles/wren/components/*.css   a sheet to each component, imported in Tailwind's components layer
+registry/styles/wren/base.css           the page components are drawn against, the focus ring, reduced motion, and the rules many sheets apply
+registry/styles/wren/parts/*.css        a drawing more than one component wears, imported in layer(components.parts)
+registry/styles/wren/components/*.css   a sheet to each component, imported in layer(components)
 ```
 
 - **Everything wren sets holds under its root**, `:root[data-style='wren']`, which the app puts
@@ -49,15 +56,18 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   at the top level of its sheet, where Tailwind keeps it, named as a class is
   (`wren-spinner-turn`); a sheet that turns as another does uses that one's keyframe.
 - **A component's look is its sheet's**, in plain CSS under classes of its own. Its `.tsx`
-  names those classes and carries no utilities, so nothing has to be merged: a utility an app
-  passes overrides the sheet because utilities come after the components layer. The one
-  utility a component names is Tailwind's `sr-only`, on words only a screen reader hears: it
-  draws nothing, and is the same in every app.
-- **A sheet comes after every sheet it builds on**: `index.css` imports first the drawings
-  other sheets build on (a Button's, a Progress's, the homes below), each after any it builds
-  on itself, then every other component's sheet in alphabetical order. Where two sheets set
-  the same thing on one element, the one that builds wins by coming later, so no selector is
+  names those classes and the parts' it wears, and carries no utilities, so nothing has to be
+  merged. The one utility a component names is Tailwind's `sr-only`, on words only a screen
+  reader hears: it draws nothing, and is the same in every app.
+- **The cascade decides between sheets, not the order they come in.** The parts stand in
+  `components.parts`, a layer inside Tailwind's components layer, so any rule of a component's
+  sheet outranks any rule of a part's, whatever their selectors weigh; a utility an app passes
+  outranks both, as the utilities layer comes after the components layer. No selector is
   doubled to outweigh another sheet.
+- **In each layer a sheet comes after the sheets of what its module renders**, and otherwise
+  by name, so a component that places another wins where both set one thing. The order is the
+  code's: `scripts/ownership.ts` derives it from the modules, and the build fails where
+  `index.css` differs, printing the order it wants.
 - **Classes** are `wren-<component>`, then `wren-<component>-<part or modifier>`: `wren-button`,
   `wren-button-sm`, `wren-button-icon`. Blocks stand in the order they apply: the box, its
   sizes, its looks, what a prop adds, its parts.
@@ -71,6 +81,36 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   `aria-pressed` on an IconButton (on a trigger, Base UI's `data-pressed` says its popup is open),
   and `:disabled` on a native button that is no Base UI part (a sidebar row, a date panel's steps,
   days and Today).
+- **Each class is drawn by one sheet**, and each component's look reaches another only by what
+  that one offers. `scripts/ownership.ts` holds every sheet and module to these rules, and
+  `bun run build` fails on a break:
+  1. A class is the subject of selectors in one sheet alone, its own. Another sheet may name it
+     only as where it stands (`.wren-card .wren-tag` is tag.css's: a Tag in a card).
+  2. A module names its own sheet's classes and the parts', and no other component's, through
+     a constant it imports or otherwise.
+  3. A class a module puts on a component it renders (by `className`, or a prop named
+     `…ClassName`) places that component and does nothing more: where it stands (position,
+     inset, z-index, margin, its alignment in what lays it out, its grid or flex placement,
+     order, vertical-align), its width and height and their bounds, the custom properties its
+     sheet or a part reads, and `@apply wren-reveal`. It draws nothing inside it. A component's
+     class on a part's element extends the part, and may set anything. A part's module may
+     render a component, and puts no class on it: a part stands under every component, so it
+     could not place one.
+  4. Two parts' classes on one element set nothing in common, since only their order would
+     decide between them.
+  5. `index.css` imports the parts, then the components, each in the order above.
+- **A component that wants what it holds drawn otherwise asks through what that one offers**: a
+  prop or a variant the contract or wren names, or a custom property its sheet reads
+  (`--wren-<component>-<what>`), falling back to its own value, which the holder sets on its own
+  class (`--wren-kbd-ink` on a SearchInput's keys). It never redraws what it holds.
+- **Each variant is reached by its own modifier** (`.wren-accordion-filled`), never by leaving
+  the others out (`:not(.wren-accordion-outlined)`). What some variants share is a custom
+  property each of them sets.
+- **A component's spacing is its own.** An app's class may only place a component, so it looks
+  right with nothing added where it is used: padding in a box is even unless the source means
+  otherwise, the words under a heading start where the heading's words do, and a tile's words
+  stand clear of its edges. A distance that follows from others is written as that relation,
+  a `calc()` over the custom properties they are set by, so it holds as they change.
 - **Colours are role tokens.** One that changes with the scheme and is not a token is one
   `light-dark()` of its two values; there is no `.dark` selector.
 - **A token one component needs lives in its sheet**, on the component's class, named
@@ -78,39 +118,87 @@ registry/styles/wren/components/*.css   a sheet to each component, imported in T
   role's steps under the pointer and pressed (`brand-hover`, `danger-active`) stand beside the
   role in `tokens.css`, whoever reads them. A role every style has is named as the contract
   names it (`ink`, `line`, `page`).
-- **A drawing more than one component wears has a home of its own**, named for what it is and not
-  for any one of them: `listbox.css` (`wren-listbox-*`) is the list of options a Select, a Combobox
-  and an Autocomplete open, `choice.css` (`wren-choice-*`) is the label a Checkbox and a Radio hold
-  their words in, `overlay.css` (`ui/wren/overlay.tsx`) is the header, body and foot inside a
-  Dialog, a Sheet and a Drawer, and the veil, viewport and motion of a panel on an edge of the
-  screen (`EdgePanel`), `clear-button.css` (`ClearButton` in `ui/wren/clear-button.tsx`) is the
-  cross that empties a Select, a DatePicker, a SearchInput and a Combobox, `resize-edge.css`
-  (`ResizeEdge`) is the edge the sidebar and a side panel are resized by, `ruled-row.css`
-  (`wren-ruled-row-*`) is the row a group of settings holds, a RowList's and a SettingRow's, and the
-  input's shell (`inputShell` in `ui/wren/input.tsx`) is the field every component that is typed
-  into is drawn in, its look the `field` tokens a Select's field wears too. What one of its wearers
-  draws apart, it sets as the home's custom properties on its own class (`--wren-overlay-inset` on
-  `.wren-dialog`, `--wren-input-ground` on a SearchInput's shell).
-- **A component drawn as another is** wears that one's classes and keeps only what differs in
-  its own sheet: Tabs are a Segmented's track, thumb and options (`tabs.css` adds the shadow,
-  the brand colour and the panel), a Page's sub-pages are Tabs' list and tabs (`TABS_LIST`,
-  `TAB`), a Combobox's trigger is a Select's, a Meter is a Progress in a tone's hue, and a
-  toolbar's buttons are a Button's bare icon square (`wren-button-glyph`), and a CopyButton a
-  small IconButton.
+- **The parts** (`parts/`), each named for what it is and not for any one wearer. What a wearer
+  draws apart, it sets as the part's custom properties on its own class (`--wren-overlay-inset`
+  on `.wren-dialog`). A drawing a second component comes to need becomes a part; it is not
+  borrowed from the first.
+  - `button.css` (`ui/wren/button.tsx`): the Button, which an IconButton, a ConfirmButton and
+    the frame's and a toolbar's buttons are drawn from.
+  - `choice.css`: the box and the label a Checkbox and a Radio hold their words in.
+  - `clear-button.css` (`ClearButton`, `ClearButtonRoom`): the cross that empties a Select, a
+    Combobox, a DatePicker and a SearchInput, and the room it takes while there is nothing to
+    empty; it shows and fades itself, and its wearer only places it.
+  - `field.css`: the labelled control a Field and a SettingRow are, as far clear of its
+    neighbours as what stacks it sets (`--wren-field-clear`).
+  - `fold.css`: the panel that opens and closes by its height, which a Collapsible's, an
+    Accordion's and a FormGroup's sections wear, each naming the height Base UI measures for it
+    (`--wren-fold-height`).
+  - `input.css` (`inputShell`, `InputSlot`, `InputStack` in `ui/wren/input.tsx`): the shell every
+    field that is typed into is drawn in, its look the `field` tokens; the words beside what is
+    typed; and the placeholder of a field typed into on one line, drawn over its control on the
+    control's own line and as far in, so it stands where the browser's would, but cut with an
+    ellipsis wherever the caret is. The control keeps its `placeholder`, unseen, for assistive
+    technology and for `:placeholder-shown`, which shows the drawn one. A field with no shell
+    (a Combobox's search, the CommandPalette's) sets its type and `--wren-input-control-inset`
+    on what holds it.
+  - `listbox.css`: the list of options a Select, a Combobox and an Autocomplete open.
+  - `menu.css` (`ui/wren/menu.tsx`): a Menu's card and rows, which a ContextMenu wears too.
+  - `overlay.css` (`ui/wren/overlay.tsx`): the header, body and foot inside a Dialog, a Sheet
+    and a Drawer, and the veil, viewport and motion of a panel on an edge of the screen
+    (`EdgePanel`).
+  - `progress.css`: the line a Progress is, and a Meter in a tone's hue.
+  - `resize-edge.css` (`ResizeEdge`): the edge the sidebar and a side panel are resized by.
+  - `ruled-row.css`: the row a group of settings holds, a RowList's and a SettingRow's.
+  - `scroll-area.css` (`ui/wren/scroll-area.tsx`): the ScrollArea that a table, a page and a
+    dialog's body scroll in.
+  - `track.css` (`ui/wren/track.tsx`): items in a row on a rounded ground, the chosen one under
+    a thumb that slides to the next, which a Segmented, Tabs, a Page's sub-pages and a
+    ToggleGroup's segmented look wear.
+  - `trigger.css` (`triggerBox` in `ui/wren/trigger.ts`): the field a choice is shown in and
+    opened from, a Select's, a Combobox's and a DatePicker's.
 - **Focus** is `@apply focus-ring` on what takes it, or `@apply focus-ring-after` where the
   ring goes round its `::after`, a box it acts for that reaches past it (a card's link), the
   offset set as `--focus-ring-offset`. A component that draws its ring on another element
   reads the `--focus-ring-*` variables.
 - **A ring is never cut.** `--focus-ring-reach` (`base.css`) is how far it stands out of what
-  it rings. What cuts off what it holds keeps that much free round it as padding; what scrolls
-  keeps it in view as `scroll-padding`, with whatever is laid over its edge added on that side
-  (a ScrollArea's fade); or what it holds draws its ring inward, `--focus-ring-offset` below
-  nothing (an edged Accordion's heading, a toggle in a group that scrolls, a table's row). A
-  section that folds (a Collapsible's, an Accordion's, a FormGroup's) cuts off what it holds
-  only while its height moves (`collapsible.css`, D91), so what it holds keeps no room for a
-  ring. A fill that stands out past the words it lights (a Collapsible's button) reaches as far
-  as `--wren-outdent`, which what cuts off at its own edge sets to none for all it holds, and a
-  box in there with room at its sides (a card, a dialog's body, a row) sets it back.
+  it rings, and it stands out only as far as what holds it leaves room for (`--wren-outdent`),
+  drawn inside what it rings where that is none. What cuts off what it holds keeps that much
+  free round it as padding; what scrolls keeps it in view as `scroll-padding`, with whatever is
+  laid over its edge added on that side (a fade); or what it holds draws its ring inward,
+  `--focus-ring-offset` below nothing (an edged Accordion's heading, an item of a track or a
+  toggle in a row that scrolls, a table's row). A section that folds (a Collapsible's, an
+  Accordion's, a FormGroup's) cuts off what it holds only while its height moves (`fold.css`,
+  D91), so what it holds keeps no room for a ring. A fill that stands out past the words it
+  lights (a Collapsible's button) reaches as far as `--wren-outdent`, which what cuts off at its
+  own edge sets to none for all it holds, and a box in there with room at its sides (a card, a
+  dialog's body, a row) sets it back. Where a Truncate's only words are a TextLink, the Truncate
+  shrinks to the link and rings it, and the link hands over its own ring
+  (`--wren-text-link-ring: none`).
+- **A row of items that scrolls sideways fades** at an end with more past it (`@apply
+  wren-fade-inline`, `base.css`): the mask is on what scrolls, never on its ground, so a track
+  keeps its edge and its rounded ends. It fades over the widest blank between two of its items'
+  words, which the wearer sets from its own padding and gap (`--wren-fade-blank`: a track's two
+  insets and its gap), and 8px more, so a word always shows fading. Its scroll padding keeps the
+  chosen item and what has the focus clear of the fade, and of the wearer's inset
+  (`--wren-fade-inset`), where it fits between the two; one wider stands in the row's middle,
+  the fades falling on its insets first. The chosen one is brought into view by scrolling the
+  row alone (`useScrollingRow`); the one the keyboard reaches, by scrolling the row and the page
+  to it. While the keyboard is on an item, the row does not fade, so the ring is whole.
+- **No item is wider than its row; only a shared row that scrolls changes its items.** An item
+  (a track's, a toggle's) is at most `100%` of its row, the row's content box: as wide as it
+  shows, less its inset, taken off once. A row whose items fit cuts nothing but what sharing it
+  takes. The row is marked `data-overflows` while its items, laid out without the mark, run past
+  it (`useScrollingRow`, measured with the mark taken off, so it settles at once); under the
+  mark a shared track's options take their whole words rather than their five-character floor.
+- **What scrolls sideways and does not know where its words fall shades** (a ScrollArea across:
+  a table, a code block, a row list; a table's names strip): a 16px shade at each side with more
+  past it, `--color-shadow` at 8% in light and 48% in dark, deepening over the first 16px
+  scrolled (`@apply wren-shade-inline` on what holds the scroller, `wren-shade-inline-scroller`
+  on the scroller). A fade there could land on a column's blank.
+- **Under the pointer nothing looks chosen.** Hover stands between rest and chosen: it never
+  takes the chosen one's fill (its ink, where its fill is the others'), whatever its words'
+  weight, and never takes the chosen look from the chosen one. A bare icon square stands on the
+  faintest fill under the pointer, a pressed or lit one on the next.
 - **What shows only under the pointer** (a field's clear button, the actions on an
   Accordion's heading, the sidebar's fold button, a code block's copy button) is one rule:
   what it belongs to writes `@apply wren-reveal-host`, and it writes `@apply wren-reveal`
@@ -185,7 +273,7 @@ again, so the numbers skip.
 | D9 | Confirm dialog | A close button in its corner | Cancel and the action only | The contract settles a confirmation's two buttons |
 | D10 | Drawer height | Fixed at 378px | As tall as what it holds | The contract's Drawer |
 | D11 | Group folding | Only a boxed group folds | A group under its rule folds too | FormGroup's `collapsible`, which lets any group fold |
-| D13 | Tabs that do not fit | The tabs past the edge are gathered in a menu at the track's end | The track scrolls sideways | One way for every style's Tabs to outgrow its row |
+| D13 | Tabs that do not fit | The tabs past the edge are gathered in a menu at the track's end | The track scrolls sideways, fading at an end with more past it; no tab is wider than the track's row (its content box, less its 3px inset), its name cut there and shown whole on demand; the tab in view and the one the keyboard reaches are brought into view by scrolling the track alone, clear of the fades where it fits between them, else in the row's middle, the fades falling on its insets first; while the keyboard is on a tab the row does not fade, so its ring, drawn inside it, is whole. A Page's sub-pages do the same | One way for every style's Tabs to outgrow its row; nothing wider than what it scrolls in, nothing cut where it fits, and focus never faded |
 | D14 | Copy field, long value | Cut off at the box's edge | Scrolls sideways, its scrollbar hidden | All of what is copied can be read |
 | D15 | Combobox's light | The searching select lights the chosen option as it opens, and none where nothing is chosen | The chosen option lit as it opens, or the first where none is, and the first match as one types | The contract's Combobox: Enter always takes an option |
 | D16 | Pagination with one page | Disabled steps round a lone "1" | The count alone | The contract's: on a single page there is nothing to step |
@@ -209,7 +297,7 @@ again, so the numbers skip.
 | D34 | Colour choice by keyboard | Not focusable | Tab reaches the chosen colour, ringed, its name in a tooltip; the arrow keys choose | The contract's ColorPicker is a radio group |
 | D35 | Colour choice at rest | Nothing chosen is possible | One colour is always chosen | The contract's value |
 | D36 | Swatch, middle size | None | 10px | A legend beside a title |
-| D37 | A link that is a name in a table | Links in the link colour, as in running text | In the cell's ink, underlined under the pointer | A column of names reads as a list, not as a page of links |
+| D37 | A link that is a name in a table | Links in the link colour, as in running text | In the cell's ink, underlined under the pointer: the row sets TextLink's `--wren-text-link-ink` and `--wren-text-link-hover-line` | A column of names reads as a list, not as a page of links |
 | D38 | Radio rows in a menu | None: the menu has checkbox and switch rows only | Base UI's radio group and radio items, drawn as the checkbox row under a group heading | One choice of a few, in a menu |
 | D39 | Leading figure | No large statistic in 6.16 | The apps' leading figure, the change beside the name in its tone | The source's own is deprecated |
 | D40 | Legend in a column | Names in a row only | Entries one under another, each the row legend's entry stretched to the column, its word and figure at the line's end as a readout's row has them | A legend beside a chart |
@@ -233,20 +321,20 @@ again, so the numbers skip.
 | D61 | A Button at work | A ring grows in before the words, and the button widens by it; with an icon, it takes the icon's place | The ring in the icon's box; with no icon, over the words, which are hidden and still name the button. The button keeps its size | Work under way moves nothing beside it |
 | D62 | A button under a press | The two copies differ: one gives every look, the text one too, on a spring run by script; the other every look but the text one, while pressed (`:active`), on a quick ease | The edged and filled looks give a little (0.98) while pressed (`:active`), on a curve drawn from the first's spring (`--wren-button-press`); a ghost button, an IconButton, a toolbar's and the frame's buttons stay still | The press is the browser's, so it ends with the press, even on a button disabled under it; a button with no edge or fill has no box to give |
 | D63 | Scale under reduced motion | The same scale as with motion: a press, the pointer over a dialog's close button | No scale: a button, a Segmented's option, an overlay's close button stay their size | Less motion is none, not a quicker one |
-| D64 | SearchInput's keys | Laid over the field's end, over what is typed | In the field's end, after what is typed, which stops short of them; the clear button takes their place | Nothing typed is hidden under them |
-| D65 | The end of a SearchInput or an Autocomplete | Made as what stands there comes: a spinner, the clear button | Kept, as wide as what can stand there | What is typed does not move as a search starts or ends |
+| D64 | SearchInput's keys | Laid over the field's end, over what is typed | In the field's end, after what is typed, which stops short of them, while the field is empty and the focus is elsewhere; then the clear button's room takes their place | Nothing typed is hidden under them, and none of the field's room is held for what cannot show |
+| D65 | The end of a SearchInput or an Autocomplete | Made as what stands there comes: a spinner, the clear button | Kept, as wide as what can stand there at once: the clear button's room always, the keys' too while they show. The field's own width never follows it: given none, it is as wide as its place, or 240px where its place is as wide as what it holds | What is typed does not move as a search starts or ends, and nothing beside the field moves as the focus comes |
 | D66 | A CommandPalette searching again | Rows of placeholder under what was found last | What was found last, faded, until the answer comes; placeholders only where nothing has been found yet | The list does not grow and shrink with each key, and what was found stays (the contract) |
-| D67 | Pagination's pages | The ends and two pages each side of the one in view, 5 to 9 in all; a step as wide as its number | Always as many, near an end too; a page's step as wide as the last page's number, and the count of rows held to its widest. Where the foot has no line for them, one page each side, then none, then the page in view alone | No step moves as the pages turn, and none is cut on a narrow card |
+| D67 | Pagination's pages | The ends and two pages each side of the one in view, 5 to 9 in all; a step as wide as its number | Always as many, near an end too; a page's step as wide as the last page's number, and the count of rows held to its widest. Where the foot has no line for them, one page each side, then none, then the page in view alone. The count, the steps and the size stand 8px further apart than the steps do from each other only where they share a line, so steps on a line of their own have all of it | No step moves as the pages turn, and none is cut on a narrow card |
 | D68 | The sidebar's fold button and the account's arrow | Opened by their width as the pointer comes into the sidebar, 0 to 32px and 0 to 14px | Their room kept while hidden; they fade in | A long name's end does not jump each time the pointer comes in |
 | D69 | What shows only under the pointer, on a touch screen | Never shown, but for a code block's copy button; a date picker's clear button, unseen over its icon, still takes a tap | Always shown where nothing can hover; until it shows, it takes no press | Nothing brings it out on a touch screen, and nothing unseen acts |
 | D70 | An edged Accordion's heading as it opens | Its padding below drops from 12 to 8px | 12px, open or shut | The item under it does not jump |
 | D71 | A Collapsible's button or an Accordion's heading in what cuts off at its edge (a ScrollArea, a side panel) | Its fill stands 8px out past its words, and is cut there | Its fill within its holder, its words 8px in | A fill and its ring are never cut |
-| D72 | A ToggleGroup wider than its place | Cut off at its edge | Scrolls sideways, its scrollbar hidden, each toggle ringed inside it | All of it can be reached, as Tabs' track (D13) |
+| D72 | A ToggleGroup wider than its place | Cut off at its edge | Scrolls sideways, its scrollbar hidden, fading at an end with more past it; each toggle ringed inside it and never wider than the row, its words cut there and shown whole on demand; the one the keyboard reaches brought into view as Tabs' (D13) | All of it can be reached, as Tabs' track (D13) |
 | D73 | A table's row | As tall as what it holds: 47px with words, 49 with a small control, 57 with a middle one | 49px whatever its line holds, a middle control too: a cell's line, set as any line of text is, centred on the row, each mark in it on the line's middle (D76); only what is taller than a control (two lines) makes its row taller | A row does not change height as its cells change, and nothing in one row stands higher than the rest |
-| D74 | A field in a row (a Field laid out `horizontal`, a SettingRow) | The name centred on the control and what is under it: an error moves both, and beside a tall textarea the name stands halfway down | The name's first line and the control's share a baseline: the line the control's words stand on (what is typed, a select's choice, a textarea's first line, a choice's first option, a button's label, plain words), or the middle of a control with no words (a Switch, a box, a colour, an icon alone, D76). The row is as tall as the two set so, a row of words or a small Button no taller than they need. A hint or an error grows the row downward | Nothing moves as an error comes and goes, and no row is taller than what it holds |
+| D74 | A field in a row (a Field laid out `horizontal`, a SettingRow) | The name centred on the control and what is under it: an error moves both, and beside a tall textarea the name stands halfway down | The name's first line and the control's share a baseline: the line the control's words stand on (what is typed, a select's choice, a textarea's first line, a choice's first option, a button's label, plain words), or the middle of a control with no words (a Switch, a box, a colour, an icon alone, D76). The row is as tall as the two set so, a row of words or a small Button no taller than they need. A hint or an error grows the row downward. The control stands in a column at the row's end, a third of the row and never under 240px, as a SettingRow's, so fields one under another line up; below 576px the name stands over it | Nothing moves as an error comes and goes, and no row is taller than what it holds |
 | D75 | A section's head | As tall as its tallest control, 57 to 72px, the controls centred on the title and its line | 57px whatever it holds: the controls on a slot as tall as the title's line, beside it, a taller one standing out into the head's padding | Sections side by side start their cards level |
-| D76 | Beside a line of text | A Checkbox's or Radio's box centred on all its words; a Tag and a Status on the line's baseline, spreading the lines apart; an Avatar on a line of its own | The box on the first line; a Tag on the line's middle, standing out of a shorter line; a Status filling the line from its top, its dot on the line's middle; a mark with no words (an Avatar, a Swatch, a colour to choose, a dot alone, a Switch, a box with no words, an icon's box, a Skeleton) on the line's middle, whatever its size, by a strut of the line's type it holds, and what starts with one (a Button's icon, an Input's prefix) on its words' line | Each stays on its line as the words wrap, and lines stay evenly spaced |
-| D77 | A Status by a page's title | 4px from the title, as whatever stands by it | 12px, as far as a Tag's words stand; its dot 8px from its own words | Its dot reads with its words, not with the title |
+| D76 | Beside a line of text | A Checkbox's or Radio's box centred on all its words; a Tag and a Status on the line's baseline, spreading the lines apart; an Avatar on a line of its own | The box on the first line; a Tag on the line's middle, standing out of a shorter line; a Status filling the line from its top, its dot on the line's middle, its words cut where they run past their room and shown whole on demand (D86), the dot kept whole; a mark with no words (an Avatar, a Swatch, a colour to choose, a dot alone, a Switch, a box with no words, an icon's box, a Skeleton) on the line's middle, whatever its size, by a strut of the line's type it holds, and what starts with one (a Button's icon, an Input's prefix) on its words' line | Each stays on its line as the words wrap, and lines stay evenly spaced |
+| D77 | A Status by a page's title | 4px from the title, as whatever stands by it | 12px, as far as a Tag's words stand; its dot 8px from its own words; where the two do not fit on one line, under the title, starting where the title starts | Its dot reads with its words, not with the title |
 | D78 | A tooltip on a focus the reader did not move: given back as a menu, a dialog or a confirm closes, as the window returns, or by a script | Opens at once on any focus that shows a ring, a focus given back included, after a menu opened by the pointer too | Opens only on a focus the keys moved (Tab, or the arrows in a toolbar or a group), a group's shared card too; a focus given any other way shows the ring alone. The pointer resting on it, or the keys moving away and back, opens it | The reader has just used that control: its words would cover what is next to it and take the next Escape |
 | D79 | A context menu from the keyboard | `ContextMenuTrigger` opens on the browser's `contextmenu` event alone, at the last point the pointer was (the window's middle where it has been nowhere); no key of its own, so none on macOS | Shift+F10 or the ContextMenu key in every browser, not in a field: 6px under what has the focus, at its start, as a Menu under its trigger, turned above it where the window ends, its first row that can be chosen lit; the focus goes back to what had it, or to the next row's where its row was deleted | The keyboard reaches it on every system, by what it acts on |
 | D81 | An Alert inside a card | Edged and rounded wherever it stands; a band (`banner`: no edge, square) only where asked, as LobeHub heads a pane with one | Inside a framed surface, a band without asking: its tint and mark, no hairline. Among a card's rows it is one of them, running to the card's sides, 16px in as they are, square but at the card's corners, and ruled as they are: the fainter line, 16px in across its tint, from the row before it, none at its foot; in padded content it keeps the padding, on 4px corners | One frame round what is held: LobeHub's `DESIGN.md` takes hierarchy "from tonal surfaces and borders first" and says "Don't mix rounded and sharp corners" |
@@ -254,11 +342,37 @@ again, so the numbers skip.
 | D83 | Boxed Descriptions inside a card | Edged and rounded wherever it stands | Inside a framed surface its edge goes; its rules and its names' fill stay | A frame in a frame |
 | D84 | A CodeBlock inside a card | 8px round wherever it stands; edged in its outlined look | Inside a framed surface 4px round, concentric with the frame's corner, and never edged: outlined, it keeps the fill | Concentric corners, and no frame in a frame |
 | D85 | A figure's placeholder while it loads | A bar 42% of its tile wide (PageSkeleton's `statValue`) | Six of the figure's characters wide in its own type (94px in a row, 117px leading a page), a figure's line tall, never wider than its column | One rule for both sizes and both styles, holding the width a figure usually takes |
-| D86 | Words cut in a dense line: a place in the sidebar, the account, a select's or a date's value, a segment, a legend's name, a card's title and quiet line, a side panel entry's quiet line, a table's cell, a dropped file's name | lobe-ui's Text cuts with an ellipsis and, given `tooltipWhenOverflow`, wraps the words alone in a tooltip, each watched by a ResizeObserver; elsewhere nothing, or the browser's `title` (a block Segmented's option, a dropped file's name) | wren's tooltip while they are cut, measured as it would open, from the control round them as it takes the keyboard's focus as well as under the pointer, and from a whole card, entry or row, which a link stretched over it covers. Where nothing can hover, words wrap whole but in a control that leads or opens | An observer on every cell of a long table is work for nothing; the keyboard reaches words in a control through the control; the browser's `title` reaches neither the keyboard nor a touch screen |
+| D86 | Words cut in a dense line: a place in the sidebar, the account, a select's or a date's value, a segment, a tab's and a sub-page's name, a Status's and a Tag's words, a legend's name, a card's title and quiet line, a side panel entry's quiet line, a table's cell, a dropped file's name | lobe-ui's Text cuts with an ellipsis and, given `tooltipWhenOverflow`, wraps the words alone in a tooltip, each watched by a ResizeObserver; elsewhere nothing, or the browser's `title` (a block Segmented's option, a dropped file's name) | wren's tooltip while they are cut, measured as it would open, from the control round them as it takes the keyboard's focus as well as under the pointer, and from a whole card, entry or row, which a link stretched over it covers. Where nothing can hover, words wrap whole but in a control that leads or opens | An observer on every cell of a long table is work for nothing; the keyboard reaches words in a control through the control; the browser's `title` reaches neither the keyboard nor a touch screen |
 | D87 | A card's title | One line, cut | Two lines, then cut (D86), as laper's | A name wants more than one line before it is cut |
 | D88 | A page's title, a side panel entry's name, a fact's name, a row of a list a field opens, a menu's and a command's | The title and the entry's name on one line, cut; a fact's name wrapped at its spaces, a longer word running past its 160px; a Select's and a DropdownMenu's row cut with an ellipsis, as the line under it | Whole, over as many lines as it takes, a word longer than the line broken; a side panel entry's figure goes under its name before the name has less than five characters' room | A name, or a choice's label, is what a reader looks for, and two cut alike at their start read the same |
-| D89 | A table's columns | Laid out from what each page's cells hold, so a page or an order moves them (660 to 688px for a column's edge); an app fixes them with width classes | Laid out by a TableHead's `width` once one is given, the columns given none sharing the rest at five characters at least, scrolling below the widths' sum; laid out from what it holds where none is given | Paging or sorting moves nothing; a short table of figures still reads at its content's widths |
-| D90 | A segmented track narrower than its options | Its options keep their widths and the track runs past what holds it; in a block track each option's share cuts its label | Never wider than what holds it: its options share it, each label cut and shown whole on demand (D86). It stays one line where nothing can hover, its labels the app's to keep short, one cut read whole as its option's name | Nothing runs out of its frame, and a track is one line by design |
+| D89 | A table's columns | Laid out from what each page's cells hold, so a page or an order moves them (660 to 688px for a column's edge); an app fixes them with width classes | Laid out by a TableHead's `width` once one is given, the columns given none sharing the rest at eight characters at least, twelve where nothing can hover and a name wraps whole, scrolling below the widths' sum; where none is given, laid out from what it holds, each column keeping eight characters (twelve where nothing can hover), or all it holds where that is less | Paging or sorting moves nothing; a short table of figures still reads at its content's widths |
+| D90 | A segmented track narrower than its options | Its options keep their widths and the track runs past what holds it; in a block track each option's share cuts its label | Never wider than what holds it: its options share it, a label longer than its share cut and shown whole on demand (D86), but never below about five characters (`5ic`, or the whole label where shorter); where they do not fit even so, the track scrolls sideways as Tabs' does (D13), each option then whole, cut only where it is wider than the track's row. One line | Nothing runs out of its frame, a track is one line by design, and a label cut to a letter or two names nothing |
 | D91 | A section that folds (a Collapsible's, an Accordion's, a collapsible FormGroup's) | Cut off at its edge, open or moving; a Collapsible's and an Accordion's grow by the browser's own easing to their height, where it eases to `auto`, and open at once elsewhere | Grows and shrinks on the height Base UI measures, in every browser; cuts off what it holds only while it moves | A ring, a fill or a shadow in an open section is whole, and every browser opens it alike |
 | D92 | The content of a Collapsible's or an Accordion's section as it opens | Rises 6px into place as it fades in | Comes down 6px into place as it fades in, with the edge that uncovers it; it goes back up as it fades out, as the source's | Below its place, it is measured into the section's height, which then grows 6px past it and falls back |
 | D93 | Where the pointer finds a ScrollArea's scrollbar | 16px across, centred on the 3px bar, standing 3.5px past the area | 16px across, from the area's edge in over the bar | Nothing stands past the area, so what holds it and cuts off at its edge has nothing hidden to scroll to |
+| D94 | A filled Accordion's open section | Its content right under its tile and 24px in, where none of the heading's words stands | 8px under its tile, as far as the tiles stand apart, and starting under the heading's words | Content reads as its own heading's; the product pads it where it uses one |
+| D95 | An Accordion's content beside a mark at the words' end | Flush with the list's edge | Under the heading's words | Content starts where its heading's words do |
+| D96 | An edged Accordion's open section | Its content 14px over the line under it | 12px, as far as its heading's words stand from the lines | The product pads it 12px, and the section is even |
+| D97 | A heading that wraps: an Accordion's, a Collapsible's, a FormGroup's | Its marks and what acts on it centred on all its lines | On the middle of its first line; a Collapsible's triangle after the last word, on that word's line | Each mark stays with the line it belongs to, as a box beside its label does (D76) |
+| D98 | A Collapsible's content | Right under its button, at its edge | 8px under it, starting under the button's words | The product sets that gap where it uses one, and content starts where its heading's words do |
+| D99 | A FormGroup that folds | Its body comes and goes at once as the fold moves | It fades and moves with the fold, as a Collapsible's section (D92); its heading is drawn out before its words by `--wren-outdent`, as a Collapsible's button is, so its ring stands as far from them | One fold in the style |
+| D100 | The name of a Field or a SettingRow | Set on a line height of 1 | On a hint's line height, 1.44, a name of one line trimmed to its words | Its lines stand as far apart as a hint's, and a name of one line is no taller than its words |
+| D101 | A Field on its own | 16px over and under it, wherever it stands | Flush; a Form and a FormGroup stand their fields apart (`--wren-field-clear`) | A field is placed by what places it, as any control is |
+| D102 | An item of a track under the pointer: a Segmented's option, a tab, a sub-page | Lit by a fill | Only its words darken to the ink; the chosen one keeps its look | On a track a fill and a thumb mark what is chosen, and nothing under the pointer looks chosen |
+| D103 | A ToggleGroup's toggle under the pointer | Filled as a toggle that is on | Only its words darken | A fill means on |
+| D104 | A filter's button under the pointer | Drawn as when chosen | The second ink on the faintest fill; chosen, the ink on the secondary fill, a step deeper under the pointer | Nothing under the pointer looks chosen |
+| D105 | Words beside what is typed: an Input's prefix and suffix, an Autocomplete's suffix, a unit | Kept whole, what is typed squeezed to nothing | One line. What is typed keeps a third of the field, and the words beside it are cut, the longest first, shown whole as the pointer rests on the field or Tab brings the focus in, and cut on a touch screen too (D90) | What is typed is what the field is for |
+| D106 | The focus on a field, typed into or opened (Select, Combobox, DatePicker), right or wrong | A field is lit by its edge and a halo; a wrong one keeps its error edge and its halo is the error's faint ground, which does not show; on a filled field and a SearchInput, the caret alone | Every field is lit alike: the brand's edge and a 2px halo; found wrong, the danger edge stays and the halo is danger's colour at 40%, which alone shows the focus; where the system sets the colours, the keyboard's ring | Focus shows on every field and either page, not by the caret alone, and a wrong field still reads as wrong |
+| D107 | A FormGroup's command beside a long heading | Beside it, the heading squeezed | Beside the heading while every line of it fits whole there; otherwise under it, at the row's end | The heading's words come first |
+| D108 | Descriptions in columns on a narrow screen | As many columns at every width | As many as asked down to 992px, two at most below, one below 576px (the library's own breakpoints); a pair asked to span more than fit spans them all | No value is squeezed to a word a line |
+| D109 | The way into a row (RowButton, RowLink) | The tile alone takes the press | The whole row takes it, the tile, and the row's ring on the tile's edge, 4px inside; in a table, the ring round the part of the row in view, over the shade at the frame's sides; a control at the row's end stands over it and keeps its own press | A press anywhere on the row opens it |
+| D110 | A table's row while something in it has the keyboard's focus | Not lit | Lit as under the pointer; while its way in has the focus, ringed inside its edge as far across as it shows, over the shade at the frame's sides, the last row at the corners of a card it ends flush | The keyboard shows which row it is in |
+| D111 | An empty table narrower than its column names | None | The names scroll sideways by wheel or touch, with no bar and no stop for Tab; the empty line stays in the frame | Nothing is cut mid-letter, and nothing empty takes the focus |
+| D112 | A Section's heading | 16px in from its tray | As far in as the card's words, 20px | The title starts where the rows' words do |
+| D113 | A code block's copy button and language | The language in a Tag at the foot's corner and the copy button at the head's, over each other in a block of one line | Both in one corner, the language the block's own caption; where the block is too low for both, the language beside the button, centred on it | Nothing in a block is drawn over another |
+| D114 | A Drawer's content on a wide screen | Its title 16px inside its 1024px column, its words at the column's edge | Its title, words and foot all 16px inside the column, or 16px from the panel's sides where the screen is narrower | What is in it lines up |
+| D115 | A page's header | Its title 8px in, its content 16px | Its title and controls at the start and the end of the content's column, the controls 8px apart and the title's block 16px off them; the controls beside the title while it keeps min(its width, 10rem), under it only past that; its state under the title where the two do not fit, its words cut where narrower (D86) | A header heads its column, its title keeps room to be read and does not read as one more control |
+| D116 | A RowList's facts that do not fit | Stacked by the window's small breakpoint | Stacked by the list's own width (376px), each value under its name | A list in a narrow panel on a wide screen stacks too |
+| D117 | A tab's or a sub-page's name longer than its track | The tab as wide as its name, past the track's end | Whole wherever the track's row is as wide as it; past that, at most the row's content box, cut and shown whole on demand; brought into view in the row's middle where it is wider than the room between the fades (D13) | Nothing is wider than what it scrolls in, and nothing is cut where it fits |
+| D118 | What scrolls sideways in an area (a table, a code block, a row list) | Nothing at its edge says more follows | A 16px shade at each side with more past it, deepening over the first 16px scrolled | Its words could fall anywhere, so a fade could land on blank; a shade reads wherever the edge falls |
+| D119 | A place in the sidebar, current or under the pointer | The current place on the tertiary fill (the secondary under the pointer), and a place under the pointer on the same tertiary fill | Under the pointer, the tertiary fill and its ink unchanged; current, the secondary fill, the ink and weight 500, the pointer on it or not | On a dark page a place under the pointer read as a second current one |

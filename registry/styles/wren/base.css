@@ -252,6 +252,196 @@
 }
 
 /*
+ * A row of items that scrolls sideways, cut at its ends (a track's, a ToggleGroup's): what it
+ * holds fades out over `--wren-fade` at an end with more past it, as far as there is more,
+ * so what is cut there reads as more to come, and the fade closes up as that end is reached.
+ * The fade spans the widest blank its wearer leaves between the words of two items side by side
+ * (`--wren-fade-blank`, which the wearer writes from its own padding and gap; 16px where it
+ * writes none) and 8px more, so wherever the end falls, it lands on words. The mask fades what
+ * scrolls, and whatever ground it draws with it, so a ground with an edge or rounded ends is a
+ * box round what scrolls, which keeps them whole. The depth at each end follows the distance to
+ * it, by an animation scrolling drives; where the browser cannot drive one by scrolling, nothing
+ * fades. What is brought into view, the keyboard's focus or a chosen item, stands clear of the
+ * fade, and of the inset the wearer's items stand in from its ends (`--wren-fade-inset`; none
+ * where it writes none), where it fits between the two, and in the middle where it does not
+ * (useScrollingRow), the fades then falling on its own insets first, and on its words' ends only
+ * where the row is narrower than it and both fades. While the keyboard is on an item in it, it
+ * does not fade at all, so the ring is never faded.
+ *
+ * The depths are registered, so the animation carries them smoothly between none and full; the
+ * keyframes stand at the top level, where nesting cannot hold them.
+ */
+@property --wren-fade-start {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@property --wren-fade-end {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@keyframes wren-fade-start-in {
+  from {
+    --wren-fade-start: 0px;
+  }
+
+  to {
+    --wren-fade-start: var(--wren-fade);
+  }
+}
+
+@keyframes wren-fade-end-out {
+  from {
+    --wren-fade-end: var(--wren-fade);
+  }
+
+  to {
+    --wren-fade-end: 0px;
+  }
+}
+
+@utility wren-fade-inline {
+  --wren-fade: calc(var(--wren-fade-blank, 16px) + 8px);
+  /* Which way the words run, from its start to its end. */
+  --wren-fade-towards: right;
+
+  scroll-padding-inline: calc(var(--wren-fade-inset, 0px) + var(--wren-fade));
+
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to var(--wren-fade-towards),
+      transparent 0,
+      #000 var(--wren-fade-start),
+      #000 calc(100% - var(--wren-fade-end)),
+      transparent 100%
+    );
+    animation-name: wren-fade-start-in, wren-fade-end-out;
+    animation-duration: 1ms, 1ms;
+    animation-timing-function: linear, linear;
+    animation-fill-mode: both, both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--wren-fade),
+      calc(100% - var(--wren-fade)) 100%;
+  }
+
+  /* While the keyboard is on an item in it, it does not fade, so that item's ring is whole wherever it stands. */
+  &:has(> :focus-visible) {
+    mask-image: none;
+  }
+
+  &:dir(rtl) {
+    --wren-fade-towards: left;
+  }
+}
+
+/*
+ * What scrolls sideways where its words may fall anywhere (a table's, whose columns leave slack
+ * no measure knows; a code block's, whose lines end where they end), so that a fade over its
+ * ends could land on blank: a shade cast over it from a side with more past it, as a table casts
+ * one from a column that stands while the rows pass under it. The shade is `--wren-shade` wide,
+ * black at 8% at the edge on a light page and at 48% on a dark one, clearing to nothing, and it
+ * appears and deepens to full as the distance to that end grows to its width, by an animation
+ * scrolling drives; where the browser cannot drive one by scrolling, nothing is shaded. It is
+ * drawn over what scrolls by what holds the scroller (`wren-shade-inline`, positioned), which
+ * stays where it is while what scrolls passes under it, so a ring drawn there is never shaded
+ * with it; the scroller names the scrolling the shade follows (`wren-shade-inline-scroller`), and
+ * brings what it brings into view clear of the shade and of a ring's reach.
+ *
+ * The depths are numbers from none to full, registered so the animation carries them smoothly.
+ */
+@property --wren-shade-start {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<number>';
+}
+
+@property --wren-shade-end {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<number>';
+}
+
+@keyframes wren-shade-start-in {
+  from {
+    --wren-shade-start: 0;
+  }
+
+  to {
+    --wren-shade-start: 1;
+  }
+}
+
+@keyframes wren-shade-end-out {
+  from {
+    --wren-shade-end: 1;
+  }
+
+  to {
+    --wren-shade-end: 0;
+  }
+}
+
+@utility wren-shade-inline {
+  --wren-shade: 16px;
+  --wren-shade-color: light-dark(
+    color-mix(in srgb, var(--color-shadow) 8%, transparent),
+    color-mix(in srgb, var(--color-shadow) 48%, transparent)
+  );
+  /* The sides the words start and end at. */
+  --wren-shade-from: left;
+  --wren-shade-to: right;
+
+  position: relative;
+  timeline-scope: --wren-shade;
+
+  @supports (animation-timeline: scroll()) and (timeline-scope: --wren-shade) {
+    animation-name: wren-shade-start-in, wren-shade-end-out;
+    animation-duration: 1ms, 1ms;
+    animation-timing-function: linear, linear;
+    animation-fill-mode: both, both;
+    animation-timeline: --wren-shade, --wren-shade;
+    animation-range:
+      0 var(--wren-shade),
+      calc(100% - var(--wren-shade)) 100%;
+
+    &::after {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        linear-gradient(
+          to var(--wren-shade-to),
+          color-mix(in srgb, var(--wren-shade-color) calc(var(--wren-shade-start) * 100%), transparent),
+          transparent
+        )
+        var(--wren-shade-from) / var(--wren-shade) 100% no-repeat,
+        linear-gradient(
+          to var(--wren-shade-from),
+          color-mix(in srgb, var(--wren-shade-color) calc(var(--wren-shade-end) * 100%), transparent),
+          transparent
+        )
+        var(--wren-shade-to) / var(--wren-shade) 100% no-repeat;
+    }
+  }
+
+  &:dir(rtl) {
+    --wren-shade-from: right;
+    --wren-shade-to: left;
+  }
+}
+
+@utility wren-shade-inline-scroller {
+  scroll-timeline: --wren-shade inline;
+  scroll-padding-inline: calc(var(--wren-shade) + var(--focus-ring-reach));
+}
+
+/*
  * How far a fill may stand out to each side of the words it lights, so they line up with the
  * text round them while the fill reaches past them (a Collapsible's button, an Accordion's
  * heading on the page): 8px, or none inside what cuts off at its own edge (a ScrollArea's
@@ -262,6 +452,18 @@
   inherits: true;
   initial-value: 8px;
   syntax: '<length>';
+}
+
+/*
+ * The ring of what stands out that far: out of its box no farther than the room it is given, and
+ * inside the box where that is none, so what cuts off at its own edge never cuts the ring.
+ */
+@utility wren-outdent-ring {
+  --focus-ring-offset: clamp(
+    calc(-1 * var(--focus-ring-width)),
+    calc(var(--wren-outdent) - var(--focus-ring-width)),
+    calc(var(--focus-ring-reach) - var(--focus-ring-width))
+  );
 }
 
 @keyframes wren-focus-ring-in {

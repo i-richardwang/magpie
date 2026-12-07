@@ -6,7 +6,6 @@ import { currentPageProps } from '../contract/current'
 import type { PaneItemProps, PaneLinkProps, PaneListProps } from '../contract/pane-list'
 import { InTurn, useArrival } from './arrival'
 import { AvatarPlace } from './avatar'
-import { COVERING_LINK } from './card'
 import { Truncate, TruncateTrigger } from './truncate'
 
 /** The entries of a side panel, as Laper's leaderboard: one under another, a faint line under each, arriving one after another. */
@@ -24,14 +23,17 @@ interface PaneRank {
 }
 
 /**
- * An entry, as a leaderboard entry: px-3 py-4, its rank centred in a 32px column (laper's own
- * `rank`), its avatar (an Avatar 44px and ringed, an icon 20px in the grey), then its name
- * (14px semibold, tight) with the quiet line 4px under it (12px), all 12px apart and on one
- * middle; then the leaderboard's wavy rule and what it holds in its quiet 12px (in from the
- * rank's column, where there is one), and under the pointer the row's faint light. The one
- * open in the page is filled, inset and rounded, as the current page is in the sidebar. The
+ * An entry, as a leaderboard entry: 12px in, or as far as the side panel sets its words
+ * (`--pane-inset`, SplitPage), and 16px over and under, its rank centred in a 32px column
+ * (laper's own `rank`), its avatar (an Avatar 44px and ringed, an icon 20px in the grey), then
+ * its name (14px semibold, tight) with the quiet line 4px under it (12px), all 12px apart and
+ * on one middle; then the leaderboard's wavy rule and what it holds in its quiet 12px (in from
+ * the rank's column, where there is one), and under the pointer the row's faint light. Its
+ * tile, 4px in and rounded 8px, is filled where the entry is the one open in the page, as the
+ * current page is in the sidebar, and ringed (D3) while its title's link has the keyboard. The
  * name is whole, over as many lines as it takes, and keeps room for five characters at least;
- * the quiet line is cut where it runs past its own, and shown whole on demand (Truncate).
+ * the quiet line is cut where it runs past its own, set solid as one line, and shown whole on
+ * demand (Truncate); where nothing can hover it wraps whole, at its type's line height.
  */
 export function PaneItem(props: PaneItemProps & PaneRank) {
   const held = props.unavailable ? <PaneUnavailable {...props.unavailable} /> : props.children
@@ -40,7 +42,7 @@ export function PaneItem(props: PaneItemProps & PaneRank) {
     <TruncateTrigger wraps>
       <li
         style={useArrival()}
-        className="rise relative isolate border-b border-line-soft px-3 py-4 transition-colors duration-(--duration-fast) ease-standard before:absolute before:inset-1 before:-z-10 before:rounded-lg hover:bg-hover-faint has-[a[aria-current=page]]:before:bg-selected"
+        className="rise relative isolate border-b border-line-soft px-[var(--pane-inset,--spacing(3))] py-4 transition-colors duration-(--duration-fast) ease-standard before:absolute before:inset-1 before:-z-10 before:rounded-lg hover:bg-hover-faint has-[a[aria-current=page]]:before:bg-selected has-[h3>a:focus-visible]:before:outline-2 has-[h3>a:focus-visible]:before:-outline-offset-2 has-[h3>a:focus-visible]:before:outline-ring"
       >
         <div className="flex items-center gap-3">
           {props.rank && <div className="flex w-8 shrink-0 justify-center">{props.rank}</div>}
@@ -52,7 +54,7 @@ export function PaneItem(props: PaneItemProps & PaneRank) {
           <div className="min-w-[min(5ic,100%)] flex-1">
             <h3 className="text-title leading-tight font-semibold wrap-anywhere">{props.title}</h3>
             {props.description && (
-              <p className="mt-1 text-caption leading-none text-ink-2">
+              <p className="mt-1 text-caption text-ink-2 [@media(hover:hover)]:leading-none">
                 <Truncate>{props.description}</Truncate>
               </p>
             )}
@@ -85,13 +87,19 @@ function WavyRule() {
   )
 }
 
-/** The way to what an entry stands for, as its title (COVERING_LINK). */
+/**
+ * The way to what an entry stands for, as its title: its hit area the whole entry, which rings
+ * its tile while the link has the keyboard (PaneItem), rather than the link its edge.
+ */
+const PANE_LINK = 'cursor-default outline-none after:absolute after:inset-0'
+
+/** The way to what an entry stands for, as its title (PANE_LINK). */
 export function PaneLink(props: PaneLinkProps) {
   const { current = false, render, ...rest } = props
   return useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>({ className: COVERING_LINK }, currentPageProps(current), rest),
+    props: mergeProps<'a'>({ className: PANE_LINK }, currentPageProps(current), rest),
   })
 }
 

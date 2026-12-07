@@ -51,6 +51,7 @@
   --color-field-ground: var(--color-field-ground);
   --color-field-ground-hover: var(--color-field-ground-hover);
   --color-halo: var(--color-halo);
+  --color-halo-danger: var(--color-halo-danger);
   --color-divider: var(--color-divider);
   --color-ink-4: var(--color-ink-4);
   --color-ink-hint: var(--color-ink-hint);
@@ -136,6 +137,14 @@
     --size-button-lg: 40px;
     --size-avatar: 28px;
 
+    /*
+     * The column what a page holds stands in, read by Page and SplitPage: at most the measure
+     * wide, centred, and at least the gutter in from the card's sides. A SplitPage's main panel
+     * sets a measure of its own, for its header to follow.
+     */
+    --wren-page-measure: 1024px;
+    --wren-page-gutter: 24px;
+
     /* Four radii; fully round is `rounded-full`. */
     --radius-xs: 0.25rem;
     --radius-sm: 0.375rem;
@@ -143,9 +152,9 @@
     --radius-lg: 0.75rem;
 
     /*
-     * A box where it stands (docs/contract.md, Frames): on open ground, rounded as lobe-ui rounds
-     * a block of code or an image (borderRadius, 8px); inside a framed surface, base.css rounds
-     * it concentric with the frame's corner.
+     * A box where it stands (docs/contract.md, Frames): on open ground, rounded as the source
+     * rounds a block of code or an image (borderRadius, 8px); inside a framed surface, base.css
+     * rounds it concentric with the frame's corner.
      */
     --box-radius: var(--radius-md);
 
@@ -191,13 +200,17 @@
     /*
      * A field's shell, an Input's and a Select's: edged on a light page and filled on a dark
      * one, where an edge alone would not show; its edge and ground at rest and under the
-     * pointer. halo is the ring round an edged field while it has the focus or is open.
+     * pointer. halo is the ring round any field while it has the focus or is open, its edge then
+     * the brand's. halo-danger is the ring round a field that is wrong, whose edge stays danger's:
+     * the ring alone shows the focus there, so it is danger's own colour, faded only so far as
+     * to stay a ring round the edge, on either page.
      */
     --color-field-edge: light-dark(var(--color-line-soft), transparent);
     --color-field-edge-hover: light-dark(var(--color-line), transparent);
     --color-field-ground: light-dark(var(--color-page), var(--color-fill-tertiary));
     --color-field-ground-hover: light-dark(var(--color-page), var(--color-fill-secondary));
     --color-halo: light-dark(#f5f5f5, #111111);
+    --color-halo-danger: color-mix(in srgb, var(--color-danger) 40%, transparent);
     /*
      * A hairline laid over whatever ground it crosses, so it reads alike on the page and on what
      * is raised: between a toolbar's groups, under a sheet's header, a scrollbar's track.
@@ -264,7 +277,7 @@
      */
     --color-danger-hover: light-dark(#ff775c, #ffa8a0);
     --color-danger-active: light-dark(#ce461e, #be3738);
-    /* A faint ground in danger's colour: round a field that is wrong, under a destructive row. */
+    /* A faint ground in danger's colour: under a destructive row. */
     --color-danger-soft: light-dark(#fef8f7, #340b0c);
     /* Laid over a ground, from the strongest: a scrollbar's thumb, a track and what is under the pointer, a field's ground on a dark page, a table's band. */
     --color-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.16));
@@ -296,6 +309,11 @@
       0 10px 20px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.06)),
       0 5px 10px light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.05)),
       0 2px 4px light-dark(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.03));
+    /*
+     * What is laid over content that runs on under it stands on a blur of that content, so it
+     * reads over it: a code block's copy button and its language's name.
+     */
+    --backdrop-glass: saturate(150%) blur(10px);
     /* The keyboard's focus. */
     --color-focus: color-mix(in srgb, var(--color-info) 90%, transparent);
     /* Selected text, the same in both schemes. */

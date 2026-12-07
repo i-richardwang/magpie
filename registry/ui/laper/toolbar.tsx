@@ -14,7 +14,7 @@ export function Toolbar(props: ToolbarProps) {
   return (
     <BaseToolbar.Root
       {...rest}
-      className={`squircle flex h-11 items-center gap-0.5 border border-line-soft bg-page px-1 shadow-md ${className}`}
+      className={`squircle flex own:h-11 items-center gap-0.5 border border-line-soft bg-page px-1 shadow-md ${className}`}
     />
   )
 }

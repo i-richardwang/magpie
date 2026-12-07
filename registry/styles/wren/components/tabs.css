@@ -1,9 +1,8 @@
 /*
- * Tabs (ui/wren/tabs.tsx), drawn as a Segmented is (segmented.css): its track, its thumb and
- * its options are the list, the selected tab's ground and the tabs. This sheet holds only what
- * differs: the track has no edge, the thumb stands off it on a small shadow and is placed by
- * the `--active-tab-*` variables Base UI writes on its indicator, the selected tab is in the
- * brand colour, and a tab may be a link. Then the panel.
+ * Tabs (ui/wren/tabs.tsx), drawn on the track of views whose row scrolls (parts/track.css): the
+ * list is the row, Base UI's indicator its thumb and the tabs its items. This sheet holds only what
+ * is its own: the column the list and the panel stand in, the indicator placed by the
+ * `--active-tab-*` variables Base UI writes on it, and the panel.
  */
 
 .wren-tabs {
@@ -12,56 +11,11 @@
   width: 100%;
 }
 
-/*
- * As wide as its tabs; where they outgrow their place the track scrolls sideways, its
- * scrollbar hidden as the track's own ground bounds it.
- */
-.wren-tabs-list {
-  max-width: 100%;
-  overflow-x: auto;
-  border: 0;
-  scrollbar-width: none;
-}
-
-/* The thumb, Tabs' indicator or the one under a Page's sub-page in view, stands off the track. */
-.wren-tabs-list > .wren-segmented-thumb {
-  box-shadow: var(--shadow-sm);
-}
-
-/* Base UI places it on the server already, so it is shown from the first frame, not slid in. */
 .wren-tabs-indicator {
-  --wren-segmented-thumb-left: var(--active-tab-left);
-  --wren-segmented-thumb-right: var(--active-tab-right);
-  --wren-segmented-thumb-top: var(--active-tab-top);
-  --wren-segmented-thumb-width: var(--active-tab-width);
-  --wren-segmented-thumb-height: var(--active-tab-height);
-
-  display: block;
-}
-
-/*
- * A tab is a button or a link, so it sheds what either brings of its own. Its ring is drawn
- * inside it, where the scrolling track cannot clip it.
- */
-.wren-tabs-tab {
-  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
-
-  margin: 0;
-  border: 0;
-  text-decoration: none;
-  background: transparent;
-
-  /*
-   * The selected tab, or the link to the page in view, is in the brand colour, until the pointer
-   * darkens it to the ink, as it does the others.
-   */
-  &:is([data-active], [aria-current='page']):not(:hover, [data-disabled]) {
-    color: var(--color-brand);
-  }
-
-  &[data-disabled] {
-    color: var(--color-ink-4);
-  }
+  --wren-track-thumb-left: var(--active-tab-left);
+  --wren-track-thumb-top: var(--active-tab-top);
+  --wren-track-thumb-width: var(--active-tab-width);
+  --wren-track-thumb-height: var(--active-tab-height);
 }
 
 /*

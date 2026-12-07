@@ -84,7 +84,7 @@ export default function ToolbarDemo({ ui }: { ui: Style }) {
       </Case>
       <Case
         title="Buttons far apart"
-        note="Two buttons of one toolbar more than 280px apart: a tooltip carried between them would cross the page."
+        note="Two buttons of one toolbar more than 280px apart on a wide screen: a tooltip carried between them would cross the page."
         layout="stack"
       >
         <Far ui={ui} />

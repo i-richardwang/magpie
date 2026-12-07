@@ -3,7 +3,7 @@ import { clsx } from 'clsx'
 
 import type { ProgressProps, ProgressSize } from '../contract/progress'
 
-// How far a task has got, drawn by styles/wren/components/progress.css: a thin round bar in
+// How far a task has got, drawn by styles/wren/parts/progress.css: a thin round bar in
 // the brand colour on a faint track, easing to each new width. It draws the ratio only; the
 // count is written beside it by the caller.
 

@@ -3,17 +3,18 @@ import { useId, useState } from 'react'
 import { useLabels } from '../contract/labels'
 import type { PanelEmptyProps, SplitPageProps, SplitPane } from '../contract/split-page'
 import { setSidePanelWidth, useSidePanelWidth } from '../contract/split-page'
+import { PageHeader } from './page'
 import type { PanelBounds } from './resize-edge'
 import { ResizeEdge, widthWithin } from './resize-edge'
 import { ScrollArea } from './scroll-area'
 
 // A page in two panels, drawn by styles/wren/components/split-page.css: the main one, then the
-// side one at the card's end, parted by a hairline, each with a page's header (page.css) and
-// its own scroll. The side one stands narrower than the main one until it is made wider or
-// narrower by dragging the hairline, as the sidebar's edge is, and keeps the width it was made
-// for the next visit (setSidePanelWidth).
-// Where the window is too narrow for both (below 992px), the side one sits under the main
-// one, across the card, and is not resized.
+// side one at the card's end, parted by a hairline, each headed by a page's header (PageHeader)
+// and scrolling by itself. The side one stands narrower than the main one until it is made
+// wider or narrower by dragging the hairline, as the sidebar's edge is, and keeps the width it
+// was made for the next visit (setSidePanelWidth).
+// Where the page is too narrow for both, the side one sits under the main one, across the card,
+// and is not resized.
 
 /** How wide the side panel may be made, and how wide it is until it is made otherwise. */
 const WIDTH: PanelBounds = { min: 300, max: 600, initial: 360 }
@@ -25,31 +26,33 @@ export function SplitPage(props: SplitPageProps) {
   const [resizing, setResizing] = useState(false)
   return (
     <div className="wren-split-page" data-resizing={resizing || undefined}>
-      <SplitPanel pane={props.main} place="main" />
-      <SplitPanel
-        pane={props.side}
-        place="side"
-        made={made !== null}
-        style={{ '--wren-split-side-width': `${width}px` } as React.CSSProperties}
-        edge={(controls) => (
-          <ResizeEdge
-            label={labels.resizePanel(props.side.title)}
-            controls={controls}
-            made={made}
-            bounds={WIDTH}
-            heldIn
-            grows="start"
-            onResize={setSidePanelWidth}
-            onResizing={setResizing}
-            className="wren-split-handle"
-          />
-        )}
-      />
+      <div className="wren-split-panels">
+        <SplitPanel pane={props.main} place="main" />
+        <SplitPanel
+          pane={props.side}
+          place="side"
+          made={made !== null}
+          style={{ '--wren-split-side-width': `${width}px` } as React.CSSProperties}
+          edge={(controls) => (
+            <ResizeEdge
+              label={labels.resizePanel(props.side.title)}
+              controls={controls}
+              made={made}
+              bounds={WIDTH}
+              heldIn
+              grows="start"
+              onResize={setSidePanelWidth}
+              onResizing={setResizing}
+              className="wren-split-handle"
+            />
+          )}
+        />
+      </div>
     </div>
   )
 }
 
-/** A panel: a region named by its title (the main one's the `h1`), its header, and what it holds, scrolling. */
+/** A panel: a region named by its header's title (the main one's the `h1`), and what it holds, scrolling. */
 function SplitPanel(props: {
   pane: SplitPane
   place: 'main' | 'side'
@@ -61,7 +64,6 @@ function SplitPanel(props: {
   const { pane, place, made, style, edge } = props
   const titleId = useId()
   const bodyId = useId()
-  const Title = place === 'main' ? 'h1' : 'h2'
   return (
     <section
       aria-labelledby={titleId}
@@ -71,14 +73,7 @@ function SplitPanel(props: {
       style={style}
     >
       {edge?.(bodyId)}
-      <header className="wren-page-header wren-split-header">
-        <div className="wren-page-heading">
-          <Title id={titleId} className="wren-page-title">
-            {pane.title}
-          </Title>
-        </div>
-        {pane.actions && <div className="wren-page-actions">{pane.actions}</div>}
-      </header>
+      <PageHeader place={place} title={pane.title} titleId={titleId} actions={pane.actions} />
       <div id={bodyId} className="wren-split-body">
         <ScrollArea scrollRestoration className="wren-split-scroll">
           <div className="wren-split-content">{pane.children}</div>

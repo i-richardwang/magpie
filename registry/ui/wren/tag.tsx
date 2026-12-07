@@ -1,9 +1,11 @@
 import { clsx } from 'clsx'
 
 import type { TagProps as ContractProps } from '../contract/tag'
+import { Truncate } from './truncate'
 
 // A short word beside a name, drawn by styles/wren/components/tag.css: small grey type on a
 // faint fill with 3px corners, or in a tone, its words in the tone's colour on a tint of it.
+// Words longer than its room are cut short, and shown whole on demand (Truncate).
 
 const SIZES = {
   sm: 'wren-tag-sm',
@@ -36,7 +38,9 @@ export function Tag(props: TagProps) {
           {icon}
         </span>
       )}
-      <span className="wren-tag-words">{children}</span>
+      <span className="wren-tag-words">
+        <Truncate>{children}</Truncate>
+      </span>
     </span>
   )
 }

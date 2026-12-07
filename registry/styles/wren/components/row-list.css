@@ -1,10 +1,11 @@
 /*
  * RowList and its parts (ui/wren/row-list.tsx): the list, a row (ruled-row.css), then a fact's
- * name and value, the control at the row's end, the way into what a row opens, and that way in
- * a Table's row.
+ * name and value, the control at the row's end, and the way into what a row opens.
  */
 
+/* The list, and the measure of how much room its rows have (a fact's, below). */
 .wren-row-list {
+  container: wren-row-list / inline-size;
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -12,8 +13,15 @@
   list-style: none;
 }
 
-/* A row stacks what it holds over the tile a pressable row is lit on. */
+/*
+ * A row stacks what it holds over the tile a pressable row is lit on: 4px in from its edges,
+ * 8px rounded, in the faintest fill.
+ */
 .wren-row {
+  --wren-row-target-inset: 4px;
+  --wren-row-target-radius: var(--radius-md);
+  --wren-row-target-fill: var(--color-fill-tertiary);
+
   isolation: isolate;
   min-width: 0;
   font-size: var(--text-body);
@@ -27,8 +35,10 @@
 }
 
 /*
- * A fact: its name in a 160px column, in bold, what it is after it, then its command, each from
- * the row's head; on a narrow card, the name over what it is, which keeps the command beside it.
+ * A fact: its name in a 160px column, in bold, what it is after it, 24px on, then its command,
+ * each from the row's head. Where the row is too narrow for what it is to have as much room as
+ * the name's column beside it, the name stands over what it is, across the row, and what it is
+ * goes under it from the row's start, 12px down, keeping the command beside it.
  */
 .wren-row-fact {
   --wren-ruled-row-align: flex-start;
@@ -49,13 +59,19 @@
   min-width: 0;
 }
 
+/* The control at the row's end stands over the way into what the row opens, so a press on it is its own. */
+.wren-row-end {
+  position: relative;
+  z-index: 1;
+}
+
 /* A fact's command stands beside the first line of what the fact is, centred on a slot that line's height. */
 .wren-row-fact > .wren-row-end {
   grid-template-rows: 1lh;
   align-items: unsafe center;
 }
 
-@media (width < 768px) {
+@container wren-row-list (width < calc(16px + 160px + 24px + 160px + 16px)) {
   .wren-row-fact {
     flex-wrap: wrap;
 
@@ -66,13 +82,18 @@
 }
 
 /*
- * The way into what a row opens: what it says, as it is, and its hit area a tile 4px in from
- * the row's edges, behind what the row holds, lit under the pointer and ringed while it has the
- * keyboard.
+ * The way into what a row opens (a RowButton, a RowLink): what it says, as it is, never wider
+ * than what holds it, and its hit area laid over the whole of the row that holds it (the box
+ * it is positioned in: a Row, a Table's row), so a press anywhere on the row is a press on it.
+ * Under what the row holds, the tile it is lit on under the pointer: the shape the row gives it
+ * (`--wren-row-target-inset`, `--wren-row-target-radius`), the whole row, square, unless the
+ * row draws a tile of its own. It is lit in `--wren-row-target-fill`, or not at all where its
+ * row lights itself (a Table's). While it has the keyboard, the row is ringed, as the row knows
+ * its corners (below; a Table's row by the ScrollArea it scrolls across in, which knows how much
+ * of it shows).
  */
 .wren-row-target {
-  --focus-ring-offset: -1px;
-
+  max-width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -83,48 +104,41 @@
   background: none;
   outline: none;
 
+  &::before,
   &::after {
     content: '';
     position: absolute;
+  }
+
+  &::before {
     z-index: -1;
-    inset: 4px;
-    border-radius: var(--radius-md);
+    inset: var(--wren-row-target-inset, 0px);
+    border-radius: var(--wren-row-target-radius, 0px);
     transition: background-color var(--duration-hover) var(--ease-standard);
   }
 
+  /* The hit area. */
+  &::after {
+    inset: 0;
+  }
+
   @media (hover: hover) {
-    &:hover::after {
-      background-color: var(--color-fill-tertiary);
+    &:hover::before {
+      background-color: var(--wren-row-target-fill, transparent);
     }
   }
-
-  @apply focus-ring-after;
 }
 
-/*
- * In a Table's row the way in covers the whole row, which the table lights under the pointer;
- * the row is lit and ringed while it has the keyboard, the ring inside it, where the table's
- * frame cannot cut it off.
- */
-.wren-table-row:has(.wren-row-target) {
-  position: relative;
+/* A row is ringed on its tile's edge while its way in has the keyboard. */
+.wren-row:has(.wren-row-target:focus-visible)::after {
+  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
 
-  > .wren-table-cell {
-    position: static;
-  }
-
-  .wren-row-target {
-    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
-  }
-
-  .wren-row-target::after {
-    z-index: auto;
-    inset: 0;
-    border-radius: 0;
-    background: none;
-  }
-
-  &:has(.wren-row-target:focus-visible) > .wren-table-cell {
-    --wren-table-cell-bg: var(--color-fill-tertiary);
-  }
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: var(--wren-row-target-inset);
+  border-radius: var(--wren-row-target-radius);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  animation: var(--focus-ring-animation);
 }
