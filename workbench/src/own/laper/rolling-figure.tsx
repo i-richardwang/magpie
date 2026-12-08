@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { Button } from '../../../../registry/ui/laper/button'
 import { RollingFigure } from '../../../../registry/ui/laper/rolling-figure'
-import { Statistic } from '../../../../registry/ui/laper/statistic'
+import { Statistic, StatisticGrid } from '../../../../registry/ui/laper/statistic'
 import { Case } from '../../demo'
 
 export const title = 'RollingFigure'
@@ -21,20 +21,15 @@ export default function RollingFigureDemo() {
     <>
       <Case
         title="Statistics"
-        note="Each flips up from where Laper starts it as it first shows: 0, a sum of money from $0.00 (from, laper's own); a change flips only the characters that differ."
+        note="Each flips up from where Laper starts it as it first shows: 0, a sum of money from $0.00 (from, laper's own); a change flips only the characters that differ. The last two stand at the end of their columns while the four share a line (align, laper's own), and at the start where the row wraps."
         layout="wide"
       >
-        <div key={round} className="grid w-full max-w-3xl grid-cols-4 gap-6">
+        <StatisticGrid key={round} aria-label="Writing">
           <Statistic size="lg" value={figures.chats} label="Chats" />
           <Statistic size="lg" value={figures.value} from="$0.00" label="Value" />
-          {/* Laper sets the last two figures of the four to the end of their columns. */}
-          <div className="text-right [&>div]:items-end">
-            <Statistic size="lg" value={figures.tokens} label="Total tokens" />
-          </div>
-          <div className="text-right [&>div]:items-end">
-            <Statistic size="lg" value={figures.days} unit="d" label="Days" />
-          </div>
-        </div>
+          <Statistic size="lg" value={figures.tokens} label="Total tokens" align="end" />
+          <Statistic size="lg" value={figures.days} unit="d" label="Days" align="end" />
+        </StatisticGrid>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={() => setShown((shown + 1) % FIGURES.length)}>
             Change

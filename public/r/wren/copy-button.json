@@ -2,7 +2,6 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "copy-button",
   "dependencies": [
-    "clsx@^2",
     "lucide-react@^1"
   ],
   "registryDependencies": [
@@ -15,7 +14,7 @@
   "files": [
     {
       "path": "registry/ui/wren/copy-button.tsx",
-      "content": "import { clsx } from 'clsx'\nimport { Check, Copy } from 'lucide-react'\n\nimport { useCopy } from '../contract/copy'\nimport type { CopyButtonProps } from '../contract/copy-button'\nimport { IconButton } from './icon-button'\n\n// A button that copies, drawn as a small IconButton and by styles/wren/components/copy-button.css:\n// a borderless square of 24px with a 14px icon, its name in a tooltip above it.\n\n/** While the copy is fresh its icon is a tick on a lit ground; the toast is what says so. */\nexport function CopyButton(props: CopyButtonProps) {\n  const { value, label, onClick, className, ...rest } = props\n  const { copied, name, control } = useCopy(value, label, onClick)\n  return (\n    <IconButton\n      {...rest}\n      {...control}\n      size=\"sm\"\n      label={name}\n      icon={copied ? <Check /> : <Copy />}\n      className={clsx('wren-copy-button', className)}\n    />\n  )\n}\n",
+      "content": "import { Check, Copy } from 'lucide-react'\n\nimport { useCopy } from '../contract/copy'\nimport type { CopyButtonProps as ContractProps } from '../contract/copy-button'\nimport { IconButton } from './icon-button'\n\n// A button that copies, drawn as a small IconButton (styles/wren/components/icon-button.css): a\n// borderless square of 24px with a 14px icon, its name in a tooltip above it.\n\n/** The contract's CopyButton, with what only wren's takes. */\nexport type CopyButtonProps = ContractProps & {\n  /** On a blur of what is under it, for one laid over what it copies (a code block's lines). */\n  glass?: boolean | undefined\n}\n\n/**\n * While the copy is fresh its icon is a tick and it is lit, as a toggle that is on is drawn,\n * though it is no toggle; the toast is what says so.\n */\nexport function CopyButton(props: CopyButtonProps) {\n  const { value, label, onClick, ...rest } = props\n  const { copied, name, control } = useCopy(value, label, onClick)\n  return <IconButton {...rest} {...control} size=\"sm\" label={name} lit={copied} icon={copied ? <Check /> : <Copy />} />\n}\n",
       "type": "registry:file",
       "target": "~/src/components/ui/wren/copy-button.tsx"
     }

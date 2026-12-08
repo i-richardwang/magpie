@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, renameSync } from 'node:fs'
 import { cp, mkdtemp, rm } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { $, CryptoHasher, Glob } from 'bun'
 import postcss from 'postcss'
 
 import { STYLES } from '../styles'
 import { exportsOf, importsOf } from './modules'
+import { ownershipBreaks } from './ownership'
 import { CONTRACT, entryOf, importOf, placeOf, ROLES, registryOf } from './places'
 import { scopedTokens, stylesheetImports, themeNames } from './stylesheets'
 
@@ -240,6 +241,23 @@ const sources = await Promise.all(
     return { style, files, sheets, stylesheetItem: styles(style, sheets, roles) }
   }),
 )
+
+/** A style that draws its components from sheets (`components/`, `parts/`) keeps to who draws what (ownership.ts). */
+for (const { style, files, sheets } of sources) {
+  const drawing = sheets.filter(({ path }) => /\/(components|parts)\/[\w-]+\.css$/.test(path))
+  if (drawing.length === 0) continue
+  const sheetOf = (path: string) => sheets.find((sheet) => sheet.path === path)!.css
+  const named = (path: string) => basename(path).replace(/\.(css|tsx?)$/, '')
+  const breaks = ownershipBreaks({
+    sheets: drawing.map(({ path, css }) => ({ name: named(path), part: path.includes('/parts/'), css })),
+    modules: await Promise.all(
+      files.map(async (file) => ({ name: named(file), code: await Bun.file(`registry/${file}`).text() })),
+    ),
+    base: sheetOf(`styles/${style}/base.css`),
+    entry: sheetOf(entryOf(style)),
+  })
+  if (breaks.length > 0) throw new Error(`${style} draws across its components:\n${breaks.join('\n')}`)
+}
 
 /** An app's index switches style folders while keeping the same import for each component. */
 const homes = new Map<string, string>()

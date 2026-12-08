@@ -39,7 +39,8 @@ import { Truncate, TruncateTrigger } from './truncate'
 /**
  * The frame, as Laper's app layout (HK): on a wide window the sidebar on the canvas and beside
  * it the page's panel, 8px in from the window's top, right and foot; on a narrow one, the bar
- * over the page, which then fills the rest. The page is the document's `main`.
+ * over the page, which then fills the rest. The page is the document's `main`. It is as tall as
+ * the window unless its caller gives it a height.
  *
  * Laper has no link past its sidebar. Ours is the first thing Tab reaches: a small secondary
  * Button over the logo's corner, ringed as every control is (D3), shown only while it has the
@@ -49,7 +50,7 @@ export function AppShell(props: AppShellProps) {
   const labels = useLabels()
   const skip = useSkipLink()
   return (
-    <div className={`relative flex flex-col overflow-hidden bg-canvas md:flex-row ${props.className ?? 'h-dvh'}`}>
+    <div className={`relative flex flex-col overflow-hidden bg-canvas md:flex-row own:h-dvh ${props.className ?? ''}`}>
       <div className="absolute top-2 left-2 z-(--layer-sticky) not-focus-within:sr-only">
         <ButtonLink {...skip.link} size="sm">
           {labels.skipToContent}
@@ -196,19 +197,26 @@ interface RowLook {
 
 /**
  * A row of the column, Laper's NavButton (m3): 40 tall, the 18px icon in a 24px slot close to
- * its word (14/20), lit a little under the pointer and fully where one is, the arrow kept over
- * it. Under the pointer the icon gives way to a chevron. The icon is grey but where one is.
+ * its word (14/20). Where one is, it is filled in Laper's accent, its icon in ink rather than
+ * grey, and its word medium, as Laper's menu sets the page one is on. Under the pointer it is
+ * lit (nav-hover), never as the page one is on is filled, and its icon gives way to a chevron
+ * (D126); the arrow is kept over the page one is on, which the pointer does not light.
  * Folded, the icon alone, the word gone.
  */
 const COLUMN_ROW: RowLook = {
-  row: 'nav-item group/nav relative flex h-10 w-full shrink-0 cursor-default items-center gap-2 text-left overflow-hidden rounded-xl pr-3 pl-2 text-title text-ink transition-all duration-(--duration-move) ease-out not-aria-[current=page]:hover:bg-selected-soft aria-[current=page]:bg-selected collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:gap-0 collapsed:p-0',
-  label: 'min-w-0 flex-1 leading-5 select-none collapsed:hidden',
+  row: 'nav-item group/nav relative flex h-10 w-full shrink-0 cursor-default items-center gap-2 text-left overflow-hidden rounded-xl pr-3 pl-2 text-title text-ink transition-all duration-(--duration-move) ease-out not-aria-[current=page]:hover:bg-nav-hover aria-[current=page]:bg-selected collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:gap-0 collapsed:p-0',
+  label: 'min-w-0 flex-1 leading-5 select-none group-aria-[current=page]/nav:font-medium collapsed:hidden',
   glyph: (icon) => <NavGlyph icon={icon} />,
 }
 
-/** A row of Laper's menu (RK, xC): one a thumb can take, its icon grey until it is the page one is on, lit as the pointer passes. */
+/**
+ * A row of Laper's menu (RK, xC): one a thumb can take, its icon grey until it is the page one is
+ * on. That one is filled in the accent, as the column fills it, its word medium and its icon in
+ * ink. Under the pointer a row is lit in Laper's muted grey, a step off the menu's page colour
+ * and well short of the accent, never as the page one is on is filled (D126).
+ */
 const PANEL_ROW =
-  'group/row flex w-full cursor-default items-center gap-3 rounded-lg px-4 text-left text-ink transition-colors duration-(--duration-fast) ease-standard hover:bg-tray-soft aria-[current=page]:bg-tray aria-[current=page]:font-medium'
+  'group/row flex w-full cursor-default items-center gap-3 rounded-lg px-4 text-left text-ink transition-colors duration-(--duration-fast) ease-standard not-aria-[current=page]:hover:bg-tray aria-[current=page]:bg-selected aria-[current=page]:font-medium'
 const PANEL_GLYPH = 'flex shrink-0 text-ink-2 group-aria-[current=page]/row:text-ink'
 
 /** A place in the menu (RK): large, 14px with its icon at 22px. */
@@ -292,10 +300,14 @@ export function NavButton(props: NavButtonProps) {
 }
 
 /**
- * The way into the app's search, as Laper's docs search button: a muted pill (36px here, a
- * sidebar row's height less its gap) with the magnifying glass, what it searches for in grey,
- * and at its end the keys on one small flat cap ("⌘K"), left out on a narrow screen. Folded into
- * the column's 40px, the glass alone. Pressed in the menu, it closes it before the search opens.
+ * The way into the app's search, as Laper's docs search button: a pill (36px here, a sidebar
+ * row's height less its gap) with the magnifying glass, what it searches for in grey, and at its
+ * end the keys on one small flat cap ("⌘K"), left out on a narrow screen. Laper fills it in its
+ * muted grey on the page's colour, as it stands in the menu's panel. The column's canvas is
+ * that grey itself in the dark scheme, and a step from it in the light one, so there the pill
+ * takes the page's colour, the ground it stands on in Laper, and shows against the canvas in
+ * both (D130). Folded into the column's 40px, the glass alone, unfilled as the column's other
+ * icons are. Pressed in the menu, it closes it before the search opens.
  */
 export function SidebarSearch(props: SidebarSearchProps) {
   const { label, onClick, ...rest } = props
@@ -311,7 +323,7 @@ export function SidebarSearch(props: SidebarSearchProps) {
         aria-keyshortcuts={keyShortcuts(SEARCH_KEYS)}
         {...rest}
         onClick={closing}
-        className={`flex h-9 w-full shrink-0 cursor-default items-center gap-2 rounded-lg bg-tray px-3 text-left text-caption text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-selected-soft ${folds ? 'collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:p-0' : ''}`}
+        className={`flex h-9 w-full shrink-0 cursor-default items-center gap-2 rounded-lg px-3 text-left text-caption text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-selected-soft ${folds ? 'bg-page collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:bg-transparent collapsed:p-0' : 'bg-tray'}`}
       >
         <SearchIcon className="size-4 shrink-0" />
         <span className={`min-w-0 flex-1 ${folds ? 'collapsed:hidden' : ''}`}>

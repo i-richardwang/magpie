@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import { focusIntoView } from './focus'
 import type { Orientation } from './placement'
 
 /**
@@ -19,7 +20,10 @@ export interface ScrollAreaProps {
   /**
    * Scrolling down, content cut off at the top or the foot fades out into it, as far as there
    * is more past that edge, so what is beyond is seen to be there: a list in a card of fixed
-   * height. Scrolling across, nothing fades.
+   * height. Across, it reads nothing of this: it cannot know where its content's words fall (a
+   * table's columns, a code block's line ends), so a fade could land on blank space; instead a
+   * shade always falls on each side with more past it, deepening as the content is scrolled from
+   * that side, and the focus is brought into view clear of it.
    */
   fade?: boolean | undefined
   /**
@@ -45,6 +49,19 @@ export interface ScrollAreaProps {
  */
 export function useScrollName() {
   return { 'data-scroll-restoration-id': useId() }
+}
+
+/**
+ * What a style's ScrollArea gives its viewport: the name its scroll is kept by, where
+ * `scrollRestoration` asks; and, where its edges are shaded or faded, what takes the keyboard's
+ * focus in it scrolled clear of them.
+ */
+export function useScrollViewport({ orientation, fade, scrollRestoration }: ScrollAreaProps) {
+  const name = useScrollName()
+  return {
+    ...(scrollRestoration && name),
+    onFocus: orientation === 'horizontal' || fade ? focusIntoView : undefined,
+  }
 }
 
 declare module './components' {

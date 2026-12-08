@@ -5,7 +5,8 @@ import type { TextLinkProps } from '../contract/text-link'
 
 /**
  * A link in what is read, drawn by styles/wren/components/text-link.css: in the link colour in
- * running text; a name in a table's cell that opens its detail keeps the cell's ink.
+ * running text; in the ink of what holds it where that keeps it so (a name in a table's row that
+ * opens its detail), underlined under the pointer.
  */
 export function TextLink(props: TextLinkProps) {
   const { render, ...rest } = props

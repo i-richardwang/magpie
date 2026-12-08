@@ -19,6 +19,8 @@ export default function SegmentedDemo({ ui }: { ui: Style }) {
   const [scope, setScope] = useState('mine')
   const [team, setTeam] = useState('design')
   const [sort, setSort] = useState('recent')
+  const [stage, setStage] = useState('draft')
+  const [alerts, setAlerts] = useState('on')
   return (
     <>
       <Case title="A few labels" note="One stop for Tab; the arrow keys move and choose." layout="stack">
@@ -34,6 +36,21 @@ export default function SegmentedDemo({ ui }: { ui: Style }) {
           ]}
         />
         <p className="text-caption text-ink-2">Value: {period}</p>
+      </Case>
+      <Case
+        title="Two short labels"
+        note="With all the room they want: each whole, the track as wide as they are."
+        layout="stack"
+      >
+        <ui.Segmented
+          aria-label="Alerts"
+          value={alerts}
+          onValueChange={setAlerts}
+          options={[
+            { value: 'on', label: 'On' },
+            { value: 'off', label: 'Off' },
+          ]}
+        />
       </Case>
       <Case title="With icons" layout="stack">
         <ui.Segmented
@@ -72,6 +89,26 @@ export default function SegmentedDemo({ ui }: { ui: Style }) {
               { value: 'design', label: 'Design' },
               { value: 'sales', label: 'Sales' },
               { value: 'finance', label: 'Finance' },
+            ]}
+          />
+        </div>
+      </Case>
+      <Case
+        title="More options than fit"
+        note="Six stages, not set as wide as what holds them, in a column narrower than they are."
+      >
+        <div className="w-72">
+          <ui.Segmented
+            aria-label="Stage"
+            value={stage}
+            onValueChange={setStage}
+            options={[
+              { value: 'draft', label: 'Draft' },
+              { value: 'review', label: 'In review' },
+              { value: 'approved', label: 'Approved' },
+              { value: 'scheduled', label: 'Scheduled' },
+              { value: 'sent', label: 'Sent' },
+              { value: 'archived', label: 'Archived' },
             ]}
           />
         </div>

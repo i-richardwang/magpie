@@ -1,31 +1,42 @@
 /*
  * IconButton (ui/wren/icon-button.tsx): wren's bare icon square (`wren-button-glyph`, button.css)
  * in three sizes, a square of 24, 36 or 44px round an icon of 14, 20 or 24px on a corner that
- * grows with it, then what pressed adds. The menu or popover it opens leaves it unlit. Loading,
- * its turning ring is as large as the icon it stands in for.
+ * grows with it, then what a prop adds: lit, and glass. The menu or popover it opens leaves it
+ * unlit. Loading, its turning ring is as large as the icon it stands in for.
  */
 
-.wren-icon-button .wren-button-spinner {
-  width: var(--wren-button-icon-size);
-  height: var(--wren-button-icon-size);
-  border-width: max(1.5px, calc(var(--wren-button-icon-size) / 10));
+.wren-icon-button {
+  --wren-button-spinner-size: var(--wren-button-icon-size);
 }
 
 .wren-icon-button-md {
   --wren-button-icon-size: 20px;
+  --wren-button-corner: var(--radius-sm);
 
   height: 36px;
-  border-radius: var(--radius-sm);
 }
 
 .wren-icon-button-lg {
   --wren-button-icon-size: 24px;
+  --wren-button-corner: var(--radius-md);
 
   height: 44px;
-  border-radius: var(--radius-md);
 }
 
-/* Pressed: on the secondary fill, its icon in ink-3 still and in ink-2 under the pointer. */
-.wren-icon-button[aria-pressed='true'] {
+/*
+ * Pressed, or lit while what it did is fresh: on the secondary fill with its icon in the ink,
+ * a step deeper under the pointer, so it is not taken for one only under the pointer.
+ */
+.wren-icon-button-lit {
+  color: var(--color-ink);
   background: var(--color-fill-secondary);
+
+  &:hover:not([data-disabled]) {
+    background: var(--color-fill);
+  }
+}
+
+/* Laid over content that runs on under it: on a blur of that content, so its icon stays legible over it. */
+.wren-icon-button-glass {
+  backdrop-filter: var(--backdrop-glass);
 }

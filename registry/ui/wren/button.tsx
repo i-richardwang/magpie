@@ -12,7 +12,7 @@ import type {
 } from '../contract/button'
 import { hasContent } from '../contract/content'
 
-// Buttons, drawn by styles/wren/components/button.css: a quiet box with a hairline edge, the
+// Buttons, drawn by styles/wren/parts/button.css: a quiet box with a hairline edge, the
 // primary filled in the neutral primary colour. The edged and filled looks give a little under
 // a press, on a spring, a button and a link alike.
 

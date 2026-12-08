@@ -1,7 +1,7 @@
 import { clsx } from 'clsx'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
-// The edge a panel is made wider or narrower by, drawn by styles/wren/components/resize-edge.css:
+// The edge a panel is made wider or narrower by, drawn by styles/wren/parts/resize-edge.css:
 // the sidebar's and a SplitPage's side panel's.
 
 /** How far one press of an arrow key moves the edge, and with Shift held or a Page key. */

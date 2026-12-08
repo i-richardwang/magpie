@@ -43,16 +43,18 @@ function Long({ ui }: { ui: Style }) {
       <ui.Button onClick={() => setOpen(true)}>How it is made</ui.Button>
       <ui.Dialog title="How the weekly report is made" open={open} onOpenChange={setOpen}>
         <ui.DialogBody>
-          {SECTIONS.map((section) => (
-            <div key={section} className="grid gap-1">
-              <h3 className="font-medium text-ink">{section}</h3>
-              <p className="text-ink-2">
-                Kim Osei looks after this part. It is checked each Friday against the figures the Design and Sales teams
-                keep, and anything that does not match is held back until it is explained, so what is sent on Monday is
-                what both teams agree on.
-              </p>
-            </div>
-          ))}
+          <div className="grid gap-4">
+            {SECTIONS.map((section) => (
+              <div key={section} className="grid gap-1">
+                <h3 className="font-medium text-ink">{section}</h3>
+                <p className="text-ink-2">
+                  Kim Osei looks after this part. It is checked each Friday against the figures the Design and Sales
+                  teams keep, and anything that does not match is held back until it is explained, so what is sent on
+                  Monday is what both teams agree on.
+                </p>
+              </div>
+            ))}
+          </div>
         </ui.DialogBody>
         <ui.DialogFooter>
           <ui.Button variant="primary" onClick={() => setOpen(false)}>

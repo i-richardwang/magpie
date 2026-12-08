@@ -6,10 +6,11 @@ import { keep, kept } from './stored'
 // cards), and a side one beside it, which holds what is looked at alongside (a PaneList). Each is
 // named by its own heading, the main one's the page's `h1` and the side one's an `h2`, with the
 // controls acting on what it holds beside it, and each is a region named by that heading that
-// scrolls by itself, under a name of its own as a Page's content does (useScrollName). What a panel
-// holds runs to its edges and keeps the style's gutter itself. Where the window is too narrow for
-// both side by side, the side one comes after the main one. How the panels are drawn and parted,
-// and whether the side one can be made wider, are the style's.
+// scrolls by itself, under a name of its own as a Page's content does (useScrollName). What the
+// main panel holds is set in the style's gutter, as a Page's content is; what the side one holds
+// runs to its edges and keeps its own inset (a PaneList's entries). Where the page is too narrow
+// for both side by side, the side one comes after the main one. How the panels are drawn and
+// parted, and whether the side one can be made wider, are the style's.
 //
 // Where a style lets the side panel be made wider or narrower, the width it was made is kept
 // for the next visit, as the sidebar's is (sidebar.ts), and held while the page is open: read

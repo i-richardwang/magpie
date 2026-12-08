@@ -23,6 +23,8 @@
     --animate-spin-arc: spin-arc 0.8s linear infinite;
     /* One sweep of the band across a loading button (shimmer-band). */
     --duration-shimmer: 2.6s;
+    /* The least a format bar's toggle is wide, as Laper's (w6), whatever its words (D92). */
+    --format-toggle-least: 66px;
 
     /*
      * How a filled button grows under the pointer, lets go of it, and gives under a press. Laper
@@ -313,14 +315,32 @@
 
 /*
  * A segmented control, as Laper's (its segment-btn on a track): a 32px track in the canvas's
- * grey, edged by the line and inset 2px, on which a 28px thumb in the page's colour, lifted by
- * its shadow, slides on Laper's panel spring under the chosen option. The options are 12px and
- * medium, 12px in, their 14px icons 6px before the words: secondary ink at 60%, the full
- * strength under the pointer (200ms), the chosen one in ink; a disabled one fainter still (35%).
- * Segmented and Tabs are both drawn with it.
+ * grey, edged by the line (segmented), and in it the row of options inset 2px (segmented-row),
+ * on which a 28px thumb in the page's colour, lifted by its shadow, slides on Laper's panel
+ * spring under the chosen option. The options are 12px and medium, 12px in, their 14px icons
+ * 6px before the words: secondary ink at 60%, the full strength under the pointer (200ms), the
+ * chosen one in ink; a disabled one fainter still (35%). Segmented and Tabs are both drawn
+ * with it. The track's height is its own (own:), so one its caller gives holds.
+ *
+ * No option is wider than the row's own box (its content box: as wide as it shows, less its
+ * 2px inset), its words (segment-words) cut there and shown whole on demand. Where the options
+ * are more than the row shows, it scrolls sideways inside the track, which keeps its edge and
+ * its rounded ends, and fades at an end with more past it (scroll-fade-x). While it scrolls, it
+ * is marked so (data-overflows, useScrollingRow), and options sharing it take their whole words
+ * too. One brought into view stands clear of the fades where it fits between them, and in the
+ * row's middle where it does not, the fades falling on its own insets first. Where the options
+ * fit, nothing is cut but what sharing the row takes.
  */
 @utility segmented {
-  @apply squircle relative h-8 items-center border border-line bg-canvas px-0.5;
+  @apply squircle own:h-8 border border-line bg-canvas;
+}
+
+@utility segmented-row {
+  @apply squircle scroll-hidden scroll-fade-x relative flex min-w-0 flex-1 items-center self-stretch overflow-x-auto px-0.5;
+  /* The blank between two options' words: each one's inset (segment's px-3), the options touching. */
+  --fade-blank: calc(2 * --spacing(3));
+  /* Clear of the fade by the inset more, as the options stand at rest; their rings are drawn inside them. */
+  scroll-padding-inline: calc(var(--spacing) * 0.5 + var(--fade));
 }
 
 @utility segment-thumb {
@@ -328,11 +348,7 @@
 }
 
 @utility segment {
-  @apply squircle relative flex h-7 cursor-pointer items-center justify-center gap-1.5 px-3 text-caption font-medium whitespace-nowrap text-ink-2 opacity-60 transition-opacity duration-(--duration-quick) ease-standard select-none;
-
-  & > svg {
-    @apply size-3.5 shrink-0;
-  }
+  @apply squircle relative flex h-7 max-w-full cursor-pointer items-center justify-center gap-1.5 px-3 text-caption font-medium whitespace-nowrap text-ink-2 opacity-60 transition-opacity duration-(--duration-quick) ease-standard select-none;
 
   /* The ring drawn inside the option, so a track that scrolls does not clip it. */
   &:focus-visible {
@@ -351,6 +367,39 @@
 
   &[data-disabled] {
     @apply cursor-not-allowed opacity-35;
+  }
+
+  /* Where a shared row scrolls anyway, each takes its whole words. */
+  [data-overflows] > & {
+    flex: none;
+  }
+}
+
+/*
+ * An option's words, let narrower than they are where the option is, so the Truncate in them
+ * cuts them. An icon among them (a tab's) stands before them at 14px, on their line's middle.
+ */
+@utility segment-words {
+  @apply grid grid-cols-[minmax(0,1fr)];
+
+  & svg {
+    @apply me-1.5 inline size-3.5 align-top;
+    margin-block: calc((1lh - --spacing(3.5)) / 2);
+  }
+}
+
+/*
+ * A Segmented option's words where its options share the track: never cut below about five
+ * characters (5ic), or all of them where they are fewer, the least that tells whether the row
+ * scrolls. Under them, unseen and as tall as nothing, the same words (data-words) cut at that
+ * width hold them at least as wide.
+ */
+@utility segment-label {
+  @apply block min-w-0;
+
+  &::after {
+    @apply invisible block h-0 max-w-[5ic] overflow-clip whitespace-nowrap;
+    content: attr(data-words);
   }
 }
 
@@ -372,6 +421,11 @@
   @apply relative overflow-hidden rounded-full;
   background: light-dark(color-mix(in srgb, var(--color-card) 38%, transparent), rgb(0 0 0 / 0.3));
   backdrop-filter: blur(12px) saturate(150%);
+  /*
+   * The blank between two toggles' words, which the row they stand in fades over (scroll-fade-x):
+   * a toggle's least width less the least it holds, its 16px icon.
+   */
+  --fade-blank: calc(var(--format-toggle-least) - --spacing(4));
 }
 
 @utility format-bar-gloss {
@@ -406,7 +460,7 @@
  * to 40%.
  */
 @utility format-toggle {
-  @apply relative flex min-w-[66px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-ink transition-colors duration-(--duration-fast) ease-standard select-none;
+  @apply relative flex min-w-(--format-toggle-least) shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-ink transition-colors duration-(--duration-fast) ease-standard select-none;
 
   /* The words stay 2px clear of the ring drawn inside the toggle's edge, however long they run (D92). */
   & > [data-slot='label'] {

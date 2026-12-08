@@ -1,3 +1,4 @@
+import { Input as BaseInput } from '@base-ui/react/input'
 import { clsx } from 'clsx'
 import { Search } from 'lucide-react'
 import { useRef } from 'react'
@@ -6,16 +7,18 @@ import { useShortcut } from '../contract/kbd'
 import type { SearchInputProps as ContractSearchInputProps } from '../contract/search'
 import { clearOnEscape } from '../contract/search'
 import { useCommittedText } from '../contract/typing'
-import { ClearButton } from './clear-button'
-import { Input } from './input'
+import { ClearButton, ClearButtonRoom } from './clear-button'
+import { InputStack, inputShell } from './input'
 import { Kbd } from './kbd'
 import { Spinner } from './spinner'
 
 // The field a list is searched with, drawn by styles/wren/components/search.css in wren's
-// input shell: the magnifying glass before what is typed, and at its end the keys that bring
-// the focus to it, while it is empty and the focus is elsewhere, or a round button that empties
-// it once something is typed. Enter searches; there is no button to. A word composed through an
-// input method reaches its caller once it is committed.
+// input shell (styles/wren/parts/input.css): the magnifying glass before what is typed, and at
+// its end the keys that bring the focus to it, while it is empty and the focus is elsewhere, or
+// a round button that empties it once something is typed. Its end is as wide as what can show
+// there, the button's room held while it cannot, so what is typed keeps the rest and the field
+// its width. Enter searches; there is no button to. A word composed through an input method
+// reaches its caller once it is committed.
 
 /** The contract's search field, and what wren's adds: a search on Enter, and keys that bring the focus to it. */
 export type SearchInputProps = ContractSearchInputProps & {
@@ -46,27 +49,32 @@ export function SearchInput(props: SearchInputProps) {
           onSearch?.(value)
         }}
       >
-        <Input
-          {...rest}
-          {...text}
-          ref={input}
-          type="search"
-          onKeyDown={clearOnEscape(value, clear)}
-          prefix={
-            <span className="wren-input-slot wren-search-glyph">{searching ? <Spinner size="sm" /> : <Search />}</span>
-          }
-          suffix={
-            <span className="wren-search-end">
-              {keys && (
-                <span className="wren-search-keys">
-                  <Kbd keys={keys} compact />
-                </span>
-              )}
-              {/* The keyboard empties the field with Escape. */}
-              {value !== '' && <ClearButton disc onClear={clear} className="wren-search-clear" />}
-            </span>
-          }
-        />
+        <div className={clsx(inputShell('md'), 'wren-search-field')}>
+          <span className="wren-input-slot wren-search-glass">{searching ? <Spinner size="sm" /> : <Search />}</span>
+          <InputStack placeholder={rest.placeholder}>
+            <BaseInput
+              {...rest}
+              {...text}
+              ref={input}
+              type="search"
+              onKeyDown={clearOnEscape(value, clear)}
+              className="wren-input-control wren-search-control"
+            />
+          </InputStack>
+          <span className="wren-input-slot wren-search-end">
+            {value === '' && keys && (
+              <span className="wren-search-keys">
+                <Kbd keys={keys} compact />
+              </span>
+            )}
+            {value === '' ? (
+              <ClearButtonRoom className="wren-search-clear" />
+            ) : (
+              // The keyboard empties the field with Escape.
+              <ClearButton disc onClear={clear} className="wren-search-clear" />
+            )}
+          </span>
+        </div>
       </form>
     </search>
   )

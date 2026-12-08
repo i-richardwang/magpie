@@ -70,15 +70,12 @@
 }
 
 /*
- * A placeholder for words is as tall as the type around it, a default under every utility, so
- * a height its owner gives it (h-4) holds.
+ * A placeholder for words is as tall as the type around it, and no wider than its line, where
+ * the words it stands for would be cut (a narrow column's): its own size (own:), so a height
+ * (h-4) or a widest its owner gives it holds.
  */
-@layer base {
-  :where(:root[data-style='laper']) {
-    .skeleton-text {
-      height: 0.8em;
-    }
-  }
+@utility skeleton-text {
+  @apply own:h-[0.8em] own:max-w-full;
 }
 
 @keyframes skeleton-sweep {

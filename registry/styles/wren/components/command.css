@@ -71,30 +71,18 @@
   }
 }
 
-/* The field, 16px type with nothing round it, and the key that closes it at its end. */
+/*
+ * The field, the input's bare control (input.css) with nothing round it, and the key that closes
+ * it at its end. The field's words, and its placeholder, are in 16px type; the key keeps its own.
+ */
 .wren-command-head {
   display: flex;
   flex: none;
   gap: 8px;
   align-items: center;
   padding: 12px 16px;
-  border-block-start: 1px solid var(--color-line-soft);
-}
-
-.wren-command-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: none;
-  font: inherit;
   font-size: 16px;
-  color: var(--color-ink);
-  background: transparent;
-  outline: none;
-
-  &::placeholder {
-    color: var(--color-ink-4);
-  }
+  border-block-start: 1px solid var(--color-line-soft);
 }
 
 /*

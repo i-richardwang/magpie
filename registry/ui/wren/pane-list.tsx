@@ -7,10 +7,10 @@ import type { PaneItemProps, PaneLinkProps, PaneListProps } from '../contract/pa
 import { Truncate, TruncateTrigger } from './truncate'
 
 // The entries of a side panel, drawn by styles/wren/components/pane-list.css as a list's rows:
-// 4px inside what holds them and 2px apart, each 6px over and 12px in on an 8px-rounded tile,
-// its name in the secondary ink and what it holds at the row's end, centred on it. An entry that
-// opens what it stands for is lit and inked under the pointer; the one open in the page is
-// filled, its name in the ink and its weight.
+// 4px inside what holds them (or as far as what holds them sets its words) and 2px apart, each
+// 6px over and 12px in on an 8px-rounded tile, its name in the secondary ink and what it holds
+// at the row's end, centred on it. An entry that opens what it stands for is lit under the
+// pointer; the one open in the page is filled a step deeper, its name in the ink and its weight.
 
 export function PaneList(props: PaneListProps) {
   return (
@@ -21,10 +21,10 @@ export function PaneList(props: PaneListProps) {
 }
 
 /**
- * What stands for it (an icon, an Avatar), its name over its quiet line, and what it holds at
- * the row's end, or under the name where the name would have less than five characters' room
- * beside it. The name is whole, over as many lines as it takes; the quiet line is cut where it
- * runs past its own, and shown whole on demand (Truncate).
+ * What stands for it (an icon, an Avatar), then its name over its quiet line, and what it holds
+ * at the row's end, or under the name where the name would have to break a word, or keep less
+ * than five characters' room, to stand beside it. The name is whole, over as many lines as it
+ * takes; the quiet line is cut where it runs past its own, and shown whole on demand (Truncate).
  */
 export function PaneItem(props: PaneItemProps) {
   const { title, description, unavailable, avatar, children } = props
@@ -37,19 +37,21 @@ export function PaneItem(props: PaneItemProps) {
             {avatar}
           </span>
         )}
-        <div className="wren-pane-body">
-          <h3 className="wren-pane-title">{title}</h3>
-          {description && (
-            <p className="wren-pane-description">
-              <Truncate>{description}</Truncate>
-            </p>
+        <div className="wren-pane-main">
+          <div className="wren-pane-body">
+            <h3 className="wren-pane-title">{title}</h3>
+            {description && (
+              <p className="wren-pane-description">
+                <Truncate>{description}</Truncate>
+              </p>
+            )}
+          </div>
+          {unavailable ? (
+            <PaneUnavailable {...unavailable} />
+          ) : (
+            children && <div className="wren-pane-extra">{children}</div>
           )}
         </div>
-        {unavailable ? (
-          <PaneUnavailable {...unavailable} />
-        ) : (
-          children && <div className="wren-pane-extra">{children}</div>
-        )}
       </li>
     </TruncateTrigger>
   )

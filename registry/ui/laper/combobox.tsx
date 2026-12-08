@@ -8,6 +8,7 @@ import { useLabels } from '../contract/labels'
 import { SearchStatus } from '../contract/search'
 import { composing } from '../contract/typing'
 import { ChevronRightIcon } from './icons'
+import { FieldPlaceholder, PLACEHELD, PLACEHOLDER_STACK } from './input'
 import { Kbd } from './kbd'
 import { PILL_TRIGGER, PillFace } from './pill'
 import { POPUP_CARD, POPUP_LAYER, POPUP_OFFSET } from './popup'
@@ -64,7 +65,9 @@ const SELECTOR_OPTION =
 const SELECTOR_CARD = `${POPUP_CARD} flex max-h-[min(var(--available-height),15rem)] flex-col`
 /** The search at its head: 36px tall, borderless, over a faint line. */
 const SELECTOR_SEARCH = 'mb-1 flex h-9 shrink-0 items-center border-b border-line/30'
-const SELECTOR_INPUT = 'h-full min-w-0 flex-1 bg-transparent px-3 text-ink outline-none placeholder:text-ink-2'
+const SELECTOR_INPUT = `h-full w-full min-w-0 bg-transparent px-3 text-ellipsis text-ink outline-none ${PLACEHELD}`
+/** What holds the search and its placeholder, drawn over it (FieldPlaceholder). */
+const SELECTOR_FIELD = `${PLACEHOLDER_STACK} h-full min-w-0 flex-1`
 /** The list of what was found, 200px tall at most, fading while the next is on its way. */
 const SELECTOR_LIST =
   'flex max-h-50 min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto transition-opacity duration-(--duration-fast) ease-standard empty:hidden aria-busy:opacity-60'
@@ -104,7 +107,7 @@ export function Combobox(props: ComboboxProps) {
       readOnly={loading}
       name={props.name}
     >
-      <span className={`relative ${pill ? 'flex w-fit' : 'block'} ${props.className ?? ''}`}>
+      <span className={`relative ${pill ? 'flex own:w-fit' : 'block'} ${props.className ?? ''}`}>
         {pill ? (
           <PillTrigger aria-label={props['aria-label']} label={value?.label ?? props.placeholder} {...clearOnKeys} />
         ) : (
@@ -132,11 +135,14 @@ export function Combobox(props: ComboboxProps) {
         <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align={pill ? 'end' : 'start'} className={POPUP_LAYER}>
           <BaseCombobox.Popup aria-label={label} className={`${SELECTOR_CARD} w-56`}>
             <div className={SELECTOR_SEARCH}>
-              <BaseCombobox.Input
-                aria-label={label && labels.searchFor(label)}
-                placeholder={props.searchPlaceholder ?? props.placeholder}
-                className={SELECTOR_INPUT}
-              />
+              <span className={SELECTOR_FIELD}>
+                <BaseCombobox.Input
+                  aria-label={label && labels.searchFor(label)}
+                  placeholder={props.searchPlaceholder ?? props.placeholder}
+                  className={SELECTOR_INPUT}
+                />
+                <FieldPlaceholder text={props.searchPlaceholder ?? props.placeholder} className="px-3 text-ink-2" />
+              </span>
               {searching ? <SearchSpinner /> : canClear && pill && clear}
             </div>
             <SelectorKey />
@@ -251,16 +257,19 @@ export function TreeSelect(props: {
         <BaseCombobox.Positioner sideOffset={POPUP_OFFSET} align="start" className={POPUP_LAYER}>
           <BaseCombobox.Popup aria-label={props['aria-label']} className={`${SELECTOR_CARD} w-72`}>
             <div className={SELECTOR_SEARCH}>
-              <BaseCombobox.Input
-                aria-label={labels.searchFor(props['aria-label'])}
-                placeholder={props.searchPlaceholder}
-                onKeyDown={(event) => {
-                  // A press, not a key held down, and none of a word being composed, which the term does not show yet.
-                  if (event.key !== 'Backspace' || term !== '' || !chosen || event.repeat || composing(event)) return
-                  choose(chosen.parent)
-                }}
-                className={SELECTOR_INPUT}
-              />
+              <span className={SELECTOR_FIELD}>
+                <BaseCombobox.Input
+                  aria-label={labels.searchFor(props['aria-label'])}
+                  placeholder={props.searchPlaceholder}
+                  onKeyDown={(event) => {
+                    // A press, not a key held down, and none of a word being composed, which the term does not show yet.
+                    if (event.key !== 'Backspace' || term !== '' || !chosen || event.repeat || composing(event)) return
+                    choose(chosen.parent)
+                  }}
+                  className={SELECTOR_INPUT}
+                />
+                <FieldPlaceholder text={props.searchPlaceholder} className="px-3 text-ink-2" />
+              </span>
               {value !== null && <ClearButton render={<BaseCombobox.Clear />} />}
             </div>
             <SelectorKey />

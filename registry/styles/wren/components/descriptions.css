@@ -23,28 +23,46 @@
 }
 
 /*
- * A name and its value to each column, 12px apart, the rows 6px apart, in the control's 13px
- * type; side by side, a pair ends 32px before the next.
+ * A name and its value to each column, 12px apart, the rows 6px apart, in the control's type;
+ * side by side, a pair ends 32px before the next. Each column's names share the width of the
+ * longest, and a pair stretched across several (`--wren-descriptions-span`) starts a row where
+ * it does not fit in the rest of one. As many columns as asked (`--wren-descriptions-column`),
+ * at most two on a screen narrower than a desktop's and one on a phone's, so no value is pressed
+ * to a word a line.
  */
 .wren-descriptions-list {
+  --wren-descriptions-fit: var(--wren-descriptions-column);
+
   display: grid;
+  grid-template-columns: repeat(var(--wren-descriptions-fit), auto minmax(0, 1fr));
   gap: 6px 12px;
   margin: 0;
   font-size: var(--text-control);
-  line-height: 1.5;
+  line-height: var(--text-control--line-height);
+
+  @media (width < 992px) {
+    --wren-descriptions-fit: min(var(--wren-descriptions-column), 2);
+  }
+
+  @media (width < 576px) {
+    --wren-descriptions-fit: 1;
+  }
 }
 
 .wren-descriptions-pair {
-  display: contents;
+  display: grid;
+  grid-column: span calc(2 * min(var(--wren-descriptions-span, 1), var(--wren-descriptions-fit)));
+  grid-template-columns: subgrid;
 }
 
-/* A name, in the hint's grey. */
+/* A name, in the hint's grey, whole: it wraps between its words where its column is narrow. */
 .wren-descriptions-label {
   color: var(--color-ink-hint);
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .wren-descriptions-content {
+  grid-column: 2 / -1;
   min-width: 0;
   margin: 0;
   color: var(--color-ink);
@@ -61,12 +79,16 @@
 }
 
 /*
- * Boxed: one edge round the list, a line between each two rows and after each name, the names
- * on the faintest fill, each cell 8px by 12px in. Inside a framed surface (docs/contract.md,
- * Frames) the edge would be a frame in a frame, and goes; its rules stay (D83).
+ * Boxed: a grid of cells, one edge round it and a line between each two, the names on the
+ * faintest fill, each cell 8px by 12px in. Every cell rules its head and every name its start,
+ * each laid back over the line before it, so any two cells meet on one line however the pairs
+ * fall into rows; the edge cuts off those of the first row and column, which lie on it, so only
+ * the edge is drawn there. Inside a framed surface (docs/contract.md, Frames) the edge would be a
+ * frame in a frame, and goes; its rules stay (D83).
  */
 .wren-descriptions-bordered {
   .wren-descriptions-list {
+    overflow: clip;
     gap: 0;
     border: 1px solid var(--color-line-soft);
     border-radius: var(--radius-md);
@@ -74,15 +96,14 @@
 
   .wren-descriptions-label,
   .wren-descriptions-content {
+    margin-block-start: -1px;
     padding: 8px 12px;
-  }
-
-  .wren-descriptions-pair:not(.wren-descriptions-first) > * {
     border-block-start: 1px solid var(--color-line-soft);
   }
 
   .wren-descriptions-label {
-    border-inline-end: 1px solid var(--color-line-soft);
+    margin-inline-start: -1px;
+    border-inline: 1px solid var(--color-line-soft);
     background: var(--color-fill-quaternary);
   }
 }
@@ -92,18 +113,17 @@
   border-radius: 0;
 }
 
-/* A placeholder sits on the line's middle, as the words it stands for would. */
-.wren-descriptions-skeleton {
-  display: inline-block;
-  vertical-align: middle;
-}
-
+/*
+ * A name or a value still loading holds a line of the list's type (skeleton.css), as long as
+ * one usually runs; a figure's stands at the end, as the figure would.
+ */
 .wren-descriptions-skeleton-label {
   width: 4em;
 }
 
 .wren-descriptions-skeleton-figure {
   width: 2em;
+  margin-inline-start: auto;
 }
 
 .wren-descriptions-skeleton-short {

@@ -1,15 +1,17 @@
 /*
  * Form and FormGroup (ui/wren/form.tsx): the form, which stacks its fields, then a group: its
  * heading, ruled off from the fields under it, what the heading holds, and the group's body,
- * which a collapsible group folds away as a Collapsible's section (collapsible.css). Then a
- * PageForm and the footer of the forms that save a draft.
+ * which a collapsible group folds away (fold.css). Then a PageForm and the footer of the forms
+ * that save a draft.
  */
 
 /*
- * Fields stand 12px apart and each 10px clear above and below, 32px between one and the next.
- * A form of groups stands them 48px apart, and the fields in a group keep their own 16px.
+ * What it holds stands 12px apart, and each field in it 10px clear above and below (field.css,
+ * `--wren-field-clear`), 32px between one and the next. A form of groups stands them 48px apart.
  */
 .wren-form {
+  --wren-field-clear: 10px;
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -19,14 +21,15 @@
   &:has(> .wren-form-group) {
     gap: 48px;
   }
-
-  .wren-field:not(.wren-form-group-body > *) {
-    padding-block: 10px;
-  }
 }
 
-/* The legend is not a flex item, so the group is a plain block and its body stacks the fields. */
+/*
+ * The legend is not a flex item, so the group is a plain block and its body stacks the fields.
+ * Its heading stands 16px over its rule, and each field in its body as clear above and below.
+ */
 .wren-form-group {
+  --wren-form-group-space: 16px;
+
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -37,27 +40,35 @@
   box-sizing: border-box;
   width: 100%;
   padding: 0;
-  padding-block-end: 16px;
+  padding-block-end: var(--wren-form-group-space);
   border-block-end: 1px solid var(--color-line-soft);
 }
 
-/* The heading, then the command at the end of the row. */
+/*
+ * The heading, then the command at the row's end, on the line its name's first line stands on
+ * (its label's baseline on the name's). The heading's words come first: the command stands beside
+ * them only while all of them fit beside it, each line whole, and otherwise goes under them, still
+ * at the row's end, 8px clear, so it never takes their room.
+ */
 .wren-form-group-row {
   display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: first baseline;
 }
 
 /*
- * The heading, set in the subtitle step: the icon, at the heading's size, then the name with
- * the description under it, each line in the page's own proportion (the step's unitless line
- * height), whatever the line height around it.
+ * The heading, set in the subtitle step: the icon, at the heading's size, on the middle of the
+ * name's first line (base.css), then the name with the description under it, each line in the
+ * page's own proportion (the step's unitless line height), whatever the line height around it.
+ * It takes the row the command leaves.
  */
 .wren-form-group-title {
   display: flex;
+  flex: 1 1 auto;
   gap: 8px;
-  align-items: center;
+  align-items: first baseline;
+  min-width: 0;
   font-size: var(--text-subtitle);
   font-weight: 700;
   line-height: var(--text-subtitle--line-height);
@@ -65,10 +76,14 @@
 }
 
 .wren-form-group-icon {
-  display: inline-flex;
+  display: inline-grid;
   flex: none;
+  place-items: center;
+
+  @apply wren-line-mark;
 
   > svg {
+    grid-area: 1 / 1;
     width: 1em;
     height: 1em;
   }
@@ -82,15 +97,25 @@
   color: var(--color-ink-hint);
 }
 
-/* A folding group's heading opens it from its name to the chevron after it, the command left out. */
+/*
+ * A folding group's heading opens it from its name to the chevron after it, the command left
+ * out. It takes the row the command leaves, the chevron on the name's first line. As every
+ * heading that folds (a Collapsible's, an Accordion's), it is drawn out before its words as far
+ * as what holds it leaves room for (`--wren-outdent`, base.css), its words still in line with
+ * the fields under it, and its ring stands out of it no farther than that room, inside it where
+ * there is none: its ring stands as far from its words as theirs do.
+ */
 .wren-form-group-trigger {
   cursor: pointer;
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   gap: 12px;
-  align-items: center;
+  align-items: first baseline;
+  min-width: 0;
   margin: 0;
+  margin-inline-start: calc(-1 * var(--wren-outdent));
   padding: 0;
+  padding-inline-start: var(--wren-outdent);
   border: none;
   border-radius: var(--radius-md);
   font: inherit;
@@ -98,29 +123,58 @@
   text-align: start;
   background: none;
 
-  @apply focus-ring;
+  @apply focus-ring wren-outdent-ring;
+
+  /* The heading in it keeps its own width, so the chevron follows its words. */
+  > .wren-form-group-title {
+    flex-grow: 0;
+  }
 }
 
-/* The chevron turns over as the group opens. */
+/*
+ * The chevron, on the middle of the name's first line (base.css), a line of the heading's size,
+ * turns over as the group opens.
+ */
 .wren-form-group-indicator {
+  display: inline-grid;
   flex: none;
+  place-items: center;
+  font-size: var(--text-subtitle);
+  line-height: var(--text-subtitle--line-height);
   color: var(--color-ink-3);
   transition: transform var(--duration-slow) var(--ease-out);
+
+  @apply wren-line-mark;
+
+  > svg {
+    grid-area: 1 / 1;
+  }
 
   [data-panel-open] > & {
     transform: rotate(180deg);
   }
 }
 
-/* A command does not heighten the heading, so the heading holds still as it comes and goes. */
+/* The command, at the row's end wherever it stands. */
 .wren-form-group-extra {
   position: relative;
   display: flex;
   flex: none;
-  margin-block: -4px;
+  margin-inline-start: auto;
 }
 
+/* A folding group folds on the height Base UI measures for a Collapsible's panel. */
+.wren-form-group-panel {
+  --wren-fold-height: var(--collapsible-panel-height);
+}
+
+/*
+ * The body stacks the fields with nothing between them, each as clear above and below as the
+ * heading stands over its rule, so the first stands as far under the rule as the heading over it.
+ */
 .wren-form-group-body {
+  --wren-field-clear: var(--wren-form-group-space);
+
   display: flex;
   flex-direction: column;
 }
@@ -132,26 +186,39 @@
   gap: 16px;
 }
 
-/* The footer sets what it holds at its end, 8px apart. */
+/*
+ * The footer sets what it holds at its end, 8px apart: why the last save failed, the note that
+ * the draft is unsaved, and the buttons. Where they do not fit on one line, each goes onto a
+ * line of its own, still at the end, so the buttons stay together under the note.
+ */
 .wren-form-footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: flex-end;
 }
 
-/* That the draft is unsaved, in small words in the hint's grey, after a small mark. */
-.wren-form-unsaved-icon {
-  flex: none;
-  margin-inline-start: 8px;
-  color: var(--color-ink-hint);
-}
-
+/* That the draft is unsaved, in small words in the hint's grey, after a small mark, on one line. */
 .wren-form-unsaved {
-  flex: none;
-  margin-inline-end: 4px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: 8px;
   font-size: var(--text-caption);
   color: var(--color-ink-hint);
+  white-space: nowrap;
+}
+
+.wren-form-unsaved-icon {
+  flex: none;
+}
+
+/* The buttons, 4px farther from the note than the footer's gap where they share its line. */
+.wren-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: 4px;
 }
 
 /* Reset, a ghost button filled faintly at rest as a form's footer has it, and as a ghost under the pointer. */
@@ -159,10 +226,14 @@
   background: var(--color-fill-tertiary);
 }
 
-/* Why the last save failed, at the footer's start, in the danger ink. */
+/*
+ * Why the last save failed, in the danger ink, taking the footer's start and what the rest leaves
+ * of its line. In a page's footer, where the rest does not fit beside its words, it has a line of
+ * its own above them; in a dialog's foot, which keeps one line, it wraps in what the buttons leave.
+ */
 .wren-form-failure {
+  flex: 1 1 auto;
   min-width: 0;
-  margin-inline-end: auto;
   font-size: var(--text-caption);
   color: var(--color-ink-danger);
 }

@@ -24,11 +24,25 @@ export function Tooltip(props: TooltipProps) {
   )
 }
 
-/** The card a tooltip shows, and a Truncate's words whole: what it says, over its arrow, on `side` of what it describes. */
-export function TooltipCard({ side, children }: { side?: Side | undefined; children: React.ReactNode }) {
+/**
+ * The card a tooltip shows, and a Truncate's words whole: what it says, over its arrow, on `side`
+ * of what it describes, or of `anchor` where that is not all of it (the words cut in a row).
+ */
+export function TooltipCard(props: {
+  side?: Side | undefined
+  anchor?: BaseTooltip.Positioner.Props['anchor']
+  children: React.ReactNode
+}) {
+  const { side, anchor, children } = props
   return (
     <BaseTooltip.Portal>
-      <BaseTooltip.Positioner side={side} sideOffset={10} collisionPadding={12} className="z-(--layer-tooltip)">
+      <BaseTooltip.Positioner
+        side={side}
+        anchor={anchor}
+        sideOffset={10}
+        collisionPadding={12}
+        className="z-(--layer-tooltip)"
+      >
         <BaseTooltip.Popup className="tooltip flex max-w-70 flex-col px-2.5 py-1.5 text-caption wrap-anywhere">
           {children}
           <BaseTooltip.Arrow className="tooltip-arrow">

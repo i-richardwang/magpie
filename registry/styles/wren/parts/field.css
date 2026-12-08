@@ -1,14 +1,20 @@
 /*
- * Field (ui/wren/field.tsx): the field, then its two layouts, then its parts: the label and
- * hint, the control and its error. A field stands 16px clear of what is above and below it;
- * in a form, 10px, with the form's gap between (form.css).
+ * The field: a labelled control, which a Field (ui/wren/field.tsx) and a SettingRow wear. The
+ * field, then its two layouts, then what it holds: the label and hint, the control and its
+ * error.
  */
 
+/*
+ * A field stands as far clear of what is above and below it as what stacks it sets
+ * (`--wren-field-clear`): 10px in a form, which stands its fields apart by its gap, and 16px in
+ * a form's group (form.css). On its own it stands flush, spaced by what places it, as any
+ * control is.
+ */
 .wren-field {
   display: flex;
   box-sizing: border-box;
   width: 100%;
-  padding-block: 16px;
+  padding-block: var(--wren-field-clear, 0px);
 }
 
 /* A field that is a fieldset, for a group of controls, sheds the fieldset's own frame. */
@@ -28,13 +34,20 @@ fieldset.wren-field {
  * In a row the label and the control share their first line: the label's first baseline meets
  * the control's, the line its words stand on, or the middle of a control with no words of its
  * own (base.css). What stands under either, the hint or the error, grows the row downward and
- * moves neither.
+ * moves neither. On a phone the label stands over the control, as a setting's does
+ * (ruled-row.css) and as a form lays out every field there.
  */
 .wren-field-horizontal {
   flex-direction: row;
   gap: 12px;
   align-items: first baseline;
   justify-content: space-between;
+
+  @media (width < 576px) {
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+  }
 }
 
 /* The label with its hint under it, taking what the control leaves in a row. */
@@ -48,13 +61,18 @@ fieldset.wren-field {
   text-align: start;
 }
 
-/* Not a native label (ui/wren/field.tsx), so it keeps a label's arrow under the pointer. */
+/*
+ * Not a native label (ui/wren/field.tsx), so it keeps a label's arrow under the pointer. Its
+ * lines stand as far apart as a hint's, the room over the first and under the last trimmed, so
+ * a label of one line is as tall as its words.
+ */
 .wren-field-label {
   cursor: default;
   display: block;
   width: fit-content;
+  margin-block: calc((1em - 1lh) / 2);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.44;
   color: var(--color-ink);
 }
 
@@ -76,16 +94,35 @@ fieldset.wren-field {
   color: var(--color-danger);
 }
 
-/* The control with its error under it: at the row's end in a row, as wide as the field when stacked. */
+/*
+ * The control with its error under it. In a row it stands in a column at the row's end, a third
+ * of the row wide and never under 240px, as a setting's control does (ruled-row.css), whatever
+ * the control: one that fills its place (an input, a textarea, a select) fills the column, so the
+ * controls of fields one under another line up, and one of its own size (a switch) stands at its
+ * end. Stacked, it is as wide as the field.
+ */
 .wren-field-control {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: 4px;
   justify-items: end;
 
+  .wren-field-horizontal > & {
+    flex: none;
+    width: max(34%, 240px);
+    max-width: 100%;
+  }
+
   .wren-field-vertical > & {
     justify-items: stretch;
     width: 100%;
+  }
+
+  @media (width < 576px) {
+    .wren-field-horizontal > & {
+      justify-items: stretch;
+      width: 100%;
+    }
   }
 }
 

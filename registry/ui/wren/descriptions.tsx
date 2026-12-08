@@ -1,12 +1,13 @@
 import { clsx } from 'clsx'
 
-import { Skeleton } from './skeleton'
+import { SkeletonText } from './skeleton'
 
 // What one thing is, property by property, drawn by styles/wren/components/descriptions.css: a list
 // of terms and their values as wide as they are, each name in the hint's grey before its value, in
-// as many columns as asked, under a title where it has one. A list of numbers sets its values at
-// the end; a boxed list draws each pair in a cell of a table, its names on a faint ground, and
-// inside a framed surface (docs/contract.md, Frames) keeps its rules and lets its edge go.
+// as many columns as asked and as a narrow screen has room for, under a title where it has one. A
+// list of numbers sets its values at the end; a boxed list draws each pair in a cell of a grid,
+// its names on a faint ground, and inside a framed surface (docs/contract.md, Frames) keeps its
+// rules and lets its edge go.
 
 /** One property: what it is called, and its value. */
 export interface DescriptionsItem {
@@ -20,9 +21,9 @@ export interface DescriptionsItem {
 
 export interface DescriptionsProps {
   items: readonly DescriptionsItem[]
-  /** How many properties stand side by side: 1 unless given. */
+  /** How many properties stand side by side: 1 unless given; fewer on a narrow screen. */
   column?: number | undefined
-  /** Each pair in a cell of a table, edged, its names on a faint ground. */
+  /** Each name and value in a cell of a ruled grid, edged, its names on a faint ground. */
   bordered?: boolean | undefined
   /** A colon after each name: true unless given. */
   colon?: boolean | undefined
@@ -38,23 +39,6 @@ export interface DescriptionsProps {
   className?: string | undefined
 }
 
-/**
- * Where each property's name and value stand on the grid: a name and its value to each column, a
- * row filled before the next; and whether they stand in the first row, which no rule is drawn over.
- */
-function placed(items: readonly DescriptionsItem[], column: number) {
-  let at = 0
-  let first = true
-  return items.map((item, index) => {
-    const span = Math.min(Math.max(item.span ?? 1, 1), column)
-    if (at + span > column) at = 0
-    if (at === 0 && index > 0) first = false
-    const start = at * 2 + 1
-    at = (at + span) % column
-    return { item, first, label: start, value: `${start + 1} / span ${span * 2 - 1}` }
-  })
-}
-
 export function Descriptions(props: DescriptionsProps) {
   const { items, column = 1, bordered = false, colon = true, title, extra, labelWidth, justified, className } = props
   const list = (
@@ -64,17 +48,23 @@ export function Descriptions(props: DescriptionsProps) {
         column > 1 && 'wren-descriptions-columns',
         justified && 'wren-descriptions-justified',
       )}
-      style={{ gridTemplateColumns: `repeat(${column}, auto minmax(0, 1fr))` }}
+      style={{ '--wren-descriptions-column': Math.max(column, 1) } as React.CSSProperties}
     >
-      {placed(items, column).map(({ item, first, label, value }) => (
-        <div key={item.key} className={clsx('wren-descriptions-pair', first && 'wren-descriptions-first')}>
-          <dt className="wren-descriptions-label" style={{ gridColumn: label, width: labelWidth }}>
+      {items.map((item) => (
+        <div
+          key={item.key}
+          className="wren-descriptions-pair"
+          style={
+            item.span === undefined
+              ? undefined
+              : ({ '--wren-descriptions-span': Math.max(Math.round(item.span), 1) } as React.CSSProperties)
+          }
+        >
+          <dt className="wren-descriptions-label" style={{ width: labelWidth }}>
             {item.label}
             {colon && ':'}
           </dt>
-          <dd className="wren-descriptions-content" style={{ gridColumn: value }}>
-            {item.children}
-          </dd>
+          <dd className="wren-descriptions-content">{item.children}</dd>
         </div>
       ))}
     </dl>
@@ -99,18 +89,16 @@ const VALUE_WIDTHS = [
   'wren-descriptions-skeleton-longest',
 ]
 
-/** A Descriptions of `rows` properties still loading, `justified` alike: each name and value a placeholder, hidden from assistive technology. */
+/** A Descriptions of `rows` properties still loading, `justified` alike: each name and value a line of its type held, hidden from assistive technology. */
 export function DescriptionsSkeleton(props: { rows: number; justified?: boolean | undefined }) {
   const { rows, justified } = props
   const items = Array.from({ length: rows }, (_, row) => ({
     key: row,
-    label: <Skeleton className="wren-descriptions-skeleton wren-descriptions-skeleton-label" />,
+    label: <SkeletonText size="control" className="wren-descriptions-skeleton-label" />,
     children: (
-      <Skeleton
-        className={clsx(
-          'wren-descriptions-skeleton',
-          justified ? 'wren-descriptions-skeleton-figure' : VALUE_WIDTHS[row % VALUE_WIDTHS.length],
-        )}
+      <SkeletonText
+        size="control"
+        className={justified ? 'wren-descriptions-skeleton-figure' : VALUE_WIDTHS[row % VALUE_WIDTHS.length]}
       />
     ),
   }))

@@ -2,17 +2,15 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 import { clsx } from 'clsx'
 
 import type { TabLinkProps, TabProps, TabsListProps, TabsPanelProps, TabsProps } from '../contract/tabs'
-import { tabLinkProps } from '../contract/tabs'
+import { tabLinkProps, useTabsList } from '../contract/tabs'
+import { TRACK_ITEM, TRACK_THUMB, TrackWords, trackClass, trackRowClass } from './track'
+import { TruncateTrigger } from './truncate'
 
-// Views of one thing side by side, drawn as a Segmented is (styles/wren/components/segmented.css,
-// with what differs in tabs.css): the tabs on a faint track, the selected one in the brand
-// colour on a raised thumb that slides to the next one selected.
-
-/** The list: a Segmented's track at its default size, which a Page's sub-pages are listed on too. */
-export const TABS_LIST = 'wren-segmented wren-segmented-md wren-tabs-list'
-
-/** A tab: a Segmented's option, which a Page's sub-page is drawn as too. */
-export const TAB = 'wren-segmented-option wren-tabs-tab'
+// Views of one thing side by side, drawn on the track of views (styles/wren/parts/track.css),
+// with what is its own in styles/wren/components/tabs.css: the tabs on a faint track that
+// scrolls where they outgrow it, the selected one in the brand colour on a raised thumb that
+// slides to the next one selected. A tab is never wider than the track: its words are cut, and
+// shown whole on demand.
 
 export function Tabs(props: TabsProps) {
   const { className, ...rest } = props
@@ -20,26 +18,43 @@ export function Tabs(props: TabsProps) {
 }
 
 /**
- * The thumb is Base UI's indicator, placed by the variables it writes. It is placed on the
- * server already, so the first frame does not slide it in from the start.
+ * The list is the track's row, on its ground. The thumb is Base UI's indicator, placed by the
+ * variables it writes, and placed on the server already, so the first frame does not slide it
+ * in from the start: Base UI hides it until it is placed, so the row's thumb is always
+ * measured. The tab the keyboard reaches, and the one selected, are brought into view.
  */
 export function TabsList(props: TabsListProps) {
-  const { children, ...rest } = props
+  const { children, ...list } = useTabsList(props)
   return (
-    <BaseTabs.List {...rest} className={TABS_LIST}>
-      <BaseTabs.Indicator renderBeforeHydration className="wren-segmented-thumb wren-tabs-indicator" />
-      {children}
-    </BaseTabs.List>
+    <div className={trackClass('views', 'md')}>
+      <BaseTabs.List {...list} data-measured="" className={trackRowClass('scrolls')}>
+        <BaseTabs.Indicator renderBeforeHydration className={clsx(TRACK_THUMB, 'wren-tabs-indicator')} />
+        {children}
+      </BaseTabs.List>
+    </div>
   )
 }
 
 export function Tab(props: TabProps) {
-  return <BaseTabs.Tab {...props} className={TAB} />
+  const { children, ...rest } = props
+  return (
+    <TruncateTrigger>
+      <BaseTabs.Tab {...rest} className={TRACK_ITEM}>
+        <TrackWords>{children}</TrackWords>
+      </BaseTabs.Tab>
+    </TruncateTrigger>
+  )
 }
 
 /** A tab that is a link: an `<a>`, or the router's link given as `render`. */
 export function TabLink(props: TabLinkProps) {
-  return <BaseTabs.Tab {...tabLinkProps(props)} className={TAB} />
+  return (
+    <TruncateTrigger>
+      <BaseTabs.Tab {...tabLinkProps(props)} className={TRACK_ITEM}>
+        <TrackWords>{props.children}</TrackWords>
+      </BaseTabs.Tab>
+    </TruncateTrigger>
+  )
 }
 
 export function TabsPanel(props: TabsPanelProps) {

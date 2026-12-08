@@ -17,7 +17,7 @@ export function Legend({ 'aria-label': label, orientation = 'vertical', children
 /** A series' mark, in a legend and a readout: a 10px dot in its colour, edged in it, drawn only. */
 export function SeriesDot({ color }: { color: string }) {
   return (
-    <svg aria-hidden="true" className="wren-series-dot" viewBox="0 0 24 24" fill={color} stroke={color} strokeWidth={2}>
+    <svg aria-hidden="true" className="wren-legend-dot" viewBox="0 0 24 24" fill={color} stroke={color} strokeWidth={2}>
       <circle cx="12" cy="12" r="10" />
     </svg>
   )

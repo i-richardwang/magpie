@@ -32,7 +32,7 @@ export function FilterChips(props: FilterChipsProps) {
     <fieldset aria-label={label} className={clsx('wren-filter-chips', className)}>
       {children}
       {onClear && (
-        <button type="button" className="wren-filter-button wren-filter-clear" onClick={onClear}>
+        <button type="button" className="wren-filter-button" onClick={onClear}>
           {labels.clearFilters}
         </button>
       )}
@@ -59,7 +59,12 @@ export function FilterButton(props: FilterButtonProps) {
   const labels = useLabels()
   const chosen = count !== undefined && count > 0 ? labels.chosen(count) : value
   return (
-    <button type="button" {...rest} data-active={chosen !== undefined || undefined} className="wren-filter-button">
+    <button
+      type="button"
+      {...rest}
+      data-active={chosen !== undefined || undefined}
+      className="wren-filter-button wren-filter-button-menu"
+    >
       {chosen === undefined ? children : labels.named(children, chosen)}
       <ChevronDown aria-hidden="true" className="wren-filter-button-chevron" />
     </button>

@@ -1,4 +1,4 @@
-/* CopyField (ui/wren/copy-field.tsx): the row, then the value in it; the button at its end is a CopyButton (copy-button.css). */
+/* CopyField (ui/wren/copy-field.tsx): the row, then the value in it; the button at its end is a CopyButton, a small IconButton (icon-button.css). */
 
 /* 38px tall, on the third fill with no edge, the button 8px in from its end. */
 .wren-copy-field {

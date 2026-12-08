@@ -74,6 +74,34 @@ function moves(what: string, before: Rect, then: Rect, when: string, keys: reado
 
 export const INVARIANTS: readonly Invariant[] = [
   {
+    name: 'A Segmented as wide as its block, narrowed past its labels, scrolls with each option as wide as its row shows',
+    demos: [{ page: 'segmented', title: 'Long labels in a narrow space' }],
+    async check(demo, page) {
+      const row = demo.getByRole('radiogroup')
+      // Narrower than either label, so the options can share it no longer: the row scrolls, and
+      // each takes its whole words, as far as the row's own box.
+      await row.evaluate((element) => {
+        element.style.maxWidth = '110px'
+      })
+      await page.evaluate(() => window.geometry.quiet())
+      const { scrolls, shows, options } = await row.evaluate((element) => {
+        const { paddingLeft, paddingRight } = getComputedStyle(element)
+        return {
+          scrolls: element.hasAttribute('data-overflows'),
+          shows: element.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight),
+          options: [...element.querySelectorAll('[role="radio"]')].map((option) => ({
+            name: option.textContent ?? '',
+            width: option.getBoundingClientRect().width,
+          })),
+        }
+      })
+      if (!scrolls) return ['narrowed past its labels, the row does not scroll']
+      return options
+        .filter(({ width }) => width < shows - EXACT)
+        .map(({ name, width }) => `"${name}": ${px(width)} wide, short of the ${px(shows)} its row shows`)
+    },
+  },
+  {
     name: 'A Button and an IconButton keep their box as they start and stop work',
     demos: [
       // laper's button shows its spinner before its words, as Laper's does (docs/laper.md).
@@ -132,9 +160,11 @@ export const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
-    name: 'A SearchInput and an Autocomplete keep their width empty, typed and searching',
+    name: 'A SearchInput and an Autocomplete keep their width empty, focused, typed and searching',
     demos: [
       { page: 'search', title: 'Given no width' },
+      // wren's keys, shown at the field's end while it is empty and the focus is elsewhere.
+      { page: 'search-keys', title: 'Given no width, with keys' },
       { page: 'autocomplete', title: 'Given no width' },
     ],
     async check(demo, page) {
@@ -142,6 +172,8 @@ export const INVARIANTS: readonly Invariant[] = [
       const width = async () => (await rectsOf(field))[0]!
       const empty = await width()
       await field.locator('input').focus()
+      await settle(page)
+      const focused = await width()
       await page.keyboard.type('weekly')
       await settle(page)
       const typed = await width()
@@ -150,6 +182,7 @@ export const INVARIANTS: readonly Invariant[] = [
       await tick(demo, 'Searching')
       const searching = await width()
       return [
+        ...moves('the field', empty, focused, 'as the focus comes into it', ['width']),
         ...moves('the field', empty, typed, 'once "weekly" is typed', ['width']),
         ...moves('the field', empty, searching, 'while it searches', ['width']),
       ]

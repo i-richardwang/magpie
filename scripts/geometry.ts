@@ -1,85 +1,40 @@
 // Holds the workbench to its geometry in a real browser, Chromium through Playwright. Every page
-// of every style, at a desktop's width and a phone's, with reduced motion: the keyboard walks
-// the page, and no mark of focus may be cut off by what holds it, nor the page be wider than its
-// window (probe.ts); then what a change of state must leave in place is measured (invariants.ts).
-// The workbench is built into a temporary folder and served from there.
+// of every style, at a desktop's width and a phone's, light and dark, with reduced motion. As a
+// page rests, no words may leave their box, no box stand out of what lays it out, no two
+// neighbours be drawn over each other, and no row that scrolls be squashed instead (probe.ts);
+// nor may pointing at a choice make it look chosen (looks.ts). On a phone's width a frame's
+// sidebar is the menu its bar opens, which is opened and held to the same. In light, besides, the keyboard
+// walks the page, and no mark of focus may be cut off by what holds it, nor the page be wider
+// than its window (probe.ts), nor a component's own size be set where its caller's class could
+// not beat it (yields.ts); then what a change of state must leave in place is measured
+// (invariants.ts). What is laid out is the same in either scheme, so dark is not walked, and
+// what it finds that light found too is told once.
+//
+// The workbench is built into a temporary folder and served from there, or, given `--at` and
+// an address, taken from a server already running. Pages named after the options are the only
+// ones measured: `bun scripts/geometry.ts --at http://localhost:5391 tabs segmented`.
 
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { parseArgs } from 'node:util'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import type { PreviewServer } from 'vite'
 import { build, preview } from 'vite'
 
+import { ENGLISH } from '../registry/ui/contract/labels'
 import { STYLES } from '../styles'
 import { INVARIANTS } from './invariants'
-import { installProbe } from './probe'
-
-/** The windows every page is measured in: a desktop's and a phone's. */
-const WINDOWS = [
-  { width: 1440, height: 900 },
-  { width: 390, height: 844 },
-]
-
-const CONFIG = 'workbench/vite.config.ts'
+import { pointAtChoices } from './looks'
+import type { Finding, Scheme } from './report'
+import { collate, misplaced, sides } from './report'
+import type { Viewport } from './workbench'
+import { CONFIG, load, openPage, pagesOf, SCHEMES, settled, show, WINDOWS } from './workbench'
+import { unyielding } from './yields'
 
 /** Tab stops past which a page is taken to hold the keyboard in a loop it never leaves. */
 const MOST_STOPS = 1000
-
-/** The pages a style lists, by address: the contract's, then its own (as workbench/src/app.tsx finds them, hidden files passed over). */
-async function pagesOf(style: string) {
-  const named = async (folder: string) =>
-    (await readdir(folder))
-      .filter((file) => file.endsWith('.tsx') && !file.startsWith('.'))
-      .map((file) => file.slice(0, -'.tsx'.length))
-  return [...(await named('workbench/src/demos')), ...(await named(`workbench/src/own/${style}`))]
-}
-
-/**
- * Long enough, in the page's own time, for every demo's own wait to have run its course: a
- * load, a save, a search answered. The page's clock stands still but for this, so what a page
- * shows does not hang on how fast it is walked.
- */
-const SETTLED_AFTER = 10_000
-
-/**
- * Lets a page just shown settle: what it does on its own first, so every wait it starts has
- * started, then its demos' waits over, its fonts in, nothing moving, and nothing changing.
- */
-async function settled(page: Page) {
-  await page.evaluate(() => window.geometry.quiet())
-  await page.clock.runFor(SETTLED_AFTER)
-  await page.evaluate(() => window.geometry.settle())
-  await page.evaluate(() => window.geometry.quiet())
-}
-
-/** A page of the workbench freshly loaded, as an invariant changes it from how it first shows. */
-async function load(page: Page, url: string) {
-  await page.goto('about:blank')
-  await page.goto(url)
-  await page.locator('main h1').first().waitFor()
-  await settled(page)
-}
-
-/**
- * A page of the workbench to walk, reached as its sidebar reaches it, by the address's hash in the
- * style's document already open, so the app is not loaded again for each page; the first loads it.
- * The page is shown once its title, which no other page has, stands in place of the last one's.
- */
-async function show(page: Page, address: string, id: string) {
-  if (!page.url().startsWith(`${address}#`)) return load(page, `${address}#/${id}`)
-  const title = page.locator('main h1').first()
-  const last = (await title.textContent()) ?? ''
-  await page.evaluate((hash) => {
-    location.hash = hash
-  }, `#/${id}`)
-  await title.filter({ hasNotText: exactly(last) }).waitFor()
-  await settled(page)
-}
-
-/** Matches `text` and nothing more. */
-const exactly = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
 
 /** Walks a page: whatever holds it wider than its window, then, by the keyboard, every mark of focus cut off. */
 async function walk(page: Page) {
@@ -94,83 +49,123 @@ async function walk(page: Page) {
     if (stop.done) break
     if (stop.unmeasured) problems.push(`${stop.control}: ${stop.unmeasured}`)
     for (const cut of stop.cuts) {
-      const past = Object.entries(cut.past)
-        .map(([side, by]) => `${by}px past its ${side}`)
-        .join(', ')
       const on = cut.drawnOn === 'it' ? '' : ` (drawn on ${cut.drawnOn})`
-      problems.push(`${stop.control}: its mark of focus${on} is cut off by ${cut.by}, standing ${past}`)
+      problems.push(`${stop.control}: its mark of focus${on} is cut off by ${cut.by}, standing ${sides(cut.past)}`)
     }
   }
   if (stops === MOST_STOPS) problems.push(`Tab went round ${MOST_STOPS} stops and never left the page`)
   return { problems, stops }
 }
 
-/** Measures every page a style lists, and every invariant, in one window. */
-async function measure(browser: Browser, origin: string, style: string, viewport: (typeof WINDOWS)[number]) {
-  const context = await browser.newContext({ viewport, reducedMotion: 'reduce' })
-  // Nothing comes from past the workbench, so every page is drawn the same, off the network.
-  await context.route(
-    (url) => url.origin !== origin,
-    (route) => route.abort(),
-  )
-  await context.addInitScript(installProbe)
-  const page = await context.newPage()
-  await page.clock.install()
-  await page.clock.pauseAt(Date.now() + 1000)
+/**
+ * Opens each frame's menu on the page, a sidebar as a phone's width draws it, and measures what
+ * it opens as the page is measured: what is laid out wrong, but what the page showed already
+ * (`shown`), and pointing at its places. The workbench's own frame stands round every page alike,
+ * so its menu is opened on the first page alone (`first`); a frame a page shows, on that page.
+ */
+async function inMenus(page: Page, tried: Set<string>, shown: ReadonlySet<string>, first: boolean) {
+  const problems: string[] = []
+  for (const opener of await page.locator(`button[aria-label="${ENGLISH.menu}"]:visible`).all()) {
+    const frames = await opener.evaluate((element) => element.closest('main') === null)
+    if (frames && !first) continue
+    const which = frames ? "the workbench's menu" : "its frame's menu"
+    await opener.click()
+    await settled(page)
+    try {
+      for (const problem of misplaced(await page.evaluate(() => window.geometry.layout())))
+        if (!shown.has(problem)) problems.push(`with ${which} open, ${problem}`)
+      for (const problem of await pointAtChoices(page, tried)) problems.push(`in ${which}, ${problem}`)
+    } finally {
+      await page.keyboard.press('Escape')
+      await settled(page)
+    }
+  }
+  return problems
+}
+
+/** Measures every page a style lists, and in light every invariant, in one window and one scheme. */
+async function measure(
+  browser: Browser,
+  origin: string,
+  style: string,
+  viewport: Viewport,
+  scheme: Scheme,
+  only: readonly string[],
+) {
+  const page = await openPage(browser, origin, { viewport, scheme, time: Date.now() })
   const where = `${style} at ${viewport.width}px`
-  const report: string[] = []
-  const fault = (error: Error) => report.push(`${where}, ${page.url()}: the page threw ${error.message}`)
-  page.on('pageerror', fault)
-  const pages = await pagesOf(style)
+  const findings: Finding[] = []
+  const report = (at: string, problem: string) => findings.push({ where, scheme, page: at, problem })
+  page.on('pageerror', (error: Error) => report(page.url(), `the page threw ${error.message}`))
+  const pages = (await pagesOf(style)).filter((id) => only.length === 0 || only.includes(id))
+  // A group of choices drawn as one already pointed at is not pointed at again: the workbench's
+  // own frame draws the same ones round every page.
+  const tried = new Set<string>()
   let stops = 0
   try {
-    for (const id of pages) {
-      const at = `${where}, #/${id}`
+    for (const [index, id] of pages.entries()) {
+      const at = `#/${id}`
       try {
         await show(page, `${origin}/${style}.html`, id)
+        const shown = misplaced(await page.evaluate(() => window.geometry.layout()))
+        for (const problem of shown) report(at, problem)
+        for (const problem of await pointAtChoices(page, tried)) report(at, problem)
+        for (const problem of await inMenus(page, tried, new Set(shown), index === 0)) report(at, problem)
+        if (scheme === 'dark') continue
+        for (const problem of await unyielding(page)) report(at, problem)
         const walked = await walk(page)
         stops += walked.stops
-        report.push(...walked.problems.map((problem) => `${at}: ${problem}`))
+        for (const problem of walked.problems) report(at, problem)
       } catch (error) {
-        report.push(`${at}: could not be walked, ${(error as Error).message.split('\n')[0]}`)
+        report(at, `could not be walked, ${(error as Error).message.split('\n')[0]}`)
       }
     }
-    for (const invariant of INVARIANTS) {
+    for (const invariant of scheme === 'light' ? INVARIANTS : []) {
       for (const demo of invariant.demos) {
         if (!pages.includes(demo.page) || (demo.styles && !demo.styles.includes(style))) continue
-        const at = `${where}, #/${demo.page} "${demo.title}": ${invariant.name}`
+        const at = `#/${demo.page} "${demo.title}"`
         try {
           await load(page, `${origin}/${style}.html#/${demo.page}`)
           const section = page.locator(`xpath=//main//section[h2[normalize-space()="${demo.title}"]]`)
-          report.push(...(await invariant.check(section, page)).map((problem) => `${at}; ${problem}`))
+          for (const problem of await invariant.check(section, page)) report(at, `${invariant.name}; ${problem}`)
         } catch (error) {
-          report.push(`${at}; could not be measured, ${(error as Error).message.split('\n')[0]}`)
+          report(at, `${invariant.name}; could not be measured, ${(error as Error).message.split('\n')[0]}`)
         }
       }
     }
   } finally {
-    await context.close()
+    await page.context().close()
   }
-  return { report, pages: pages.length, stops }
+  return { findings, pages: pages.length, stops }
 }
 
+const options = parseArgs({ options: { at: { type: 'string' } }, allowPositionals: true })
+
 const started = performance.now()
-const built = await mkdtemp(join(tmpdir(), 'magpie-geometry-'))
+const built = options.values.at ? undefined : await mkdtemp(join(tmpdir(), 'magpie-geometry-'))
 let server: PreviewServer | undefined
 let browser: Browser | undefined
 try {
-  await build({ configFile: CONFIG, logLevel: 'error', build: { outDir: built, emptyOutDir: true } })
-  server = await preview({ configFile: CONFIG, logLevel: 'error', build: { outDir: built } })
-  const origin = new URL(server.resolvedUrls?.local[0] ?? '').origin
+  if (built) {
+    await build({ configFile: CONFIG, logLevel: 'error', build: { outDir: built, emptyOutDir: true } })
+    server = await preview({ configFile: CONFIG, logLevel: 'error', build: { outDir: built } })
+  }
+  const origin = new URL(options.values.at ?? server?.resolvedUrls?.local[0] ?? '').origin
   browser = await chromium.launch()
   const runs = await Promise.all(
-    Object.keys(STYLES).flatMap((style) => WINDOWS.map((viewport) => measure(browser!, origin, style, viewport))),
+    Object.keys(STYLES).flatMap((style) =>
+      WINDOWS.flatMap((viewport) =>
+        SCHEMES.map((scheme) => measure(browser!, origin, style, viewport, scheme, options.positionals)),
+      ),
+    ),
   )
-  const report = runs.flatMap((run) => run.report)
+  const report = collate(runs.flatMap((run) => run.findings))
   const pages = runs.reduce((sum, run) => sum + run.pages, 0)
   const stops = runs.reduce((sum, run) => sum + run.stops, 0)
   const seconds = ((performance.now() - started) / 1000).toFixed(1)
-  console.log(`${pages} pages walked, ${stops} stops of the keyboard, ${INVARIANTS.length} invariants, in ${seconds}s`)
+  console.log(
+    `${pages} pages measured, ${stops} stops of the keyboard, ${INVARIANTS.length} invariants, in ${seconds}s`,
+  )
   if (report.length > 0) {
     console.error(report.join('\n'))
     process.exitCode = 1
@@ -178,5 +173,5 @@ try {
 } finally {
   await browser?.close()
   await server?.close()
-  await rm(built, { recursive: true, force: true })
+  if (built) await rm(built, { recursive: true, force: true })
 }

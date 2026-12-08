@@ -23,8 +23,13 @@
   color: var(--color-ink-hint);
 }
 
-/* Its link darkens to ink under the pointer. */
+/*
+ * Its link centres what it holds on the trail, as a place that is no link does (an icon would
+ * otherwise stand on the words' baseline, above the middle), and darkens to ink under the pointer.
+ */
 .wren-breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
   border-radius: var(--radius-xs);
   color: inherit;
   text-decoration: none;

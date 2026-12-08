@@ -5,6 +5,8 @@ import { Button } from '../../../../registry/ui/wren/button'
 import { Field } from '../../../../registry/ui/wren/field'
 import { Form, FormGroup } from '../../../../registry/ui/wren/form'
 import { Input } from '../../../../registry/ui/wren/input'
+import { Section } from '../../../../registry/ui/wren/section'
+import { FieldGroup, SettingRow } from '../../../../registry/ui/wren/setting-row'
 import { Switch } from '../../../../registry/ui/wren/switch'
 import { Case } from '../../demo'
 
@@ -84,7 +86,7 @@ export default function FormSectionsDemo() {
       </Case>
       <Case
         title="Folded away"
-        note="A collapsible group starts closed; its heading opens it, though not the command at its end."
+        note="A collapsible group starts closed; its heading opens it, though not the command at its end. Open, its fields stand as far under its rule as an open group's do."
         layout="stack"
       >
         <Form>
@@ -100,6 +102,54 @@ export default function FormSectionsDemo() {
           >
             <Field label="Webhook">
               <Input type="url" placeholder="https://" />
+            </Field>
+            <Field label="Secret" hint="Sent with every call, so the receiver knows it came from here.">
+              <Input placeholder="whsec_" />
+            </Field>
+          </FormGroup>
+        </Form>
+      </Case>
+      <Case
+        title="Settings in a form"
+        note="A Section's settings stand in a form as they do anywhere: 16px clear over and under, their rule between two rows, the form's fields 10px clear."
+        layout="stack"
+      >
+        <Form>
+          <Field label="Name" hint="Shown at the foot of every report.">
+            <Input defaultValue="North office" />
+          </Field>
+          <Section title="Delivery">
+            <FieldGroup>
+              <SettingRow label="Weekly digest" hint="Sent every Monday morning." inline>
+                <Switch defaultChecked />
+              </SettingRow>
+              <SettingRow
+                label="The name every report sent from this workspace is signed with"
+                hint="Readers see it at the foot of each report, beside the date it was sent."
+              >
+                <Input defaultValue="North office reporting team" />
+              </SettingRow>
+            </FieldGroup>
+          </Section>
+        </Form>
+      </Case>
+      <Case title="A long heading, description and label wrap" layout="stack">
+        <Form>
+          <FormGroup
+            icon={<Building2 />}
+            title="Where the reports of every team in this workspace are sent, and who reads them"
+            description="Each team's reports go to its own address; anyone with access to the workspace can read them once they are sent."
+            extra={
+              <Button size="sm" variant="ghost">
+                Restore defaults
+              </Button>
+            }
+          >
+            <Field
+              label="The address every finished report for the Design and Sales teams is sent to"
+              hint="Reports are sent from reports@example.com, so add that address to your contacts or they may be filtered out."
+            >
+              <Input defaultValue="design-and-sales@example.com" />
             </Field>
           </FormGroup>
         </Form>

@@ -38,7 +38,7 @@ export function CopyField({ label, value, className = '' }: CopyFieldProps) {
         {...control}
         aria-label={name}
         aria-describedby={valueId}
-        className={`flex w-fit max-w-[min(var(--container-md),100%)] min-w-0 items-center gap-2.5 rounded-full border border-line bg-page px-3 py-1.5 shadow-sm transition-colors duration-(--duration-fast) ease-standard hover:bg-hover/50 ${className}`}
+        className={`flex own:w-fit own:max-w-[min(var(--container-md),100%)] own:min-w-0 items-center gap-2.5 rounded-full border border-line bg-page px-3 py-1.5 shadow-sm transition-colors duration-(--duration-fast) ease-standard hover:bg-hover/50 ${className}`}
       >
         <span id={whole ? valueId : undefined} className="min-w-0 flex-1 text-left text-caption font-medium">
           <Truncate>

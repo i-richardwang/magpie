@@ -160,10 +160,14 @@ export default function AutocompleteDemo({ ui }: { ui: Style }) {
           />
         </ui.Field>
       </Case>
-      <Case title="A long suggestion in a narrow field" note="Type “quarterly”.">
+      <Case
+        title="A long suggestion and a long placeholder in a narrow field"
+        note="Type “quarterly”. The placeholder is cut with an ellipsis, whether or not the field has the focus."
+      >
         <ui.Autocomplete
           aria-label="Subject"
           className="w-56"
+          placeholder="The subject of a past report, or a new one"
           options={narrow.found}
           value={narrow.term}
           onValueChange={narrow.search}

@@ -6,11 +6,11 @@ import { FieldLabel, fieldRootProps } from '../contract/field'
 import type { FieldGroupProps, SettingRowProps, SettingWidth } from '../contract/setting-row'
 import { SettingError } from '../contract/setting-row'
 
-// A setting, drawn by styles/wren/components/setting-row.css as a Field laid out in a row
-// (field.css): its name with the hint under it at the start, the control at the end in a
-// column a third of the row wide and never under 240px, the row 16px in from the card's
-// sides and ruled from the one before it. On a phone the name stands over the control, as a
-// form lays out every field there.
+// A setting, drawn by styles/wren/components/setting-row.css as a group of settings' row
+// (ruled-row.css) holding a field's words and error (field.css): its name with the hint under
+// it at the start, the control at the end in a column a third of the row wide and never under
+// 240px, the row 16px in from the card's sides and ruled from the one before it. On a phone the
+// name stands over the control, as a form lays out every field there.
 
 /**
  * Whether a row keeps its control at the control's own size at its end, in a SettingRow and a
@@ -30,7 +30,7 @@ export function SettingRow(props: SettingRowProps) {
     <BaseField.Root
       {...fieldRootProps(rest)}
       className={clsx(
-        'wren-field wren-field-horizontal wren-ruled-row wren-ruled-row-stacks wren-setting-row',
+        'wren-ruled-row wren-ruled-row-stacks wren-setting-row',
         keepsOwnSize(inline, width) && 'wren-ruled-row-own',
       )}
     >
@@ -38,7 +38,7 @@ export function SettingRow(props: SettingRowProps) {
         <FieldLabel className="wren-field-label">{label}</FieldLabel>
         {hint && <BaseField.Description className="wren-field-hint">{hint}</BaseField.Description>}
       </div>
-      <div className="wren-field-control wren-ruled-row-end">
+      <div className="wren-ruled-row-end wren-setting-row-control">
         {children}
         <SettingError error={props.error} missing={missing} className="wren-field-error wren-setting-row-error" />
       </div>
@@ -49,7 +49,7 @@ export function SettingRow(props: SettingRowProps) {
 /** Settings saved together, each ruled from the one before it; disabled, every control in it is. */
 export function FieldGroup(props: FieldGroupProps) {
   return (
-    <BaseFieldset.Root disabled={props.disabled} className="wren-field-group">
+    <BaseFieldset.Root disabled={props.disabled} className="wren-setting-row-group">
       {props.children}
     </BaseFieldset.Root>
   )

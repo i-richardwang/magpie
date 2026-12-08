@@ -32,7 +32,11 @@ export default function CodeBlockDemo() {
           {CONFIG}
         </CodeBlock>
       </Case>
-      <Case title="One line" layout="wide">
+      <Case
+        title="One line"
+        note="Too low for the copy button over the language, so under the pointer the language stands beside the button."
+        layout="wide"
+      >
         <CodeBlock label="Install command" language="Shell">
           bun add @base-ui/react
         </CodeBlock>

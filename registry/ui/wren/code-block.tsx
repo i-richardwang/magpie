@@ -2,7 +2,6 @@ import { clsx } from 'clsx'
 
 import { CopyButton } from './copy-button'
 import { ScrollArea } from './scroll-area'
-import { Tag } from './tag'
 
 // Code or a command shown as it is written, drawn by styles/wren/components/code-block.css: the
 // text in the code face at the small size, line under line, on the faintest fill 8px rounded, its
@@ -10,9 +9,10 @@ import { Tag } from './tag'
 // commands) and in the ink otherwise; inside a framed surface, rounded concentric with it and
 // never edged (docs/contract.md, Frames). While the pointer or the keyboard's focus is in it, the
 // button that copies it shows in its top corner and the name of its language in its bottom
-// corner, each on a blur of what is under it. A line too long for the block scrolls the code
-// sideways, in a ScrollArea the keyboard reaches while it does, unless it wraps. What it copies
-// is what it shows: the code without the blank lines round it.
+// corner, or beside the button where the block is too low for both, each on a blur of what is
+// under it. A line too long for the block scrolls the code sideways, in a ScrollArea the
+// keyboard reaches while it does, unless it wraps. What it copies is what it shows: the code
+// without the blank lines round it.
 
 const VARIANTS = {
   filled: 'wren-code-block-filled',
@@ -189,11 +189,11 @@ export function CodeBlock(props: CodeBlockProps) {
   const code = children.replace(/^\s*\n|\n\s*$/g, '')
   return (
     <div className={clsx('wren-code-block', VARIANTS[variant], wrap && 'wren-code-block-wrap', className)}>
-      <div className="wren-code-block-actions">
-        <CopyButton value={code} label={label} className="wren-code-block-copy" />
+      <div className="wren-code-block-corner">
+        <CopyButton glass value={code} label={label} className="wren-code-block-copy" />
+        {language && <span className="wren-code-block-language">{language}</span>}
       </div>
-      {language && <Tag className="wren-code-block-language">{language}</Tag>}
-      <ScrollArea orientation="horizontal">
+      <ScrollArea orientation="horizontal" className="wren-code-block-scroll">
         <pre className="wren-code-block-body">
           <code className="wren-code-block-code">
             {lines(code, language).map((line) => (

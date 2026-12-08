@@ -4,7 +4,7 @@ import type { ContextMenuProps } from '../contract/context-menu'
 import { useContextMenuParts } from '../contract/context-menu'
 
 // The actions on a thing, opened at the pointer by a right click: a Menu's card and rows
-// (menu.tsx, styles/wren/components/menu.css), its corner 2px right of the pointer and 6px
+// (menu.tsx, styles/wren/parts/menu.css), its corner 2px right of the pointer and 6px
 // under it, there at once and gone at once (styles/wren/components/context-menu.css). Opened by
 // its keys, it stands 6px under what had the focus, at its start, as a Menu under its trigger
 // (D79).

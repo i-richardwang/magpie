@@ -73,6 +73,7 @@ function ReportRow({ ui, report }: { ui: Style; report: Report }) {
   return (
     <ui.TableRow>
       <ui.TableCell>
+        {/* The tag stands beside the name, whole; where the column is narrow, the name gives way and is cut. */}
         <span className="flex min-w-0 items-center gap-2">
           <ui.Truncate>{report.name}</ui.Truncate>
           {report.beta && <ui.Tag tone="info">Beta</ui.Tag>}
@@ -97,7 +98,8 @@ function SkeletonRow({ ui }: { ui: Style }) {
   return (
     <>
       <ui.TableCell>
-        <ui.Skeleton className="h-4 w-36" />
+        {/* The name's column is what is left, at least eight characters: a name's bar is never longer than it. */}
+        <ui.Skeleton className="h-4 w-36 max-w-full" />
       </ui.TableCell>
       <ui.TableCell>
         <ui.Skeleton className="h-4 w-28" />
@@ -403,7 +405,7 @@ export default function TableDemo({ ui }: { ui: Style }) {
       <Case
         layout="wide"
         title="Wider than its frame, with long text"
-        note="Its columns given 46rem between them, and the name at least five characters, the table scrolls sideways inside a narrower frame rather than squeeze them. A cell's text stays on one line, cut where it runs past its column and shown whole on demand: under the pointer, or as a control in it takes the keyboard's focus."
+        note="Its columns given 46rem between them, and the name at least eight characters (twelve where nothing can hover, as it wraps whole there), the table scrolls sideways inside a narrower frame rather than squeeze them. A cell's text stays on one line, cut where it runs past its column and shown whole on demand: under the pointer, or as a control in it takes the keyboard's focus; where nothing can hover, it wraps whole."
       >
         <ui.Table
           aria-label="Reports with notes"
@@ -439,6 +441,57 @@ export default function TableDemo({ ui }: { ui: Style }) {
         note="Each row is as tall as the others, whether its cells hold words, a tag, a switch and a small button, or the fields and the button of a row being edited."
       >
         <Members ui={ui} />
+      </Case>
+      <Case
+        layout="wide"
+        title="Many columns in a narrow frame"
+        note="Seven columns in a card a phone wide: the secondary columns keep their widths, the name keeps eight characters at least (twelve where nothing can hover), and the table scrolls inside the card. Each row opens its report, the whole row the link."
+      >
+        <div className="max-w-sm">
+          <ui.Section title="Reports" content="table">
+            <ui.Table
+              aria-label="Reports in a narrow frame"
+              head={
+                <>
+                  <ui.TableHead>Report</ui.TableHead>
+                  <ui.TableHead width="9rem">Owner</ui.TableHead>
+                  <ui.TableHead width="8rem">State</ui.TableHead>
+                  <ui.TableHead width="7rem">Team</ui.TableHead>
+                  <ui.TableHead numeric width="7rem">
+                    Readers
+                  </ui.TableHead>
+                  <ui.TableHead numeric width="7rem">
+                    Size
+                  </ui.TableHead>
+                  <ui.TableHead numeric width="8rem">
+                    Sent
+                  </ui.TableHead>
+                </>
+              }
+              empty={<NoReports ui={ui} />}
+            >
+              {[...LONG, ...LONG.map((report) => ({ ...report, id: report.id + LONG.length }))].map((report, index) => (
+                <ui.TableRow key={report.id}>
+                  <ui.TableCell>
+                    <ui.Truncate>
+                      <ui.RowLink href="#/table">{report.name}</ui.RowLink>
+                    </ui.Truncate>
+                  </ui.TableCell>
+                  <ui.TableCell>{report.owner}</ui.TableCell>
+                  <ui.TableCell>
+                    <ui.Status tone={cycled(STATES, index).tone}>{cycled(STATES, index).words}</ui.Status>
+                  </ui.TableCell>
+                  <ui.TableCell>
+                    <ui.Tag>{report.team}</ui.Tag>
+                  </ui.TableCell>
+                  <ui.TableCell numeric>{report.readers.toLocaleString('en')}</ui.TableCell>
+                  <ui.TableCell numeric>{sizeOf(report.readers / 9000)}</ui.TableCell>
+                  <ui.TableCell numeric>2026-03-0{index + 1}</ui.TableCell>
+                </ui.TableRow>
+              ))}
+            </ui.Table>
+          </ui.Section>
+        </div>
       </Case>
       <Case title="A mark alone in a dense row" layout="stack">
         <ui.Table

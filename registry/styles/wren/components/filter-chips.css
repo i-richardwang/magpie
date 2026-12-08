@@ -21,9 +21,10 @@
 }
 
 /*
- * A 24px tag, 6px rounded, 10px in before its words and 8px after its chevron, in small type in the
- * hint's grey; under the pointer, while its menu is open and while a value is chosen or it is on,
- * the words in ink on the secondary fill, easing there over 150ms.
+ * A 24px tag, 6px rounded, its words 10px in from each side, in small type in the hint's grey.
+ * While a value is chosen, it is on or its menu is open, the words are in ink on the secondary
+ * fill; under the pointer it comes a step toward that and no further, the words in the second ink
+ * on the faintest fill, and a chosen one a step deeper, on the fill. Each eases there over 150ms.
  */
 .wren-filter-button {
   cursor: pointer;
@@ -33,7 +34,7 @@
   align-items: center;
   height: 24px;
   padding-block: 0;
-  padding-inline: 10px 8px;
+  padding-inline: 10px;
   border: 0;
   border-radius: var(--radius-sm);
   font: inherit;
@@ -48,19 +49,26 @@
 
   @apply focus-ring;
 
-  &:hover,
+  &:hover {
+    color: var(--color-ink-2);
+    background: var(--color-fill-tertiary);
+  }
+
   &[data-popup-open],
   &[data-active],
   &[data-pressed] {
     color: var(--color-ink);
     background: var(--color-fill-secondary);
+
+    &:hover {
+      background: var(--color-fill);
+    }
   }
 }
 
-/* A button with no chevron has its words as far in on each side. */
-.wren-filter-clear,
-.wren-filter-button:not(:has(.wren-filter-button-chevron)) {
-  padding-inline: 10px;
+/* A FilterButton, which opens a menu, ends in a chevron 8px from its end. */
+.wren-filter-button-menu {
+  padding-inline-end: 8px;
 }
 
 .wren-filter-button-chevron {

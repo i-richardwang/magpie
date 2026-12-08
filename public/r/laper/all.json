@@ -59,6 +59,7 @@
     "@magpie-laper/contract-readout",
     "@magpie-laper/contract-row-list",
     "@magpie-laper/contract-scroll-area",
+    "@magpie-laper/contract-scrolling-row",
     "@magpie-laper/contract-search",
     "@magpie-laper/contract-section",
     "@magpie-laper/contract-segmented",

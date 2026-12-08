@@ -50,74 +50,68 @@ export default function CardDemo({ ui }: { ui: Style }) {
   return (
     <>
       <Case title="Cards side by side" note="A card that opens nothing stays still under the pointer." layout="wide">
-        <div className="@container">
-          <ui.CardGrid aria-label="Subscriptions">
-            <ui.Card title="North office" description="Team plan · billed monthly">
-              <Figures
-                figures={[
-                  ['Seats', '31 of 50'],
-                  ['Storage', '12 GB'],
-                  ['Exports', '208'],
-                ]}
-              />
-            </ui.Card>
-            <ui.Card title="A name long enough to run onto a second line of the card, and past it">
-              <Figures figures={[['Seats', '9 of 50']]} />
-            </ui.Card>
-            <ui.Card
-              title="East office"
-              description="Team plan"
-              unavailable={{
-                reason: 'Not read for 3 days',
-                action: (
-                  <ui.ButtonLink href="#/card" size="sm">
-                    Check
-                  </ui.ButtonLink>
-                ),
-              }}
+        <ui.CardGrid aria-label="Subscriptions">
+          <ui.Card title="North office" description="Team plan · billed monthly">
+            <Figures
+              figures={[
+                ['Seats', '31 of 50'],
+                ['Storage', '12 GB'],
+                ['Exports', '208'],
+              ]}
             />
-            <ui.CardSkeleton>
-              <FiguresHeld ui={ui} />
-            </ui.CardSkeleton>
-          </ui.CardGrid>
-        </div>
+          </ui.Card>
+          <ui.Card title="A name long enough to run onto a second line of the card, and past it">
+            <Figures figures={[['Seats', '9 of 50']]} />
+          </ui.Card>
+          <ui.Card
+            title="East office"
+            description="Team plan"
+            unavailable={{
+              reason: 'Not read for 3 days',
+              action: (
+                <ui.ButtonLink href="#/card" size="sm">
+                  Check
+                </ui.ButtonLink>
+              ),
+            }}
+          />
+          <ui.CardSkeleton>
+            <FiguresHeld ui={ui} />
+          </ui.CardSkeleton>
+        </ui.CardGrid>
       </Case>
       <Case
         title="Cards that open their page"
         note="The title is the link; the whole card is its hit area."
         layout="wide"
       >
-        <div className="@container">
-          <ui.CardGrid aria-label="Models">
-            <ui.Card title={<ui.CardLink href="#/card">Counter</ui.CardLink>} description="Cars, bicycles, people">
-              <Counts
-                counts={[
-                  ['Versions', '3'],
-                  ['Runs', '14'],
-                ]}
-              />
-            </ui.Card>
-            <ui.Card title={<ui.CardLink href="#/card">Sorter</ui.CardLink>} description="Parcels by size">
-              <Counts
-                counts={[
-                  ['Versions', '1'],
-                  ['Runs', '2'],
-                ]}
-              />
-            </ui.Card>
-          </ui.CardGrid>
-        </div>
+        <ui.CardGrid aria-label="Models">
+          <ui.Card title={<ui.CardLink href="#/card">Counter</ui.CardLink>} description="Cars, bicycles, people">
+            <Counts
+              counts={[
+                ['Versions', '3'],
+                ['Runs', '14'],
+              ]}
+            />
+          </ui.Card>
+          <ui.Card title={<ui.CardLink href="#/card">Sorter</ui.CardLink>} description="Parcels by size">
+            <Counts
+              counts={[
+                ['Versions', '1'],
+                ['Runs', '2'],
+              ]}
+            />
+          </ui.Card>
+        </ui.CardGrid>
       </Case>
       <Case title="While the cards are read" layout="wide">
-        <div className="@container">
-          <ui.CardGrid aria-label="Subscriptions">
-            {[0, 1].map((place) => (
-              <ui.CardSkeleton key={place}>
-                <FiguresHeld ui={ui} />
-              </ui.CardSkeleton>
-            ))}
-          </ui.CardGrid>
-        </div>
+        <ui.CardGrid aria-label="Subscriptions">
+          {[0, 1].map((place) => (
+            <ui.CardSkeleton key={place}>
+              <FiguresHeld ui={ui} />
+            </ui.CardSkeleton>
+          ))}
+        </ui.CardGrid>
       </Case>
     </>
   )

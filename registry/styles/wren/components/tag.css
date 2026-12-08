@@ -6,7 +6,8 @@
 /*
  * The tag keeps the type of the line it stands in, so it knows that line's height (`1lh`): it
  * stands in the line's middle and out of it where it is taller, and never spreads the lines of
- * a paragraph apart. Its words are in the small type.
+ * a paragraph apart. Its words are in the small type. It is as wide as they are, and never wider
+ * than what holds it: there they are cut short (truncate.css), its icon kept whole.
  */
 .wren-tag {
   --wren-tag-tone: var(--color-ink-2);
@@ -18,6 +19,7 @@
   justify-content: center;
   box-sizing: border-box;
   width: fit-content;
+  max-width: 100%;
   height: var(--wren-tag-height);
   margin-block: calc((1lh - var(--wren-tag-height)) / 2);
   border-radius: 3px;
@@ -27,6 +29,7 @@
 }
 
 .wren-tag-words {
+  min-width: 0;
   font-size: var(--text-caption);
   line-height: 1.2;
 }

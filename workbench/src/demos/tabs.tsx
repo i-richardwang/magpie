@@ -33,6 +33,12 @@ const VIEWS = [
 
 const TEAMS = ['Overview', 'Design', 'Sales', 'Finance', 'Support', 'People', 'Marketing', 'Legal', 'Operations']
 
+const REPORTS = [
+  { value: 'revenue', label: 'Quarterly revenue by region', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+  { value: 'retention', label: 'Customer retention', icon: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z' },
+  { value: 'backlog', label: 'Support backlog awaiting a reply', icon: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z' },
+] as const
+
 function Panels({ ui }: { ui: Style }) {
   const [view, setView] = useState('sent')
   return (
@@ -145,6 +151,24 @@ export default function TabsDemo({ ui }: { ui: Style }) {
         <Links ui={ui} />
       </Case>
       <Case
+        title="Two short tabs"
+        note="With all the room they want: each whole, the track as wide as they are."
+        layout="stack"
+      >
+        <ui.Tabs defaultValue="list">
+          <ui.TabsList aria-label="Places">
+            <ui.Tab value="list">List</ui.Tab>
+            <ui.Tab value="map">Map</ui.Tab>
+          </ui.TabsList>
+          <ui.TabsPanel value="list" className="pt-4">
+            Twelve offices, by name.
+          </ui.TabsPanel>
+          <ui.TabsPanel value="map" className="pt-4">
+            Twelve offices, where they stand.
+          </ui.TabsPanel>
+        </ui.Tabs>
+      </Case>
+      <Case
         title="More tabs than fit"
         note="Nine teams in a column narrower than they are, to show how each style lets the row overflow."
         layout="stack"
@@ -163,6 +187,29 @@ export default function TabsDemo({ ui }: { ui: Style }) {
             </ui.TabsPanel>
           ))}
         </ui.Tabs>
+      </Case>
+      <Case
+        title="Long names in a narrow column"
+        note="Three tabs, each with an icon, in a column narrower than the last, the longest, which is cut there and shown whole on demand; it is the one selected."
+        layout="stack"
+      >
+        <div className="w-60">
+          <ui.Tabs defaultValue="backlog">
+            <ui.TabsList aria-label="Reports">
+              {REPORTS.map((each) => (
+                <ui.Tab key={each.value} value={each.value}>
+                  <Glyph d={each.icon} />
+                  {each.label}
+                </ui.Tab>
+              ))}
+            </ui.TabsList>
+            {REPORTS.map((each) => (
+              <ui.TabsPanel key={each.value} value={each.value} className="pt-4">
+                {each.label}.
+              </ui.TabsPanel>
+            ))}
+          </ui.Tabs>
+        </div>
       </Case>
     </>
   )

@@ -1,23 +1,33 @@
+import { useRender } from '@base-ui/react/use-render'
+import { isValidElement } from 'react'
+
 import type { TruncateProps } from '../contract/truncate'
 import { TruncateRoot, truncateProps, useWraps } from '../contract/truncate'
+import { TextLink } from './text-link'
 import { TooltipCard } from './tooltip'
 
 /**
  * The contract's Truncate: its words cut short with an ellipsis where they run past their line
  * (or `lines`), shown whole in laper's tooltip while they are, on a line each. In a
- * TruncateTrigger, its tooltip shows them.
+ * TruncateTrigger, its tooltip shows them. Words that are one TextLink (a name in a table's row
+ * that opens its detail) are cut in the link itself, so the ellipsis is drawn in its colour, and
+ * its own ring runs round what of it shows (truncate-words). Other elements may draw no element
+ * of their own (a Combobox's value), so their words are held as any are.
  */
 export function Truncate({ children, lines = 1 }: TruncateProps) {
   const wraps = useWraps()
-  const words = (
-    <span
-      {...truncateProps(lines, wraps !== false)}
-      style={lines > 1 ? ({ '--lines': lines } as React.CSSProperties) : undefined}
-      className="truncate-words"
-    >
-      {children}
-    </span>
-  )
+  const one = isValidElement(children) && children.type === TextLink
+  const words = useRender({
+    defaultTagName: 'span',
+    render: one ? children : undefined,
+    props: {
+      ...truncateProps(lines, wraps !== false),
+      'data-truncate-one': one ? '' : undefined,
+      style: lines > 1 ? ({ '--lines': lines } as React.CSSProperties) : undefined,
+      className: 'truncate-words',
+      children,
+    },
+  })
   return wraps === null ? <TruncateTrigger wraps>{words}</TruncateTrigger> : words
 }
 
@@ -32,8 +42,8 @@ export function TruncateTrigger(props: Omit<React.ComponentProps<typeof Truncate
   return (
     <TruncateRoot
       {...props}
-      card={(words) => (
-        <TooltipCard>
+      card={(words, anchor) => (
+        <TooltipCard anchor={anchor}>
           {words.map((line, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the lines are places in the card, in the order of the words cut
             <span key={index}>{line}</span>

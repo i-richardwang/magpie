@@ -20,7 +20,7 @@ export default function CardExtrasDemo() {
         </CardGrid>
       </Case>
       <Case title="Entries led by an icon" layout="stack">
-        <div className="w-80 rounded-lg border border-line bg-page">
+        <div className="w-80 max-w-full rounded-lg border border-line bg-page">
           <PaneList aria-label="Terms">
             <PaneItem
               avatar={<PenTool />}

@@ -1,4 +1,8 @@
+import { mergeProps } from '@base-ui/react/merge-props'
 import type { Tabs as BaseTabs } from '@base-ui/react/tabs'
+import { useImperativeHandle, useRef } from 'react'
+
+import { useScrollingRow } from './scrolling-row'
 
 // Views of one thing side by side, in every style: Base UI's Tabs, which a style dresses. It is
 // composed as Base UI's is, the caller writing the list of tabs (TabsList, Tab, TabLink) and a
@@ -38,6 +42,17 @@ export interface TabsProps
 export interface TabsListProps extends Omit<BaseTabs.List.Props, 'className' | 'style' | 'render'> {
   /** Its tabs: Tab, TabLink. */
   children: React.ReactNode
+}
+
+/**
+ * What a style's TabsList gives Base UI's list: a row that brings the selected tab, and the one
+ * the keyboard reaches, into view (useScrollingRow), whose element the caller's `ref` is given.
+ */
+export function useTabsList({ ref, onFocus, ...props }: TabsListProps) {
+  const row = useRef<HTMLDivElement>(null)
+  const scrolling = useScrollingRow(row, 'data-active')
+  useImperativeHandle(ref, () => row.current!, [])
+  return { ...props, ...mergeProps<'div'>({ onFocus }, scrolling), ref: row }
 }
 
 /**

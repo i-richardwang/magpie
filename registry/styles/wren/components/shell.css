@@ -51,6 +51,7 @@
  */
 .wren-shell-page {
   --wren-shell-page-corner: calc(var(--radius-md) - 1px);
+  --wren-shell-opener-inset: 8px;
 
   position: relative;
   overflow: hidden;
@@ -66,10 +67,22 @@
   background: var(--color-page);
 
   @media (width >= 992px) {
+    /* The page's title stands 6px after the button opening the sidebar (page.css). */
     :root[data-style='wren'][data-sidebar='collapsed'] & {
+      --wren-page-header-clearance: calc(var(--wren-shell-opener-inset) + var(--wren-shell-icon-size) + 6px);
+
       margin-inline-start: var(--wren-shell-inset);
     }
   }
+}
+
+/*
+ * The side of the frame's icon buttons, set on the card as well, whose header clears the one
+ * opening the sidebar, and on each button, as a sidebar drawn in a portal stands outside it.
+ */
+.wren-shell-page,
+.wren-shell-icon {
+  --wren-shell-icon-size: 28px;
 }
 
 /* The page, filling the card; the skip link focuses it, and it shows no ring for that. */
@@ -85,8 +98,8 @@
 .wren-shell-open {
   position: absolute;
   z-index: 1;
-  inset-block-start: 8px;
-  inset-inline-start: 8px;
+  inset-block-start: var(--wren-shell-opener-inset);
+  inset-inline-start: var(--wren-shell-opener-inset);
 }
 
 /*
@@ -100,8 +113,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 28px;
-  height: 28px;
+  width: var(--wren-shell-icon-size);
+  height: var(--wren-shell-icon-size);
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -267,8 +280,9 @@
 
 /*
  * A row: 36px, its icon in a 28px box 8px from its words. At rest the words are secondary and
- * the icon faint; the pointer lays a faint fill under it. Where one is, it is filled, the
- * pointer filling it a step more, and its words and icon are in the ink.
+ * the icon faint; the pointer lays the faintest fill under it, its words keeping their ink.
+ * Where one is, it is filled a step deeper, pointer or not, and its words and icon are inked,
+ * its words at 500, so the row under the pointer is never taken for it, in either scheme.
  */
 .wren-sidebar-row {
   cursor: pointer;
@@ -302,12 +316,9 @@
   }
 
   &[aria-current='page'] {
+    font-weight: 500;
     color: var(--color-ink);
-    background: var(--color-fill-tertiary);
-
-    &:hover {
-      background: var(--color-fill-secondary);
-    }
+    background: var(--color-fill-secondary);
   }
 
   &:disabled {
@@ -399,10 +410,10 @@
 }
 
 /*
- * Who the account's menu belongs to, at its head, as LobeHub's user panel is headed: the avatar
- * at 36px, 10px from the name in bold over the account's line (12px, in the hint's grey), each
- * on a line 1.4 times its size and wrapping whole; 12px clear of the card's edges and of the
- * line under it, as LobeHub's (8px here, inside the card's 4px and over the line's).
+ * Who the account's menu belongs to, at its head: the avatar at 36px, 10px from the name in
+ * bold over the account's line (12px, in the hint's grey), each on a line 1.4 times its size
+ * and wrapping whole; 12px clear of the card's edges and of the line under it (8px here, inside
+ * the card's 4px and over the line's).
  */
 .wren-sidebar-account-head {
   --wren-avatar-size: 36px;

@@ -1,86 +1,46 @@
 /*
- * DatePicker (ui/wren/date-picker.tsx): the box that holds the trigger and its clear button,
- * the trigger and its parts; then the card it opens, its head, the month's grid, a day, and
- * the foot. The trigger is edged on the page's ground in either scheme, the edge darkening
- * under the pointer; the card is the raised surface, 288px wide on 16px corners, each day a
- * 32px disc.
+ * DatePicker (ui/wren/date-picker.tsx): its field, the field a choice is shown in (trigger.css),
+ * and the calendar at its end; then the card it opens, its head, the month's grid, a day, and
+ * the foot. The field is edged on the page's ground in either scheme, the edge darkening under
+ * the pointer; the card is the raised surface, 288px wide on 16px corners, each day a 32px disc.
  */
 
+/*
+ * Its clear button's disc (clear-button.css, 16px) stands over the calendar in its place,
+ * centred on it: 1px past it at each side.
+ */
 .wren-date-picker {
-  position: relative;
-  display: inline-flex;
-  box-sizing: border-box;
-  width: 100%;
-
-  @apply wren-reveal-host;
+  --wren-trigger-edge: var(--color-line-soft);
+  --wren-trigger-edge-hover: var(--color-line);
+  --wren-trigger-ground: var(--color-page);
+  --wren-trigger-ground-hover: var(--color-page);
+  --wren-trigger-ground-open: var(--color-page);
+  --wren-trigger-ground-disabled: var(--color-page);
+  --wren-trigger-clear-inset: calc((var(--wren-trigger-mark) - 16px) / 2);
 }
 
 .wren-date-picker-trigger {
-  cursor: pointer;
-  user-select: none;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 32px;
-  margin: 0;
-  padding-block: 4px;
-  padding-inline: 12px;
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: var(--text-body);
-  line-height: 22px;
-  text-align: start;
-  color: var(--color-ink);
-  background: var(--color-page);
-  outline: none;
-  transition:
-    border-color var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
-
-  @apply focus-ring;
-
-  &:hover:not([data-disabled], [data-popup-open], [data-invalid]) {
-    border-color: var(--color-line);
-  }
-
   /* Open, it is lit as wren's input is while typed in: the brand's edge and the halo. */
   &[data-popup-open] {
     border-color: var(--color-brand);
     box-shadow: 0 0 0 2px var(--color-halo);
   }
 
-  &[data-invalid] {
+  &[data-popup-open][data-invalid] {
     border-color: var(--color-danger);
-
-    &[data-popup-open] {
-      box-shadow: 0 0 0 2px var(--color-danger-soft);
-    }
+    box-shadow: 0 0 0 2px var(--color-halo-danger);
   }
 
-  /* Disabled, its day is in the faintest ink and the whole field fades, as a disabled input does. */
+  /* Disabled, the whole field fades, as a disabled input does. */
   &[data-disabled] {
-    cursor: not-allowed;
-    color: var(--color-ink-4);
     opacity: 0.66;
-  }
-}
-
-/* The room for the day, its words cut where they run past it (truncate.css). */
-.wren-date-picker-value {
-  flex: 1;
-  min-width: 0;
-
-  /* A placeholder stands in for a date until one is chosen, so it is in the faintest ink. */
-  &[data-placeholder] {
-    color: var(--color-ink-4);
   }
 }
 
 .wren-date-picker-icon {
   flex: none;
+  width: var(--wren-trigger-mark);
+  height: var(--wren-trigger-mark);
   color: var(--color-ink-3);
   transition: opacity var(--duration-base) var(--ease-out);
 
@@ -88,20 +48,6 @@
   .wren-date-picker-clearable & {
     opacity: calc(1 - var(--wren-reveal-shown));
   }
-}
-
-/*
- * Its clear button's disc (clear-button.css), over the calendar at the field's end, shown while
- * the pointer or the keyboard is on the field (base.css).
- */
-.wren-date-picker-clear {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 12px;
-  translate: 0 -50%;
-  transition: opacity var(--duration-base) var(--ease-out);
-
-  @apply wren-reveal;
 }
 
 .wren-date-picker-positioner {

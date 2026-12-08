@@ -63,11 +63,19 @@ function SingleTooltip(props: TooltipProps) {
   )
 }
 
-/** The card a tooltip shows, and a Truncate's words whole: what it says, on `side` of what it describes. */
-export function TooltipCard({ side = 'top', children }: { side?: Side | undefined; children: React.ReactNode }) {
+/**
+ * The card a tooltip shows, and a Truncate's words whole: what it says, on `side` of what it
+ * describes, or of `anchor` where that is not all of it (the words cut in a row).
+ */
+export function TooltipCard(props: {
+  side?: Side | undefined
+  anchor?: BaseTooltip.Positioner.Props['anchor']
+  children: React.ReactNode
+}) {
+  const { side = 'top', anchor, children } = props
   return (
     <BaseTooltip.Portal>
-      <BaseTooltip.Positioner side={side} sideOffset={6} className="wren-tooltip-positioner">
+      <BaseTooltip.Positioner side={side} anchor={anchor} sideOffset={6} className="wren-tooltip-positioner">
         <BaseTooltip.Popup className="wren-tooltip">
           <div className="wren-tooltip-content">{children}</div>
         </BaseTooltip.Popup>

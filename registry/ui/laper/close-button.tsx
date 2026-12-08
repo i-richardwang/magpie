@@ -21,7 +21,7 @@ export function CloseButton(
       <BaseButton
         {...rest}
         aria-label={label}
-        className={`press-spring flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-page text-ink not-data-disabled:hover:bg-tray data-disabled:cursor-not-allowed data-disabled:opacity-50 ${size === 'lg' ? 'size-10' : 'size-9 xl:size-10'} ${className}`}
+        className={`press-spring flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-page text-ink not-data-disabled:hover:bg-tray data-disabled:cursor-not-allowed data-disabled:opacity-50 ${size === 'lg' ? 'own:size-10' : 'own:size-9 own:xl:size-10'} ${className}`}
       >
         <CloseIcon className="size-4 xl:size-4.5" />
       </BaseButton>

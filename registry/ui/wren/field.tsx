@@ -5,7 +5,7 @@ import { clsx } from 'clsx'
 import type { FieldProps as ContractProps } from '../contract/field'
 import { FieldError, FieldLabel, fieldRootProps } from '../contract/field'
 
-// A labelled control, drawn by styles/wren/components/field.css: the label, with its hint
+// A labelled control, drawn by styles/wren/parts/field.css: the label, with its hint
 // under it, then the control, with what is wrong with it under that. Stacked unless laid out
 // in a row, the label starting it and the control ending it.
 

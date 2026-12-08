@@ -3,7 +3,11 @@
 .wren-button {
   /* The icon's size, whatever the button's, which a button drawn otherwise sets on its own class. */
   --wren-button-icon-size: 14px;
-  /* The ring that says work is under way turns on the Spinner's turn (spinner.css), quicker. */
+  /*
+   * The ring that says work is under way: its size, which a button drawn otherwise sets on its
+   * own class (an icon button's is its icon's), and its turn, the Spinner's (spinner.css), quicker.
+   */
+  --wren-button-spinner-size: 12px;
   --wren-button-spinner-period: 0.6s;
   /* The edge under the pointer: the control's edge with a little of the ink in it. */
   --wren-button-line-hover: color-mix(in srgb, var(--color-ink) 8%, var(--color-line));
@@ -22,6 +26,8 @@
   justify-content: center;
   box-sizing: border-box;
   border: 1px solid var(--color-line);
+  /* Its corner, which each size sets and a button drawn otherwise sets on its own class. */
+  border-radius: var(--wren-button-corner);
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
@@ -79,23 +85,26 @@
 }
 
 .wren-button-sm {
+  --wren-button-corner: var(--radius-sm);
+
   height: var(--size-button-sm);
   padding-inline: 8px;
-  border-radius: var(--radius-sm);
   font-size: var(--text-caption);
 }
 
 .wren-button-md {
+  --wren-button-corner: var(--radius-sm);
+
   height: var(--size-button-md);
   padding-inline: 14px;
-  border-radius: var(--radius-sm);
   font-size: var(--text-control);
 }
 
 .wren-button-lg {
+  --wren-button-corner: var(--radius-md);
+
   height: var(--size-button-lg);
   padding-inline: 16px;
-  border-radius: var(--radius-md);
   font-size: var(--text-body);
 }
 
@@ -157,15 +166,23 @@
 
 /*
  * A bare icon square, the ghost look at the small size on the smallest radius: its icon is in
- * ink-3 at rest, as every icon, and in ink-2 under the pointer. A toolbar's buttons and a
- * CopyButton are drawn so.
+ * ink-3 at rest, as every icon, in ink-2 under the pointer and in the ink under a press. Under
+ * the pointer it stands on the faintest fill, a step short of the one a pressed or lit square
+ * stands on (icon-button.css), so one under the pointer is never taken for one that is on. A
+ * toolbar's buttons and an IconButton are drawn so.
  */
 .wren-button-glyph {
-  border-radius: var(--radius-xs);
+  --wren-button-corner: var(--radius-xs);
+
   color: var(--color-ink-3);
 
   &:hover:not([data-disabled]) {
     color: var(--color-ink-2);
+    background: var(--color-fill-tertiary);
+  }
+
+  &:active:not([data-disabled]) {
+    color: var(--color-ink);
   }
 }
 
@@ -248,12 +265,12 @@
   }
 }
 
-/* The ring that says work is under way, turning in the ink. */
+/* The ring that says work is under way, turning in the ink, its stroke a tenth of its size and never under 1.5px. */
 .wren-button-spinner {
   display: block;
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid currentcolor;
+  width: var(--wren-button-spinner-size);
+  height: var(--wren-button-spinner-size);
+  border: max(1.5px, calc(var(--wren-button-spinner-size) / 10)) solid currentcolor;
   border-block-start-color: transparent;
   border-radius: 50%;
   animation: wren-spinner-turn var(--wren-button-spinner-period) linear infinite;

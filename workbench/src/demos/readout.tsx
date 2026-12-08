@@ -101,7 +101,7 @@ export default function ReadoutDemo({ ui }: { ui: Style }) {
         </Plot>
       </Case>
       <Case title="With a total" note="The rows added up under a line.">
-        <Plot mark={{ x: 288, y: 110 }}>
+        <Plot mark={{ x: 288, y: 110 }} height={200}>
           <ui.Readout open anchor={{ x: 288, y: 110 }} title="11-02" rows={SERIES} total="138,601" />
         </Plot>
       </Case>

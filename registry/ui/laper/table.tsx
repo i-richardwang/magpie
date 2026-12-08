@@ -25,8 +25,14 @@ import { Truncate, TruncateTrigger } from './truncate'
 // middle. The column naming each row (the first) is set in medium ink, as the cast table sets
 // a person's name; the other columns in grey, as it sets what it says of them. A column of
 // figures (`numeric`) aligns right, any other left. Where the frame is narrower than the
-// table, it scrolls sideways inside it. Its rows are a frame of rows (docs/contract.md, Frames),
-// so what a cell holds draws no frame of its own.
+// table, it scrolls sideways inside it, shaded from a side with more past it, its columns' words
+// falling where they may. Its rows are a frame of rows (docs/contract.md, Frames), so what a
+// cell holds draws no frame of its own. While a row's way in has the keyboard, the ScrollArea
+// rings the row as far as it shows it, over its shade (ring-row-in-view). Where the table stands
+// flush at the foot of a frame of rows (a Section's card), its last row takes the frame's bottom
+// corners, each element between passing them on where it is the last of what holds it, so the
+// row's light and ring keep inside the card's corners; over a foot, and where a frame pads the
+// table or none holds it, they are square.
 //
 // Widths: the table lays itself out from what its cells hold, until a column is given its width
 // (a TableHead's `width`): then the columns keep the widths given, as Laper's sheets lay out by
@@ -50,15 +56,19 @@ export function Table(props: TableProps) {
   const first = rows[0]
   const steady = useSteadyHeight<HTMLDivElement>(isValidElement(first) ? first.key : null)
   return (
-    <div>
-      <div ref={steady}>
+    <div className="on-rows:last:rounded-b-[inherit]">
+      <div ref={steady} className="last:rounded-b-[inherit]">
         {rows.length > 0 ? (
-          <ScrollArea orientation="horizontal">
-            <table {...name} {...frame('rows')} className="table-columns w-full text-body whitespace-nowrap">
+          <ScrollArea orientation="horizontal" className="ring-row-in-view rounded-b-[inherit]">
+            <table
+              {...name}
+              {...frame('rows')}
+              className="table-columns w-full rounded-b-[inherit] text-body whitespace-nowrap"
+            >
               <thead>
                 <tr className="border-b border-line-faint">{head}</tr>
               </thead>
-              <tbody>{rows}</tbody>
+              <tbody className="rounded-b-[inherit]">{rows}</tbody>
             </table>
           </ScrollArea>
         ) : typeof empty === 'string' ? (
@@ -95,13 +105,15 @@ export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
 }
 
 /**
- * A row, lit under the pointer or while a control in it has the keyboard. A control may stretch
- * its hit area over the whole row, so the row shows its cells' cut words whole (TruncateTrigger).
+ * A row, lit under the pointer or while a control in it has the keyboard (row-light), and ringed
+ * while its way in has it by the ScrollArea it scrolls across in, as far as the area shows it,
+ * the last at the table's bottom corners (row-in-view). A way in stretches its hit area over the
+ * whole row, so the row shows its cells' cut words whole (TruncateTrigger).
  */
 export function TableRow({ children }: TableRowProps) {
   return (
     <TruncateTrigger wraps>
-      <tr className={`${ROW_LINE} row-light relative`}>{children}</tr>
+      <tr className={`${ROW_LINE} row-light row-in-view relative last:rounded-b-[inherit]`}>{children}</tr>
     </TruncateTrigger>
   )
 }
@@ -119,7 +131,7 @@ export function TableHead({ numeric = false, className = '', width, children, so
       scope="col"
       aria-sort={sortable ? (sort ?? 'none') : undefined}
       {...columnWidthProps(width)}
-      className={`h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
+      className={`own:h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
     >
       {sortable && onSort ? (
         <TruncateTrigger wraps>
@@ -154,13 +166,14 @@ function SortMarks({ sort }: { sort: TableSort }) {
 /**
  * A cell of a row, 64px tall, its digits in columns: the first in medium ink, the rest in grey.
  * What it holds stays in its column: words alone are a Truncate's, and anything else longer than
- * the column is cut at its edge.
+ * the column is cut at its edge. Words that wrap whole where nothing can hover keep 12px from the
+ * rules over and under them, so a row holds two lines in its 64px and grows past it by its lines.
  */
 export function TableCell({ numeric = false, className = '', colSpan, children }: TableCellProps) {
   return (
     <td
       colSpan={colSpan}
-      className={`h-16 overflow-hidden px-3 align-middle text-ink-2 tabular-nums first:font-medium first:text-ink ${numeric ? 'text-right' : 'text-left'} ${className}`}
+      className={`own:h-16 overflow-hidden px-3 py-3 align-middle text-ink-2 tabular-nums first:font-medium first:text-ink ${numeric ? 'text-right' : 'text-left'} ${className}`}
     >
       <div>{isWords(children) ? <Truncate>{children}</Truncate> : children}</div>
     </td>

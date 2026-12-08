@@ -6,16 +6,14 @@ import { Case, wait } from '../demo'
 export const title = 'Section'
 export const group = 'Layout'
 
-/** Rows an app lays in a section of its own, edge to edge, each keeping the section's inset. */
-function Rows({ names }: { names: readonly string[] }) {
+/** Rows of a section's card, as the contract lays them: edge to edge, each keeping the section's inset. */
+function Rows({ ui, names }: { ui: Style; names: readonly string[] }) {
   return (
-    <div className="divide-y divide-line-soft">
+    <ui.RowList>
       {names.map((name) => (
-        <p key={name} className="px-6 py-4">
-          {name}
-        </p>
+        <ui.Row key={name}>{name}</ui.Row>
       ))}
-    </div>
+    </ui.RowList>
   )
 }
 
@@ -50,7 +48,7 @@ export default function SectionDemo({ ui }: { ui: Style }) {
     <>
       <Case title="Rows" layout="stack">
         <ui.Section title="Members">
-          <Rows names={['Owner', 'Editors', 'Viewers']} />
+          <Rows ui={ui} names={['Owner', 'Editors', 'Viewers']} />
         </ui.Section>
       </Case>
       <Case title="With a line and controls acting on all of it" layout="stack">
@@ -63,7 +61,7 @@ export default function SectionDemo({ ui }: { ui: Style }) {
             </ui.Button>
           }
         >
-          <Rows names={['Owner', 'Editors']} />
+          <Rows ui={ui} names={['Owner', 'Editors']} />
         </ui.Section>
       </Case>
       <Case title="A figure, inset" layout="stack">

@@ -16,14 +16,14 @@ import { Children } from 'react'
 // Its columns are laid out from what they hold, until one of them is given its `width` (on its
 // TableHead). Then every column keeps the width given it, so the columns stand still from page
 // to page and order to order, whatever the rows hold; the columns given none share what is
-// left, each at least five characters wide, and the table scrolls sideways where its frame is
-// narrower than all that, rather than squeeze them. A cell's words longer than their column are
-// cut short and shown whole on demand, as a Truncate's are: a cell of words is drawn as one, and
-// words among other things in a cell are given one by its caller. A table that is paged or
-// sorted gives its secondary columns (a state, figures, dates, actions) their widths and leaves
-// the one it is read by (a name, a description) to fill; a short table of a few rows, given
-// none, is laid out as its words are. Its skeleton, given the same column names, keeps the same
-// columns.
+// left, each at least eight characters wide (twelve where nothing can hover, and a name wraps
+// whole), and the table scrolls sideways where its frame is narrower than all that, rather than
+// squeeze them. A cell's words longer than their column are cut short and shown whole on
+// demand, as a Truncate's are: a cell of words is drawn as one, and words among other things in
+// a cell are given one by its caller. A table that is paged or sorted gives its secondary
+// columns (a state, figures, dates, actions) their widths and leaves the one it is read by (a
+// name, a description) to fill; a short table of a few rows, given none, is laid out as its
+// words are. Its skeleton, given the same column names, keeps the same columns.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {

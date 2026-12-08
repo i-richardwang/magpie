@@ -14,8 +14,8 @@ import { Button } from './button'
 import { OverlayFooter } from './overlay'
 
 // A form and its sections, drawn by styles/wren/components/form.css: fields stacked 32px
-// apart, and groups of them under ruled headings, 48px apart, one folded away when seldom
-// needed. Then the contract's forms that save a draft: a page's, its Sections stacked as the
+// apart, and groups of them under ruled headings, 48px apart, one folded away (fold.css) when
+// seldom needed. Then the contract's forms that save a draft: a page's, its Sections stacked as the
 // page stacks them over its footer, and a dialog's foot.
 
 /** Base UI's form, less what would redraw it. */
@@ -80,7 +80,7 @@ export function FormGroup(props: FormGroupProps) {
     </span>
   )
   const command = hasContent(extra) && <span className="wren-form-group-extra">{extra}</span>
-  const body = <div className="wren-form-group-body">{children}</div>
+  const body = <div className={clsx('wren-form-group-body', collapsible && 'wren-fold-content')}>{children}</div>
 
   if (!collapsible) {
     return (
@@ -102,22 +102,25 @@ export function FormGroup(props: FormGroupProps) {
         <span className="wren-form-group-row">
           <Collapsible.Trigger {...naming} className="wren-form-group-trigger">
             {heading}
-            <ChevronDown aria-hidden="true" size={14} className="wren-form-group-indicator" />
+            <span aria-hidden="true" className="wren-form-group-indicator">
+              <ChevronDown size={14} />
+            </span>
           </Collapsible.Trigger>
           {command}
         </span>
       </legend>
-      <Collapsible.Panel className="wren-collapsible-panel">{body}</Collapsible.Panel>
+      <Collapsible.Panel className="wren-fold wren-form-group-panel">{body}</Collapsible.Panel>
     </Collapsible.Root>
   )
 }
 
 /**
  * A page form's footer, at its end: while the draft differs from what was saved, a note that
- * it is unsaved and the way back to what was saved; then Save, pressable once the draft is
+ * it is unsaved, then the way back to what was saved; then Save, pressable once the draft is
  * ready, at work while it saves. Why the last save failed stands at the footer's start. The
  * way back goes once the draft is as saved, by its own press or a save; where it held the
- * focus, Save takes it.
+ * focus, Save takes it. The note keeps to one line and the buttons together, so where the
+ * footer is narrow each goes onto a line of its own rather than coming apart.
  */
 function PageFormFooter({ form }: { form: DraftState }) {
   const labels = useLabels()
@@ -127,17 +130,21 @@ function PageFormFooter({ form }: { form: DraftState }) {
     <div className="wren-form-footer">
       <SaveFailure form={form} className="wren-form-failure" />
       {form.changed && (
-        <>
+        <span className="wren-form-unsaved">
           <Info aria-hidden="true" size={12} className="wren-form-unsaved-icon" />
-          <span className="wren-form-unsaved">{labels.unsavedChanges}</span>
+          {labels.unsavedChanges}
+        </span>
+      )}
+      <span className="wren-form-actions">
+        {form.changed && (
           <Button ref={reset} variant="ghost" className="wren-form-reset" disabled={form.saving} onClick={form.reset}>
             {labels.reset}
           </Button>
-        </>
-      )}
-      <Button ref={save} {...saveButtonProps(form)} variant="primary">
-        {labels.save}
-      </Button>
+        )}
+        <Button ref={save} {...saveButtonProps(form)} variant="primary">
+          {labels.save}
+        </Button>
+      </span>
     </div>
   )
 }

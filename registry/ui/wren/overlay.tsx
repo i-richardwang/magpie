@@ -8,7 +8,7 @@ import { useDismissibleParts } from '../contract/overlay'
 import { OUTLINE_START, SectionOutline } from '../contract/section'
 import { ScrollArea } from './scroll-area'
 
-// What a Dialog, a Sheet and a Drawer hold alike, drawn by styles/wren/components/overlay.css:
+// What a Dialog, a Sheet and a Drawer hold alike, drawn by styles/wren/parts/overlay.css:
 // the header with the title and a quiet close button, the body that scrolls, and the foot that
 // sets the caller's buttons at its end; and the panel a Sheet and a Drawer are, along an edge of
 // the screen. Each component sets on its own class what it draws apart.

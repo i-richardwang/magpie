@@ -5,7 +5,7 @@ import { Check } from 'lucide-react'
 import type { MenuItemProps, MenuLinkProps, MenuProps, MenuSeparatorProps } from '../contract/menu'
 import { usePopupParts } from '../contract/overlay'
 
-// A menu, drawn by styles/wren/components/menu.css: a card on the raised surface, 6px off its
+// A menu, drawn by styles/wren/parts/menu.css: a card on the raised surface, 6px off its
 // trigger, its rows lit in a faint fill as the pointer or the keys reach them. It unfolds from
 // its trigger as it opens and folds back faster as it goes. Where any row has an icon, every
 // row keeps the icon's room, so the labels line up (the sheet does this with :has()).

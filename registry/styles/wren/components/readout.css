@@ -1,10 +1,11 @@
 /*
  * Readout (ui/wren/readout.tsx): a card raised over the drawing, at least 160px wide and as
- * wide as its rows, edged in the fainter line, 12px rounded, with the dialog's shadow. Its
- * title in 500 on a band 8px over and 16px in, ruled under; then the rows, 4px apart, 8px over
- * and 16px in, 4px below the rule: a 10px dot and the name in the secondary ink, 8px apart,
- * and the figure in 500 at the row's end, at least 32px off. The rows added up stand under
- * them, ruled over.
+ * wide as its rows, edged in the hairline every raised surface has, 12px rounded, with the
+ * dialog's shadow. Its title in 500 on a band 8px over and 16px in, ruled under in the divider,
+ * as a panel's header is; then the rows, 4px apart, 8px over and 16px in, 4px below the rule: a
+ * 10px dot and the name in the secondary ink, 8px apart, and the figure in 500 at the row's
+ * end, at least 32px off. The rows added up stand under them, ruled over. The page's fainter
+ * line is the raised surface's own colour in dark, so it draws neither.
  */
 
 .wren-readout {
@@ -20,7 +21,7 @@
 
   width: max-content;
   min-width: 160px;
-  border: 1px solid var(--color-line-soft);
+  border: 1px solid var(--color-raised-line);
   border-radius: var(--radius-lg);
 
   font-size: var(--text-body);
@@ -35,7 +36,7 @@
 .wren-readout-title {
   overflow: hidden;
   padding: 8px 16px;
-  border-bottom: 1px solid var(--color-line-soft);
+  border-bottom: 1px solid var(--color-divider);
   font-weight: 500;
   text-overflow: ellipsis;
 }
@@ -81,5 +82,5 @@
 
 .wren-readout-total {
   padding: 8px 16px;
-  border-top: 1px solid var(--color-line-soft);
+  border-top: 1px solid var(--color-divider);
 }

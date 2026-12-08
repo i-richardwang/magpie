@@ -132,3 +132,15 @@
     }
   }
 }
+
+/*
+ * What a component sets of its own that the class its caller places it by may set too (its
+ * width, its height, their least and most): drawn in a layer of the utilities beneath the
+ * rest, so the caller's utility wins, whatever order the stylesheet writes the two in, and
+ * the component's stands where it is given none.
+ */
+@custom-variant own {
+  @layer own {
+    @slot;
+  }
+}

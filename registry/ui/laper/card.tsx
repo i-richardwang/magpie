@@ -10,13 +10,14 @@ import { Truncate, TruncateTrigger } from './truncate'
 /**
  * Cards side by side, as Laper's script, novel and community lists lay out theirs: a card's
  * width each, as many to a line as fit, 16px apart and 24px from md, centred on a phone and
- * from the start beyond it, in the panel's gutter. They arrive one after another.
+ * from the start beyond it. It keeps no room round itself: on a page, the page's gutter and foot
+ * room hold it. They arrive one after another.
  */
 export function CardGrid(props: CardGridProps) {
   return (
     <ul
       aria-label={props['aria-label']}
-      className="page-body grid grid-cols-[repeat(auto-fill,var(--container-paper))] justify-center gap-4 pt-4 pb-(--page-foot) md:justify-start md:gap-6 md:pt-6"
+      className="grid grid-cols-[repeat(auto-fill,var(--container-paper))] justify-center gap-4 md:justify-start md:gap-6"
     >
       <InTurn>{props.children}</InTurn>
     </ul>

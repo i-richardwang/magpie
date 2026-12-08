@@ -1,46 +1,56 @@
 /*
- * PaneList and its parts (ui/wren/pane-list.tsx): the list, an entry on its tile, its avatar, its
- * name over its quiet line, what it holds at its end, the way to what it stands for, and what it
- * says in place of what it cannot show.
+ * PaneList and its parts (ui/wren/pane-list.tsx): the list, an entry on its tile, its avatar, what
+ * it says beside it (its name over its quiet line, then what it holds at its end), the way to what
+ * it stands for, and what it says in place of what it cannot show.
  */
 
-/* The entries one under another, 2px apart, 4px inside whatever holds them, so a lit tile floats clear of its edges. */
+/*
+ * The entries one under another, 2px apart, 4px inside whatever holds them, so a lit tile floats
+ * clear of its edges. What holds them may say how far in their words stand
+ * (`--wren-pane-list-inset`, a side panel's, to line up with its header): the tiles then stand
+ * that far in less their own inset. A side panel scrolls them, and a scroller stops on whole
+ * pixels while tiles fall between them, so under the last the list keeps a pixel more, which
+ * brings a ring round it, 4px out, whole into view.
+ */
 .wren-pane-list {
+  --wren-pane-tile-inset: 12px;
+
   display: flex;
   flex-direction: column;
   gap: 2px;
   margin: 0;
-  padding: 4px;
+  padding: 4px calc(var(--wren-pane-list-inset, 4px + var(--wren-pane-tile-inset)) - var(--wren-pane-tile-inset));
+  padding-block-end: calc(4px + 1px);
   list-style: none;
 }
 
 /*
- * An 8px-rounded tile, 6px over and 12px in, at least 32px tall: its avatar, what it says, then
- * what it holds at its end, 12px apart and centred on each other; what it holds goes under what
- * it says, still at the end, before the name is left less than five characters' room. At rest
- * in the secondary ink.
+ * An 8px-rounded tile, 6px over and 12px in, at least 32px tall: its avatar, then what it says
+ * beside it, 12px apart and centred on each other. At rest in the secondary ink.
  */
 .wren-pane-item {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 12px;
   align-items: center;
   min-width: 0;
   min-height: 32px;
-  padding: 6px 12px;
+  padding: 6px var(--wren-pane-tile-inset);
   border-radius: var(--radius-md);
   font-size: var(--text-body);
   line-height: 22px;
   color: var(--color-ink-2);
 
-  /* One that opens what it stands for: lit in the faintest fill and inked under the pointer, at once. */
+  /*
+   * One that opens what it stands for: lit in the faintest fill under the pointer, at once, its
+   * words keeping their ink, as the apps' side panes light theirs. The one open in the page is
+   * filled a step deeper and its name inked, at 500, so the one under the pointer is never
+   * taken for it, in either scheme.
+   */
   &:has(.wren-pane-link):hover {
-    color: var(--color-ink);
     background: var(--color-fill-tertiary);
   }
 
-  /* The one open in the page: filled a step deeper, its name in the ink, at 500. */
   &:has(.wren-pane-link[aria-current='page']) {
     &,
     &:hover {
@@ -53,7 +63,7 @@
 
 /*
  * What stands for it, centred on what it says: an icon 18px in the description's ink, inked
- * with the name under the pointer and on the one open, or an Avatar at its own size.
+ * with the name on the one open, or an Avatar at its own size.
  */
 .wren-pane-avatar {
   display: flex;
@@ -69,32 +79,53 @@
     height: 18px;
   }
 
-  .wren-pane-item:has(.wren-pane-link):hover &,
   .wren-pane-item:has(.wren-pane-link[aria-current='page']) & {
     color: var(--color-ink);
   }
 }
 
-/* Its name over its quiet line, 1px apart, given five characters' room at least. */
+/*
+ * What it says beside its avatar: its name over its quiet line, then what it holds at the end,
+ * 12px on and centred on them. What it holds goes under them, still at the end, 4px down, before
+ * the name would break a word or keep less than five characters' room to stand beside it.
+ */
+.wren-pane-main {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+/*
+ * Its name over its quiet line, 1px apart: laid out from its longest word, or five characters
+ * where that is less, and growing into the rest of the line.
+ */
 .wren-pane-body {
   display: flex;
-  flex: 1 1 5ic;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 1px;
+  width: min-content;
   min-width: min(5ic, 100%);
 }
 
-/* The name, whole, over as many lines as it takes. */
+/* The name, whole, over as many lines as it takes, breaking between its words, and inside a word only one longer than the line. */
 .wren-pane-title {
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-/* The quiet line, in the description's ink, cut where it runs past its line (truncate.css). */
+/*
+ * The quiet line, in the description's ink, cut where it runs past its line (truncate.css): as
+ * wide as the name's lines, and never what widens them.
+ */
 .wren-pane-description {
+  contain: inline-size;
   margin: 0;
   font-size: var(--text-caption);
   font-weight: 400;

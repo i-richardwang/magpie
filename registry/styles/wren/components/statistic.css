@@ -6,8 +6,8 @@
  */
 
 /*
- * Figures side by side, on columns all as wide, as many to a line as are 180px at least, 12px
- * apart: the stat grid of lobe-ui's dashboard skeleton (PageSkeleton's statGrid).
+ * Figures side by side, as a dashboard lays them out: on columns all as wide, as many to a line
+ * as are 180px at least, 12px apart.
  */
 .wren-statistic-grid {
   display: grid;

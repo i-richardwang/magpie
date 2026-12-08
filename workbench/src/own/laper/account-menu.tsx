@@ -23,7 +23,7 @@ export default function AccountMenuDemo() {
           <MenuItem icon={<Leave />}>Sign out</MenuItem>
         </Menu>
       </Case>
-      <Case title="A long name" note="Cut short with an ellipsis at the card's end.">
+      <Case title="A long name" note="Whole, over as many lines as it takes, the menu no wider for it.">
         <Menu kind="account" trigger={<Button>Noor Haddad-Okonkwo</Button>}>
           <MenuHeader name="Noor Haddad-Okonkwo of the North Office Design Studio" avatar={null} />
           <MenuItem icon={<Leave />}>Sign out</MenuItem>

@@ -118,9 +118,15 @@ fixture/                   an app before it installs Magpie, written against the
 scripts/fixture.ts         checks standalone helpers, a Button-only runtime index and full style installs in clean apps
 scripts/places.ts          where what is built lands in an app, which both scripts read
 workbench/                 every component of the contract on a page of its own, drawn by either style
-scripts/geometry.ts        walks every page of the workbench in Chromium, both styles and two widths, for
-                           rings cut off and pages too wide (probe.ts), then measures what a change of
-                           state must leave in place (invariants.ts)
+scripts/ownership.ts       holds wren's sheets and modules to who draws what (docs/wren.md), for the build
+scripts/geometry.ts        walks every page of the workbench in Chromium, both styles, two widths, light and
+                           dark: no words out of their box, no neighbours over each other, no row squashed
+                           in place of scrolling (probe.ts), no hover that looks chosen (looks.ts); in light,
+                           no ring cut off, no page too wide, and what a change of state must leave in place
+                           (invariants.ts)
+scripts/yields.ts          wherever a page gives a component a class, no size of its own there that the class
+                           could not beat (run by geometry.ts)
+scripts/compare.ts         shoots every page on two versions and reports what changed, as it was and as it is
 ```
 
 ```sh
@@ -130,14 +136,15 @@ bun run typecheck
 bun run test
 bun run check       # Biome; `bun run format` to fix
 bun run fixture     # installed into an app, each style type-checks, holds to its lock and builds
-bun run geometry    # in a real browser, no ring cut off, no page too wide, nothing moved by a change of state
+bun run geometry    # in a real browser, nothing out of place, no hover that looks chosen, no ring cut off
+bun run compare     # every page shot on main and here; a report of what changed, the most first
 ```
 
 A primitive may import adjacent primitives, the shared contract and packages. The build
-checks those boundaries and builds every style's registry in a temporary directory before
-replacing the locks and `public/r`. Commit these outputs with their source changes. CI
-rebuilds them and checks for differences. Apps install the same pinned Base UI version
-used by the primitives.
+checks those boundaries, and in wren who draws what (`scripts/ownership.ts`), and builds every
+style's registry in a temporary directory before replacing the locks and `public/r`. Commit
+these outputs with their source changes. CI rebuilds them and checks for differences. Apps
+install the same pinned Base UI version used by the primitives.
 
 The primitives land in an app's sources and compile under its settings, so they are checked as
 strictly as an app may set them: `strict`, `noUncheckedIndexedAccess` and

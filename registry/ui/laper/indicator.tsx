@@ -14,7 +14,7 @@ export const INLINE_MARK = 'inline-block shrink-0 self-center align-middle'
  * past it, so it neither sits low nor pushes the lines apart, and it follows the text's
  * alignment (D106).
  */
-export const LINE_SLOT = 'inline-flex shrink-0 items-center data-in-text:h-lh data-in-text:align-top'
+export const LINE_SLOT = 'inline-flex shrink-0 items-center own:data-in-text:h-lh data-in-text:align-top'
 
 /**
  * A LINE_SLOT's ref: it marks the slot `data-in-text` where what holds it sets it on a line of

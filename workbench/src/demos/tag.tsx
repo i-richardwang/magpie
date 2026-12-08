@@ -60,6 +60,28 @@ export default function TagDemo({ ui }: { ui: Style }) {
           Churn by plan <ui.Tag tone="info">Waiting for the finance export</ui.Tag>
         </p>
       </Case>
+      <Case
+        title="Many in a narrow row"
+        note="Tags in a row a phone's column wide go on to the next line, and one longer than the row stays inside it, its words cut and shown whole on demand."
+        layout="stack"
+      >
+        <div className="flex w-56 max-w-full flex-wrap gap-2">
+          {[...TONES, ...TONES].map(({ tone, words }, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: each tone shows twice, once plain and once with its icon
+            <ui.Tag key={index} tone={tone} icon={index >= TONES.length ? <Lock /> : undefined}>
+              {words}
+            </ui.Tag>
+          ))}
+          <ui.Tag tone="warning" icon={<Lock />}>
+            Waiting for the finance export to arrive
+          </ui.Tag>
+        </div>
+        <p className="flex w-56 max-w-full flex-wrap items-center gap-2 text-ink">
+          Quarterly revenue by region <ui.Tag tone="info">Beta</ui.Tag>
+          <ui.Tag>Draft</ui.Tag>
+          <ui.Tag tone="success">Shared with Design and Sales</ui.Tag>
+        </p>
+      </Case>
     </>
   )
 }

@@ -34,6 +34,21 @@ describe.each(EACH_STYLE)('Tabs drawn by %s', (_, { Tabs, TabsList, Tab, TabLink
     expect(isSelected('Overview')).toBe('false')
   })
 
+  test('gives the caller the list element and releases it on unmount', () => {
+    const cleanup = vi.fn()
+    const ref = vi.fn(() => cleanup)
+    const { unmount } = render(
+      <Tabs>
+        <TabsList ref={ref}>
+          <Tab value="runs">Runs</Tab>
+        </TabsList>
+      </Tabs>,
+    )
+    expect(ref).toHaveBeenCalledWith(screen.getByRole('tablist'))
+    unmount()
+    expect(cleanup).toHaveBeenCalledOnce()
+  })
+
   test('shows only the selected tab’s panel, named by its tab', () => {
     render(project({ defaultValue: 'overview' }))
     const panel = screen.getByRole('tabpanel', { name: 'Overview' })

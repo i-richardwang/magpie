@@ -1,13 +1,22 @@
 /*
  * SplitPage and PanelEmpty (ui/wren/split-page.tsx): the two panels on the page's card, each
- * with a page's header (page.css) over what it holds, scrolling; the hairline the side one is
- * resized by; and what a panel says while it has nothing.
+ * headed by a page's header (page.css) over what it holds, scrolling; the hairline the side one
+ * is resized by; and what a panel says while it has nothing.
  */
 
-/* The main panel takes what the side one leaves; the side one stands at the card's end. */
+/*
+ * The page, measured by its own width, not the window's, as it is not always the window less
+ * the sidebar: the panels stand side by side while it holds the main one's least width beside
+ * the side one's (below), and one under the other where it does not.
+ */
 .wren-split-page {
+  --wren-split-main-least: 320px;
+  --wren-split-side-least: 300px;
+
+  container: wren-split-page / inline-size;
   display: flex;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
 
   /* While its edge is dragged, the pointer is the edge's everywhere and nothing is selected. */
@@ -15,11 +24,13 @@
     cursor: col-resize;
     user-select: none;
   }
+}
 
-  /* Too narrow for both: the side one under the main one, the two sharing the card's height as rows do. */
-  @media (width < 992px) {
-    display: grid;
-  }
+/* The main panel takes what the side one leaves; the side one stands at the card's end. */
+.wren-split-panels {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 
 .wren-split-panel {
@@ -30,27 +41,57 @@
   min-width: 0;
   min-height: 0;
 
-  /*
-   * The side one 360px wide until it is made otherwise, and in a narrow card no wider than 40%
-   * of it, so it stays the narrower; once made a width (300px to 600px), at that width, never
-   * so wide that the main one is left narrower than 320px.
-   */
-  &[data-pane='side'] {
-    flex: none;
-    width: var(--wren-split-side-width);
-    max-width: min(40%, calc(100% - 320px));
-
-    &[data-made] {
-      max-width: calc(100% - 320px);
-    }
+  /* The main one's column is narrower than a page's; its header (page.css) follows it. */
+  &[data-pane='main'] {
+    --wren-page-measure: 688px;
   }
 
-  @media (width < 992px) {
-    &[data-pane='side'] {
-      width: auto;
-      max-width: none;
-      border-block-start: 1px solid var(--color-line-soft);
+  /*
+   * The side one 360px wide until it is made otherwise, and in a narrow card no wider than 40%
+   * of it, so it stays the narrower, though never narrower than its least; once made a width
+   * (its least to 600px), at that width. Either way, never so wide that the main one is left
+   * narrower than its least.
+   *
+   * What it holds runs to its edges, and keeps its words as far in as its header keeps its
+   * title and its controls: a side pane's list's, 16px, its tiles 4px in and their words 12px
+   * further (pane-list.css, page.css).
+   */
+  &[data-pane='side'] {
+    --wren-split-side-inset: 16px;
+    --wren-pane-list-inset: var(--wren-split-side-inset);
+    --wren-page-side-inset: var(--wren-split-side-inset);
+
+    flex: none;
+    width: var(--wren-split-side-width);
+    max-width: max(var(--wren-split-side-least), min(40%, 100% - var(--wren-split-main-least)));
+
+    &[data-made] {
+      max-width: calc(100% - var(--wren-split-main-least));
     }
+  }
+}
+
+/*
+ * Too narrow for both (less than the main one's least and the side one's, 320px and 300px): the
+ * side one under the main one, across the card, under a hairline, the two sharing its height as
+ * rows do. The side one is not resized, and keeps its words and its title in the main one's
+ * column, so the two titles start alike.
+ */
+@container wren-split-page (width < 620px) {
+  .wren-split-panels {
+    display: grid;
+  }
+
+  .wren-split-panel[data-pane='side'] {
+    --wren-split-side-inset: var(--wren-page-gutter);
+
+    width: auto;
+    max-width: none;
+    border-block-start: 1px solid var(--color-line-soft);
+  }
+
+  .wren-split-handle {
+    display: none;
   }
 }
 
@@ -88,9 +129,9 @@
 .wren-split-content {
   box-sizing: border-box;
   width: 100%;
-  max-width: 736px;
+  max-width: calc(var(--wren-page-measure) + 2 * var(--wren-page-gutter));
   margin-inline: auto;
-  padding: 20px 24px;
+  padding: 20px var(--wren-page-gutter);
 
   [data-pane='side'] & {
     --wren-outdent: 0px;
@@ -98,11 +139,6 @@
     max-width: none;
     padding: 0;
   }
-}
-
-/* The side panel's title one step farther in than the header's inset, as the apps' side panes set theirs. */
-[data-pane='side'] > .wren-split-header .wren-page-title {
-  padding-inline-start: 6px;
 }
 
 /*
@@ -136,16 +172,13 @@
     inset-inline-start: -10px;
     width: 20px;
   }
-
-  @media (width < 992px) {
-    display: none;
-  }
 }
 
 /*
  * What a panel says while it has nothing: the drawing, then the words in the heading size at
  * 600, 16px apart, in a centred column with 64px over and under. The side panel's content has no
- * inset of its own, so there it stands 20px lower and 16px in, level with the main panel's.
+ * inset of its own, so there it stands 20px lower, level with the main panel's, and as far in as
+ * the side panel's words (`--wren-split-side-inset`).
  */
 .wren-split-empty {
   display: flex;
@@ -156,7 +189,7 @@
   text-align: center;
 
   [data-pane='side'] & {
-    padding: 84px 16px 64px;
+    padding: calc(64px + 20px) var(--wren-split-side-inset) 64px;
   }
 }
 

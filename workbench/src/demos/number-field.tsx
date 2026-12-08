@@ -100,8 +100,12 @@ export default function NumberFieldDemo({ ui }: { ui: Style }) {
           />
         </ui.Field>
       </Case>
-      <Case title="A long number in a narrow field">
+      <Case
+        title="A long number and a long placeholder in a narrow field"
+        note="The placeholder is cut with an ellipsis, whether or not the field has the focus."
+      >
         <ui.NumberField aria-label="Total readers" className="w-40" defaultValue={12345678901234} />
+        <ui.NumberField aria-label="Readers expected" className="w-40" placeholder="Readers expected this quarter" />
       </Case>
     </>
   )

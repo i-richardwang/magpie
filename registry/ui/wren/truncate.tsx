@@ -36,8 +36,8 @@ export function TruncateTrigger(props: Omit<React.ComponentProps<typeof Truncate
     <TruncateRoot
       {...TOOLTIP_DELAYS}
       {...props}
-      card={(words) => (
-        <TooltipCard>
+      card={(words, anchor) => (
+        <TooltipCard anchor={anchor}>
           {words.map((line, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the lines are places in the card, in the order of the words cut
             <span key={index} className="wren-truncate-whole">

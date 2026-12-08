@@ -11,7 +11,7 @@ export default function FieldInARowDemo() {
     <>
       <Case
         title="Laid out in a row"
-        note="The name's first line stands on the control's: on what is typed, on a textarea's first line, on the middle of a switch."
+        note="The name's first line stands on the control's: on what is typed, on a textarea's first line, on the middle of a switch. The controls stand in one column at the row's end, so they line up; on a phone each name stands over its control."
         layout="stack"
       >
         <Field label="Display name" hint="Shown on every report." layout="horizontal">

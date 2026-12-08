@@ -5,22 +5,26 @@
  */
 
 /*
- * The field's end, always there and as wide as the wider of what it may hold, a small Spinner's
- * 14px or the caller's suffix, so what is typed keeps its room and the field its size: while
- * the suggestions are on their way the spinner stands in the suffix's place.
+ * The field's end, a slot of the input's, always there and as wide as the wider of what it may
+ * hold, a small Spinner's 14px or the caller's suffix, so what is typed keeps its room and the
+ * field its size: while the suggestions are on their way the spinner stands in the suffix's place,
+ * at its end. A suffix in words gives way where the field is narrow (input.css), and is cut in
+ * what the end keeps, never narrower than the spinner.
  */
 .wren-autocomplete-end {
   display: inline-grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center end;
   min-width: 14px;
 
   > * {
     grid-area: 1 / 1;
+    max-width: 100%;
   }
 }
 
 /* The caller's suffix, a slot of the input's (input.css), hidden while the spinner stands in its place. */
-.wren-autocomplete-suffix:has(+ .wren-spinner) {
+.wren-autocomplete-end[data-searching] > .wren-autocomplete-suffix {
   visibility: hidden;
 }
 

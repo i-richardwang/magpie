@@ -4,6 +4,7 @@ import { useLabels } from '../contract/labels'
 import type { NumberFieldProps as ContractProps } from '../contract/number-field'
 import { useNumberFieldProps } from '../contract/number-field'
 import { StepDownIcon, StepUpIcon } from './icons'
+import { FieldPlaceholder, PLACEHELD, PLACEHOLDER_STACK } from './input'
 
 /** The contract's NumberField, with its unit set inside the field. */
 export type NumberFieldProps = ContractProps & {
@@ -23,11 +24,19 @@ const STEP =
 
 /**
  * The value between the steps, as the NumberStepper's: as wide as the steps leave it, on 8px
- * corners, its 12px figures medium and centred. Nothing answers the pointer; in focus its edge
- * turns the brand's and the glow spreads round it, as an Input's; wrong, its edge is red.
+ * corners, its 12px figures medium and centred, 12px in from its edges (48px from both where a
+ * unit stands at its end). Figures longer than it are cut short with an ellipsis while it is
+ * left, and scroll under the caret while it has the focus. Nothing answers the pointer; in focus
+ * its edge turns the brand's and the glow spreads round it, as an Input's; wrong, its edge is red.
  */
-const VALUE =
-  'h-9 w-full min-w-15 rounded-lg border border-line bg-input px-3 text-center text-caption font-medium text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-(--duration-quick) ease-standard placeholder:font-normal placeholder:text-ink-2 focus:border-brand focus:shadow-glow data-invalid:border-danger data-invalid:focus:shadow-glow-danger data-disabled:cursor-not-allowed data-disabled:opacity-60'
+const VALUE = `h-9 w-full min-w-15 rounded-lg border border-line bg-input text-center text-ellipsis text-caption font-medium text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-(--duration-quick) ease-standard focus:border-brand focus:shadow-glow data-invalid:border-danger data-invalid:focus:shadow-glow-danger data-disabled:cursor-not-allowed data-disabled:opacity-60 ${PLACEHELD}`
+
+/**
+ * The value's placeholder, drawn over it (FieldPlaceholder): in its edge, padding and type, in
+ * the regular weight and the secondary ink, and centred as the figures are until it runs past
+ * the field, where it is cut short with an ellipsis.
+ */
+const VALUE_PLACEHOLDER = 'justify-center border border-transparent text-caption text-ink-2'
 
 /**
  * A number within a range, as Laper's NumberStepper: the value typed between a step down and a
@@ -38,14 +47,16 @@ export function NumberField(props: NumberFieldProps) {
   const { input, root } = useNumberFieldProps(props)
   const { unit, className = '', ...rest } = root
   const labels = useLabels()
+  const inset = unit ? 'px-12' : 'px-3'
   return (
     <BaseNumberField.Root {...rest} className={className}>
       <BaseNumberField.Group className="flex items-center gap-2">
         <BaseNumberField.Decrement aria-label={labels.decrease} className={STEP}>
           <StepDownIcon />
         </BaseNumberField.Decrement>
-        <span className="relative min-w-0 flex-1">
-          <BaseNumberField.Input {...input} className={`${VALUE} ${unit ? 'px-12' : ''}`} />
+        <span className={`relative ${PLACEHOLDER_STACK} min-w-0 flex-1`}>
+          <BaseNumberField.Input {...input} className={`${VALUE} ${inset}`} />
+          <FieldPlaceholder text={input.placeholder} className={`${VALUE_PLACEHOLDER} ${inset}`} />
           {unit && (
             <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-caption text-ink-2">
               {unit}

@@ -1,15 +1,38 @@
 /*
- * Accordion (ui/wren/accordion.tsx): the list and its sections, a heading, the button in it and
- * its mark, what stands at its end, then the section that opens, which is a Collapsible's
- * (collapsible.css); then what each look and each place of the mark changes.
+ * Accordion (ui/wren/accordion.tsx): the list and the geometry its looks and its mark's places
+ * set, its sections, a heading, the button in it, its words and its mark, what stands at its
+ * end, then a section's fold (fold.css) and its content; then each look, and each place of the
+ * mark. Each sets custom properties on the list, which what it holds reads, so a list inside
+ * another's section is drawn by its own look alone.
  */
 
-/* How far in from the heading's end what acts on a section stands: 16px, 8px on the page. */
+/*
+ * A heading's geometry, which a section's content follows, so the content starts where its
+ * heading's words do and ends where they may, whatever the look:
+ * `--wren-accordion-reach`, how far a heading stands out past the list on each side;
+ * `--wren-accordion-inset`, how far its words stand in from its sides, and what acts on its
+ * section from its end; `--wren-accordion-block`, how far its words stand in from its top and
+ * bottom; `--wren-accordion-lead`, what stands before its words (a mark there and the gap after
+ * it); `--wren-accordion-apart`, how far apart the sections stand; `--wren-accordion-body-start`
+ * and `-end`, how far an open section's content stands from its heading and from the next (on
+ * the page, `-page-end`, which a mark among the words closes up).
+ *
+ * The mark is a glyph (`--wren-accordion-mark`) in a box (`-mark-box`), standing in a column of
+ * the heading (`-mark-column`) with a margin to each side (`-mark-margin`, of `-gap` between it
+ * and the words beside it), that turns as its section opens (`-turn`).
+ */
 .wren-accordion {
-  --wren-accordion-action-inset: 16px;
+  --wren-accordion-gap: 8px;
+  --wren-accordion-lead: 0px;
+  --wren-accordion-page-end: 12px;
+  --wren-accordion-mark: 16px;
+  --wren-accordion-mark-box: 16px;
+  --wren-accordion-mark-margin: 0px;
+  --wren-accordion-turn: 90deg;
 
   display: flex;
   flex-direction: column;
+  gap: var(--wren-accordion-apart);
   width: 100%;
 }
 
@@ -19,45 +42,58 @@
 }
 
 /*
- * A heading is the button's ground: lit by the faintest fill under the pointer, unless its
- * section cannot be opened. What acts on its section shows while the pointer or the keyboard's
- * focus is on it (base.css).
+ * A heading is the button's ground, at the body's size, 8px rounded, lit a step deeper under
+ * the pointer unless its section cannot be opened. It is laid out in columns, from its start:
+ * the words' inset, a mark before them, the words, what acts on the section, a mark at the end,
+ * and the inset again. A column with nothing in it takes no room, and the button spans them all,
+ * so its ring and its press take the whole heading, what acts on the section laid over it. What
+ * acts shows while the pointer or the keyboard's focus is on the heading (base.css).
  */
 .wren-accordion-header {
   position: relative;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns:
+    var(--wren-accordion-inset) [lead] auto [words] minmax(0, 1fr) [act] auto [trail] auto
+    var(--wren-accordion-inset);
+  align-items: start;
   margin: 0;
-  font-size: inherit;
+  margin-inline: calc(-1 * var(--wren-accordion-reach));
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
   font-weight: inherit;
+  background-color: var(--wren-accordion-ground);
   transition: background-color var(--duration-fast) var(--ease-out);
 
   @apply wren-reveal-host;
 
-  &:hover:not(:has([data-disabled])) {
-    background-color: var(--color-fill-tertiary);
+  &:hover:not([data-disabled]) {
+    background-color: var(--wren-accordion-ground-hover);
   }
 }
 
-/* The words in ink at the body's size, the mark 8px from them; greyed where the section cannot be opened. */
+/*
+ * The words in ink, the mark 8px from them on their first line; greyed where the section cannot
+ * be opened. It takes the heading's columns as its own. Its ring stands out of it no farther than
+ * what holds the list leaves room for (`--wren-outdent`, base.css), and inside it where that is
+ * none: in what cuts off at its edge, a heading stands at that edge.
+ */
 .wren-accordion-trigger {
   cursor: pointer;
   user-select: none;
-  display: flex;
-  flex: 1;
-  gap: 8px;
-  align-items: center;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-area: 1 / 1 / 2 / -1;
+  align-items: first baseline;
   min-width: 0;
-  padding-block: 8px;
+  padding: var(--wren-accordion-block) 0;
   border: 0;
   border-radius: inherit;
   font: inherit;
-  font-size: var(--text-body);
   color: var(--color-ink);
   text-align: start;
   background: none;
 
-  @apply focus-ring;
+  @apply focus-ring wren-outdent-ring;
 
   &[data-disabled] {
     cursor: not-allowed;
@@ -65,178 +101,193 @@
   }
 }
 
-/* The mark, in the grey of an icon, turns over 200ms as its section opens. */
-.wren-accordion-indicator {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  color: var(--color-ink-3);
-  transition: rotate var(--duration-slow) var(--ease-out);
+/* The words, whole, a word longer than the line broken. */
+.wren-accordion-title {
+  grid-column: words;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
-  > svg {
-    width: 16px;
-    height: 16px;
+/*
+ * What holds a mark after the last word, and keeps it on that word's line: it starts with a word
+ * joiner, which no line may break on either side of, and holds nothing else a line breaks at.
+ */
+.wren-accordion-tail {
+  white-space: nowrap;
+
+  &::before {
+    content: '\2060' / '';
   }
 }
 
-/* What acts on a section, at its heading's end. */
+/*
+ * The mark, in the grey of an icon, stands on the middle of the words' first line, as a word
+ * would (base.css), and turns over 200ms as its section opens.
+ */
+.wren-accordion-indicator {
+  display: inline-grid;
+  place-items: center;
+  grid-column: var(--wren-accordion-mark-column);
+  width: var(--wren-accordion-mark-box);
+  height: var(--wren-accordion-mark-box);
+  margin-inline: var(--wren-accordion-mark-margin);
+  color: var(--color-ink-3);
+  transition: rotate var(--duration-slow) var(--ease-out);
+
+  @apply wren-line-mark;
+
+  > svg {
+    grid-area: 1 / 1;
+    width: var(--wren-accordion-mark);
+    height: var(--wren-accordion-mark);
+  }
+
+  .wren-accordion-trigger[data-panel-open] & {
+    rotate: var(--wren-accordion-turn);
+  }
+}
+
+/*
+ * What acts on a section, laid over the button in its own column, as far from the words as they
+ * stand in from the heading's start, and before a mark at the end, so the marks of a list stand in
+ * one column whether a section has an action or not; its middle on the middle of the words' first
+ * line: it stands in a row as tall as the button's first.
+ */
 .wren-accordion-action {
   display: flex;
-  flex-shrink: 0;
+  grid-area: 1 / act;
   gap: 4px;
   align-items: center;
-  padding-inline-end: var(--wren-accordion-action-inset);
+  min-height: calc(2 * var(--wren-accordion-block) + 1lh);
+  margin-inline-start: var(--wren-accordion-inset);
   transition: opacity var(--duration-fast) var(--ease-out);
 
   @apply wren-reveal;
 }
 
-/*
- * A section folds as a Collapsible's does (collapsible.css), on the height Base UI measures for
- * an Accordion's: its own, not a Collapsible's round the list, which it would inherit.
- */
+/* A section folds on the height Base UI measures for an Accordion's panel. */
 .wren-accordion-panel {
-  height: var(--accordion-panel-height);
-}
-
-.wren-accordion-content {
-  padding-block: 0 12px;
+  --wren-fold-height: var(--accordion-panel-height);
 }
 
 /*
- * On the page: the heading reaches past the words on each side as far as what holds the list
+ * Its content, at the body's size, starts under its heading's words and ends where they may: as
+ * far in from the list's sides as the words are from its heading's (`--wren-accordion-indent`),
+ * and past what stands before them.
+ */
+.wren-accordion-content {
+  --wren-accordion-indent: calc(var(--wren-accordion-inset) - var(--wren-accordion-reach));
+
+  padding-block: var(--wren-accordion-body-start) var(--wren-accordion-body-end);
+  padding-inline: calc(var(--wren-accordion-indent) + var(--wren-accordion-lead)) var(--wren-accordion-indent);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+/*
+ * On the page: a heading reaches past its words on each side as far as what holds the list
  * leaves room for (base.css), 8px where it does, so they line up with the text around the list
- * while its fill and its button are larger than they are.
+ * while its fill and its button are larger than they are; lit by the faintest fill under the
+ * pointer. An open section's content stands right under its heading, and 12px clear of the
+ * next one, so it reads as its heading's.
  */
 .wren-accordion-borderless {
-  --wren-accordion-action-inset: 8px;
-
-  .wren-accordion-header {
-    margin-inline: calc(-1 * var(--wren-outdent));
-    border-radius: var(--radius-md);
-  }
-
-  .wren-accordion-trigger {
-    padding-inline: 8px;
-  }
-}
-
-/* On a fill: each heading a faint tile, the tiles 8px apart, a step deeper under the pointer, the words 16px in. */
-.wren-accordion-filled {
-  gap: 8px;
-
-  .wren-accordion-header {
-    border-radius: var(--radius-md);
-    background-color: var(--color-fill-tertiary);
-
-    &:hover:not(:has([data-disabled])) {
-      background-color: var(--color-fill-secondary);
-    }
-  }
-
-  .wren-accordion-trigger {
-    padding-inline: 16px;
-  }
+  --wren-accordion-reach: var(--wren-outdent);
+  --wren-accordion-inset: 8px;
+  --wren-accordion-block: 8px;
+  --wren-accordion-apart: 0px;
+  --wren-accordion-body-start: 0px;
+  --wren-accordion-body-end: var(--wren-accordion-page-end);
+  --wren-accordion-ground: transparent;
+  --wren-accordion-ground-hover: var(--color-fill-tertiary);
 }
 
 /*
- * Edged: the sections rows of one box 12px rounded, parted by the soft line, the words 16px in,
- * a section's content right under its heading. The first section takes the box's top corners,
- * and the last its bottom ones while it is shut, and a heading's fill takes its section's. A
- * heading's ring is drawn inside its row, square where it stops short of the row's end, at what
- * acts on the section.
+ * On a fill: each heading a faint tile, a step deeper under the pointer, the words 16px in, the
+ * tiles 8px apart. An open section's content stands as far under its tile as the tiles stand
+ * apart, so it is as far from its own tile as from the next.
+ */
+.wren-accordion-filled {
+  --wren-accordion-reach: 0px;
+  --wren-accordion-inset: 16px;
+  --wren-accordion-block: 8px;
+  --wren-accordion-apart: 8px;
+  --wren-accordion-body-start: var(--wren-accordion-apart);
+  --wren-accordion-body-end: 0px;
+  --wren-accordion-ground: var(--color-fill-tertiary);
+  --wren-accordion-ground-hover: var(--color-fill-secondary);
+}
+
+/*
+ * Edged: the sections rows of one box 12px rounded, parted by the soft line, lit by the
+ * faintest fill under the pointer, the words 16px in and 12px from the lines, a section's
+ * content right under its heading and as far over the line under it. The first section takes
+ * the box's top corners, and the last its bottom ones while it is shut, and a heading's fill
+ * and its ring take its section's. The ring is drawn inside its row.
  */
 .wren-accordion-outlined {
+  --wren-accordion-reach: 0px;
+  --wren-accordion-inset: 16px;
+  --wren-accordion-block: 12px;
+  --wren-accordion-apart: 0px;
+  --wren-accordion-body-start: 0px;
+  --wren-accordion-body-end: var(--wren-accordion-block);
+  --wren-accordion-ground: transparent;
+  --wren-accordion-ground-hover: var(--color-fill-tertiary);
   --wren-accordion-corner: calc(var(--radius-lg) - 1px);
 
   border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-lg);
 
-  .wren-accordion-item:not(:first-child) {
+  > .wren-accordion-item:not(:first-child) {
     border-block-start: 1px solid var(--color-line-soft);
   }
 
-  .wren-accordion-item:first-child {
+  > .wren-accordion-item:first-child {
     border-start-start-radius: var(--wren-accordion-corner);
     border-start-end-radius: var(--wren-accordion-corner);
   }
 
-  .wren-accordion-item:last-child:not([data-open]) {
+  > .wren-accordion-item:last-child:not([data-open]) {
     border-end-start-radius: var(--wren-accordion-corner);
     border-end-end-radius: var(--wren-accordion-corner);
   }
 
-  .wren-accordion-header {
+  > .wren-accordion-item > .wren-accordion-header {
     border-radius: inherit;
   }
 
-  .wren-accordion-trigger {
+  > .wren-accordion-item > .wren-accordion-header > .wren-accordion-trigger {
     --focus-ring-offset: calc(-1 * var(--focus-ring-width));
-
-    padding: 12px 16px;
-
-    &:has(+ .wren-accordion-action) {
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
-    }
-  }
-
-  .wren-accordion-content {
-    padding: 0 16px 14px;
   }
 }
 
-/* Before the words, pointing at them, then down. */
-.wren-accordion-indicator-start {
-  [data-panel-open] > & {
-    rotate: 90deg;
-  }
+/*
+ * A chevron before the words, pointing at them, then down: a section's content starts under
+ * the words, past the mark and the gap after it.
+ */
+.wren-accordion-mark-start {
+  --wren-accordion-lead: calc(var(--wren-accordion-mark-box) + var(--wren-accordion-gap));
+  --wren-accordion-mark-column: lead;
+  --wren-accordion-mark-margin: 0 var(--wren-accordion-gap);
 }
 
-/* At the heading's end, pointing down, then up. */
-.wren-accordion-indicator-end {
-  margin-inline-start: auto;
-
-  [data-panel-open] > & {
-    rotate: 180deg;
-  }
+/* A chevron at the heading's end, after what acts on the section, pointing down, then up. */
+.wren-accordion-mark-end {
+  --wren-accordion-mark-column: trail;
+  --wren-accordion-mark-margin: var(--wren-accordion-gap) 0;
+  --wren-accordion-turn: 180deg;
 }
 
-/* A small solid triangle 2px after the words, in an 18px box, pointing at them, then down. */
-.wren-accordion-indicator-inline {
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin-inline-start: -6px;
-
-  > svg {
-    width: 7px;
-    height: 7px;
-  }
-
-  [data-panel-open] > & {
-    rotate: 90deg;
-  }
-}
-
-/* Under a mark before the words, a section's content starts under the words. */
-.wren-accordion-indented {
-  &:not(.wren-accordion-outlined) .wren-accordion-content {
-    padding-inline-start: 24px;
-  }
-
-  &.wren-accordion-outlined .wren-accordion-content {
-    padding-inline-start: 40px;
-  }
-}
-
-/* Under a triangle after the words, on the page, the headings' fill stays within the list, and a section closes on its content. */
-.wren-accordion-inline.wren-accordion-borderless {
-  .wren-accordion-header {
-    margin-inline: 0;
-  }
-
-  .wren-accordion-content {
-    padding-block-end: 0;
-  }
+/*
+ * A small solid triangle in an 18px box 2px after the last word, pointing at the words, then
+ * down. The headings, whatever the look, stay within the list, and on the page a section
+ * closes on its content.
+ */
+.wren-accordion-mark-inline {
+  --wren-accordion-reach: 0px;
+  --wren-accordion-page-end: 0px;
+  --wren-accordion-mark: 7px;
+  --wren-accordion-mark-box: 18px;
+  --wren-accordion-mark-margin: 2px 0;
 }

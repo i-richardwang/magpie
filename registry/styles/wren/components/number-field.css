@@ -5,22 +5,30 @@
  * would go past `min` or `max` is disabled by Base UI, and fades.
  */
 
-/* The column stands centred in the shell, 3px clear of its edges, reaching into its padding. */
+/*
+ * The column fills the shell's end, as far clear of its edge there as of its top and bottom,
+ * reaching into its inset (input.css): a step up over a step down, each half of it, in every size.
+ */
 .wren-number-field-steps {
+  --wren-number-field-clear: 2px;
+
   display: flex;
   flex: none;
   flex-direction: column;
-  margin-inline-end: -6px;
+  align-self: stretch;
+  margin-block: var(--wren-number-field-clear);
+  margin-inline-end: calc(var(--wren-number-field-clear) - var(--wren-input-inset));
 }
 
-/* In ink-3 at rest, as every icon, and in ink on the faint fill under the pointer. */
+/* Each half the column, in ink-3 at rest, as every icon, and in ink on the faint fill under the pointer. */
 .wren-number-field-step {
   cursor: pointer;
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
   width: 20px;
-  height: 13px;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: none;
@@ -40,5 +48,11 @@
   &[data-disabled] {
     cursor: not-allowed;
     opacity: 0.3;
+  }
+
+  /* Its chevron, 12px, drawn smaller in a step shorter than that. */
+  > svg {
+    width: 12px;
+    height: min(12px, 100%);
   }
 }

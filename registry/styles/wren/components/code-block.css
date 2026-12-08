@@ -1,6 +1,6 @@
 /*
- * CodeBlock (ui/wren/code-block.tsx): the block, its looks, the button that copies it and the
- * name of its language in its corners, then the code, line under line, and its words' colours.
+ * CodeBlock (ui/wren/code-block.tsx): the block, its looks, the corner holding the button that
+ * copies it and the name of its language, then the code, line under line, and its words' colours.
  */
 
 /*
@@ -42,63 +42,73 @@
 }
 
 /*
- * The copy button 8px in from the top corner, over the code, shown at once while the pointer or
- * the keyboard's focus is in the block (base.css); the language's name, coming after, lies over
- * it where the block is too low for both, unless the button has the keyboard.
+ * The corner over the code, 8px in from the block's end and its top and bottom: the copy button
+ * at its top, then the language's name, at its bottom. Where the block is too low for both in
+ * one column, the name wraps to stand beside the button instead, so neither ever lies over the
+ * other. It takes no press itself, so the code under it is still the reader's to select.
  */
-.wren-code-block-actions {
+.wren-code-block-corner {
+  --wren-code-block-copy-size: 28px;
+  --wren-code-block-language-height: 22px;
+
+  pointer-events: none;
   position: absolute;
   z-index: 1;
-  inset-block-start: 8px;
+  inset-block: 8px;
   inset-inline-end: 8px;
   display: flex;
+  flex-flow: column wrap-reverse;
   gap: 4px;
-  align-items: center;
-
-  @apply wren-reveal;
-}
-
-/* A 28px square round a 16px icon, on a blur of the code under it. */
-.wren-code-block-copy {
-  --wren-button-icon-size: 16px;
-
-  height: 28px;
-  border-radius: var(--radius-sm);
-  backdrop-filter: saturate(150%) blur(10px);
+  align-content: end;
+  align-items: end;
+  justify-content: space-between;
 }
 
 /*
- * The language's name, a Tag in the code face 8px in from the bottom corner, on the faintest fill
- * over a blur, shown with the copy button; it fades in quickly. It is no code element, so it keeps
- * the face's proportions itself. While the copy button has the keyboard it gives way, so nothing
- * lies over the button or its ring.
+ * A 28px square round a 16px icon, on a blur of the code under it (icon-button.css), shown at
+ * once while the pointer or the keyboard's focus is in the block (base.css).
  */
-.wren-code-block-language {
-  position: absolute;
-  z-index: 1;
-  inset-block-end: 8px;
-  inset-inline-end: 8px;
-  font-family: var(--font-mono);
-  font-size-adjust: none;
-  color: var(--color-ink-2);
-  background: var(--color-fill-quaternary);
-  backdrop-filter: saturate(150%) blur(10px);
-  transition: opacity var(--wren-code-block-fade) var(--ease-standard);
+.wren-code-block-copy {
+  --wren-button-icon-size: 16px;
+  --wren-button-corner: var(--radius-sm);
+
+  height: var(--wren-code-block-copy-size);
 
   @apply wren-reveal;
+}
 
-  .wren-code-block:has(.wren-code-block-actions :focus-visible) > & {
-    --wren-reveal-shown: 0;
-    --wren-reveal-events: none;
-  }
+/*
+ * The language's name in the code face's small type, on the faintest fill over a blur of the
+ * code; shown with the copy button, it fades in quickly, and like the corner it takes no press.
+ * It is no code element, so it keeps the face's proportions itself. Beside the button, its
+ * margin sets it on the button's middle; at the corner's foot, the corner holds it to the end.
+ */
+.wren-code-block-language {
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--wren-code-block-language-height);
+  margin-block-start: calc((var(--wren-code-block-copy-size) - var(--wren-code-block-language-height)) / 2);
+  padding-inline: 8px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-size-adjust: none;
+  line-height: 1.2;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  background: var(--color-fill-quaternary);
+  backdrop-filter: var(--backdrop-glass);
+  opacity: var(--wren-reveal-shown, 1);
+  transition: opacity var(--wren-code-block-fade) var(--ease-standard);
 }
 
 /*
  * A long line scrolls the code sideways in a ScrollArea (scroll-area.css), which the keyboard
  * reaches while it does; its ring, drawn inside, follows the block's corners.
  */
-.wren-code-block > .wren-scroll-area,
-.wren-code-block .wren-scroll-area-viewport {
+.wren-code-block-scroll {
   border-radius: inherit;
 }
 

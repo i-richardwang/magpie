@@ -11,14 +11,24 @@ import { ERROR_LINE, HINT_LINE } from './field'
  * select 240px, a few segments sharing 320px (its theme row). Beside its name (`beside`, once
  * the card is wide enough for the two, @sm) the control starts at that width and gives way to
  * its name on a narrow card; a SettingRow keeps its name at least 112px (ROW_LABEL).
- * An inline row stands side by side at every width, so its control takes up to the width,
- * and on a narrow card what its name leaves (`inline`).
+ * Inline, the control takes up to the width beside its name, and goes under the name where it
+ * would not fit there whole (inlineRow).
  */
 const CONTROL_WIDTH: Record<SettingWidth, { beside: string; inline: string }> = {
-  input: { beside: '@sm:basis-64', inline: 'flex-1 max-w-64' },
-  select: { beside: '@sm:basis-60', inline: 'flex-1 max-w-60' },
-  segmented: { beside: '@sm:basis-80', inline: 'flex-1 max-w-80' },
+  input: { beside: '@sm:basis-64', inline: 'grow max-w-64' },
+  select: { beside: '@sm:basis-60', inline: 'grow max-w-60' },
+  segmented: { beside: '@sm:basis-80', inline: 'grow max-w-80' },
 }
+
+/**
+ * A name and an inline control, in a SettingRow and a Row alike, aligned to their start: a
+ * control at its own size (a switch, a button) beside the name at every width; one of a width
+ * beside it while the two fit with the control's words whole, and otherwise on a line of its
+ * own under the name, from the row's start, as Laper's stacked settings row holds what is too
+ * wide to stand beside its name. `stack` is the room between the two when they are stacked.
+ */
+export const inlineRow = (width: SettingWidth | undefined, stack: string) =>
+  `flex items-start justify-between gap-x-6 ${width ? `flex-wrap ${stack}` : ''}`
 
 /**
  * Where a control stands beside its name, in a SettingRow and a Row alike: an inline one given
@@ -57,12 +67,13 @@ export const CONTROL_SIDE = 'flex min-w-0 flex-col'
  * hint together sit level with the field. What is wrong with the value is said 4px under the
  * control, as a Field's error. An inline row sets the control level with the top of its name,
  * as Laper's switch rows do, so a long hint runs on below the two; the name still stands on
- * the middle of a control of a width (D1).
+ * the middle of a control of a width (D1), which goes under the name where it would not fit
+ * beside it whole (inlineRow).
  */
 export function SettingRow(props: SettingRowProps) {
   const { label, hint, missing, width, inline = false, children, ...rest } = props
   const layout = inline
-    ? 'flex-row items-start justify-between gap-6'
+    ? inlineRow(width, 'gap-y-3')
     : 'flex-col gap-3 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-6 @lg:gap-20'
   return (
     <BaseField.Root {...fieldRootProps(rest)} className={`flex px-6 py-6 ${layout}`}>

@@ -1,0 +1,272 @@
+/*
+ * The track (ui/wren/track.tsx): items in a row on a rounded ground, the chosen one lit by a
+ * thumb that slides to the next one chosen. A Segmented, Tabs, a Page's sub-pages and a
+ * ToggleGroup's segmented look wear it. The ground (`wren-track`) holds the row (`-row`), and the
+ * row holds the thumb and the items; where they are more than it shows, the row scrolls
+ * sideways inside the ground, fading at an end with more past it (base.css), while the ground
+ * keeps its edge and its rounded ends. Each wearer chooses:
+ *
+ * - a look, on the ground: `-choice`, edged, the thumb flat on it and the chosen item in the
+ *   ink (a Segmented, a ToggleGroup); or `-views`, with no edge, the thumb standing off it on a
+ *   small shadow and the chosen item in the brand colour (Tabs, sub-pages);
+ * - a size, on the ground: `-sm` or `-md`, the items' height, inset and type;
+ * - how its items take the row, on the row: `-shares`, giving way to share its width, each
+ *   cutting its words but never below about five characters (`-label`), past which the row
+ *   scrolls (a Segmented); `-equal`, sharing it so in equal parts (a Segmented as wide as its
+ *   block); or `-scrolls`, at their own widths (Tabs, sub-pages, a ToggleGroup).
+ *
+ * In any, no item is wider than the row's own box (its content box: as wide as it shows, less
+ * its inset), its words cut there (`-words`) and shown whole on demand. Where the items so laid
+ * out are more than the row shows, it scrolls, and is marked so (`data-overflows`,
+ * useScrollingRow): a shared row's items then take their whole words too. An item brought into
+ * view stands clear of the fades where it fits between them, and in the row's middle where it
+ * does not, the fades falling on its own insets first. A row whose items fit cuts nothing but
+ * what sharing it takes.
+ *
+ * An item is chosen as Base UI or the router marks it: checked, pressed, active, or the page in
+ * view. The thumb stands where useThumb writes, as `--wren-track-thumb-left`, `-top`, `-width`
+ * and `-height`, once the row is marked `data-measured`; until then, and in a row with no
+ * thumb, a chosen item draws the thumb's ground itself, so nothing chosen is ever drawn
+ * unchosen. The thumb slides on a transition, which ends at once for a reader who prefers less
+ * motion (base.css).
+ */
+
+/* The ground: as wide as its row, and never wider than what holds it. */
+.wren-track {
+  /* How far in from its edge the items stand, all round. */
+  --wren-track-inset: 3px;
+  /* How far apart the items stand. */
+  --wren-track-gap: 4px;
+  /* How long the thumb takes to slide. */
+  --wren-track-slide: 240ms;
+  --wren-track-radius: var(--radius-lg);
+
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  border-radius: var(--wren-track-radius);
+  background: var(--color-canvas);
+}
+
+/* Not stretched in a column or a grid, unless what holds it places it otherwise: this weighs nothing. */
+:where(.wren-track) {
+  align-self: flex-start;
+  justify-self: start;
+}
+
+.wren-track-choice {
+  --wren-track-chosen: var(--color-ink);
+  --wren-track-thumb-shadow: none;
+  --wren-track-edge: 1px;
+
+  border: var(--wren-track-edge) solid var(--color-fill-quaternary);
+}
+
+.wren-track-views {
+  --wren-track-chosen: var(--color-brand);
+  --wren-track-thumb-shadow: var(--shadow-sm);
+  --wren-track-edge: 0px;
+}
+
+.wren-track-sm {
+  --wren-track-item-height: 26px;
+  --wren-track-item-inset: 10px;
+  --wren-track-item-font-size: var(--text-caption);
+}
+
+.wren-track-md {
+  --wren-track-item-height: 32px;
+  --wren-track-item-inset: 12px;
+  --wren-track-item-font-size: var(--text-control);
+}
+
+/*
+ * The row: the ground inside its edge, rounded as it is there, its items the inset in from it
+ * all round. Where they are more than it shows, it scrolls sideways with its scrollbar hidden,
+ * as the ground bounds it, and fades at an end with more past it, over the blank between two
+ * items' words (each one's inset and the gap) and a little more; an item brought into view
+ * that fits between the fades stands clear of them by the inset more (`--wren-fade-inset`).
+ */
+.wren-track-row {
+  --wren-fade-blank: calc(2 * var(--wren-track-item-inset) + var(--wren-track-gap));
+  --wren-fade-inset: var(--wren-track-inset);
+
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: var(--wren-track-gap);
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--wren-track-inset);
+  overflow-x: auto;
+  border-radius: calc(var(--wren-track-radius) - var(--wren-track-edge));
+  scrollbar-width: none;
+
+  @apply wren-fade-inline;
+}
+
+/*
+ * Laid under the items, at the chosen one's box, once that has been measured: from the row's
+ * left and top, as it is measured, so in either direction of the words, scrolled or not.
+ */
+.wren-track-thumb {
+  pointer-events: none;
+  position: absolute;
+  top: var(--wren-track-thumb-top);
+  left: var(--wren-track-thumb-left);
+  display: none;
+  width: var(--wren-track-thumb-width);
+  height: var(--wren-track-thumb-height);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  box-shadow: var(--wren-track-thumb-shadow);
+  transition-timing-function: var(--ease-out);
+  transition-duration: var(--wren-track-slide);
+  transition-property: left, top, width, height;
+
+  [data-measured] > & {
+    display: block;
+  }
+}
+
+/*
+ * An item, a button or a link, which sheds what either brings of its own: its words in the
+ * secondary ink, darkened to the ink under the pointer, which changes nothing else, so an item
+ * under it never looks chosen; the chosen one in the look's colour, on the thumb, whether the
+ * pointer is on it or not. Never wider than the row's content box (100% of what a flex item's
+ * width is measured against), so the row's inset is taken off once and nothing else is. Its
+ * ring is drawn inside it, where the row, which may scroll, cannot cut it.
+ */
+.wren-track-item {
+  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  /* Over the thumb. */
+  z-index: 1;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: var(--wren-track-item-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--wren-track-item-inset);
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--wren-track-item-font-size);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  outline: none;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+
+  @apply focus-ring;
+
+  &:is([data-checked], [data-pressed], [data-active], [aria-current='page']) {
+    color: var(--wren-track-chosen);
+
+    /* Where no thumb stands under it yet, or the row has none, the chosen item is drawn on its ground. */
+    .wren-track-row:not([data-measured]) > & {
+      background: var(--color-raised);
+    }
+  }
+
+  /* Under the pointer, one not chosen darkens to the ink; the chosen one keeps the look's colour. */
+  &:hover:not([data-disabled], [data-checked], [data-pressed], [data-active], [aria-current='page']) {
+    color: var(--color-ink);
+  }
+
+  /* It gives a little under a press; for a reader who prefers less motion, not at all. */
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not([data-disabled]) {
+      transform: scale(0.98);
+    }
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-4);
+  }
+
+  /* Where the row is shared, the items give way to share it, each down to its words' least (`-label`). */
+  .wren-track-shares > & {
+    flex: 0 1 auto;
+  }
+
+  /* Where it is shared in equal parts, each takes as much as the others whatever its words. */
+  .wren-track-equal > & {
+    flex: 1 1 0;
+  }
+
+  /* Where it scrolls, or a shared row scrolls anyway, each keeps its whole words. */
+  .wren-track-scrolls > &,
+  .wren-track-row[data-overflows] > & {
+    flex: none;
+  }
+}
+
+/*
+ * An item's words, which give way to nothing where the item is narrower than they are: the
+ * words' one column is let narrower than they are, so the Truncate in it cuts them. An icon
+ * among them stands before them on their line's middle, 14px, as far from them as the icon
+ * the item holds itself (`-icon`).
+ */
+.wren-track-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    margin-block: calc((1lh - 14px) / 2);
+    margin-inline-end: 6px;
+    vertical-align: top;
+  }
+}
+
+/*
+ * An option's words where the row is shared: never cut below about five characters (5ic), or
+ * all of them where they are fewer, the least that tells whether the row scrolls. Under them,
+ * unseen and as tall as nothing, the same words (`data-words`) cut at that width hold them at
+ * least as wide.
+ */
+.wren-track-label {
+  display: block;
+  min-width: 0;
+
+  &::after {
+    content: attr(data-words);
+    display: block;
+    max-width: 5ic;
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+}
+
+/* What stands before an item's words, at one size whatever the item's, on their line's middle (base.css). */
+.wren-track-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+
+  @apply wren-line-mark;
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}

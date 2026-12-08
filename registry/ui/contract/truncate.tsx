@@ -20,7 +20,9 @@ import { useTooltipParts } from './tooltip'
 // holding a Truncate among other things (an icon, a chevron) has TruncateRoot round it, as has
 // what holds several Truncates, any of which a link stretched over it would cover (a card, a
 // side panel's entry, a table's row): the tooltip opens from the whole of it, a line to each
-// Truncate cut, and the words drawn in it are only drawn.
+// Truncate cut, and the words drawn in it are only drawn. The card stands over the first words
+// cut that show, not over the whole of what it opens from, which may be a row wider than its
+// frame, and clear of what it opens from, its edge and its ring.
 
 export interface TruncateProps {
   /** The words: text, or the inline elements it is made of, such as a link. */
@@ -41,14 +43,75 @@ export const truncateProps = (lines: number, wraps: boolean) => ({
   'data-truncate-wraps': wraps ? '' : undefined,
 })
 
-/** Whether words held by `element` (a Truncate's) run past their box, across or down. */
-const isCut = (element: Element) =>
-  element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight
+/**
+ * Whether words held by `element` (a Truncate's) are cut: on one line, where they run past its
+ * end; over several, where a line runs past its foot. A line's glyphs may reach a little over or
+ * under the line itself where it is set tight, which cuts no word, so a line past the foot is
+ * one that runs at least half a line past it.
+ */
+function isCut(element: Element) {
+  if (element.scrollWidth > element.clientWidth) return true
+  if (element.getAttribute(TRUNCATE) === '1') return false
+  const line = Number.parseFloat(getComputedStyle(element).lineHeight) || 0
+  return element.scrollHeight - element.clientHeight > line / 2
+}
 
-/** The words of each Truncate in `element`, itself included, that are cut short as it is now. */
-function cutWords(element: Element): string[] {
+/** What holds the words of each Truncate in `element`, itself included, that are cut short as it is now. */
+function cutHolders(element: Element): Element[] {
   const holders = [...(element.matches(`[${TRUNCATE}]`) ? [element] : []), ...element.querySelectorAll(`[${TRUNCATE}]`)]
-  return holders.filter(isCut).map((holder) => holder.textContent ?? '')
+  return holders.filter(isCut)
+}
+
+/** What a style's card of cut words stands at: where words cut show, measured afresh as the page moves. */
+export interface TruncateAnchor {
+  getBoundingClientRect: () => DOMRectReadOnly
+  /** The element holding the words, whose scrolling and clipping the card follows. */
+  contextElement: Element
+}
+
+/** The values of `overflow` that keep what runs past an element's padding out of view. */
+const CLIPPING = new Set(['hidden', 'clip', 'auto', 'scroll'])
+
+/**
+ * Where `holder`'s words show: its box, less what of it what holds it clips or scrolls out of
+ * view (a table scrolled sideways inside its frame); `null` where none of them shows.
+ */
+function shownBox(holder: Element): DOMRectReadOnly | null {
+  let { left, top, right, bottom } = holder.getBoundingClientRect()
+  for (let frame = holder.parentElement; frame; frame = frame.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(frame)
+    const across = CLIPPING.has(overflowX)
+    const down = CLIPPING.has(overflowY)
+    if (!across && !down) continue
+    const outer = frame.getBoundingClientRect()
+    const inner = { left: outer.left + frame.clientLeft, top: outer.top + frame.clientTop }
+    if (across) {
+      left = Math.max(left, inner.left)
+      right = Math.min(right, inner.left + frame.clientWidth)
+    }
+    if (down) {
+      top = Math.max(top, inner.top)
+      bottom = Math.min(bottom, inner.top + frame.clientHeight)
+    }
+  }
+  return right > left && bottom > top ? new DOMRect(left, top, right - left, bottom - top) : null
+}
+
+/**
+ * The card's anchor, measured afresh as the page moves: across, `holder`'s words as far as they
+ * show (the whole of them while none does), so the card stands over the words a reader sees;
+ * down, what it opens from (`opener`: a field, a row, a card), so it stands clear of that, its
+ * edge and its ring, rather than over the words' own line inside it.
+ */
+function anchorAt(holder: Element, opener: Element): TruncateAnchor {
+  return {
+    contextElement: holder,
+    getBoundingClientRect: () => {
+      const across = shownBox(holder) ?? holder.getBoundingClientRect()
+      const down = shownBox(opener) ?? opener.getBoundingClientRect()
+      return new DOMRect(across.left, down.top, across.width, down.height)
+    },
+  }
 }
 
 /** Whether the words of a Truncate drawn here wrap whole where nothing can hover, as the TruncateRoot round it says. */
@@ -74,30 +137,36 @@ type TruncateRootProps = Omit<BaseTooltip.Trigger.Props, 'render' | 'children' |
    * shown whole where it leads or in what it opens (a place's page, a Select's list).
    */
   wraps?: boolean | undefined
-  /** The style's tooltip round the cut words, whole: one line of the card to each Truncate cut. */
-  card: (words: readonly string[]) => React.ReactNode
+  /**
+   * The style's tooltip round the cut words, whole: one line of the card to each Truncate cut,
+   * standing at `anchor`: over the first of them that shows, as far as it shows (a row's name may
+   * be scrolled out of its frame while its other cells are read), and clear of what it opens from.
+   */
+  card: (words: readonly string[], anchor: TruncateAnchor | undefined) => React.ReactNode
 }
 
 /**
  * Base UI's tooltip on `children`, opening (as the pointer rests on it, or on the keyboard's
  * focus) only while the words of a Truncate in it are cut, measured as it would open, and showing
- * those words whole in the style's `card`. A Truncate inside draws only its words. The rest of
- * the trigger's props (how long the pointer rests before it opens) are the style's, and what a
- * part rendering it hands it.
+ * those words whole in the style's `card`, over the first words cut that show and clear of
+ * `children`. A Truncate inside draws only its words. The rest of the trigger's props (how long
+ * the pointer rests before it opens) are the style's, and what a part rendering it hands it.
  */
 export function TruncateRoot({ children, wraps = false, card, ...trigger }: TruncateRootProps) {
-  const [words, setWords] = useState<readonly string[]>([])
+  const [cut, setCut] = useState<{ words: readonly string[]; anchor?: TruncateAnchor }>({ words: [] })
   const { root } = useTooltipParts((open, details) => {
     if (!open) return
-    const cut = details.trigger ? cutWords(details.trigger) : []
-    if (cut.length === 0) details.cancel()
-    else setWords(cut)
+    const opener = details.trigger
+    const holders = opener ? cutHolders(opener) : []
+    const at = holders.find((holder) => shownBox(holder) !== null) ?? holders[0]
+    if (!opener || !at) details.cancel()
+    else setCut({ words: holders.map((holder) => holder.textContent ?? ''), anchor: anchorAt(at, opener) })
   })
   return (
     <WRAPS value={wraps}>
       <BaseTooltip.Root {...root}>
         <BaseTooltip.Trigger {...trigger} render={(props) => <Opener element={children} props={props} />} />
-        {card(words)}
+        {card(cut.words, cut.anchor)}
       </BaseTooltip.Root>
     </WRAPS>
   )

@@ -1,7 +1,7 @@
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'
 
 import type { ScrollAreaProps } from '../contract/scroll-area'
-import { useScrollName } from '../contract/scroll-area'
+import { useScrollViewport } from '../contract/scroll-area'
 
 // Where content scrolls inside the page: the panel under a page's header, a dialog's body, a
 // list in a card, a table wider than its card. Its scrollbar is Laper's (OverlayScrollbars,
@@ -13,9 +13,14 @@ import { useScrollName } from '../contract/scroll-area'
 // Base UI's, whose size is watched, so as what it holds grows past the viewport or shrinks back
 // within it, the keyboard reaches the viewport or passes it over, and the thumb and the fade
 // follow. While there is more to scroll to, the keyboard reaches the viewport, and its ring is
-// drawn inside it, where the edge of what holds it cannot cut it off. What the keyboard brings
-// into view inside it is brought clear of its edges by as far as a ring or a glow reaches, and
-// of a footer pinned over its foot (scroll-room), or of its fade where it fades.
+// drawn inside it, where the edge of what holds it cannot cut it off. Scrolling across, the area
+// casts a shade over what it holds from a side with more past it (scroll-shade-x), whatever it
+// is given, its words falling where they may; down, it fades so where it is given `fade`
+// (scroll-fade). What the keyboard brings into view inside it is brought clear of its edges by
+// as far as a ring or a glow reaches, and of a footer pinned over its foot (scroll-room), or of
+// its shade or its fade, whole even where it was partly in sight already. The ring, the viewport
+// and its content take the area's corners, so where what places the area rounds it, what the
+// area holds may take them in turn (a table's last row).
 
 /**
  * The lane: 10px across, the thumb 2px in from its edges. It comes in at once and goes 800ms
@@ -41,21 +46,32 @@ const THUMB_REACH = {
  * the area past what holds it. Across, it keeps `fit-content`, the width it scrolls through.
  */
 const CONTENT = {
-  vertical: { className: 'grow', style: { minWidth: 0 } },
-  horizontal: {},
+  vertical: { className: 'grow rounded-[inherit]', style: { minWidth: 0 } },
+  horizontal: { className: 'rounded-[inherit]' },
 }
+
+/**
+ * The viewport's ring, while it has the keyboard's focus: drawn over it from the root, 2px
+ * inside its edge, where the fade on what the viewport holds cannot fade it with that, and over
+ * the shade cast across it.
+ */
+const VIEWPORT_RING =
+  'relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-[>:focus-visible]:after:outline-2 has-[>:focus-visible]:after:-outline-offset-2 has-[>:focus-visible]:after:outline-ring'
 
 /** The contract's ScrollArea. */
 export function ScrollArea(props: ScrollAreaProps) {
-  const { orientation = 'vertical', fade = false, className = '', scrollRestoration = false, children } = props
+  const { orientation = 'vertical', fade = false, className = '', children } = props
   const vertical = orientation === 'vertical'
-  const scrollName = useScrollName()
+  const viewportClass = vertical ? (fade ? 'scroll-fade' : 'scroll-room') : 'scroll-shade-x-scroller'
+  const viewport = useScrollViewport(props)
   return (
     // Down, the viewport fills what the root is given, so a root sized by flex (flex-1 min-h-0) bounds it.
-    <BaseScrollArea.Root className={`${vertical ? 'flex min-h-0 flex-col' : 'min-w-0'} ${className}`}>
+    <BaseScrollArea.Root
+      className={`${VIEWPORT_RING} ${vertical ? 'flex own:min-h-0 flex-col' : 'own:min-w-0 scroll-shade-x'} ${className}`}
+    >
       <BaseScrollArea.Viewport
-        {...(scrollRestoration ? scrollName : undefined)}
-        className={`relative focus-visible:-outline-offset-2 ${vertical ? 'flex min-h-0 flex-1 flex-col overscroll-contain' : 'w-full'} ${fade ? 'scroll-fade' : 'scroll-room'}`}
+        {...viewport}
+        className={`relative rounded-[inherit] focus-visible:outline-none ${vertical ? 'flex min-h-0 flex-1 flex-col overscroll-contain' : 'w-full'} ${viewportClass}`}
       >
         <BaseScrollArea.Content {...CONTENT[orientation]}>{children}</BaseScrollArea.Content>
       </BaseScrollArea.Viewport>

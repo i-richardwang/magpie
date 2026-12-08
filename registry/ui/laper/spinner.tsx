@@ -30,7 +30,7 @@ export function SpinnerArc({ size, className = '' }: { size?: number | undefined
     <svg
       aria-hidden="true"
       style={{ width: size, height: size, padding: stroke / 2 }}
-      className={`block size-full shrink-0 overflow-visible animate-spin-arc ${className}`}
+      className={`block own:size-full shrink-0 overflow-visible animate-spin-arc ${className}`}
     >
       <circle
         cx="50%"

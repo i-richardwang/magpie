@@ -1,57 +1,40 @@
 /*
- * Combobox (ui/wren/combobox.tsx): what is its own beside the select's trigger (select.css) and
- * the list it opens (listbox.css): the chevron turning over as it opens, the search heading
- * the list, and the list under it.
+ * Combobox (ui/wren/combobox.tsx): what is its own beside the field it is shown in (trigger.css)
+ * and the list it opens (listbox.css): the search heading the list, and what stands under it.
  */
-
-.wren-combobox-trigger[data-popup-open] .wren-select-chevron {
-  transform: rotate(180deg);
-}
 
 /*
  * The search: across the card from edge to edge, its padding undone, 36px tall, ruled off
- * from the options under it by the second fill.
+ * from the options under it by the second fill. Its words, and its placeholder, are in the body
+ * type on a 20px line, 4px further in than the input's bare control (input.css) sets them.
  */
 .wren-combobox-search {
+  --wren-input-control-inset: 4px;
+
   cursor: text;
   display: flex;
   gap: 8px;
   align-items: center;
   box-sizing: border-box;
   min-height: 36px;
-  margin-inline: -4px;
+  margin-inline: calc(-1 * var(--wren-listbox-pad));
   padding-block: 8px;
   padding-inline: 12px;
+  font-size: var(--text-body);
+  line-height: 20px;
   border-block-end: 1px solid var(--color-fill-secondary);
 }
 
-.wren-combobox-search-input {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding-block: 0;
-  padding-inline: 4px;
-  border: 0;
-  font-family: inherit;
-  font-size: var(--text-body);
-  line-height: 20px;
-  color: var(--color-ink);
-  background: transparent;
-  outline: none;
-
-  /* A placeholder stands in for a value until one is typed, so it is in the faintest ink. */
-  &::placeholder {
-    color: var(--color-ink-4);
-  }
-}
-
-/* What the search found, or the line in its place, stands 4px under it. */
-.wren-combobox-search ~ .wren-listbox-empty:not(:empty) {
-  margin-block-start: 4px;
+/*
+ * What the search found, or the line in its place, stands under it as far as the card's
+ * padding sets the options in from its other edges.
+ */
+.wren-combobox-empty:not(:empty) {
+  margin-block-start: var(--wren-listbox-pad);
 }
 
 .wren-combobox-list {
-  padding-block-start: 4px;
+  padding-block-start: var(--wren-listbox-pad);
 
   &:empty {
     display: none;

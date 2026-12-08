@@ -46,6 +46,13 @@ export default function DatePickerDemo({ ui }: { ui: Style }) {
       <Case title="Within bounds" note="Only 9 to 25 November may be chosen; the keys stop at the bounds.">
         <Held ui={ui} label="Shoot day" initial="2026-11-12" min="2026-11-09" max="2026-11-25" />
       </Case>
+      <Case
+        title="Narrow"
+        note="The day and the placeholder are cut short, the calendar beside them kept whole. The clear takes the calendar's place under the pointer, or, where a style keeps it in the card, stands under the month there."
+      >
+        <Held ui={ui} label="Delivery day" initial="2026-11-12" clearable className="w-28" />
+        <Held ui={ui} label="Return day" initial={null} placeholder="Choose the day it comes back" className="w-40" />
+      </Case>
       <Case title="Disabled">
         <ui.DatePicker aria-label="Locked day" defaultValue="2026-11-12" disabled className="w-60" />
         <ui.DatePicker aria-label="Locked day, none chosen" disabled className="w-60" />

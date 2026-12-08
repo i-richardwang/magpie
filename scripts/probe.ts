@@ -37,6 +37,69 @@ export interface Overflow {
   from: string[]
 }
 
+/**
+ * Words that leave the box their lines are laid out in: drawn past its edge, cut off by it or by
+ * what holds it, or cut short by an ellipsis with nothing to show them whole.
+ */
+interface Spill {
+  /** The box the words are laid out in. */
+  box: string
+  /** The words, as far as a reader needs them to find them. */
+  words: string
+  how: 'past' | 'cut' | 'ellipsis'
+  /** What cuts them off, where they are cut. */
+  by?: string | undefined
+  /** How far past its edge they stand, in px, on each side they do. */
+  past: Partial<Record<Side, number>>
+}
+
+/** A box laid out in another that is too small for it, so it stands past its edge. */
+interface Overrun {
+  /** The box too small for what it lays out. */
+  box: string
+  /** What draws what it lays out that stands past it, by its tag and classes, and the words it shows. */
+  drawn: string
+  words: string
+  past: Partial<Record<Side, number>>
+}
+
+/** Two boxes laid side by side in a row or a grid, what is drawn of one over what is drawn of the other. */
+interface Overlap {
+  row: string
+  first: string
+  second: string
+  /** The size of the overlap past where the boxes themselves are placed over each other, in px. */
+  width: number
+  height: number
+}
+
+/** An item of a row that scrolls sideways, squashed narrower than what it holds rather than scrolled to. */
+interface Squash {
+  scroller: string
+  item: string
+  /** How wide it is, and how wide what it holds needs it to be, in px. */
+  width: number
+  needs: number
+  /** How far the row scrolls, in px; 0 where it does not. */
+  scrolls: number
+}
+
+/** Whatever is laid out wrong on a page as it rests. */
+export interface Layout {
+  spills: Spill[]
+  overruns: Overrun[]
+  overlaps: Overlap[]
+  squashes: Squash[]
+}
+
+/** A group of choices one of which is chosen (tabs, a segmented track, a toolbar's toggles, a nav's links), and another of it to point at. */
+interface Choice {
+  chosen: string
+  other: string
+  /** What draws the group and the two, by their tags, roles and classes: the same wherever such a group stands. */
+  kind: string
+}
+
 export interface Probe {
   /**
    * Waits for the fonts what is drawn uses, and ends every animation and transition that ends, as
@@ -49,6 +112,11 @@ export interface Probe {
    */
   quiet(): Promise<void>
   /**
+   * Holds every animation that never ends at its start, so two shots of one page match, and
+   * leaves what a scroll drives, a row's fades, as its scroll sets it.
+   */
+  still(): void
+  /**
    * Begins a walk from the top of the page, with nothing focused and no stop yet made, and notes
    * how every element is drawn then, so a mark of focus is told by what focus changes.
    */
@@ -57,6 +125,12 @@ export interface Probe {
   stop(): Promise<Stop>
   /** The boxes round the page's demos that hold more than their width. */
   overflow(): Overflow[]
+  /** What is laid out wrong as the page rests: words out of their box, a box out of what holds it, neighbours drawn over each other, a row squashed instead of scrolled. */
+  layout(): Layout
+  /** Every group on the page one of which is chosen, with another of it; each pair is kept, by its place in the list, for `pair`. */
+  choices(): Choice[]
+  /** The chosen one of a group `choices` found, and the other. */
+  pair(index: number): Element[]
 }
 
 declare global {
@@ -111,9 +185,12 @@ export function installProbe() {
     if (demo) return ` in "${demo}"`
     const region = element.closest('nav[aria-label], header, aside')
     if (!region) return ''
-    return region.matches('nav')
-      ? ` in the ${region.getAttribute('aria-label')} links`
-      : ` in the ${region.tagName.toLowerCase()}`
+    if (!region.matches('nav')) return ` in the ${region.tagName.toLowerCase()}`
+    // A page's links to its sub-pages are named after it, and are the same on each page of a group.
+    const label = region.getAttribute('aria-label')
+    return label === document.querySelector('main h1')?.textContent
+      ? " in the page's sub-page links"
+      : ` in the ${label} links`
   }
 
   /** A control in the report: its role or tag, the name a reader knows it by, and where it stands. */
@@ -420,6 +497,516 @@ export function installProbe() {
     return { found: rings.length > 0 ? rings : fills, unmeasured }
   }
 
+  /** Less than this is a hairline, which rounding and the smoothing of edges leave: no spill, no overlap. */
+  const HAIRLINE = 1
+
+  /** Rows of more items than this are long lists, whose items are not each held against every other. */
+  const MOST_ITEMS = 200
+
+  /** Elements whose insides are drawn by what they are, not laid out of boxes: an image, a field, a meter. */
+  const REPLACED = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME', 'INPUT', 'TEXTAREA', 'SELECT', 'PROGRESS', 'METER'])
+
+  /** What holds words that are not drawn as words of the page: a drawing's, a script's, a list a select opens. */
+  const UNDRAWN = 'svg, script, style, noscript, template, textarea, select'
+
+  const sizeOf = (rect: DOMRect | Box) => ({ width: rect.right - rect.left, height: rect.bottom - rect.top })
+
+  const boxOf = (element: Element): Box => {
+    const { left, right, top, bottom } = element.getBoundingClientRect()
+    return { left, right, top, bottom }
+  }
+
+  const union = (a: Box | null, b: Box | null): Box | null =>
+    !a
+      ? b
+      : !b
+        ? a
+        : {
+            left: Math.min(a.left, b.left),
+            right: Math.max(a.right, b.right),
+            top: Math.min(a.top, b.top),
+            bottom: Math.max(a.bottom, b.bottom),
+          }
+
+  const intersection = (a: Box, b: Box): Box | null => {
+    const box = {
+      left: Math.max(a.left, b.left),
+      right: Math.min(a.right, b.right),
+      top: Math.max(a.top, b.top),
+      bottom: Math.min(a.bottom, b.bottom),
+    }
+    return box.right > box.left && box.bottom > box.top ? box : null
+  }
+
+  const rounded = (amount: number) => Math.round(amount * 10) / 10
+
+  /** The sides of `box` that `inner` stands past by more than a hairline, and how far. */
+  function pastOf(inner: Box, box: Box) {
+    const amounts = {
+      left: box.left - inner.left,
+      right: inner.right - box.right,
+      top: box.top - inner.top,
+      bottom: inner.bottom - box.bottom,
+    }
+    const past: Partial<Record<Side, number>> = {}
+    for (const side of SIDES) if (amounts[side] > HAIRLINE) past[side] = rounded(amounts[side])
+    return past
+  }
+
+  /** The farthest of each side in `all`. */
+  function farthest(all: Partial<Record<Side, number>>[]) {
+    const past: Partial<Record<Side, number>> = {}
+    for (const each of all)
+      for (const side of SIDES) if (each[side] !== undefined) past[side] = Math.max(past[side] ?? 0, each[side])
+    return past
+  }
+
+  const isEmpty = (past: Partial<Record<Side, number>>) => Object.keys(past).length === 0
+
+  /** An element's content box, inside its edges and padding, where it is in the window. */
+  function contentBox(element: Element): Box {
+    const style = getComputedStyle(element)
+    const box = paddingBox(element)
+    return {
+      left: box.left + Number.parseFloat(style.paddingLeft),
+      right: box.right - Number.parseFloat(style.paddingRight),
+      top: box.top + Number.parseFloat(style.paddingTop),
+      bottom: box.bottom - Number.parseFloat(style.paddingBottom),
+    }
+  }
+
+  /**
+   * Whether nothing of an element is seen: it, or what holds it, is not shown or wholly
+   * see-through, or is a box of a pixel or less that cuts off what it holds (a label for screen
+   * readers alone). Kept in `known` for the measuring of a page as it rests.
+   */
+  function unseen(element: Element, known: Map<Element, boolean>): boolean {
+    const was = known.get(element)
+    if (was !== undefined) return was
+    const style = getComputedStyle(element)
+    const tiny =
+      style.display !== 'inline' &&
+      style.display !== 'contents' &&
+      (style.overflowX !== 'visible' || style.overflowY !== 'visible') &&
+      (element.clientWidth <= 1 || element.clientHeight <= 1)
+    const own = style.display === 'none' || Number(style.opacity) === 0 || style.clipPath === 'inset(50%)' || tiny
+    const is = own || (element.parentElement ? unseen(element.parentElement, known) : false)
+    known.set(element, is)
+    return is
+  }
+
+  /** What an element lays out in its flow: its children but those placed out of it, and those of a child that is no box. */
+  function inFlow(element: Element): Element[] {
+    return [...element.children].flatMap((child) => {
+      const style = getComputedStyle(child)
+      if (style.display === 'contents') return inFlow(child)
+      if (style.display === 'none' || style.position === 'absolute' || style.position === 'fixed') return []
+      return [child]
+    })
+  }
+
+  /** Whether an element is drawn moved from where it is laid out, by a transform of its own. */
+  const moved = (style: CSSStyleDeclaration) =>
+    style.transform !== 'none' || style.translate !== 'none' || style.rotate !== 'none' || style.scale !== 'none'
+
+  /**
+   * What an element shows of what it holds, along each axis it cuts it off: as far as its edges
+   * where it clips or hides what overflows, as no one can scroll it there, or through all it
+   * scrolls where it scrolls. (`clipOf` reads one that hides what overflows as scrolling, as
+   * focus scrolls it to what it reaches.)
+   */
+  function viewOf(element: Element): { x: Span | null; y: Span | null } {
+    const clip = clipOf(element)
+    const style = getComputedStyle(element)
+    const box = paddingBox(element)
+    const scrolls = (overflow: string) => overflow === 'auto' || overflow === 'scroll'
+    return {
+      x: clip.x?.scrolls && !scrolls(style.overflowX) ? { start: box.left, end: box.right, scrolls: false } : clip.x,
+      y: clip.y?.scrolls && !scrolls(style.overflowY) ? { start: box.top, end: box.bottom, scrolls: false } : clip.y,
+    }
+  }
+
+  /** How far `boxes` stand past the ends of `span` along an axis, or `null` where every one lies wholly past them, hidden. */
+  function pastSpan(boxes: Box[], span: Span, axis: 'x' | 'y') {
+    const [start, end] = axis === 'x' ? (['left', 'right'] as const) : (['top', 'bottom'] as const)
+    if (boxes.every((box) => box[end] <= span.start || box[start] >= span.end)) return null
+    const past: Partial<Record<Side, number>> = {}
+    const before = Math.max(...boxes.map((box) => span.start - box[start]))
+    const after = Math.max(...boxes.map((box) => box[end] - span.end))
+    if (before > HAIRLINE) past[start] = rounded(before)
+    if (after > HAIRLINE) past[end] = rounded(after)
+    return past
+  }
+
+  /** Whether a box cuts its words short on purpose along an axis, with an ellipsis: on its line, or after its last line. */
+  const truncates = (style: CSSStyleDeclaration, axis: 'x' | 'y') =>
+    axis === 'x'
+      ? style.textOverflow !== 'clip' && style.overflowX !== 'visible'
+      : style.webkitLineClamp !== 'none' && style.overflowY !== 'visible'
+
+  /** Whether the words a box cuts short are shown whole elsewhere: a Truncate's tooltip, or a title. */
+  const shownWhole = (element: Element) => element.closest('[data-truncate], [title]') !== null
+
+  /** Whether a text is drawn in a colour that can be seen. */
+  const inked = (style: CSSStyleDeclaration) =>
+    alpha(style.webkitTextFillColor || style.color) > 0 || style.backgroundClip === 'text'
+
+  /** The boxes of the characters of `text` from `start` to `end`, a box to each line they stand on. */
+  function rectsOf(text: Text, start: number, end: number) {
+    const range = document.createRange()
+    range.setStart(text, start)
+    range.setEnd(text, end)
+    return [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0)
+  }
+
+  /**
+   * Where the glyphs of a text stand, a box to each line: as wide as its words, and as tall as the
+   * font's em, centred where the line's box stands taller by the font's ascent and descent. A
+   * text on several lines has a box to each word instead, as the spaces where its lines break may
+   * hang past its box, drawing nothing.
+   */
+  function glyphsOf(text: Text, style: CSSStyleDeclaration): Box[] {
+    const first = text.data.search(/\S/)
+    if (first < 0) return []
+    let rects = rectsOf(text, first, text.data.trimEnd().length)
+    if (rects.length > 1)
+      rects = [...text.data.matchAll(/\S+/g)].flatMap((word) => rectsOf(text, word.index, word.index + word[0].length))
+    const em = Number.parseFloat(style.fontSize)
+    return rects.map((rect) => {
+      const height = Math.min(rect.height, em)
+      const top = rect.top + (rect.height - height) / 2
+      return { left: rect.left, right: rect.right, top, bottom: top + height }
+    })
+  }
+
+  /** The box a text's lines are laid out in: the nearest element round it that is a box, not a run of a line. */
+  function holderOf(text: Text) {
+    for (let element = text.parentElement; element; element = element.parentElement) {
+      const display = getComputedStyle(element).display
+      if (display !== 'inline' && display !== 'contents') return element
+    }
+    return null
+  }
+
+  /** What is seen of `boxes` through `box`, cut off at its edges along `axis`; none where it shows nothing of them. */
+  function seenThrough(boxes: Box[], box: Box, axis: 'x' | 'y') {
+    const [start, end] = axis === 'x' ? (['left', 'right'] as const) : (['top', 'bottom'] as const)
+    return boxes
+      .map((each) => ({ ...each, [start]: Math.max(each[start], box[start]), [end]: Math.min(each[end], box[end]) }))
+      .filter((each) => each[end] > each[start])
+  }
+
+  /**
+   * How words leave their box, if they do: past its edge where it lets them show, or cut off by
+   * it or by what holds it, as a box past a pixel or so would cut them; but for a box that scrolls
+   * to them, and one that cuts them short with an ellipsis while what holds them shows them
+   * whole. Words wholly cut off are hidden, not spilt, as a closed panel or a reel's other faces.
+   * Past each box that cuts them off as it should, only what it shows of them is held against
+   * what holds it.
+   */
+  function spillOf(glyphs: Box[], holder: Element): Omit<Spill, 'box' | 'words'> | 'hidden' | null {
+    let seen = glyphs
+    /** What `box` does to the words seen so far along `axis`: hides them, cuts them off, or shows what it shows. */
+    const through = (box: Element, style: CSSStyleDeclaration, span: Span, axis: 'x' | 'y') => {
+      const past = pastSpan(seen, span, axis)
+      if (!past) return 'hidden'
+      if (!isEmpty(past) && !span.scrolls) {
+        if (!truncates(style, axis)) return { how: 'cut' as const, by: describeBox(box), past }
+        if (!shownWhole(box)) return { how: 'ellipsis' as const, past }
+      }
+      seen = seenThrough(seen, paddingBox(box), axis)
+      return seen.length === 0 ? 'hidden' : null
+    }
+    const style = getComputedStyle(holder)
+    const own = viewOf(holder)
+    const outside = pastOf(glyphs.reduce<Box | null>(union, null)!, boxOf(holder))
+    for (const axis of ['x', 'y'] as const) {
+      const span = own[axis]
+      const found = span && through(holder, style, span, axis)
+      if (found) return found
+    }
+    const shows = Object.fromEntries(
+      Object.entries(outside).filter(([side]) => !own[side === 'left' || side === 'right' ? 'x' : 'y']),
+    )
+    if (!isEmpty(shows)) return { how: 'past', past: shows }
+    // Then what holds the box: those that cut off what they hold, each where what it holds is positioned against it.
+    let held = style.position
+    for (let element = holder.parentElement; element; element = element.parentElement) {
+      const above = getComputedStyle(element)
+      if ((held === 'absolute' || held === 'fixed') && !holds(above, held === 'fixed')) continue
+      held = above.position
+      const view = viewOf(element)
+      for (const axis of ['x', 'y'] as const) {
+        const span = view[axis]
+        const found = span && through(element, above, span, axis)
+        if (found) return found
+      }
+    }
+    return null
+  }
+
+  /** The words of the page that leave their box, a finding to each box. */
+  function spills(known: Map<Element, boolean>): Spill[] {
+    const found = new Map<Element, Spill>()
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node as Text
+      const parent = text.parentElement
+      if (!parent || !/\S/.test(text.data) || parent.closest(UNDRAWN) || unseen(parent, known)) continue
+      const style = getComputedStyle(parent)
+      if (style.visibility !== 'visible' || !inked(style)) continue
+      const holder = holderOf(text)
+      const glyphs = glyphsOf(text, style)
+      if (!holder || glyphs.length === 0) continue
+      const spill = spillOf(glyphs, holder)
+      if (!spill || spill === 'hidden') continue
+      const words = text.data.replace(/\s+/g, ' ').trim()
+      const was = found.get(holder)
+      if (!was) found.set(holder, { box: describeBox(holder), words, ...spill })
+      else {
+        was.words = `${was.words} ${words}`
+        was.past = farthest([was.past, spill.past])
+      }
+    }
+    return [...found.values()].map((spill) => ({
+      ...spill,
+      words: spill.words.length > 60 ? `${spill.words.slice(0, 60)}…` : spill.words,
+    }))
+  }
+
+  /**
+   * Every box laid out in another that stands past it: its margin box out of the other's content
+   * box across, so a box drawn out past its holder by a negative margin is where it is meant to
+   * be; and its box out of it down the page, where margins pass through what holds them. A box
+   * that cuts off or scrolls what overflows it is meant to hold more, as is one that aligns what
+   * it holds `unsafe`, which says that it may stand out of it; a box moved from where it is laid
+   * out (transformed, offset, stuck, floated) is drawn where it is put, and a drawing's insides
+   * are its own.
+   */
+  function overruns(known: Map<Element, boolean>): Overrun[] {
+    const found: Overrun[] = []
+    for (const box of document.body.querySelectorAll('*')) {
+      if (box instanceof SVGElement || REPLACED.has(box.tagName) || unseen(box, known)) continue
+      const style = getComputedStyle(box)
+      if (style.display === 'inline' || style.display === 'contents') continue
+      const view = viewOf(box)
+      if ((view.x && view.y) || `${style.alignItems} ${style.justifyContent} ${style.justifyItems}`.includes('unsafe'))
+        continue
+      const inner = contentBox(box)
+      for (const child of inFlow(box)) {
+        const placed = getComputedStyle(child)
+        if (
+          `${placed.alignSelf} ${placed.justifySelf}`.includes('unsafe') ||
+          placed.display === 'inline' ||
+          placed.float !== 'none' ||
+          placed.position === 'sticky' ||
+          moved(placed) ||
+          (placed.position === 'relative' &&
+            (Number.parseFloat(placed.left) !== 0 || Number.parseFloat(placed.top) !== 0)) ||
+          unseen(child, known)
+        )
+          continue
+        const rect = child.getBoundingClientRect()
+        if (rect.width === 0 && rect.height === 0) continue
+        const margin = (side: string) => Number.parseFloat(placed.getPropertyValue(`margin-${side}`)) || 0
+        const laid = {
+          left: view.x ? inner.left : rect.left - margin('left'),
+          right: view.x ? inner.right : rect.right + margin('right'),
+          top: view.y ? inner.top : rect.top - Math.min(0, margin('top')),
+          bottom: view.y ? inner.bottom : rect.bottom + Math.min(0, margin('bottom')),
+        }
+        const past = pastOf(laid, inner)
+        if (!isEmpty(past)) found.push({ box: describeBox(box), drawn: drawnAs(child), words: shortWords(child), past })
+      }
+    }
+    return found
+  }
+
+  /** Whether an element paints a box of its own: a fill, an edge, or what it is (an image, a field, a drawing). */
+  function paints(element: Element, style: CSSStyleDeclaration) {
+    if (style.visibility !== 'visible') return false
+    if (element instanceof SVGSVGElement || REPLACED.has(element.tagName)) return true
+    if (alpha(style.backgroundColor) > 0 || style.backgroundImage !== 'none') return true
+    return SIDES.some(
+      (side) =>
+        Number.parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+        style.getPropertyValue(`border-${side}-style`) !== 'none' &&
+        alpha(style.getPropertyValue(`border-${side}-color`)) > 0,
+    )
+  }
+
+  /**
+   * Where what an element draws lies, kept in `inks`: its own box where it paints one, and its
+   * words and what it holds, but what it cuts off and what is fixed to the window; `null` where
+   * it draws nothing.
+   */
+  function inkOf(element: Element, inks: Map<Element, Box | null>, known: Map<Element, boolean>): Box | null {
+    const was = inks.get(element)
+    if (was !== undefined) return was
+    let ink: Box | null = null
+    const style = getComputedStyle(element)
+    if (!unseen(element, known) && style.position !== 'fixed') {
+      if (paints(element, style)) ink = boxOf(element)
+      if (!(element instanceof SVGElement) && !REPLACED.has(element.tagName)) {
+        for (const node of element.childNodes) {
+          if (node instanceof Element) ink = union(ink, inkOf(node, inks, known))
+          else if (node instanceof Text && style.visibility === 'visible' && inked(style))
+            ink = glyphsOf(node, style).reduce<Box | null>(union, ink)
+        }
+      }
+      const cut = style.overflowX !== 'visible' || style.overflowY !== 'visible'
+      if (ink && cut) {
+        const box = paddingBox(element)
+        ink = intersection(ink, {
+          left: style.overflowX === 'visible' ? ink.left : box.left,
+          right: style.overflowX === 'visible' ? ink.right : box.right,
+          top: style.overflowY === 'visible' ? ink.top : box.top,
+          bottom: style.overflowY === 'visible' ? ink.bottom : box.bottom,
+        })
+      }
+    }
+    inks.set(element, ink)
+    return ink
+  }
+
+  /**
+   * Every two items of a row or a grid whose drawings overlap past where their boxes do. Where
+   * boxes are laid over each other it is meant (a negative margin stacking avatars, a grid's
+   * cell holding two, a transform), so only what is drawn out of a box onto its neighbour counts.
+   */
+  function overlaps(known: Map<Element, boolean>): Overlap[] {
+    const found: Overlap[] = []
+    const inks = new Map<Element, Box | null>()
+    for (const row of document.body.querySelectorAll('*')) {
+      if (row instanceof SVGElement || unseen(row, known)) continue
+      if (!/flex|grid/.test(getComputedStyle(row).display)) continue
+      const items = inFlow(row).filter((item) => !unseen(item, known))
+      if (items.length < 2 || items.length > MOST_ITEMS) continue
+      const boxes = items.map(boxOf)
+      const drawn = items.map((item) => inkOf(item, inks, known))
+      for (let first = 0; first < items.length; first++) {
+        for (let second = first + 1; second < items.length; second++) {
+          const a = drawn[first]
+          const b = drawn[second]
+          const both = a && b && intersection(a, b)
+          if (!both) continue
+          const laid = intersection(boxes[first]!, boxes[second]!)
+          const over = sizeOf(both)
+          const meant = laid ? sizeOf(laid) : { width: 0, height: 0 }
+          if (over.width <= HAIRLINE || over.height <= HAIRLINE) continue
+          if (over.width - meant.width <= HAIRLINE && over.height - meant.height <= HAIRLINE) continue
+          found.push({
+            row: describeBox(row),
+            first: describeItem(items[first]!, false),
+            second: describeItem(items[second]!, false),
+            width: rounded(over.width),
+            height: rounded(over.height),
+          })
+        }
+      }
+    }
+    return found
+  }
+
+  /** How wide an element is at the least, laid out alone at the width of what it holds; what caps its width still caps it. */
+  function minContent(element: HTMLElement | SVGElement) {
+    const before = element.getAttribute('style')
+    element.style.setProperty('width', 'min-content', 'important')
+    element.style.setProperty('flex', 'none', 'important')
+    const { width } = element.getBoundingClientRect()
+    if (before === null) element.removeAttribute('style')
+    else element.setAttribute('style', before)
+    return width
+  }
+
+  /**
+   * Every item of a row that scrolls sideways squashed narrower than what it holds, when the
+   * row should scroll to it instead. The row is the scroller, or what it holds alone, down to
+   * what lays several items side by side.
+   */
+  function squashes(known: Map<Element, boolean>): Squash[] {
+    const found: Squash[] = []
+    for (const scroller of document.body.querySelectorAll('*')) {
+      const style = getComputedStyle(scroller)
+      if ((style.overflowX !== 'auto' && style.overflowX !== 'scroll') || unseen(scroller, known)) continue
+      let row = scroller
+      let items = inFlow(row)
+      while (items.length === 1) {
+        row = items[0]!
+        items = inFlow(row)
+      }
+      const laid = getComputedStyle(row)
+      const across = laid.display.includes('grid') || (laid.display.includes('flex') && laid.flexDirection === 'row')
+      if (!across || items.length < 2) continue
+      for (const item of items) {
+        if (!(item instanceof HTMLElement || item instanceof SVGElement) || unseen(item, known)) continue
+        if (moved(getComputedStyle(item))) continue
+        const width = item.getBoundingClientRect().width
+        const needs = minContent(item)
+        if (needs - width > HAIRLINE)
+          found.push({
+            scroller: describeBox(scroller),
+            item: describeItem(item, false),
+            width: rounded(width),
+            needs: rounded(needs),
+            scrolls: Math.max(0, scroller.scrollWidth - scroller.clientWidth),
+          })
+      }
+    }
+    return found
+  }
+
+  /** The words of an element a reader sees: not those hidden, nor those for screen readers alone. */
+  function wordsOf(element: Element) {
+    const known = new Map<Element, boolean>()
+    const words: string[] = []
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement
+      if (!parent || parent.closest(UNDRAWN) || unseen(parent, known)) continue
+      if (getComputedStyle(parent).visibility === 'visible') words.push(node.textContent ?? '')
+    }
+    return words.join(' ').replace(/\s+/g, ' ').trim()
+  }
+
+  /** An element in the report that is not a control: its tag and first classes, its words, and, unless it is told with what holds it, where it stands. */
+  function describeItem(element: Element, placed = true) {
+    const words = shortWords(element)
+    return `${drawnAs(element)}${words ? ` "${words}"` : ''}${placed ? placeOf(element) : ''}`
+  }
+
+  /** What draws an element, as far as a reader needs it to find it: its tag and its first classes. */
+  function drawnAs(element: Element) {
+    const classes =
+      typeof element.className === 'string' ? element.className.split(' ').filter(Boolean).slice(0, 2) : []
+    return [element.tagName.toLowerCase(), ...classes].join('.')
+  }
+
+  /** The words an element shows, as many as name it. */
+  function shortWords(element: Element) {
+    const words = wordsOf(element)
+    return words.length > 30 ? `${words.slice(0, 30)}…` : words
+  }
+
+  /** What marks one of a group chosen: selected, checked, pressed, or the current one of a nav's links. */
+  const CHOSEN =
+    '[aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]), [data-checked]'
+
+  /** What holds a group of choices: tabs, a track of options, a toolbar, a list, a nav. */
+  const GROUP =
+    '[role=tablist], [role=radiogroup], [role=toolbar], [role=group], [role=menubar], [role=listbox], [role=grid], [role=tree], nav'
+
+  /** What a person chooses with: a link, a button, a field, or what takes a control's role or the keyboard's focus. */
+  const CONTROL =
+    'a[href], button, input, select, [role=tab], [role=radio], [role=option], [role=menuitemradio], [role=checkbox], [role=switch], [role=link], [role=button], [role=treeitem], [role=gridcell], [tabindex]'
+
+  /** An element by what draws it: its tag, its role and its classes. */
+  const makeOf = (element: Element) =>
+    `${element.tagName.toLowerCase()}${element.hasAttribute('role') ? `[role=${element.getAttribute('role')}]` : ''}.${[...element.classList].sort().join('.')}`
+
+  /** The groups `choices` found last, each its chosen one and another, for `pair`. */
+  let pairs: Element[][] = []
+
   window.geometry = {
     async settle() {
       // Laying the page out asks for the fonts it uses, which are then awaited.
@@ -431,14 +1018,27 @@ export function installProbe() {
       }
     },
 
+    still() {
+      for (const animation of document.getAnimations()) {
+        if (!(animation.timeline instanceof DocumentTimeline)) continue
+        if (Number.isFinite(animation.effect?.getComputedTiming().endTime ?? Infinity)) continue
+        animation.pause()
+        animation.currentTime = 0
+      }
+    },
+
     async quiet() {
-      const changes = new MutationObserver(() => {})
+      let changed = false
+      const changes = new MutationObserver(() => {
+        changed = true
+      })
       changes.observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
       try {
         for (let round = 0; round < MOST_ROUNDS; round++) {
+          changed = false
           await drawn()
           await queuedRun()
-          if (changes.takeRecords().length === 0) return
+          if (!changed && changes.takeRecords().length === 0) return
         }
         throw new Error(`the page was still changing after ${MOST_ROUNDS} drawings`)
       } finally {
@@ -519,6 +1119,59 @@ export function installProbe() {
         found.push({ box: describeBox(box), by, from })
       }
       return found
+    },
+
+    layout() {
+      const known = new Map<Element, boolean>()
+      // Squashes last: each item is measured laid out alone, and put back, which the others must not see.
+      return {
+        spills: spills(known),
+        overruns: overruns(known),
+        overlaps: overlaps(known),
+        squashes: squashes(known),
+      }
+    },
+
+    choices() {
+      const known = new Map<Element, boolean>()
+      const groups = new Set<Element>()
+      pairs = []
+      const found: Choice[] = []
+      for (const chosen of document.querySelectorAll(CHOSEN)) {
+        const group = chosen.parentElement?.closest(GROUP) ?? chosen.parentElement
+        if (!group || groups.has(group) || !chosen.matches(CONTROL) || unseen(chosen, known)) continue
+        const { width, height } = chosen.getBoundingClientRect()
+        if (width < 4 || height < 4) continue
+        const role = chosen.getAttribute('role')
+        const others = [...group.querySelectorAll(role ? `[role="${role}"]` : chosen.tagName)].filter(
+          (other) =>
+            other.matches(CONTROL) &&
+            !other.matches(CHOSEN) &&
+            !other.matches(':disabled, [aria-disabled="true"], [data-disabled]') &&
+            (role !== null || !other.hasAttribute('role')) &&
+            [...other.classList].some((name) => chosen.classList.contains(name)) &&
+            (other.parentElement?.closest(GROUP) ?? other.parentElement) === group &&
+            !other.contains(chosen) &&
+            !chosen.contains(other) &&
+            !unseen(other, known),
+        )
+        const other =
+          others.find((each) => chosen.compareDocumentPosition(each) & Node.DOCUMENT_POSITION_FOLLOWING) ??
+          others.at(-1)
+        if (!other) continue
+        groups.add(group)
+        pairs.push([chosen, other])
+        found.push({
+          chosen: describeItem(chosen),
+          other: describeItem(other),
+          kind: `${makeOf(group)} > ${makeOf(chosen)} | ${makeOf(other)}`,
+        })
+      }
+      return found
+    },
+
+    pair(index) {
+      return pairs[index] ?? []
     },
   }
 }
