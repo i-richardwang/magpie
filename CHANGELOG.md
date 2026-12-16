@@ -7,7 +7,7 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
-## Unreleased
+## 0.6.0 — 2026-12-15
 
 Every component looks right where it is used, with nothing added round it: each wren element is
 drawn by one sheet, its parts beneath its components, held by a check the build runs; spacing,
