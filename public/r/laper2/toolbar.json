@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toolbar",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/button",
+    "@magpie-laper2/contract-toolbar",
+    "@magpie-laper2/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/toolbar.tsx",
+      "content": "import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'\nimport { clsx } from 'clsx'\n\nimport type { ToolbarButtonProps, ToolbarProps } from '../contract/toolbar'\nimport { BUTTON_ICON, GLYPH_BUTTON } from './button'\nimport { Tooltip } from './tooltip'\n\n// The few controls floating over a drawing, as Laper's canvas toolbar floats over its boards\n// (fit, zoom out, zoom in), drawn by styles/laper2/components/toolbar.css: a strip of Laper's\n// paper chassis, each control an icon square named in a tooltip under it. Base UI's Toolbar gives\n// it one stop for Tab and the arrow keys between its buttons.\n\nexport function Toolbar(props: ToolbarProps) {\n  const { className, ...rest } = props\n  return <BaseToolbar.Root {...rest} className={clsx('laper2-chassis laper2-toolbar', className)} />\n}\n\n/**\n * One of its buttons, drawn as an IconButton of the middle size, as Laper's canvas toolbar's\n * are, its name in a tooltip under it with its keys, as Laper's. Disabled, it is dimmed and\n * stays in reach of the arrow keys.\n */\nexport function ToolbarButton(props: ToolbarButtonProps) {\n  const { label, icon, keys, ...rest } = props\n  return (\n    <Tooltip content={label} side=\"bottom\" keys={keys}>\n      <BaseToolbar.Button {...rest} aria-label={label} className={clsx(GLYPH_BUTTON, 'laper2-toolbar-button')}>\n        <span className={BUTTON_ICON}>{icon}</span>\n      </BaseToolbar.Button>\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/toolbar.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

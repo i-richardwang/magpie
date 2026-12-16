@@ -1,0 +1,203 @@
+/*
+ * Combobox and TreeSelect (ui/laper2/combobox.tsx): what is their own beside the field they are
+ * shown in (trigger.css) and the list they open (listbox.css): Laper's selector card, its search,
+ * its key hint, its rows, and a TreeSelect's path.
+ */
+
+/*
+ * The card: 224px wide whatever its trigger's, as Laper's searchable selectors are, and at most
+ * 240px tall, the list under the search and the key giving way so the two stay in view.
+ */
+.laper2-combobox-popup {
+  width: 224px;
+  max-height: min(var(--available-height), 240px);
+}
+
+/* A TreeSelect's card is 288px, so the path over its level reads whole. */
+.laper2-combobox-tree {
+  width: 288px;
+}
+
+/*
+ * The search: a bare line 36px tall across the card, 12px in, 4px over what follows, ruled off
+ * by the line at 30%; its top corners follow the card's. Its words are the card's 12px, its
+ * placeholder in the secondary ink. What stands at its end (the loader while the options are on
+ * their way, the clear button) stands 10px in from it.
+ */
+.laper2-combobox-search {
+  --laper2-input-control-inset: 12px;
+
+  cursor: text;
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  margin-block-end: 4px;
+  padding-inline-end: 10px;
+  border-block-end: 1px solid color-mix(in srgb, var(--color-line) 30%, transparent);
+  border-start-start-radius: var(--radius-xl);
+  border-start-end-radius: var(--radius-xl);
+  line-height: normal;
+}
+
+/*
+ * The key hint under the search: the key, then what it does, 6px apart, in the secondary ink at
+ * 60%. It goes while the card says there is nothing to choose (listbox.css), as there is nothing
+ * for the key to take.
+ */
+.laper2-combobox-keys {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  padding-block: 6px;
+  padding-inline: 10px;
+  color: color-mix(in srgb, var(--color-ink-2) 60%, transparent);
+
+  &:has(~ .laper2-listbox-empty:not(:empty)) {
+    display: none;
+  }
+}
+
+/* The rows of what was found, 2px apart, 200px tall at most, as Laper's selector list is. */
+.laper2-combobox-list {
+  gap: 2px;
+  max-height: 200px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+/*
+ * A row, as Laper's selector's: the label in medium weight over its line. The keys and the
+ * pointer move the highlight together; the row it is on is lit in the brand at 10%, except under
+ * the pointer, where the menu's own hover fill shows instead, as Laper's does. The chosen one is
+ * ticked at its end in the brand, as Laper's roster ticks one.
+ */
+.laper2-combobox-item {
+  align-items: flex-start;
+
+  &[data-highlighted]:not(:hover) {
+    background-color: color-mix(in srgb, var(--color-brand) 10%, transparent);
+  }
+}
+
+.laper2-combobox-label {
+  font-weight: 500;
+}
+
+.laper2-combobox-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  color: var(--color-brand);
+
+  > svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* A search's result over its path: the path is read first, and drawn under the label. */
+.laper2-combobox-found {
+  flex-direction: column-reverse;
+}
+
+.laper2-combobox-found-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+}
+
+/* The chevron ending a row with options in it, on its first line, in the tertiary ink. */
+.laper2-combobox-opens {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  margin-inline-start: auto;
+  color: var(--color-ink-3);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * The path over a browsed level, on one line under the key hint: each step a button choosing
+ * what it names, the chosen one in the ink and medium weight, chevrons between them; the steps
+ * above the level give way, cut short, before the level's own.
+ */
+.laper2-combobox-path {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  padding-inline: 6px;
+  padding-block-end: 4px;
+  color: var(--color-ink-2);
+}
+
+.laper2-combobox-step {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+
+  &[data-level] {
+    flex: none;
+  }
+}
+
+.laper2-combobox-step-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-ink-3);
+
+  > svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.laper2-combobox-step-name {
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+  padding-block: 2px;
+  padding-inline: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  outline: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  &[aria-current] {
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  &:is(button) {
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-ink);
+      background-color: var(--laper2-menu-hover);
+    }
+  }
+}

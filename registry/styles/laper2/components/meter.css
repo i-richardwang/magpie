@@ -1,0 +1,38 @@
+/*
+ * Meter (ui/laper2/meter.tsx), on the bar Laper's Progress is (progress.css): Laper's Context
+ * meter, 10px tall on the border's grey at 60%, or 6px where room is short, in the brand, its
+ * fill cut square at its leading end as the Context meter's segments are; and in a tone, the
+ * hue of Laper's Progress variant for it (success, warning, and danger's red where Laper's
+ * `error` paints none). While its reading loads, a Skeleton holds the bar's place.
+ */
+
+.laper2-meter {
+  --laper2-progress-track: color-mix(in srgb, var(--color-line) 60%, transparent);
+  --laper2-progress-fill-end: 0;
+}
+
+.laper2-meter-md {
+  --laper2-progress-height: 10px;
+}
+
+.laper2-meter-sm {
+  --laper2-progress-height: 6px;
+}
+
+.laper2-meter-success {
+  --laper2-progress-fill: var(--color-brand);
+}
+
+.laper2-meter-warning {
+  --laper2-progress-fill: var(--color-warning);
+}
+
+.laper2-meter-danger {
+  --laper2-progress-fill: var(--color-danger);
+}
+
+/* The bar's place while it loads: as wide as what holds it and as tall as the bar. */
+.laper2-meter-skeleton {
+  width: 100%;
+  height: var(--laper2-progress-height);
+}

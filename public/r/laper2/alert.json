@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-alert",
+    "@magpie-laper2/contract-content",
+    "@magpie-laper2/contract-tone"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/alert.tsx",
+      "content": "import { clsx } from 'clsx'\nimport type { LucideIcon } from 'lucide-react'\nimport { CircleCheckBig, CircleX, Info, TriangleAlert } from 'lucide-react'\n\nimport type { AlertProps } from '../contract/alert'\nimport { hasContent } from '../contract/content'\nimport type { Tone } from '../contract/tone'\n\n// A notice in the page, drawn by styles/laper2/components/alert.css as Laper's sync-error banner\n// in each tone's colour: 8-rounded, on a tenth of the tone inside an edge of 40% of it, lifted by\n// the small shadow, the tone's 16px mark 2px down beside the words (12px at a relaxed leading),\n// and the way forward at its end.\n\n// Neutral is a remark worth stopping at, so it wears the warning's triangle in the secondary ink.\nconst MARKS = {\n  neutral: TriangleAlert,\n  info: Info,\n  success: CircleCheckBig,\n  warning: TriangleAlert,\n  danger: CircleX,\n} satisfies Record<Tone, LucideIcon>\n\n/** The contract's Alert. */\nexport function Alert(props: AlertProps) {\n  const { tone = 'info', title, description, role, className, children } = props\n  const Mark = MARKS[tone]\n  return (\n    <div role={role} className={clsx('laper2-alert', `laper2-alert-${tone}`, className)}>\n      <span aria-hidden=\"true\" className=\"laper2-alert-mark\">\n        <Mark size={16} />\n      </span>\n      <div className=\"laper2-alert-content\">\n        <div className=\"laper2-alert-title\">{title}</div>\n        {hasContent(description) && <div className=\"laper2-alert-description\">{description}</div>}\n      </div>\n      {hasContent(children) && <div className=\"laper2-alert-action\">{children}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/alert.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

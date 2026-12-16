@@ -1,0 +1,202 @@
+/*
+ * The ticket (ui/laper2/ticket.tsx), Laper's `laper-ticket` with its brand head: the paper a
+ * sidebar and a side panel stand on. Its face is the ticket's colour grained with a .75px dot
+ * every 5px, edged by the ticket's hairline and rounded at its four outer corners as Laper's
+ * window is (`--radius-frame`); a perforation parts its head from its lower part. A wearer may
+ * set on its own class `--laper2-ticket-face-shown`, 1 unless set: how much the face, its edge
+ * and the perforation show, down to 0, which lets the paper go and leaves what stands on it.
+ *
+ * What stands on the ticket reads from it the plaque shadow a raised thing takes there
+ * (`--laper2-ticket-plaque-shadow`, lower than on a card).
+ */
+
+.laper2-ticket {
+  --laper2-ticket-paper:
+    radial-gradient(var(--laper2-ticket-grain) 0.75px, transparent 0.75px) 0 0 / 5px 5px, var(--laper2-ticket-face);
+  /* Each scheme's two shadows, as Laper sets them, the other scheme's two clear. */
+  --laper2-ticket-plaque-shadow:
+    0 1.5px 4px light-dark(#0a0a0911, transparent), 0 0.5px 1.5px light-dark(#0a0a090a, transparent),
+    0 2px 6px light-dark(transparent, #00000057), 0 1px 2px light-dark(transparent, #0000003d);
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  color: var(--color-ink);
+}
+
+/* The face of the head and of the lower part, drawn under each, so a wearer can let it go. */
+.laper2-ticket-head,
+.laper2-ticket-lower {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border: 1px solid var(--laper2-ticket-hairline);
+    background: var(--laper2-ticket-paper);
+    opacity: var(--laper2-ticket-face-shown, 1);
+  }
+}
+
+.laper2-ticket-head {
+  flex: none;
+  padding-block-start: 5px;
+  padding-inline: 12px;
+  border-block-end: 0;
+
+  &::before {
+    inset: -1px -1px 0;
+    border-block-end: 0;
+    border-start-start-radius: var(--radius-frame);
+    border-start-end-radius: var(--radius-frame);
+  }
+}
+
+.laper2-ticket-lower {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border-block-start: 0;
+
+  &::before {
+    inset: 0 -1px -1px;
+    border-block-start: 0;
+    border-end-start-radius: var(--radius-frame);
+    border-end-end-radius: var(--radius-frame);
+  }
+}
+
+/*
+ * The band, 36px and 8px in: what is etched into it at its start, its tools 6px apart at its
+ * end. A title that wraps (where nothing can hover) makes it taller, 4px clear over and under.
+ */
+.laper2-ticket-band {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding-block: 4px;
+  padding-inline: 8px;
+}
+
+/* The title, etched: 13px at 600, its groove over it and its lip under it. */
+.laper2-ticket-title {
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--laper2-ticket-etch-ink);
+  text-shadow:
+    0 -0.5px 0 var(--laper2-ticket-etch-groove),
+    0.4px 1px 0 var(--laper2-ticket-etch-lip);
+}
+
+/*
+ * The perforation, 10px: the face notched 5px into each side, a dashed line of the strong
+ * hairline (2px on, 3px off) between the notches and 4px clear of them, and the notches' edges
+ * traced in the hairline.
+ */
+.laper2-ticket-tear {
+  position: relative;
+  flex: none;
+  height: 10px;
+  pointer-events: none;
+  opacity: var(--laper2-ticket-face-shown, 1);
+}
+
+.laper2-ticket-tear-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--laper2-ticket-paper);
+  mask-image:
+    radial-gradient(circle 5px at 0.5px 50%, transparent 4.75px, #000 5.25px),
+    radial-gradient(circle 5px at calc(100% - 0.5px) 50%, transparent 4.75px, #000 5.25px);
+  mask-composite: intersect;
+}
+
+.laper2-ticket-tear-dash {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  inset-inline: 9px;
+  height: 1px;
+  translate: 0 -0.5px;
+  background: repeating-linear-gradient(90deg, var(--laper2-ticket-hairline-strong) 0 2px, transparent 2px 5px);
+}
+
+.laper2-ticket-tear-arc {
+  position: absolute;
+  inset-block: 0;
+  width: 6px;
+  height: 100%;
+  color: var(--laper2-ticket-hairline);
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+
+.laper2-ticket-tear-arc-start {
+  inset-inline-start: 0;
+}
+
+.laper2-ticket-tear-arc-end {
+  inset-inline-end: 0;
+}
+
+/*
+ * A tool, Laper's `laper-ticket-tool`: 26px, 8px round, its 15px glyph in the rail's grey;
+ * under the pointer the ticket's hover on its hairline, the glyph in the ink. A tool that opens
+ * something stays so while it is open.
+ */
+.laper2-ticket-tool {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-3);
+  background-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  &:is(:hover, [data-pressed]):not(:disabled) {
+    border-color: var(--laper2-ticket-hairline);
+    color: var(--color-ink);
+    background-color: var(--laper2-ticket-hover);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  & > svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+}

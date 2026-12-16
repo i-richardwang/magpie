@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-context-menu"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/context-menu.tsx",
+      "content": "import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu'\n\nimport type { ContextMenuProps } from '../contract/context-menu'\nimport { useContextMenuParts } from '../contract/context-menu'\n\n// The actions on a thing, opened at the pointer by a right click, as Laper's ContextMenu is: a\n// Menu's card and rows (menu.tsx, styles/laper2/parts/menu.css), at least 172px wide, its icons\n// 14px, its corner 2px right of the pointer and 4px under it, growing from 94% as it opens and\n// shrinking to 96% as it goes (styles/laper2/components/context-menu.css). Opened by its keys,\n// it stands 2px under what had the focus, at its start.\n\n/**\n * Opens `menu` at the pointer on a right click over `children`, or by what has the focus there on\n * its keys; `children` are laid out as if it were not there.\n */\nexport function ContextMenu(props: ContextMenuProps) {\n  const { menu, children, disabled, open, onOpenChange } = props\n  const { root, trigger, positioner, popup } = useContextMenuParts(onOpenChange)\n  return (\n    <BaseContextMenu.Root disabled={disabled} open={open} {...root}>\n      <BaseContextMenu.Trigger className=\"laper2-context-menu-area\" {...trigger}>\n        {children}\n      </BaseContextMenu.Trigger>\n      <BaseContextMenu.Portal>\n        <BaseContextMenu.Positioner\n          side=\"right\"\n          align=\"start\"\n          sideOffset={2}\n          alignOffset={4}\n          collisionPadding={12}\n          className=\"laper2-menu-positioner\"\n          {...positioner}\n        >\n          <BaseContextMenu.Popup\n            {...popup}\n            className=\"laper2-chassis laper2-menu-surface laper2-menu laper2-context-menu\"\n          >\n            {menu}\n          </BaseContextMenu.Popup>\n        </BaseContextMenu.Positioner>\n      </BaseContextMenu.Portal>\n    </BaseContextMenu.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/context-menu.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

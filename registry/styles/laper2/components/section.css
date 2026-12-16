@@ -1,0 +1,154 @@
+/*
+ * Section (ui/laper2/section.tsx), as Laper's settings section: its head (the title, the line
+ * under it, its controls), the plaque under it and how the plaque holds what it is given, then
+ * the empty line and the failure.
+ */
+
+/* The head 8px over the plaque. */
+.laper2-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/*
+ * The title over its line, the controls at their end, 12px from them and level with the
+ * line's foot; 4px in from the plaque's sides, as Laper's settings heads are.
+ */
+.laper2-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-inline: 4px;
+}
+
+.laper2-section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/*
+ * The title, 12px at 600, drawn a little tight; in danger's ink where the section is a danger's.
+ * It holds the focus a retry's button had once that goes, ringed where the keyboard pressed it.
+ */
+.laper2-section-title {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.375;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+
+  @apply laper2-focus-ring;
+}
+
+.laper2-section-title-danger {
+  color: var(--color-ink-danger);
+}
+
+/* The line under the title: 10px, at a relaxed leading, in the secondary ink. */
+.laper2-section-description {
+  margin: 0;
+  font-size: var(--text-micro);
+  line-height: 1.625;
+  color: var(--color-ink-2);
+}
+
+.laper2-section-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/*
+ * The plaque, Laper's `laper-app-plaque`: raised on its sheen and rim through a transparent edge,
+ * 24px round, cutting off what runs past its corners. A danger's is ringed in danger at 20%.
+ */
+.laper2-section-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--laper2-plaque-face);
+  box-shadow: var(--laper2-plaque-shadow);
+
+  &:where(.laper2-section:has(> .laper2-section-header .laper2-section-title-danger) > *) {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-danger) 20%, transparent),
+      var(--laper2-plaque-shadow);
+  }
+}
+
+/* A figure, 16px in from the plaque's edges. */
+.laper2-section-figure {
+  --frame-inset: 16px;
+
+  padding: var(--frame-inset);
+}
+
+/* A Table runs to the plaque's edges, which clip it to its corners. */
+.laper2-section-table {
+  overflow: hidden;
+}
+
+/*
+ * Inside another framed surface (docs/contract.md, Frames), a titled group, as a form's
+ * borderless group: no plaque, its head over Laper's seam, then what it holds. Directly in the
+ * frame it runs out to the frame's edges, through any padding of it, so its head and rows stand
+ * as far in as the frame's own; among a frame's rows it is one of them.
+ */
+.laper2-section:where([data-frame] *) {
+  gap: 0;
+
+  > .laper2-section-header {
+    padding: 16px 20px 8px;
+  }
+
+  > .laper2-section-card {
+    overflow: visible;
+    border: 0;
+    border-block-start: 1px solid var(--laper2-hairline-etch);
+    border-radius: 0;
+    background: none;
+    box-shadow: 0 1px 0 0 var(--laper2-hairline-top) inset;
+  }
+}
+
+.laper2-section:where([data-frame] > *) {
+  margin-inline: calc(var(--frame-inset) * -1);
+
+  &:first-child {
+    margin-block-start: calc(var(--frame-inset) * -1);
+  }
+
+  &:last-child {
+    margin-block-end: calc(var(--frame-inset) * -1);
+  }
+}
+
+/* One quiet line where a row's words would start: 20px in, 16px over and under, in the secondary ink. */
+.laper2-section-empty {
+  margin: 0;
+  padding: 16px 20px;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+/* That it could not be read, and the button that reads it again at the line's end, 20px in. */
+.laper2-section-failure {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-end: 20px;
+}

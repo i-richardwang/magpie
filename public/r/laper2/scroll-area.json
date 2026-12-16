@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-area",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/scroll-area.tsx",
+      "content": "import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'\nimport { clsx } from 'clsx'\n\nimport type { ScrollAreaProps } from '../contract/scroll-area'\nimport { useScrollViewport } from '../contract/scroll-area'\n\n// Where content scrolls inside the page, drawn by styles/laper2/parts/scroll-area.css: the\n// browser's own scrolling under Laper's thin handle, unseen until the pointer is over the area\n// or it scrolls. Scrolling down, its content is let narrow below its widest line, rather than\n// taking Base UI's `fit-content`: something wide that cannot break (a `<pre>`) would otherwise\n// widen the area past what holds it. Scrolling across, its content keeps Base UI's\n// `fit-content`, the width it scrolls through, and the area casts a shade over it from a side\n// with more past it, whatever it is given, its words falling where they may; down, it fades so\n// where it is given `fade`. Where it shades or fades, what the keyboard reaches in it is brought\n// whole into view, clear of either, as the browser does not scroll what is already partly in\n// sight.\n\nconst CONTENT_WIDTH = { vertical: { minWidth: 0 }, horizontal: undefined }\n\n/** The contract's ScrollArea. */\nexport function ScrollArea(props: ScrollAreaProps) {\n  const { orientation = 'vertical', fade = false, className, children } = props\n  const viewport = useScrollViewport(props)\n  // Across, it is always shaded at its sides; down, it fades only as `fade` asks.\n  const across = orientation === 'horizontal'\n  const fades = !across && fade\n  return (\n    <BaseScrollArea.Root className={clsx('laper2-scroll-area', across && 'laper2-scroll-area-across', className)}>\n      <BaseScrollArea.Viewport\n        {...viewport}\n        className={clsx('laper2-scroll-area-viewport', fades && 'laper2-scroll-area-fade')}\n      >\n        <BaseScrollArea.Content style={CONTENT_WIDTH[orientation]} className=\"laper2-scroll-area-content\">\n          {children}\n        </BaseScrollArea.Content>\n      </BaseScrollArea.Viewport>\n      <BaseScrollArea.Scrollbar orientation={orientation} className=\"laper2-scroll-area-scrollbar\">\n        <BaseScrollArea.Thumb className=\"laper2-scroll-area-thumb\" />\n      </BaseScrollArea.Scrollbar>\n    </BaseScrollArea.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/scroll-area.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "overlay",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/close-button",
+    "@magpie-laper2/contract-overlay",
+    "@magpie-laper2/contract-section",
+    "@magpie-laper2/scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/overlay.tsx",
+      "content": "import { Drawer as BaseDrawer } from '@base-ui/react/drawer'\nimport { clsx } from 'clsx'\n\nimport type { OverlayBodyProps, OverlayFooterProps, OverlayHeaderParts, OverlayProps } from '../contract/overlay'\nimport { useDismissibleParts } from '../contract/overlay'\nimport { OUTLINE_START, SectionOutline } from '../contract/section'\nimport { CloseButton } from './close-button'\nimport { ScrollArea } from './scroll-area'\n\n// What a Dialog, a Sheet and a Drawer hold alike, as Laper's ModalShell holds every one of its\n// modals, drawn by styles/laper2/parts/overlay.css: the card of chassis paper, the round close\n// key in its corner, the title and the line under it, the body that scrolls, and the foot\n// under an etched seam; and the card a Sheet and a Drawer are, on an edge of the screen.\n\n/**\n * The close key in the card's corner, which does nothing while the card is busy, then the\n * title and the line under it. The key comes first, so Tab reaches it first.\n */\nexport function OverlayHeader(props: {\n  parts: OverlayHeaderParts\n  title: React.ReactNode\n  description?: React.ReactNode | undefined\n  busy: boolean\n}) {\n  const { parts, title, description, busy } = props\n  return (\n    <>\n      <div className=\"laper2-overlay-close\">\n        <parts.Close disabled={busy} render={<CloseButton />} />\n      </div>\n      <div className=\"laper2-overlay-header\">\n        <parts.Title className=\"laper2-overlay-title\">{title}</parts.Title>\n        {description && <parts.Description className=\"laper2-overlay-description\">{description}</parts.Description>}\n      </div>\n    </>\n  )\n}\n\n/**\n * What a card shows: laper2's ScrollArea, which takes the height the card has left and scrolls\n * inside it, reached by the keyboard while it does. The titles of the Sections in it start the\n * outline again, beside the card's own.\n */\nexport function OverlayBody({ children }: OverlayBodyProps) {\n  return (\n    <ScrollArea className=\"laper2-overlay-body\">\n      <div className=\"laper2-overlay-body-content\">\n        <SectionOutline value={OUTLINE_START}>{children}</SectionOutline>\n      </div>\n    </ScrollArea>\n  )\n}\n\n/** A card's foot, under the etched seam: the caller's buttons, at its end. */\nexport function OverlayFooter({ children }: OverlayFooterProps) {\n  return (\n    <>\n      <div aria-hidden=\"true\" className=\"laper2-overlay-seam\" />\n      <div className=\"laper2-overlay-footer\">{children}</div>\n    </>\n  )\n}\n\n/**\n * A modal card on an edge of the screen, a Sheet's and a Drawer's, over the veil, its class\n * (`className`) and its veil's (`backdrop`) saying where it stands and how it moves. Escape,\n * the close key, a press outside and a swipe towards its edge each ask to close, unless it is\n * busy, when a swipe lets the card spring back; a press outside does not under\n * `disablePointerDismissal`, and the pointer is the hand round the card only where one would.\n * The header stays outside Base UI's Content, so a drag that starts on it moves the card,\n * while text in the body can still be selected.\n */\nexport function EdgePanel(\n  props: OverlayProps & { edge: 'left' | 'right' | 'down'; className: string; backdrop?: string | undefined },\n) {\n  const { title, description, busy = false, edge, className, backdrop, children } = props\n  const { root, outside, popup } = useDismissibleParts(props)\n  return (\n    <BaseDrawer.Root {...root} swipeDirection={edge}>\n      <BaseDrawer.Portal>\n        <BaseDrawer.Backdrop className={clsx('laper2-overlay-backdrop', backdrop)} />\n        <BaseDrawer.Viewport\n          {...outside}\n          className={clsx(\n            'laper2-overlay-viewport',\n            !root.disablePointerDismissal && 'laper2-overlay-viewport-dismissible',\n          )}\n        >\n          <BaseDrawer.Popup\n            {...popup}\n            className={clsx('laper2-chassis laper2-overlay-card laper2-overlay-edge', className)}\n          >\n            <OverlayHeader parts={BaseDrawer} title={title} description={description} busy={busy} />\n            <BaseDrawer.Content className=\"laper2-overlay-content\">{children}</BaseDrawer.Content>\n          </BaseDrawer.Popup>\n        </BaseDrawer.Viewport>\n      </BaseDrawer.Portal>\n    </BaseDrawer.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/overlay.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

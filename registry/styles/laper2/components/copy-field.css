@@ -1,0 +1,40 @@
+/*
+ * CopyField (ui/laper2/copy-field.tsx): Laper's referral link. The place it stands in, then the
+ * plaque in it, a small plaque Button (button.css) with its copy mark at its end in the button's
+ * ink, then the value on the plaque.
+ */
+
+/* The place: at most 448px wide, or what a page sets, and never wider than where it stands. */
+.laper2-copy-field {
+  display: block;
+  min-width: 0;
+  max-width: min(448px, 100%);
+}
+
+/* The plaque: 32px tall, as wide as what it holds and no wider than its place. */
+.laper2-copy-field-plaque {
+  width: fit-content;
+  max-width: 100%;
+  height: 32px;
+}
+
+/*
+ * The value on one line, cut where it does not fit. A link's way to it is light, in the
+ * secondary ink, and gives way first, cut at its end; what tells it apart, in the ink at 500,
+ * stays whole after it.
+ */
+.laper2-copy-field-value {
+  display: flex;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.laper2-copy-field-lead {
+  min-width: 0;
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+
+.laper2-copy-field-mark {
+  flex: none;
+}

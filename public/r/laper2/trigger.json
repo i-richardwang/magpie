@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trigger",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/trigger.ts",
+      "content": "import { clsx } from 'clsx'\n\n// The field a choice is shown in and opened from, drawn by styles/laper2/parts/trigger.css: a box\n// holding the control, which shows the choice and a chevron at its end, and the clear button\n// laid over the control's end. A Select, a Combobox, a TreeSelect and a DatePicker wear it.\n\nconst SIZES = {\n  sm: 'laper2-trigger-sm',\n  md: 'laper2-trigger-md',\n}\n\nconst LOOKS = {\n  field: 'laper2-trigger-field',\n  compact: 'laper2-trigger-compact',\n  pill: 'laper2-trigger-pill',\n}\n\ntype TriggerSize = keyof typeof SIZES\n\n/**\n * `field`, in a form, is Laper's select, as wide as its column, at either size. `compact`, in a\n * row of small controls, is Laper's dropdown select as its pagination sizes it, 32 × 80. `pill`,\n * in a page's header, is Laper's header pill, as wide as its words. The last two have one size,\n * their own.\n */\nexport type TriggerLook = keyof typeof LOOKS\n\n/** The classes of the box, in a size and a look; `clearable` where a clear button stands before the chevron. */\nexport const triggerBox = (size: TriggerSize, look: TriggerLook, clearable = false) =>\n  clsx('laper2-trigger', look === 'field' && SIZES[size], LOOKS[look], clearable && 'laper2-trigger-clearable')\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/trigger.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

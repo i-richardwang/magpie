@@ -1,0 +1,105 @@
+/*
+ * Tooltip (ui/laper2/tooltip.tsx): the positioner Base UI places, the card in it, what it holds,
+ * and its arrow, as Laper's tooltip draws them: a card of the page's ground, outlined in the
+ * border, rounded 6px, on a light drop. It grows from 90% at the trigger's side as it opens,
+ * and back as it goes, in 150ms on the standard curve; within the moment after another closed
+ * it is there at once.
+ */
+
+.laper2-tooltip-positioner {
+  z-index: var(--z-index-popup);
+
+  /* Never shown while what it describes is scrolled out of sight, or gone. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+/*
+ * 12px words on their line, 6px over and under and 10px in, wrapping at 280px, a word longer
+ * than that (an address) broken to stay on the card.
+ */
+.laper2-tooltip {
+  /* Laper's --background: the page's ground in the light scheme, the window's deeper one in the dark. */
+  --laper2-tooltip-ground: var(--color-ground);
+
+  user-select: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transform-origin: var(--transform-origin);
+  box-sizing: border-box;
+  max-width: min(280px, var(--available-width));
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  background: var(--laper2-tooltip-ground);
+  outline: 1px solid var(--color-line);
+  box-shadow: var(--shadow-md);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    scale var(--duration-fast) var(--ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    scale: 0.9;
+    opacity: 0;
+  }
+
+  &[data-instant] {
+    transition: none;
+  }
+}
+
+/* The words and, 8px after them, the shortcut's keycap. */
+.laper2-tooltip-words {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/*
+ * The arrow, 20 by 10, its tip towards what the card describes, sunk 2px into the card so it
+ * covers the outline where they meet. Base UI slides it along that edge to the trigger's
+ * middle; it is turned to face the trigger.
+ */
+.laper2-tooltip-arrow {
+  display: flex;
+  width: 20px;
+  height: 10px;
+
+  &[data-side='top'] {
+    bottom: -8px;
+    rotate: 180deg;
+  }
+
+  &[data-side='bottom'] {
+    top: -8px;
+  }
+
+  &[data-side='left'] {
+    right: -13px;
+    rotate: 90deg;
+  }
+
+  &[data-side='right'] {
+    left: -13px;
+    rotate: -90deg;
+  }
+}
+
+.laper2-tooltip-arrow-fill {
+  fill: var(--laper2-tooltip-ground);
+}
+
+.laper2-tooltip-arrow-edge {
+  fill: var(--laper2-tooltip-arrow-edge);
+}
+
+.laper2-tooltip-arrow-stroke {
+  fill: var(--laper2-tooltip-arrow-stroke);
+}

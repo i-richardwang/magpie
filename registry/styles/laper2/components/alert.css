@@ -1,0 +1,129 @@
+/*
+ * Alert (ui/laper2/alert.tsx): Laper's sync-error banner, the one notice it sets in a page, drawn
+ * in each tone's colour as it draws the danger one: as wide as what holds it, 8px round, on 10% of
+ * its tone inside a 1px edge of 40% of it, lifted by the small shadow, 10px over and 16px in. The
+ * tone's mark, 16px and 2px down, stands 10px before the words, 12px at 1.625: the title at 500 in
+ * the ink, the line under it in the secondary ink, both 5:1 or more on every tint in both schemes.
+ * The way forward stands at the end of the title's line; on a narrow screen it goes under the
+ * words.
+ */
+
+.laper2-alert {
+  --laper2-alert-tint: 10%;
+  --laper2-alert-edge: 40%;
+
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--laper2-alert-tone) var(--laper2-alert-edge), transparent);
+  border-radius: var(--radius-md);
+  font-size: var(--text-caption);
+  line-height: 1.625;
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--laper2-alert-tone) var(--laper2-alert-tint), transparent);
+  box-shadow: var(--shadow-sm);
+
+  @media (width <= 480px) {
+    flex-wrap: wrap;
+  }
+}
+
+/*
+ * Inside a framed surface (docs/contract.md, Frames), where an edge and a lift of its own would be
+ * a frame in a frame, its tint alone: in padded content rounded concentric with the frame
+ * (--box-radius). Directly among a frame's rows it is one of them: 16px in as they are, square
+ * but where it heads or ends the frame, there rounded as the frame is.
+ */
+.laper2-alert:where([data-frame] *) {
+  border-color: transparent;
+  border-radius: var(--box-radius);
+  box-shadow: none;
+}
+
+.laper2-alert:where([data-frame='rows'] > *) {
+  border-width: 0;
+  border-radius: 0;
+
+  &:first-child {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  &:last-child {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+}
+
+/* Neutral is the secondary ink, its tint and edge a step fainter, so a grey band is not heavier than a coloured one. */
+.laper2-alert-neutral {
+  --laper2-alert-tone: var(--color-ink-2);
+  --laper2-alert-tint: 7%;
+  --laper2-alert-edge: 28%;
+}
+
+.laper2-alert-info {
+  --laper2-alert-tone: var(--color-info);
+}
+
+.laper2-alert-success {
+  --laper2-alert-tone: var(--color-success);
+}
+
+.laper2-alert-warning {
+  --laper2-alert-tone: var(--color-warning);
+}
+
+.laper2-alert-danger {
+  --laper2-alert-tone: var(--color-danger);
+}
+
+.laper2-alert-mark {
+  display: flex;
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--laper2-alert-tone);
+}
+
+.laper2-alert-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.laper2-alert-title {
+  font-weight: 500;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.laper2-alert-description {
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Set against the words' end, a small button centred on the title's line, which it reaches past
+ * by 4px either way rather than deepen the band; on a narrow screen, under the words, in line with
+ * the title.
+ */
+.laper2-alert-action {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  margin-block: -4px;
+  margin-inline-start: auto;
+
+  @media (width <= 480px) {
+    order: 4;
+    width: calc(100% - 26px);
+    margin-block: 2px 0;
+    margin-inline-start: 26px;
+  }
+}

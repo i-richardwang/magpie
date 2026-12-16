@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-field",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/button",
+    "@magpie-laper2/contract-copy",
+    "@magpie-laper2/contract-copy-field",
+    "@magpie-laper2/contract-truncate",
+    "@magpie-laper2/tooltip",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/copy-field.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { Copy } from 'lucide-react'\nimport { useId } from 'react'\n\nimport { useCopy } from '../contract/copy'\nimport type { CopyFieldProps } from '../contract/copy-field'\nimport { TruncateRoot } from '../contract/truncate'\nimport { Button } from './button'\nimport { TOOLTIP_DELAYS, TooltipCard } from './tooltip'\nimport { Truncate } from './truncate'\n\n// A value to take elsewhere rather than type, set as Laper's referral link is, drawn by\n// styles/laper2/components/copy-field.css: a small plaque Button 32px tall, as wide as the value\n// up to 448px and never wider than the place a page gives it, the whole of it the button that\n// copies, a copy mark in the ink at its end.\n\n/**\n * How a value is shown on the plaque. A link is shown as Laper shows its referral link: without\n * its scheme or a closing slash, the way to it in the secondary ink and what tells it apart\n * (what follows its last `/` or `=`) in the ink. Anything else is shown whole, in the ink.\n */\nfunction shownValue(value: string): { lead: string; mark: string } {\n  if (!/^https?:\\/\\//.test(value)) return { lead: '', mark: value }\n  const shown = value.replace(/^https?:\\/\\//, '').replace(/\\/$/, '')\n  const cut = Math.max(shown.lastIndexOf('/'), shown.lastIndexOf('=')) + 1\n  return { lead: shown.slice(0, cut), mark: shown.slice(cut) }\n}\n\n/**\n * The value is cut short where it does not fit and shown whole on demand, in laper2's tooltip.\n * A link gives way in the way to it, cut at its end, so what tells it apart stays in view. The\n * copy mark is in the ink and stays so after a copy, as Laper's is on screen; a toast says it is\n * done. The button is named for the copy (\"Copy Install command\") and described by the whole\n * value, so a screen reader hears both.\n */\nexport function CopyField({ label, value, className }: CopyFieldProps) {\n  const { name, control } = useCopy(value, label)\n  const valueId = useId()\n  const { lead, mark } = shownValue(value)\n  // Where the plaque shows the value whole, it is what describes the button; else the value is said in full out of sight.\n  const whole = lead + mark === value\n  return (\n    <span className={clsx('laper2-copy-field', className)}>\n      <TruncateRoot\n        {...TOOLTIP_DELAYS}\n        wraps\n        card={(_cut, anchor) => (\n          <TooltipCard anchor={anchor}>\n            {lead}\n            {mark}\n          </TooltipCard>\n        )}\n      >\n        <Button\n          {...control}\n          variant=\"secondary\"\n          size=\"sm\"\n          icon={<Copy />}\n          iconPosition=\"end\"\n          aria-label={name}\n          aria-describedby={valueId}\n          className=\"laper2-copy-field-plaque\"\n        >\n          <span id={whole ? valueId : undefined} className=\"laper2-copy-field-value\">\n            {lead ? (\n              <>\n                <span className=\"laper2-copy-field-lead\">\n                  <Truncate>{lead}</Truncate>\n                </span>\n                <span className=\"laper2-copy-field-mark\">{mark}</span>\n              </>\n            ) : (\n              <Truncate>{mark}</Truncate>\n            )}\n          </span>\n          {!whole && (\n            <span id={valueId} className=\"sr-only\">\n              {value}\n            </span>\n          )}\n        </Button>\n      </TruncateRoot>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/copy-field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

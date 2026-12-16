@@ -1,0 +1,156 @@
+/*
+ * Avatar (ui/laper2/avatar.tsx): Laper's porthole, its height the size what holds it sets
+ * (`--laper2-avatar-size`), or its own (20, 32 or 72px), or the avatar size, and its width
+ * 0.9202454 of that. It stands in a line as a word does, on the line's middle (base.css), so a
+ * name after it stays beside it.
+ *
+ * Drawn from a name, its ground is Laper's muted grey and its letters the grey ink, medium,
+ * whatever the name; over them the glass: a rim 2% of the width wide lit across at 145°, a shade
+ * falling inside it, a hairline at its edge, each at 0.275, then a bevel 1.5px wide, lit at the
+ * top and darkened at the foot, and a hairline round the whole. Given something in its place, it
+ * holds that on the same ground, a picture filling it, a mark centred in it, under the same
+ * glass, laid in boxes of the same shape over it.
+ */
+
+.laper2-avatar {
+  --laper2-avatar-height: var(--laper2-avatar-size, var(--size-avatar));
+  --laper2-avatar-width: calc(var(--laper2-avatar-height) * 0.9202454);
+  /* Laper's superellipse, of exponent 4.5, where a corner can draw it: 2 raised to this. */
+  --laper2-avatar-curve: 2.17;
+
+  user-select: none;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--laper2-avatar-width);
+  height: var(--laper2-avatar-height);
+
+  @apply laper2-line-mark;
+}
+
+.laper2-avatar-sm {
+  --laper2-avatar-size: 20px;
+}
+
+.laper2-avatar-md {
+  --laper2-avatar-size: 32px;
+}
+
+.laper2-avatar-lg {
+  --laper2-avatar-size: 72px;
+}
+
+.laper2-avatar-porthole {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.laper2-avatar-ground {
+  fill: var(--color-muted);
+}
+
+.laper2-avatar-letters {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  fill: var(--color-ink-2);
+}
+
+.laper2-avatar-lit {
+  stop-color: var(--laper2-avatar-porthole-lit);
+}
+
+.laper2-avatar-shaded {
+  stop-color: var(--laper2-avatar-porthole-shade);
+}
+
+.laper2-avatar-shade {
+  fill: var(--laper2-avatar-porthole-shadow);
+}
+
+.laper2-avatar-bevel-top {
+  stop-color: var(--laper2-avatar-bevel-top);
+}
+
+.laper2-avatar-bevel-foot {
+  stop-color: var(--laper2-avatar-bevel-bottom);
+}
+
+.laper2-avatar-hairline {
+  stroke: var(--laper2-avatar-hairline);
+}
+
+/*
+ * What is given in its place, on the muted grey, in the porthole's shape: Laper's superellipse,
+ * where a corner can draw it, or a round corner of the same area where it cannot.
+ */
+.laper2-avatar-frame {
+  overflow: clip;
+  border-radius: calc(50% * var(--laper2-corner-k));
+  corner-shape: superellipse(var(--laper2-avatar-curve));
+  background: var(--color-muted);
+
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/*
+ * The glass over what it is given, in boxes of the porthole's shape: inside the rim, the shade
+ * falling from the top and the hairline at the glass's edge (its own); the rim round it, lit
+ * across at 145° (before it); and the bevel with the hairline round the whole (after it). A
+ * ring is a box's padding, the rest masked away.
+ */
+.laper2-avatar-glass {
+  --laper2-avatar-rim: calc(var(--laper2-avatar-width) * 0.02);
+
+  pointer-events: none;
+  position: absolute;
+  inset: var(--laper2-avatar-rim);
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow:
+    inset 0 calc(var(--laper2-avatar-width) * 0.045) calc(var(--laper2-avatar-width) * 0.12)
+    color-mix(in srgb, var(--laper2-avatar-porthole-shadow) 27.5%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--laper2-avatar-hairline) 27.5%, transparent);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--laper2-avatar-rim));
+    border-radius: inherit;
+    corner-shape: inherit;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  &::before {
+    padding: var(--laper2-avatar-rim);
+    background: linear-gradient(
+      145deg,
+      var(--laper2-avatar-porthole-lit),
+      var(--laper2-avatar-porthole-shade) 48%,
+      var(--laper2-avatar-porthole-lit) 78%,
+      var(--laper2-avatar-porthole-shade)
+    );
+    opacity: 0.275;
+  }
+
+  &::after {
+    padding: 1.5px;
+    background: linear-gradient(
+      to bottom,
+      var(--laper2-avatar-bevel-top),
+      transparent 50%,
+      var(--laper2-avatar-bevel-bottom)
+    );
+    box-shadow: inset 0 0 0 0.5px var(--laper2-avatar-hairline);
+  }
+}

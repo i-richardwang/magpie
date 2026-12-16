@@ -1,0 +1,75 @@
+/*
+ * What a Checkbox and a Radio share (ui/laper2/checkbox.tsx, ui/laper2/radio.tsx): the
+ * control, 16px, and the label that holds it with its words. The control's material and its
+ * mark are checkbox.css's (Laper's square box) and radio.css's (Laper's round selection mark);
+ * here is what both are: what the pointer and the keyboard find, and how they fade disabled. In
+ * a line of text it stands on the line's middle (base.css). The label sets the control, then
+ * the words 8px after it, as Laper's radio group does, so a press on either chooses, the
+ * control centred on a slot as tall as the words' first line, where it stays as they wrap.
+ * Disabled, the control and its words fade to half, as Laper's do, and take no pointer.
+ */
+
+.laper2-choice-control {
+  --laper2-choice-size: 16px;
+
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--laper2-choice-size);
+  height: var(--laper2-choice-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  outline: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+  @apply laper2-line-mark;
+
+  .laper2-choice-label > & {
+    margin-block: calc((1lh - var(--laper2-choice-size)) / 2);
+  }
+
+  /* The pointer finds a lone control 6px beyond its edge, as in a list's row, with no label to widen it. */
+  :not(.laper2-choice-label) > &::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.laper2-choice-label {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+
+  &:has([data-disabled]) {
+    cursor: not-allowed;
+  }
+}
+
+/* The words give the label its baseline, so in a line of text, or a group's line, it stands as words do. */
+.laper2-choice-text {
+  align-self: first baseline;
+  color: var(--color-ink);
+
+  .laper2-choice-label:has([data-disabled]) > & {
+    opacity: 0.5;
+  }
+}

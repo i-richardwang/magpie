@@ -11,21 +11,19 @@ import { PanelScroll } from './page'
  * do unless told otherwise; what the side one holds runs to its edges, as Laper's leaderboard
  * has its rows (a PaneList, a PanelEmpty), and its header stands as far in as their words.
  *
- * The two stand side by side once the page is 48rem wide, which Laper's page is where its
- * window first sets them so (lg, beside its 240px sidebar), so the main one is never left
- * narrower than Laper leaves it (440px); measured on the page itself, not the window, as a page
- * is not always the window less the sidebar. Narrower, the side one sits under the main one, the
- * two sharing the height as the grid shares it between rows (each its part, and more where it
- * holds more), each still scrolling by itself and drawn as a panel on a phone too. Laper's
- * panels are not resized.
+ * The two stand side by side from a frame 64rem wide, as Laper's from a window as wide (lg), so
+ * the main one is never left narrower than Laper leaves it beside its 240px sidebar (440px). The
+ * frame is the window in an app and the box in an example (AppShell), and folding the sidebar
+ * leaves it as wide, so folding never sets the panels again. Narrower, the side one sits under
+ * the main one, the two sharing the height as the grid shares it between rows (each its part,
+ * and more where it holds more), each still scrolling by itself and drawn as a panel on a phone
+ * too. Laper's panels are not resized.
  */
 export function SplitPage(props: SplitPageProps) {
   return (
-    <div className="@container/split flex min-h-0 flex-1 flex-col">
-      <div className="grid min-h-0 flex-1 gap-2 @3xl/split:grid-cols-[minmax(0,2.5fr)_minmax(320px,0.9fr)]">
-        <SplitPanel pane={props.main} place="main" />
-        <SplitPanel pane={props.side} place="side" />
-      </div>
+    <div className="grid min-h-0 flex-1 gap-2 @5xl/shell:grid-cols-[minmax(0,2.5fr)_minmax(320px,0.9fr)]">
+      <SplitPanel pane={props.main} place="main" />
+      <SplitPanel pane={props.side} place="side" />
     </div>
   )
 }
@@ -42,7 +40,7 @@ export function SplitPage(props: SplitPageProps) {
 const INSET = {
   main: { panel: '', header: 'page-body' },
   side: {
-    panel: 'page-gutter [--pane-inset:var(--gutter)] @3xl/split:[--pane-inset:--spacing(3)]',
+    panel: 'page-gutter [--pane-inset:var(--gutter)] @5xl/shell:[--pane-inset:--spacing(3)]',
     header: 'px-(--pane-inset)',
   },
 }
@@ -99,7 +97,7 @@ export function PanelEmpty({ children }: PanelEmptyProps) {
     <div className="empty-rise flex min-h-52 flex-col items-center justify-center gap-3 px-6 py-10 text-center group-data-[pane=side]/pane:gap-2 group-data-[pane=side]/pane:px-4 group-data-[pane=side]/pane:py-6">
       <span
         aria-hidden="true"
-        className="aspect-4/3 w-64 max-w-full shrink-0 group-data-[pane=side]/pane:w-44 @max-3xl/split:hidden"
+        className="aspect-4/3 w-64 max-w-full shrink-0 group-data-[pane=side]/pane:w-44 @max-5xl/shell:hidden"
       />
       <p className="text-title font-medium text-ink group-data-[pane=side]/pane:text-body">{children}</p>
     </div>

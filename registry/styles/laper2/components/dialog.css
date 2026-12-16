@@ -1,0 +1,53 @@
+/*
+ * Dialog and ConfirmDialog (ui/laper2/dialog.tsx): the viewport that centres the card, the card
+ * (overlay.css) at a dialog's width, then what a confirm draws apart. The card pops up from 90%
+ * as it fades in, and back as it goes, on the dialog's timing (.15s on the standard curve).
+ */
+
+.laper2-dialog-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 500px wide, ModalShell's own, and never more than 90% of the window either way. */
+.laper2-dialog {
+  --laper2-dialog-width: 500px;
+
+  width: min(var(--laper2-dialog-width), 90vw);
+  max-height: 90dvh;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    scale var(--duration-fast) var(--ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    scale: 0.9;
+    opacity: 0;
+  }
+}
+
+/* For a table, figures, or a form laid out in two columns, as Laper's credits history is. */
+.laper2-dialog-lg {
+  --laper2-dialog-width: 700px;
+}
+
+/* A question asked once more, 420px wide, as Laper's alert is. */
+.laper2-dialog-confirm {
+  --laper2-dialog-width: 420px;
+}
+
+/* The alert's own veil: black at 40% in either scheme, darker than a dialog's, as what is behind waits on the answer. */
+.laper2-dialog-confirm-backdrop {
+  --laper2-overlay-scrim: rgb(0 0 0 / 0.4);
+}
+
+/* With no close key in its corner, the question runs to the card's padding. */
+.laper2-dialog-confirm-header {
+  padding-inline-end: 24px;
+}
+
+/* With no seam over them, its buttons stand 24px under the words. */
+.laper2-dialog-confirm-footer {
+  padding-block-start: 24px;
+}

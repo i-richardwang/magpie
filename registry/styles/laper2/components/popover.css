@@ -1,0 +1,55 @@
+/*
+ * Popover (ui/laper2/popover.tsx): the positioner Base UI places, the card on the menu surface
+ * (menu.css) as Laper's table display settings lay it out, 288px wide, each of what it holds a
+ * band 16px in and 12px over and under, a line of the border between each two; then the pill a
+ * page's header opens one from.
+ */
+
+.laper2-popover-positioner {
+  z-index: var(--z-index-popup);
+
+  /* Never shown while its trigger is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+/*
+ * Its bands stand a pixel apart, as on Laper's surface; a word longer than its line (an
+ * address) is broken to stay on the card.
+ */
+.laper2-popover {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 288px;
+  max-width: var(--available-width);
+  overflow-wrap: anywhere;
+
+  & > * {
+    padding: 12px 16px;
+  }
+
+  & > * + * {
+    border-block-start: 1px solid var(--color-line);
+  }
+}
+
+/* A header pill, as wide as its words up to 240px. */
+.laper2-popover-pill {
+  max-width: 240px;
+}
+
+/* The chevron after the pill's words, in the faint glyph ink. */
+.laper2-popover-pill-chevron {
+  display: flex;
+  flex: none;
+  color: var(--color-ink-3);
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}

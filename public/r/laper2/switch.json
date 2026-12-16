@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-switch"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/switch.tsx",
+      "content": "import { Switch as BaseSwitch } from '@base-ui/react/switch'\nimport { clsx } from 'clsx'\n\nimport type { SwitchProps as ContractProps } from '../contract/switch'\n\n// An on/off setting, drawn by styles/laper2/components/switch.css as Laper's toggle: a sunken\n// grey track that turns green when on, and a white thumb sliding to its end.\n\nconst SIZES = {\n  /** 36 × 18, Laper's toggle at its usual size, as its settings rows hold it. */\n  md: 'laper2-switch-md',\n  /** 32 × 16, Laper's small toggle, beside a label or in a card's foot. */\n  sm: 'laper2-switch-sm',\n}\n\n/** The contract's Switch, in Laper's two sizes. */\nexport type SwitchProps = ContractProps & {\n  /** `md` unless given. */\n  size?: keyof typeof SIZES | undefined\n}\n\nexport function Switch(props: SwitchProps) {\n  const { size = 'md', ...rest } = props\n  return (\n    <BaseSwitch.Root {...rest} className={clsx('laper2-switch', SIZES[size])}>\n      <BaseSwitch.Thumb className=\"laper2-switch-thumb\" />\n    </BaseSwitch.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/switch.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -7,6 +7,19 @@
  * (`data-sidebar="collapsed"`, `--sidebar-width`), restored before the page paints.
  */
 
+/*
+ * How far the sidebar is folded, from 0, open, to 1, out of sight: the one value folding and
+ * opening move, on a soft curve. The sidebar's width, how much what it holds shrinks, the card's
+ * inset from it and the room its header makes for the button opening it follow it, so all of
+ * them move together and none steps. A drag of the sidebar's edge changes its width alone, at
+ * once.
+ */
+@property --wren-sidebar-fold {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 /* The whole of the window unless it is given a size, the sidebar beside the card on the canvas. */
 .wren-shell {
   --wren-shell-narrow-bar: 44px;
@@ -20,6 +33,11 @@
   height: 100dvh;
   color: var(--color-ink);
   background: var(--color-canvas);
+  transition: --wren-sidebar-fold 250ms var(--ease-soft);
+
+  :root[data-style='wren'][data-sidebar='collapsed'] & {
+    --wren-sidebar-fold: 1;
+  }
 }
 
 /* The first Tab stop, out of sight until it has the focus, then a small card in the top left corner. */
@@ -66,13 +84,17 @@
   border-radius: var(--radius-md);
   background: var(--color-page);
 
+  /*
+   * As the sidebar folds, the card comes to stand off it as it does off the window, and the
+   * page's title to stand 6px after the button opening the sidebar (page.css).
+   */
   @media (width >= 992px) {
-    /* The page's title stands 6px after the button opening the sidebar (page.css). */
-    :root[data-style='wren'][data-sidebar='collapsed'] & {
-      --wren-page-header-clearance: calc(var(--wren-shell-opener-inset) + var(--wren-shell-icon-size) + 6px);
+    --wren-page-header-clearance: calc(
+      (var(--wren-shell-opener-inset) + var(--wren-shell-icon-size) + 6px) *
+      var(--wren-sidebar-fold)
+    );
 
-      margin-inline-start: var(--wren-shell-inset);
-    }
+    margin-inline-start: calc(var(--wren-shell-inset) * var(--wren-sidebar-fold));
   }
 }
 
@@ -94,12 +116,17 @@
   outline: none;
 }
 
-/* Where the page's header starts its row, so the header leaves room for it (page.css). */
+/*
+ * Where the page's header starts its row, so the header leaves room for it (page.css). It comes
+ * in as the sidebar goes, and goes as it is pressed, the focus passing to the button that folds
+ * the sidebar (shell.tsx).
+ */
 .wren-shell-open {
   position: absolute;
   z-index: 1;
   inset-block-start: var(--wren-shell-opener-inset);
   inset-inline-start: var(--wren-shell-opener-inset);
+  opacity: var(--wren-sidebar-fold);
 }
 
 /*
@@ -146,27 +173,16 @@
 }
 
 /*
- * The sidebar beside the card, as wide as it was made within its bounds, or out of sight while
- * it is folded. Folding and opening move its width on a soft curve, which a drag of its edge
- * does not wait for. It stands over the card, so its edge can be caught a little inside it.
+ * The sidebar beside the card, as wide as it was made within its bounds, narrowing to nothing as
+ * it folds. It stands over the card, so its edge can be caught a little inside it.
  */
 .wren-sidebar {
   --wren-sidebar-width: clamp(240px, var(--sidebar-width, 280px), 400px);
-  --wren-sidebar-folding: 250ms;
 
   position: relative;
   z-index: 1;
   flex: none;
-  width: var(--wren-sidebar-width);
-  transition: width var(--wren-sidebar-folding) var(--ease-soft);
-
-  :root[data-style='wren'][data-sidebar='collapsed'] & {
-    width: 0;
-  }
-
-  &[data-resizing] {
-    transition: none;
-  }
+  width: calc(var(--wren-sidebar-width) * (1 - var(--wren-sidebar-fold)));
 }
 
 /* What is cut off as the sidebar folds: what it holds keeps its width and slides out of sight. */
@@ -190,17 +206,9 @@
   height: 100%;
   color: var(--color-ink-2);
   transform-origin: left center;
-  transition: scale var(--wren-sidebar-folding) var(--ease-soft);
+  scale: calc(1 - 0.03 * var(--wren-sidebar-fold));
 
   @apply wren-reveal-host;
-
-  [data-resizing] & {
-    transition: none;
-  }
-
-  :root[data-style='wren'][data-sidebar='collapsed'] & {
-    scale: 0.97;
-  }
 }
 
 /* Its edge (resize-edge.css), across the seam with the card. */
@@ -459,7 +467,7 @@
   @apply wren-reveal;
 }
 
-.wren-sidebar-fold {
+.wren-sidebar-toggle {
   width: 32px;
   transition:
     opacity var(--duration-slow) var(--ease-out),

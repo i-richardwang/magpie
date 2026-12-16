@@ -1,0 +1,308 @@
+/*
+ * DatePicker (ui/laper2/date-picker.tsx): Laper's date field, then the card it opens on Laper's
+ * menu surface (menu.css), the month in it (its caption and steps, the weekdays, a day), and
+ * the foot. On the surface, what Laper's calendar lights in its accent's grey is lit by the
+ * surface's tint of the ink instead, as Laper's menu surface redefines its accent.
+ */
+
+.laper2-date-picker {
+  display: block;
+  width: 100%;
+}
+
+/*
+ * The field: 36px on 12px corners, the page's ground inside the line, lifted by Laper's small
+ * shadow, the calendar 14px before the day. Under the pointer it takes the accent's grey; with
+ * the keyboard's focus and while the card is open its edge turns the brand's, with no glow; found
+ * wrong, its edge is the danger colour. The day is 12px, medium, in tabular figures; the
+ * placeholder in the secondary ink at the regular weight. Disabled, it fades to half.
+ */
+.laper2-date-picker-trigger {
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding-inline: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink);
+  text-align: start;
+  background: var(--color-ground);
+  outline: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+
+  &:hover:not([data-disabled]) {
+    background: var(--color-accent);
+  }
+
+  /* Where the system sets the colours, a transparent outline, which it draws, shows the focus. */
+  &:focus-visible {
+    border-color: var(--color-brand);
+    outline: var(--focus-ring-width) solid transparent;
+  }
+
+  &[data-popup-open] {
+    border-color: var(--color-brand);
+  }
+
+  &[data-invalid] {
+    border-color: var(--color-danger);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/*
+ * The calendar takes the colour of the words after it, as Laper's icons take what holds them:
+ * ink beside a day, the secondary ink beside the placeholder.
+ */
+.laper2-date-picker-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+
+  &:has(+ .laper2-date-picker-value[data-placeholder]) {
+    color: var(--color-ink-2);
+  }
+}
+
+.laper2-date-picker-value {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+
+  &[data-placeholder] {
+    font-weight: 400;
+    color: var(--color-ink-2);
+  }
+}
+
+/*
+ * The card wears Laper's menu surface and pops as its menus do (menu.css); it is as wide as the
+ * month, within the window.
+ */
+.laper2-date-picker-popup {
+  max-width: var(--available-width);
+}
+
+/*
+ * The month, 12px in from the card's edges: its caption on a 32px line between the two steps,
+ * the grid 16px under it.
+ */
+.laper2-date-picker-month {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+}
+
+.laper2-date-picker-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+}
+
+.laper2-date-picker-caption-label {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: var(--text-caption--line-height);
+  user-select: none;
+}
+
+/* A step to the month before or after: a 32px ghost key on 6px corners, its chevron 16px, faded where it leads nowhere. */
+.laper2-date-picker-step {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  background: none;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--laper2-menu-accent);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.laper2-date-picker-grid {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* The weekdays, then the six weeks, 8px apart. */
+.laper2-date-picker-week {
+  display: flex;
+
+  tbody > & {
+    margin-block-start: 8px;
+  }
+}
+
+.laper2-date-picker-weekday {
+  flex: 1;
+  width: 32px;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  user-select: none;
+}
+
+/*
+ * A day's cell: today's in the surface's tint behind its day, a day of the months either side in
+ * the secondary ink.
+ */
+.laper2-date-picker-cell {
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.laper2-date-picker-cell-today {
+  background: var(--laper2-menu-accent);
+}
+
+.laper2-date-picker-cell-outside {
+  color: var(--color-ink-2);
+}
+
+/*
+ * A day: a 32px square on 6px corners, its figure 12px on a line of its own height, in the
+ * surface's tint under the pointer, the brand under the chosen one. The day the calendar's focus
+ * is on is ringed 3px in the brand at half strength over its neighbours, as Laper's calendar
+ * rings it. Where it cannot be chosen, it fades to half.
+ */
+.laper2-date-picker-day {
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: 1;
+  color: inherit;
+  white-space: nowrap;
+  background: none;
+  outline: none;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+
+  &:hover:not(:disabled, [data-selected]) {
+    background: var(--laper2-menu-accent);
+  }
+
+  &[data-selected] {
+    color: var(--color-brand-ink);
+    background: var(--color-brand);
+  }
+
+  &:focus {
+    z-index: 1;
+    outline: var(--focus-ring-width) solid transparent;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 50%, transparent);
+  }
+
+  &:disabled {
+    cursor: default;
+    color: var(--color-ink-2);
+    opacity: 0.5;
+  }
+}
+
+/*
+ * The foot, under a line at 60%: Today, 10px and medium in the brand, underlined under the
+ * pointer; and Clear, in the secondary ink, turning the danger colour under it.
+ */
+.laper2-date-picker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-block-start: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.laper2-date-picker-today,
+.laper2-date-picker-clear {
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs);
+  font: inherit;
+  font-size: var(--text-micro);
+  font-weight: 500;
+  line-height: var(--text-micro--line-height);
+  background: none;
+
+  @apply laper2-focus-ring;
+}
+
+.laper2-date-picker-today {
+  color: var(--color-brand);
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.laper2-date-picker-clear {
+  color: var(--color-ink-2);
+  transition: color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    color: var(--color-ink-danger);
+  }
+}

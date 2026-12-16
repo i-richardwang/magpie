@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "split-page",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-labels",
+    "@magpie-laper2/contract-resize-edge",
+    "@magpie-laper2/contract-split-page",
+    "@magpie-laper2/page",
+    "@magpie-laper2/resize-edge",
+    "@magpie-laper2/scroll-area",
+    "@magpie-laper2/ticket",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/split-page.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { useId, useState } from 'react'\n\nimport { useLabels } from '../contract/labels'\nimport type { PanelBounds } from '../contract/resize-edge'\nimport { widthWithin } from '../contract/resize-edge'\nimport type { PanelEmptyProps, SplitPageProps } from '../contract/split-page'\nimport { setSidePanelWidth, useSidePanelWidth } from '../contract/split-page'\nimport { PageHeader } from './page'\nimport { ResizeEdge } from './resize-edge'\nimport { ScrollArea } from './scroll-area'\nimport { TICKET, TICKET_BAND, TICKET_HEAD, TICKET_LOWER, TICKET_TITLE, TicketTear } from './ticket'\nimport { Truncate } from './truncate'\n\n// A page in two panels, drawn by styles/laper2/components/split-page.css as Laper sets a page\n// beside its inspector: two cards on the desk, 8px apart. The main one is a page's chassis,\n// headed by a page's header bar; the side one at its end is a ticket (parts/ticket.css), its\n// title etched into the band and its perforation level with the header's rule. Each scrolls by\n// itself. The side one is made wider or narrower by Laper's resize handle in the gap, and keeps\n// the width it was made for the next visit (setSidePanelWidth). On a frame narrower than Laper's\n// lg (split-page.css), the side one stands under the main one, and is not resized.\n\n/** How wide the side panel may be made, and how wide it is until it is made otherwise: from Laper's list ticket's 240. */\nconst WIDTH: PanelBounds = { min: 240, max: 400, initial: 264 }\n\nexport function SplitPage(props: SplitPageProps) {\n  const { main, side } = props\n  const labels = useLabels()\n  const made = useSidePanelWidth()\n  const width = widthWithin(WIDTH, made)\n  const [resizing, setResizing] = useState(false)\n  const mainTitle = useId()\n  const sideTitle = useId()\n  const sideBody = useId()\n  return (\n    <div className=\"laper2-split-page\" data-resizing={resizing || undefined}>\n      <div className=\"laper2-split-cards\">\n        <section aria-labelledby={mainTitle} className=\"laper2-chassis laper2-split-main\">\n          <PageHeader title={main.title} titleId={mainTitle} actions={main.actions} />\n          <ScrollArea scrollRestoration className=\"laper2-split-scroll\">\n            <div className=\"laper2-split-content\">{main.children}</div>\n          </ScrollArea>\n        </section>\n        <section\n          aria-labelledby={sideTitle}\n          data-made={made !== null || undefined}\n          className={clsx(TICKET, 'laper2-split-side')}\n          style={{ '--laper2-split-side-width': `${width}px` } as React.CSSProperties}\n        >\n          <ResizeEdge\n            label={labels.resizePanel(side.title)}\n            controls={sideBody}\n            made={made}\n            bounds={WIDTH}\n            heldIn\n            grows=\"start\"\n            onResize={setSidePanelWidth}\n            onResizing={setResizing}\n            className=\"laper2-split-edge\"\n          />\n          <div className={TICKET_HEAD}>\n            <div className={TICKET_BAND}>\n              <h2 id={sideTitle} className={TICKET_TITLE}>\n                <Truncate>{side.title}</Truncate>\n              </h2>\n              {side.actions && <div className=\"laper2-split-tools\">{side.actions}</div>}\n            </div>\n          </div>\n          <TicketTear />\n          <div id={sideBody} className={TICKET_LOWER}>\n            <ScrollArea scrollRestoration fade className=\"laper2-split-scroll\">\n              <div className=\"laper2-split-side-content\">{side.children}</div>\n            </ScrollArea>\n          </div>\n        </section>\n      </div>\n    </div>\n  )\n}\n\n/** What a panel says while it has nothing, as Laper's inspector says it: one line in the secondary ink, centred. */\nexport function PanelEmpty({ children }: PanelEmptyProps) {\n  return <p className=\"laper2-split-empty\">{children}</p>\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/split-page.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

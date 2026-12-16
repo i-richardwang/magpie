@@ -1,0 +1,57 @@
+/*
+ * PageForm, PageFormSkeleton and DialogFormFooter (ui/laper2/form.tsx): a page form's column and
+ * its footer, a dialog's foot, and why a save failed.
+ */
+
+/*
+ * Its Sections 20px apart, as Laper's settings page stacks them, then its footer. In a page it
+ * takes what the page's column has left, so its footer stands on the page's foot.
+ */
+.laper2-form-page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/*
+ * The footer, as Laper's settings page closes: a seam (its etched line and the light under it),
+ * then 14px over and under its buttons, set at its end 10px apart. It stands at the form's
+ * foot, and in a page its seam runs from one side of the card to the other
+ * (`--laper2-page-bleed`, page.css), its buttons still at the column's end.
+ */
+.laper2-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-block-start: auto;
+  margin-inline: calc(-1 * var(--laper2-page-bleed, 0px));
+  padding-block: 14px;
+  padding-inline: var(--laper2-page-bleed, 0px);
+  border-block-start: 1px solid var(--laper2-hairline-etch);
+  box-shadow: inset 0 1px 0 0 var(--laper2-hairline-top);
+}
+
+/* A dialog's buttons, Cancel then Save, 10px apart at the foot's end, as Laper's edit dialogs set them. */
+.laper2-form-dialog-foot {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/*
+ * Why the last save failed, as Laper's sign-in form says what went wrong: 12px in the danger
+ * ink, taking the start of the line and what the buttons leave of it.
+ */
+.laper2-form-failure {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-danger);
+}

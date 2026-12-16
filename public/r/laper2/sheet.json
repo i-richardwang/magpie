@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet",
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-sheet",
+    "@magpie-laper2/overlay"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/sheet.tsx",
+      "content": "import type { SheetProps } from '../contract/sheet'\nimport { EdgePanel, OverlayBody, OverlayFooter } from './overlay'\n\n// Sheets, drawn by styles/laper2/components/sheet.css: Laper's edit drawer, a dialog's card\n// (overlay.tsx) the window's height less 56px over it and 24px under it, 24px in from its side,\n// over the veil blurred. It slides in from its side as it fades in, and back as it goes.\n\n/** A modal card at the window's `side`, which a swipe towards that edge asks to close. */\nexport function Sheet(props: SheetProps) {\n  const { side = 'right', ...rest } = props\n  return <EdgePanel {...rest} edge={side} className=\"laper2-sheet\" backdrop=\"laper2-sheet-backdrop\" />\n}\n\n/** What a sheet shows, the card's body: it takes the height the card has left, and scrolls inside it. */\nexport const SheetBody = OverlayBody\n\n/** The sheet's foot, the card's, under its seam: the caller's buttons, at its end. */\nexport const SheetFooter = OverlayFooter\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/sheet.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

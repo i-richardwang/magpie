@@ -1,0 +1,125 @@
+/*
+ * EmptyDrawing (ui/laper2/empty-drawing.tsx): Laper's laper-spot, in its anatomy values for
+ * either scheme. Paper fills, four shades for the faces turned from the light, white tops, the
+ * lit tray's faces and edges a step brighter; hair lines 0.6px at any size in three greys; a
+ * blurred halo under it all, 3px down. The top tray slides out under the pointer over the Empty,
+ * on Laper's drawer curve over 750ms, at once where motion is reduced.
+ */
+
+.laper2-empty-drawing {
+  --laper2-empty-drawing-paper: light-dark(#fbfbfa, #131313);
+  --laper2-empty-drawing-face: light-dark(#ffffff, #1b1b1b);
+  --laper2-empty-drawing-top: light-dark(#ffffff, #1c1c1c);
+  --laper2-empty-drawing-lit-top: light-dark(#ffffff, #262626);
+  --laper2-empty-drawing-lit-shade: light-dark(#eeeeeb, #1d1d1d);
+  --laper2-empty-drawing-mid: light-dark(#8a8a8f, #6a6a6a);
+  --laper2-empty-drawing-lo: light-dark(#b4b4b8, #3e3e3e);
+  --laper2-empty-drawing-faint: light-dark(#d4d4d6, #2a2a2a);
+  --laper2-empty-drawing-lit: light-dark(#000000, #ffffff);
+  --laper2-empty-drawing-halo: light-dark(rgb(138 138 128 / 32%), rgb(5 5 5 / 90%));
+  --laper2-empty-drawing-dot: light-dark(#3a3a3e, #e6e6e6);
+
+  display: block;
+  overflow: visible;
+  aspect-ratio: 4 / 3;
+
+  & path,
+  & circle {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.laper2-empty-drawing-fill {
+  fill: var(--laper2-empty-drawing-paper);
+  stroke: none;
+
+  [data-lit] > & {
+    fill: var(--laper2-empty-drawing-face);
+  }
+}
+
+.laper2-empty-drawing-shade {
+  stroke: none;
+
+  &[data-shade='0'] {
+    fill: light-dark(#dcdcd9, #0f0f0f);
+  }
+
+  &[data-shade='1'] {
+    fill: light-dark(#e5e5e2, #121212);
+  }
+
+  &[data-shade='2'] {
+    fill: light-dark(#ededea, #151515);
+  }
+
+  &[data-shade='3'] {
+    fill: light-dark(#f4f4f1, #181818);
+  }
+
+  [data-lit] > & {
+    fill: var(--laper2-empty-drawing-lit-shade);
+  }
+}
+
+.laper2-empty-drawing-top {
+  fill: var(--laper2-empty-drawing-top);
+  stroke: none;
+
+  [data-lit] > & {
+    fill: var(--laper2-empty-drawing-lit-top);
+  }
+}
+
+.laper2-empty-drawing-halo {
+  fill: var(--laper2-empty-drawing-halo);
+  stroke: none;
+  filter: blur(9px);
+  transform: translateY(3px);
+}
+
+.laper2-empty-drawing-line {
+  fill: none;
+  stroke: var(--laper2-empty-drawing-lo);
+  stroke-width: 0.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &[data-tone='mid'] {
+    stroke: var(--laper2-empty-drawing-mid);
+  }
+
+  &[data-tone='faint'] {
+    stroke: var(--laper2-empty-drawing-faint);
+  }
+}
+
+.laper2-empty-drawing-edge {
+  [data-lit] > & {
+    stroke: var(--laper2-empty-drawing-lit);
+  }
+}
+
+.laper2-empty-drawing-dots {
+  fill: var(--laper2-empty-drawing-dot);
+  stroke: none;
+  opacity: 0.22;
+
+  &[data-tone='mid'] {
+    opacity: 0.45;
+  }
+}
+
+.laper2-empty-drawing-tray {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 750ms var(--ease-drawer);
+
+  :hover > .laper2-empty-drawing > & {
+    transform: translate(-14.915px, 9.545px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

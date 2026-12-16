@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rolling-figure",
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/rolling-figure.tsx",
+      "content": "import { useEffect, useState } from 'react'\n\n// RollingFigure is Laper's RollingNumber, drawn by styles/laper2/components/rolling-figure.css:\n// each digit a tape of the ten, rolled to its value in a window a line and a fifth tall, masked\n// at its top and bottom; a digit that changes rolls, the ones to its right first, a beat of 26ms\n// to each place up to the fifth; what is not a digit (a sign, a separator, a unit) stands still.\n// A place that comes or goes fades as it does. The figure is read once, whole, as it is written.\n\nconst DIGIT = /\\d/\n\n/** The ten a tape holds, in order. */\nconst DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']\n\n/** How far a place stands from the figure's end, which delays its roll, up to the fifth (Laper's cap of 4). */\nconst MOST_PLACES = 4\n\n/**\n * A figure whose digits roll to their new values when it changes, as Laper's credit balances\n * do; on first appearance it rolls up from `from` (\"0\" unless given), a frame after it is set,\n * as Laper's figures start from their placeholder. Set still where motion is reduced (the\n * sheet ends the roll at once). laper2's own.\n */\nexport function RollingFigure({ text, from = '0' }: { text: string; from?: string | undefined }) {\n  const [shown, setShown] = useState(from)\n  useEffect(() => {\n    const frame = requestAnimationFrame(() => setShown(text))\n    return () => cancelAnimationFrame(frame)\n  }, [text])\n  const characters = Array.from(shown)\n  return (\n    <span className=\"laper2-rolling-figure\">\n      <span className=\"sr-only\">{text}</span>\n      {characters.map((character, index) => {\n        // Places are counted from the figure's end, so a digit keeps its place as the figure grows.\n        const place = characters.length - 1 - index\n        return DIGIT.test(character) ? (\n          <span key={place} aria-hidden=\"true\" className=\"laper2-rolling-figure-digit\">\n            <span\n              className=\"laper2-rolling-figure-tape\"\n              style={\n                {\n                  '--laper2-rolling-figure-digit': character,\n                  '--laper2-rolling-figure-place': Math.min(place, MOST_PLACES),\n                } as React.CSSProperties\n              }\n            >\n              {DIGITS.map((digit) => (\n                <span key={digit} className=\"laper2-rolling-figure-cell\">\n                  {digit}\n                </span>\n              ))}\n            </span>\n          </span>\n        ) : (\n          <span key={place} aria-hidden=\"true\" className=\"laper2-rolling-figure-sign\">\n            {character === ' ' ? ' ' : character}\n          </span>\n        )\n      })}\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/rolling-figure.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

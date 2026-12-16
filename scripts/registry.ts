@@ -249,6 +249,7 @@ for (const { style, files, sheets } of sources) {
   const sheetOf = (path: string) => sheets.find((sheet) => sheet.path === path)!.css
   const named = (path: string) => basename(path).replace(/\.(css|tsx?)$/, '')
   const breaks = ownershipBreaks({
+    style,
     sheets: drawing.map(({ path, css }) => ({ name: named(path), part: path.includes('/parts/'), css })),
     modules: await Promise.all(
       files.map(async (file) => ({ name: named(file), code: await Bun.file(`registry/${file}`).text() })),

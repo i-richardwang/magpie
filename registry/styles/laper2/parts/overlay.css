@@ -1,0 +1,211 @@
+/*
+ * What a Dialog, a ConfirmDialog, a Sheet and a Drawer wear alike (ui/laper2/overlay.tsx), as
+ * Laper's ModalShell is drawn, the card every one of its modals is: the veil over the page and
+ * the viewport the card is laid in; the card, on the chassis paper; inside it the header with
+ * its title, the round close key in its corner, the body that scrolls, and the foot under an
+ * etched seam; and for a Sheet and a Drawer, how the card moves on an edge of the screen.
+ * What one of them sets apart it sets on its own class:
+ *
+ * - on its veil, `--laper2-overlay-scrim` and `--laper2-overlay-scrim-blur`;
+ * - on an edge card, `--laper2-overlay-edge-x` and `--laper2-overlay-edge-y`, the edge it is on as
+ *   a direction (1 0 the right edge, -1 0 the left, 0 1 the bottom), `--laper2-overlay-away`, how
+ *   far towards that edge it starts and ends, and `--laper2-overlay-enter` and
+ *   `--laper2-overlay-exit`, how long it takes to come and to go.
+ */
+
+/*
+ * The veil, Laper's modal manager's: the page's own ground at 85%, so what is behind is set
+ * back, not darkened. It fades on the dialog's timing (.15s on the standard curve), and thins
+ * as an edge card is dragged back towards its edge. It and the viewport share the
+ * `--z-index-popup` step, and the viewport, coming after, covers it.
+ */
+.laper2-overlay-backdrop {
+  --laper2-overlay-scrim: color-mix(in oklab, var(--color-ground) 85%, transparent);
+  --laper2-overlay-scrim-blur: none;
+
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  background: var(--laper2-overlay-scrim);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  backdrop-filter: var(--laper2-overlay-scrim-blur);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}
+
+/* A press on it, round the card, is a press outside it. */
+.laper2-overlay-viewport {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+}
+
+/* Where a press there closes the card, the pointer says so, as over Laper's modal wrapper. */
+.laper2-overlay-viewport-dismissible {
+  cursor: pointer;
+}
+
+/*
+ * The card, worn over the chassis (chassis.css), as ModalShell wears Laper's: rounded 24px and
+ * casting the menu's shadow, ModalShell's own in place of the chassis's drop; what it holds
+ * stands one above another, and it cuts off what runs past its corners.
+ */
+.laper2-overlay-card {
+  --laper2-chassis-corner: var(--radius-xl);
+  --laper2-chassis-drop: var(--laper2-menu-shadow);
+
+  /* How wide the close key in its corner is (close-button.css): 36px, 40px on a wide screen. */
+  --laper2-overlay-close-size: 36px;
+
+  cursor: auto;
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  color: var(--color-ink);
+  outline: none;
+
+  @media (width >= 1280px) {
+    --laper2-overlay-close-size: 40px;
+  }
+}
+
+/*
+ * The title and the line under it, 24px in from the card's top and sides. The close key sits
+ * over the header's end, so the words stop short of it: its 16px from the edge, its width, and
+ * 8px more.
+ */
+.laper2-overlay-header {
+  flex: none;
+  min-width: 0;
+  padding-block: 24px 0;
+  padding-inline: 24px calc(16px + var(--laper2-overlay-close-size) + 8px);
+}
+
+.laper2-overlay-title {
+  margin: 0;
+  font-size: var(--text-headline);
+  font-weight: 500;
+  line-height: var(--text-headline--line-height);
+  color: var(--color-ink);
+  letter-spacing: -0.015em;
+}
+
+.laper2-overlay-description {
+  margin: 8px 0 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+/* Where the close key stands: 16px from the card's top and end, over what scrolls under it. */
+.laper2-overlay-close {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+  display: flex;
+}
+
+/*
+ * Base UI's Content, round what the caller gave a Sheet or a Drawer, and a dialog's form: the
+ * body and the foot, in a column, the body scrolling between the header and the foot.
+ */
+.laper2-overlay-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * A ScrollArea that takes the height the card has left, or what it holds where the card grows
+ * with it, and scrolls beyond that; the header and the foot keep theirs. What scrolls in it
+ * does not carry on to the page once it reaches an end. It starts 12px under the header, clear
+ * of the close key, whose foot is 10px under a title alone, so the ring round it is whole.
+ */
+.laper2-overlay-body {
+  --laper2-scroll-area-overscroll: contain;
+
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-block-start: 12px;
+}
+
+/*
+ * What the body holds, 24px in from its sides and its foot and 24px under the header, 12px of
+ * that the body's own, each part 20px under the one before, as Laper's modals lay theirs out
+ * (gap-5).
+ */
+.laper2-overlay-body-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px 24px 24px;
+}
+
+/* The etched groove over the foot, Laper's seam: a dark line with a light one under it, the card's full width. */
+.laper2-overlay-seam {
+  flex: none;
+  align-self: stretch;
+  height: 1px;
+  background: var(--laper2-hairline-etch);
+  box-shadow: 0 1px 0 0 var(--laper2-hairline-top);
+}
+
+/* The foot: 16px over its buttons, 24px under them and at each side, at its end, 12px apart. */
+.laper2-overlay-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 16px 24px 24px;
+}
+
+/*
+ * A card on an edge of the screen. It comes in from towards its edge, fading in as it comes,
+ * on the drawer's curve, follows a drag along its axis by Base UI's
+ * `--drawer-swipe-movement-*` (`max(e, -e)` is 1 on the axis and 0 across it), and goes back
+ * the way it came, quicker after a fast swipe (`--drawer-swipe-strength`).
+ */
+.laper2-overlay-edge {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  transform: translate(
+    calc(var(--drawer-swipe-movement-x, 0px) * max(var(--laper2-overlay-edge-x), -1 * var(--laper2-overlay-edge-x))),
+    calc(var(--drawer-swipe-movement-y, 0px) * max(var(--laper2-overlay-edge-y), -1 * var(--laper2-overlay-edge-y)))
+  );
+  transition:
+    transform var(--laper2-overlay-enter) var(--ease-drawer),
+    opacity var(--laper2-overlay-enter) var(--ease-drawer);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: translate(
+      calc(var(--laper2-overlay-away) * var(--laper2-overlay-edge-x)),
+      calc(var(--laper2-overlay-away) * var(--laper2-overlay-edge-y))
+    );
+  }
+
+  &[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--laper2-overlay-exit));
+  }
+
+  /* Under a drag it is where the finger is, at once. */
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}

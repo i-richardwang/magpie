@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "setting-row",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-field",
+    "@magpie-laper2/contract-setting-row"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/setting-row.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\nimport { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'\nimport { clsx } from 'clsx'\n\nimport { FieldLabel, fieldRootProps } from '../contract/field'\nimport type { FieldGroupProps, SettingRowProps, SettingWidth } from '../contract/setting-row'\nimport { SettingError } from '../contract/setting-row'\n\n// A setting, as Laper's settings row, drawn by styles/laper2/components/setting-row.css as a\n// group of settings' row (ruled-row.css) holding a field's words and error (field.css): its name\n// with the hint under it at the start, at most 260px wide, and the control at the end, at the\n// width Laper's pages give that kind of control. On a phone the name stands over the control,\n// as Laper's stacked row sets it.\n\n/** The width a row gives each kind of control, in a SettingRow and a Row alike (ruled-row.css). */\nexport const CONTROL_WIDTHS: Record<SettingWidth, string> = {\n  input: 'laper2-ruled-row-input',\n  select: 'laper2-ruled-row-select',\n  segmented: 'laper2-ruled-row-segmented',\n}\n\n/**\n * Whether a row keeps its control at the control's own size at its end, in a SettingRow and a\n * Row alike: an inline control given no width does; any other stands at its kind's width.\n */\nexport const keepsOwnSize = (inline: boolean, width: SettingWidth | undefined) => inline && width === undefined\n\n/** A press on the label focuses the control without pressing it (FieldLabel). */\nexport function SettingRow(props: SettingRowProps) {\n  const { label, hint, missing, width, inline = false, children, ...rest } = props\n  return (\n    <BaseField.Root\n      {...fieldRootProps(rest)}\n      className={clsx(\n        'laper2-ruled-row laper2-ruled-row-stacks laper2-setting-row',\n        keepsOwnSize(inline, width) ? 'laper2-ruled-row-own' : CONTROL_WIDTHS[width ?? 'input'],\n      )}\n    >\n      <div className=\"laper2-field-title laper2-setting-row-title\">\n        <FieldLabel className=\"laper2-field-label\">{label}</FieldLabel>\n        {hint && <BaseField.Description className=\"laper2-field-hint\">{hint}</BaseField.Description>}\n      </div>\n      <div className=\"laper2-ruled-row-end laper2-setting-row-control\">\n        {children}\n        <SettingError error={props.error} missing={missing} className=\"laper2-field-error laper2-setting-row-error\" />\n      </div>\n    </BaseField.Root>\n  )\n}\n\n/** Settings saved together, each ruled from the one before it; disabled, every control in it is. */\nexport function FieldGroup(props: FieldGroupProps) {\n  return (\n    <BaseFieldset.Root disabled={props.disabled} className=\"laper2-setting-row-group\">\n      {props.children}\n    </BaseFieldset.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/setting-row.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

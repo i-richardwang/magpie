@@ -57,6 +57,7 @@
     "@magpie-laper/contract-provider",
     "@magpie-laper/contract-radio",
     "@magpie-laper/contract-readout",
+    "@magpie-laper/contract-resize-edge",
     "@magpie-laper/contract-row-list",
     "@magpie-laper/contract-scroll-area",
     "@magpie-laper/contract-scrolling-row",

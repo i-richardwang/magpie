@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meter",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-meter",
+    "@magpie-laper2/skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/meter.tsx",
+      "content": "import { Meter as BaseMeter } from '@base-ui/react/meter'\nimport { clsx } from 'clsx'\n\nimport type { MeterProps, MeterSize, MeterTone } from '../contract/meter'\nimport { Skeleton } from './skeleton'\n\n// A measurement within a known range, drawn by styles/laper2/components/meter.css on the bar\n// Laper's Progress is (progress.css), as Laper's Context page draws how much of a model's window\n// is used: 10px tall on the border's grey at 60%, filled in the brand, or 6px where room is\n// short. It is in a tone only when given one, its fill then in the tone's hue as Laper's\n// Progress variants are; Laper's usage bars turn no colour as they fill, which a caller asks of\n// it with the contract's `usageTone`.\n\nconst SIZES: Record<MeterSize, string> = {\n  sm: 'laper2-meter-sm',\n  md: 'laper2-meter-md',\n}\n\nconst TONES: Record<MeterTone, string> = {\n  success: 'laper2-meter-success',\n  warning: 'laper2-meter-warning',\n  danger: 'laper2-meter-danger',\n}\n\nexport function Meter(props: MeterProps) {\n  const { size = 'md', tone, className, ...rest } = props\n  return (\n    <BaseMeter.Root\n      {...rest}\n      className={clsx('laper2-progress laper2-meter', SIZES[size], tone && TONES[tone], className)}\n    >\n      <BaseMeter.Track className=\"laper2-progress-track\">\n        <BaseMeter.Indicator className=\"laper2-progress-indicator\" />\n      </BaseMeter.Track>\n    </BaseMeter.Root>\n  )\n}\n\n/** A Meter while what it measures is read: Laper's Skeleton in the bar's place, at its height and fully round. laper2's own. */\nexport function MeterSkeleton({\n  size = 'md',\n  className,\n}: {\n  size?: MeterSize | undefined\n  className?: string | undefined\n}) {\n  return <Skeleton shape=\"control\" className={clsx('laper2-meter-skeleton', SIZES[size], className)} />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/meter.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

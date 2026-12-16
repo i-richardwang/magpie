@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/spinner.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { SpinnerProps, SpinnerSize } from '../contract/spinner'\nimport { SpinnerRoot } from '../contract/spinner'\n\n// Work under way, drawn by styles/laper2/components/spinner.css as Laper's pixel loader: nine\n// cells in a grid lighting up in a wave, in the ink of what holds it, or the brand alone in a\n// panel. A Button and an IconButton show it in their icon's place.\n\nconst SIZES: Record<SpinnerSize, string> = {\n  sm: 'laper2-spinner-sm',\n  md: 'laper2-spinner-md',\n  lg: 'laper2-spinner-lg',\n}\n\nconst CELLS = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n\nexport function Spinner({ size = 'md', 'aria-label': label }: SpinnerProps) {\n  return (\n    <SpinnerRoot aria-label={label} className=\"laper2-spinner-named\">\n      <span aria-hidden=\"true\" className={clsx('laper2-spinner', SIZES[size])}>\n        {CELLS.map((cell) => (\n          <span key={cell} className=\"laper2-spinner-cell\" />\n        ))}\n      </span>\n    </SpinnerRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/spinner.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

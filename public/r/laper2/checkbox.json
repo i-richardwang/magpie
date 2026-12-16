@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-checkbox",
+    "@magpie-laper2/contract-content",
+    "@magpie-laper2/glyphs"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/checkbox.tsx",
+      "content": "import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'\nimport { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'\n\nimport type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'\nimport { useLabelledByChildren } from '../contract/content'\nimport { TickGlyph } from './glyphs'\n\n// A box to tick, drawn by styles/laper2/parts/choice.css and checkbox.css: Laper's square box, a\n// small square on a hairline, filled in the brand with Laper's tick, or with a dash while it is\n// mixed. Square, it is told at a glance from a Radio, Laper's round mark. With words beside it,\n// a label holds the two as Laper's row does, so a press on either ticks the box and the keyboard's\n// ring goes round both, and the words name it outright, even inside a field or a group whose own\n// label names the whole.\n\nexport function Checkbox(props: CheckboxProps) {\n  const { children, ...rest } = props\n  const { labelled, control, words } = useLabelledByChildren(children)\n  const box = (\n    <BaseCheckbox.Root {...control} {...rest} className=\"laper2-choice-control laper2-checkbox\">\n      <BaseCheckbox.Indicator\n        className=\"laper2-checkbox-indicator\"\n        render={(indicator, { indeterminate }) => (\n          <span {...indicator}>{indeterminate ? <span className=\"laper2-checkbox-dash\" /> : <TickGlyph />}</span>\n        )}\n      />\n    </BaseCheckbox.Root>\n  )\n  if (!labelled) return box\n  return (\n    // biome-ignore lint/a11y/noLabelWithoutControl: the box inside is the control, named by the words through aria-labelledby\n    <label className=\"laper2-choice-label laper2-checkbox-label\">\n      {box}\n      <span {...words} className=\"laper2-choice-text\">\n        {children}\n      </span>\n    </label>\n  )\n}\n\n/** Holds which boxes inside are ticked; how they are laid out is the caller's. */\nexport function CheckboxGroup(props: CheckboxGroupProps) {\n  return <BaseCheckboxGroup {...props} />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/checkbox.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

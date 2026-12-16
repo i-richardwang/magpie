@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-input"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/input.tsx",
+      "content": "import { Input as BaseInput } from '@base-ui/react/input'\nimport { clsx } from 'clsx'\n\nimport type { InputProps as ContractProps } from '../contract/input'\n\n// A line of text to type, drawn by styles/laper2/parts/input.css as Laper's Input: a flat shell\n// round Base UI's input, its edge turning the brand's and the brand's glow spreading round it\n// under the pointer and in focus, in Laper's three heights. Every field typed into is drawn in\n// the same shell: the number, password, search and multi-line fields and the one suggestions\n// open under. Each but the multi-line one, whose placeholder wraps, draws its placeholder over\n// its input (InputStack), cut with an ellipsis wherever the caret is.\n\nconst SIZES = {\n  sm: 'laper2-input-sm',\n  md: 'laper2-input-md',\n  lg: 'laper2-input-lg',\n}\n\n/** Laper's input heights: 28px, 32px and 36px. */\nexport type InputSize = keyof typeof SIZES\n\n/** The classes of the shell, in a size: worn by every field typed into, the input's control inside it. */\nexport const inputShell = (size: InputSize) => clsx('laper2-input', SIZES[size])\n\n/**\n * A field's input, given as `children`, with its placeholder drawn over it, one on the other,\n * shown while the input shows its own: what is typed hides it however the input is held. The\n * input keeps its own placeholder, unseen, for what it says to assistive technology. Where\n * the input stands in a shell, this is what takes the shell's room, as a field's input does;\n * a field that draws no shell stands it on its own line.\n */\nexport function InputStack({ placeholder, children }: { placeholder?: string | undefined; children: React.ReactNode }) {\n  return (\n    <span className=\"laper2-input-stack\">\n      {children}\n      {placeholder && <span aria-hidden=\"true\" data-placeholder={placeholder} className=\"laper2-input-placeholder\" />}\n    </span>\n  )\n}\n\n/** The contract's Input, in Laper's three heights. */\nexport type InputProps = ContractProps & {\n  /** `md`, 32px, unless given. */\n  size?: InputSize | undefined\n}\n\nexport function Input(props: InputProps) {\n  const { size = 'md', className, ...rest } = props\n  return (\n    // The shell is what is seen and placed; the input takes all of its room inside its inset.\n    <div className={clsx(inputShell(size), className)}>\n      <InputStack placeholder={rest.placeholder}>\n        <BaseInput {...rest} className=\"laper2-input-control\" />\n      </InputStack>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/input.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

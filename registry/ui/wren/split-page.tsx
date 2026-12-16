@@ -1,11 +1,12 @@
 import { useId, useState } from 'react'
 
 import { useLabels } from '../contract/labels'
+import type { PanelBounds } from '../contract/resize-edge'
+import { widthWithin } from '../contract/resize-edge'
 import type { PanelEmptyProps, SplitPageProps, SplitPane } from '../contract/split-page'
 import { setSidePanelWidth, useSidePanelWidth } from '../contract/split-page'
 import { PageHeader } from './page'
-import type { PanelBounds } from './resize-edge'
-import { ResizeEdge, widthWithin } from './resize-edge'
+import { ResizeEdge } from './resize-edge'
 import { ScrollArea } from './scroll-area'
 
 // A page in two panels, drawn by styles/wren/components/split-page.css: the main one, then the

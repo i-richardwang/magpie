@@ -1,0 +1,63 @@
+/*
+ * CloseButton (ui/laper2/close-button.tsx): Laper's CircleButton, a round key of the raised
+ * plaque (its cream-white face), 36px across and 40px from 1280px wide, its cross 16px (18px)
+ * in the ink. Under the pointer the plaque lightens, its rim darkens and its shadow lifts,
+ * and it grows a little; under a press it sinks a pixel into a pressed shadow.
+ */
+
+.laper2-close-button {
+  --laper2-close-button-size: 36px;
+  --laper2-close-button-glyph: 16px;
+
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--laper2-close-button-size);
+  height: var(--laper2-close-button-size);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  corner-shape: round;
+  color: var(--color-ink);
+  background: var(--laper2-plaque-face);
+  box-shadow: var(--laper2-plaque-shadow);
+  transition:
+    translate var(--duration-press) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard),
+    box-shadow var(--duration-lift) var(--ease-standard),
+    background var(--duration-tint) var(--ease-standard),
+    color var(--duration-tint) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  @media (width >= 1280px) {
+    --laper2-close-button-size: 40px;
+    --laper2-close-button-glyph: 18px;
+  }
+
+  & svg {
+    width: var(--laper2-close-button-glyph);
+    height: var(--laper2-close-button-glyph);
+  }
+
+  &:hover:not([data-disabled]) {
+    scale: 1.02;
+    background: var(--laper2-plaque-face-hover);
+    box-shadow: var(--laper2-plaque-shadow-hover);
+  }
+
+  &:active:not([data-disabled]) {
+    translate: 0 1px;
+    scale: 0.98;
+    background: var(--laper2-plaque-face-active);
+    box-shadow: var(--laper2-plaque-shadow-active);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}

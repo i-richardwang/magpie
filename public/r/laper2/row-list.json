@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "row-list",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-row-list",
+    "@magpie-laper2/section",
+    "@magpie-laper2/setting-row"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/row-list.tsx",
+      "content": "import { Button as BaseButton } from '@base-ui/react/button'\nimport { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport type { RowButtonProps, RowLinkProps, RowListProps, RowListSkeletonProps, RowProps } from '../contract/row-list'\nimport { RowListRoot } from '../contract/row-list'\nimport { SectionEmpty } from './section'\nimport { CONTROL_WIDTHS, keepsOwnSize } from './setting-row'\n\n// The rows of a list, drawn by styles/laper2/components/row-list.css as Laper's settings rows\n// are (ruled-row.css): 20px in from the card's sides, parted by Laper's seam. A fact's name\n// leads its row and what it is ends it; a control stands at the row's end as a SettingRow's\n// does, at its kind's width, or at its own size where it is inline and given no `width`. A row\n// that opens what it stands for lights as Laper's credits ledger lights its rows.\n\n/** With no rows, it says `empty` where they would start, or is not drawn. */\nexport function RowList(props: RowListProps) {\n  return <RowListRoot {...props} className=\"laper2-row-list\" Empty={SectionEmpty} />\n}\n\n/** What the row holds, as a fact (its name, then what it is) or as it is given, with the control at its end. */\nexport function Row(props: RowProps) {\n  const { label, control, width, inline = false, children } = props\n  const fact = label !== undefined\n  const ownSize = fact || keepsOwnSize(inline, width)\n  return (\n    <li\n      className={clsx(\n        'laper2-ruled-row laper2-row',\n        fact && 'laper2-row-fact',\n        control && (ownSize ? 'laper2-ruled-row-own' : ['laper2-ruled-row-stacks', CONTROL_WIDTHS[width ?? 'input']]),\n      )}\n    >\n      {fact ? (\n        <>\n          <span className=\"laper2-row-label\">\n            <span className=\"laper2-row-name\">{label}</span>\n          </span>\n          <span className=\"laper2-row-value\">{children}</span>\n        </>\n      ) : (\n        <div className=\"laper2-row-content\">{children}</div>\n      )}\n      {control && <div className=\"laper2-ruled-row-end laper2-row-end\">{control}</div>}\n    </li>\n  )\n}\n\n/** The list while its rows are read: `rows` rows laid out as a Row is, each holding the skeletons in `children`. */\nexport function RowListSkeleton(props: RowListSkeletonProps) {\n  const { rows, ...row } = props\n  return (\n    <ul aria-hidden=\"true\" className=\"laper2-row-list\">\n      {Array.from({ length: rows }, (_, index) => (\n        // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move\n        <Row key={index} {...row} />\n      ))}\n    </ul>\n  )\n}\n\n/** The way into what a row opens: a button whose hit area is the whole row, which lights under the pointer and is ringed while it has the keyboard. */\nexport function RowButton(props: RowButtonProps) {\n  return <BaseButton {...props} className=\"laper2-row-target\" />\n}\n\n/** The way to the page a row stands for: a link whose hit area is the whole row, or a Table's whole row. */\nexport function RowLink(props: RowLinkProps) {\n  const { render, ...rest } = props\n  return useRender({ defaultTagName: 'a', render, props: mergeProps<'a'>({ className: 'laper2-row-target' }, rest) })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/row-list.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -2,18 +2,21 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
+import { runInHead } from '../../../testing/page'
 import { gone } from '../../../testing/queries'
 import { RouterLink } from '../../../testing/router'
-import { EACH_STYLE } from '../../../testing/styles'
+import { EACH_RESIZING_STYLE, EACH_STYLE } from '../../../testing/styles'
+import { SIDEBAR_SCRIPT } from './sidebar'
 
 const Glyph = () => <svg aria-hidden="true" />
 
 /**
- * A window as narrow as a style's narrow bar is drawn in, as the bar asks the browser of it,
- * until `resize` widens or narrows it and says so to what listens.
+ * A window as wide as a style's sidebar is drawn beside the page in, or as narrow as its bar is
+ * drawn in, as the sidebar asks the browser of it, until `resize` widens or narrows it and says
+ * so to what listens.
  */
-function narrowWindow() {
-  let narrow = true
+function windowIs(as: 'wide' | 'narrow') {
+  let narrow = as === 'narrow'
   const listeners = new Set<() => void>()
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
@@ -174,7 +177,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('opens the same places in a panel from the narrow window’s menu button, which a place pressed closes', async () => {
-    narrowWindow()
+    windowIs('narrow')
     const user = userEvent.setup()
     render(app())
     const menu = screen.getByRole('button', { name: 'Menu' })
@@ -189,7 +192,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel when a router’s link in it goes to its page, keeping the browser from following it', async () => {
-    narrowWindow()
+    windowIs('narrow')
     const user = userEvent.setup()
     render(
       <AppShell
@@ -211,7 +214,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('keeps the panel open where a place’s own `onClick` keeps the press for itself', async () => {
-    narrowWindow()
+    windowIs('narrow')
     const user = userEvent.setup()
     render(
       <AppShell
@@ -233,7 +236,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel when a NavButton in it is pressed, after doing what it does', async () => {
-    narrowWindow()
+    windowIs('narrow')
     const user = userEvent.setup()
     const create = vi.fn()
     render(app({ create }))
@@ -245,7 +248,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel when a choice is made in the account’s menu in it, after doing what it does', async () => {
-    narrowWindow()
+    windowIs('narrow')
     const user = userEvent.setup()
     const signOut = vi.fn()
     render(app({ signOut }))
@@ -259,7 +262,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('closes the panel from its close button, and gives the focus back to the menu button', async () => {
-    narrowWindow()
+    windowIs('narrow')
     const user = userEvent.setup()
     render(app())
     const menu = screen.getByRole('button', { name: 'Menu' })
@@ -271,7 +274,7 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
   })
 
   test('shuts the panel as the window widens past the narrow bar, and keeps it shut as it narrows again', async () => {
-    const size = narrowWindow()
+    const size = windowIs('narrow')
     const user = userEvent.setup()
     render(app())
     await user.click(screen.getByRole('button', { name: 'Menu' }))
@@ -283,3 +286,110 @@ describe.each(EACH_STYLE)('an AppShell drawn by %s', (_, ui) => {
     expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe.each(EACH_RESIZING_STYLE)(
+  'a Sidebar drawn by %s, folded by its keys and resized by its edge',
+  (_, ui, made) => {
+    const { AppShell, Sidebar, NavLink } = ui
+    const { min, max, initial } = made.sidebar
+
+    /** An app's frame round a page with a field on it. */
+    const app = () => (
+      <AppShell
+        sidebar={
+          <Sidebar logo="Acme">
+            <NavLink href="#/" icon={<Glyph />} current>
+              Overview
+            </NavLink>
+          </Sidebar>
+        }
+      >
+        <h1>Overview</h1>
+        <input aria-label="Title" />
+      </AppShell>
+    )
+
+    const folded = () => document.documentElement.dataset.sidebar === 'collapsed'
+    const edge = () => screen.getByRole('separator', { name: 'Resize Navigation' })
+    const width = () => Number(edge().getAttribute('aria-valuenow'))
+    const kept = () => localStorage.getItem('ui.sidebar-width')
+
+    test('folds on Mod+[ and opens again on it, kept for the next visit', async () => {
+      windowIs('wide')
+      const user = userEvent.setup()
+      render(app())
+      await user.keyboard('{Control>}[[{/Control}')
+      expect(folded()).toBe(true)
+      expect(localStorage.getItem('ui.sidebar')).toBe('collapsed')
+      await user.keyboard('{Meta>}[[{/Meta}')
+      expect(folded()).toBe(false)
+      expect(localStorage.getItem('ui.sidebar')).toBeNull()
+    })
+
+    test('leaves Mod+[ to a field the focus is in', async () => {
+      windowIs('wide')
+      const user = userEvent.setup()
+      render(app())
+      await user.click(screen.getByRole('textbox', { name: 'Title' }))
+      await user.keyboard('{Control>}[[{/Control}')
+      expect(folded()).toBe(false)
+    })
+
+    test('does not fold on Mod+[ while the window is too narrow for it beside the page', async () => {
+      windowIs('narrow')
+      const user = userEvent.setup()
+      render(app())
+      await user.keyboard('{Control>}[[{/Control}')
+      expect(folded()).toBe(false)
+    })
+
+    test('is made wider and narrower from the keyboard by its edge, within its bounds, kept for the next visit', async () => {
+      windowIs('wide')
+      const user = userEvent.setup()
+      render(app())
+      expect(width()).toBe(initial)
+      edge().focus()
+      await user.keyboard('{ArrowRight}')
+      expect(width()).toBe(initial + 10)
+      expect(kept()).toBe(String(initial + 10))
+      await user.keyboard('{End}{Shift>}{ArrowLeft}{/Shift}')
+      expect(width()).toBe(max - 50)
+      await user.keyboard('{Home}{ArrowLeft}')
+      expect(width()).toBe(min)
+      expect(kept()).toBe(String(min))
+    })
+
+    test('is dragged by its edge no wider and no narrower than its bounds', async () => {
+      windowIs('wide')
+      const user = userEvent.setup()
+      render(app())
+      await user.pointer([
+        { keys: '[MouseLeft>]', target: edge(), coords: { clientX: initial } },
+        { coords: { clientX: initial + 50 } },
+      ])
+      expect(width()).toBe(initial + 50)
+      await user.pointer([{ coords: { clientX: 2000 } }, { keys: '[/MouseLeft]' }])
+      expect(width()).toBe(max)
+      expect(kept()).toBe(String(max))
+      await user.pointer([
+        { keys: '[MouseLeft>]', target: edge(), coords: { clientX: max } },
+        { coords: { clientX: 0 } },
+        { keys: '[/MouseLeft]' },
+      ])
+      expect(width()).toBe(min)
+      expect(kept()).toBe(String(min))
+    })
+
+    test('stands at the width it was made on the visit before, and is given back its own by a double click on its edge', async () => {
+      windowIs('wide')
+      const user = userEvent.setup()
+      localStorage.setItem('ui.sidebar-width', String(max - 20))
+      runInHead(SIDEBAR_SCRIPT)
+      render(app())
+      expect(width()).toBe(max - 20)
+      await user.dblClick(edge())
+      expect(width()).toBe(initial)
+      expect(kept()).toBeNull()
+    })
+  },
+)

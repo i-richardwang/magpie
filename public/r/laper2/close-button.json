@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "close-button",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-labels",
+    "@magpie-laper2/glyphs"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/close-button.tsx",
+      "content": "import { Button as BaseButton } from '@base-ui/react/button'\n\nimport { useLabels } from '../contract/labels'\nimport { CrossGlyph } from './glyphs'\n\n/**\n * The round key that closes what floats over the page, as Laper's CircleButton (VX) closes its\n * modals from their corner, drawn by styles/laper2/components/close-button.css: a raised plaque\n * 36px across, 40px on a wide screen, its cross in the ink. Under the pointer it lifts, under a\n * press it sinks a pixel; disabled, it fades to half. It names itself as Laper's does, in the\n * browser's own tip (`title`), so it raises no card over the modal and Escape closes the modal\n * at once. Render it through the closing part: `<Dialog.Close render={<CloseButton />} />`.\n */\nexport function CloseButton(props: Omit<React.ComponentProps<'button'>, 'children' | 'className' | 'style'>) {\n  const labels = useLabels()\n  const { 'aria-label': label = labels.close, title = label, ...rest } = props\n  return (\n    <BaseButton {...rest} aria-label={label} title={title} className=\"laper2-close-button\">\n      <CrossGlyph />\n    </BaseButton>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/close-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,94 @@
+/*
+ * Spinner (ui/laper2/spinner.tsx): Laper's pixel loader (its PixelLoader), a grid of three by
+ * three cells in the ink of what holds it, lighting up in a wave from the top left corner. 8px
+ * beside a small label or a status, 15px in a field, a line of text or a button, 19px alone in
+ * a panel, where it is in the brand, as Laper's page loaders are. It keeps lighting up for a
+ * reader who prefers less motion: still, it would read as stuck.
+ */
+
+.laper2-spinner {
+  /* Laper's wave: each cell lights 90ms after the one before it in the wave, once every 0.65s. */
+  --laper2-spinner-step: 90ms;
+  --laper2-spinner-cycle: 0.65s;
+
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(3, var(--laper2-spinner-cell));
+  gap: var(--laper2-spinner-gap);
+}
+
+.laper2-spinner-sm {
+  --laper2-spinner-cell: 2px;
+  --laper2-spinner-gap: 1px;
+}
+
+.laper2-spinner-md {
+  --laper2-spinner-cell: 4px;
+  --laper2-spinner-gap: 1.5px;
+}
+
+.laper2-spinner-lg {
+  --laper2-spinner-cell: 5px;
+  --laper2-spinner-gap: 2px;
+
+  color: var(--color-brand);
+}
+
+/*
+ * A cell: faint at rest, full as the wave reaches it, its corner 1px and round, as Laper's, so the
+ * smallest is a dot. Its place in the wave is its row's step plus its column.
+ */
+.laper2-spinner-cell {
+  width: var(--laper2-spinner-cell);
+  height: var(--laper2-spinner-cell);
+  border-radius: 1px;
+  corner-shape: round;
+  background: currentcolor;
+  opacity: 0.15;
+  animation: laper2-spinner-on var(--laper2-spinner-cycle) ease-in-out
+    calc(var(--laper2-spinner-step) * var(--laper2-spinner-wave)) infinite;
+
+  /* The first and last rows start a step behind the middle one: 1 2 3 / 0 1 2 / 1 2 3. */
+  &:nth-child(3n + 1) {
+    --laper2-spinner-wave: 1;
+  }
+
+  &:nth-child(3n + 2) {
+    --laper2-spinner-wave: 2;
+  }
+
+  &:nth-child(3n) {
+    --laper2-spinner-wave: 3;
+  }
+
+  &:nth-child(4) {
+    --laper2-spinner-wave: 0;
+  }
+
+  &:nth-child(5) {
+    --laper2-spinner-wave: 1;
+  }
+
+  &:nth-child(6) {
+    --laper2-spinner-wave: 2;
+  }
+}
+
+@keyframes laper2-spinner-on {
+  0%,
+  62%,
+  100% {
+    opacity: 0.15;
+  }
+
+  18%,
+  42% {
+    opacity: 1;
+  }
+}
+
+/* Named, the progress Base UI says it is, holding the grid. */
+.laper2-spinner-named {
+  display: inline-flex;
+  flex: none;
+}

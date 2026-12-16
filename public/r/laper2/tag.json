@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tag",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-tag",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/tag.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { TagProps } from '../contract/tag'\nimport { Truncate } from './truncate'\n\n// A short word beside a name, drawn by styles/laper2/components/tag.css as Laper's Tag is, in\n// its photon material: a fully round pill edged in its tone, lit along its top and glowing\n// faintly in it, the words in the tone. Words longer than its room are cut short, and shown\n// whole on demand (Truncate).\n\n/** The contract's Tag: a `<span>` that passes on what a `<span>` takes. */\nexport function Tag(props: TagProps) {\n  const { tone = 'neutral', icon, className, children, ...rest } = props\n  return (\n    <span {...rest} className={clsx('laper2-tag', `laper2-tag-${tone}`, className)}>\n      {icon && (\n        <span aria-hidden=\"true\" className=\"laper2-tag-icon\">\n          {icon}\n        </span>\n      )}\n      <span className=\"laper2-tag-words\">\n        <Truncate>{children}</Truncate>\n      </span>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/tag.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/button",
+    "@magpie-laper2/contract-busy",
+    "@magpie-laper2/contract-icon-button",
+    "@magpie-laper2/spinner",
+    "@magpie-laper2/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/icon-button.tsx",
+      "content": "import { Button as BaseButton } from '@base-ui/react/button'\nimport { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport { useBusyName } from '../contract/busy'\nimport type { IconButtonLinkProps, IconButtonProps, IconButtonSize } from '../contract/icon-button'\nimport { BUTTON_ICON, GLYPH_BUTTON } from './button'\nimport { Spinner } from './spinner'\nimport { Tooltip } from './tooltip'\n\n// A button shown as an icon alone, as Laper's (its IconButton), drawn by\n// styles/laper2/components/icon-button.css: the icon square on the bare key (parts/button.css),\n// 24, 28 or 32px round an icon of 14 or 16px, its name in Laper's tooltip.\n\nconst SIZES: Record<IconButtonSize, string> = {\n  sm: 'laper2-icon-button-sm',\n  md: 'laper2-icon-button-md',\n  lg: 'laper2-icon-button-lg',\n}\n\nconst look = (size: IconButtonSize) => clsx(GLYPH_BUTTON, SIZES[size])\n\n/**\n * Disabled or loading, it is dimmed as Laper's, and stays where focus and the pointer reach it,\n * so its tooltip still shows; loading, Laper's pixel loader stands in the icon's place. A toggle\n * that is on (`pressed`) stands in the brand, as Laper's lit icon buttons do.\n */\nexport function IconButton(props: IconButtonProps) {\n  const { label, icon, size = 'md', side, keys, loading = false, pressed, disabled = false, className, ...rest } = props\n  const busy = useBusyName(loading, { ...rest, 'aria-label': label })\n  return (\n    <Tooltip content={label} side={side} keys={keys}>\n      <BaseButton\n        {...rest}\n        {...busy.button}\n        aria-label={label}\n        aria-pressed={pressed}\n        disabled={disabled || loading}\n        focusableWhenDisabled\n        className={clsx(look(size), className)}\n      >\n        <span className={BUTTON_ICON}>{loading ? <Spinner /> : icon}</span>\n        {busy.status && <span className=\"sr-only\" {...busy.status} />}\n      </BaseButton>\n    </Tooltip>\n  )\n}\n\n/**\n * A link in an IconButton's look: an `<a>`, or the router's link drawn in its place (`render`),\n * named in the same tooltip. Laper's IconButton is never a link; this is its look on one.\n */\nexport function IconButtonLink(props: IconButtonLinkProps) {\n  const { label, icon, size = 'md', side, keys, className, render, ...rest } = props\n  const link = useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>(\n      {\n        'aria-label': label,\n        className: clsx(look(size), className),\n        children: <span className={BUTTON_ICON}>{icon}</span>,\n      },\n      rest,\n    ),\n  })\n  return (\n    <Tooltip content={label} side={side} keys={keys}>\n      {link}\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/icon-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

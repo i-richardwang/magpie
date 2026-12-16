@@ -45,12 +45,18 @@ import { Truncate, TruncateTrigger } from './truncate'
  * Laper has no link past its sidebar. Ours is the first thing Tab reaches: a small secondary
  * Button over the logo's corner, ringed as every control is (D3), shown only while it has the
  * focus.
+ *
+ * Its width stands for the window where Laper sets a layout by the window's (a SplitPage's
+ * panels side by side): it is the window's in an app and the box's in an example, and as wide
+ * with the sidebar folded as open.
  */
 export function AppShell(props: AppShellProps) {
   const labels = useLabels()
   const skip = useSkipLink()
   return (
-    <div className={`relative flex flex-col overflow-hidden bg-canvas md:flex-row own:h-dvh ${props.className ?? ''}`}>
+    <div
+      className={`@container/shell relative flex flex-col overflow-hidden bg-canvas md:flex-row own:h-dvh ${props.className ?? ''}`}
+    >
       <div className="absolute top-2 left-2 z-(--layer-sticky) not-focus-within:sr-only">
         <ButtonLink {...skip.link} size="sm">
           {labels.skipToContent}
@@ -73,8 +79,9 @@ const ROW_SET = createContext<'places' | 'foot'>('places')
  * The sidebar, Laper's (DK). On a wide window, 240 wide on the canvas, folding to 72 over
  * 300ms (its framer width tween), with the logo row, the app's search where it has one, the
  * places, and at its foot the rows kept apart from them, drawn as the places are where Laper
- * has its promotion cards (D65), and the account card. Folded, only icons show. On a narrow
- * window, the bar and the menu it opens instead (NarrowBar).
+ * has its promotion cards (D65), and the account card. Folded, only icons show, each key going
+ * straight to its place as the column folds (sidebar-column, D133). On a narrow window, the bar
+ * and the menu it opens instead (NarrowBar).
  */
 export function Sidebar(props: SidebarProps) {
   const labels = useLabels()
@@ -84,11 +91,11 @@ export function Sidebar(props: SidebarProps) {
       <NarrowBar {...props} />
       <nav
         aria-label={labels.navigation}
-        className="flex w-60 shrink-0 flex-col overflow-hidden transition-[width] duration-(--duration-move) ease-standard max-md:hidden collapsed:w-18"
+        className="sidebar-column flex shrink-0 flex-col overflow-hidden max-md:hidden"
       >
-        {/* Laper's LogoSection: h-14 pl-5.5 pr-3, the button on the row's end; folded, the button alone in the middle. */}
-        <div className="relative flex h-14 shrink-0 items-center pr-3 pl-5.5 collapsed:justify-center collapsed:px-0">
-          <span className="transition-opacity duration-(--duration-quick) collapsed:pointer-events-none collapsed:absolute collapsed:opacity-0">
+        {/* Laper's LogoSection: h-14, the logo 22px in, the button on the row's end; folded, the button alone in the middle. */}
+        <div className="relative flex h-14 shrink-0 items-center pr-3">
+          <span className="sidebar-words absolute inset-y-0 start-5.5 flex w-max items-center collapsed:hidden">
             {props.logo}
           </span>
           <button
@@ -96,9 +103,9 @@ export function Sidebar(props: SidebarProps) {
             aria-label={collapsed ? labels.expandSidebar : labels.collapseSidebar}
             aria-expanded={!collapsed}
             onClick={() => setSidebarCollapsed(!collapsed)}
-            className="-mr-2 ml-auto flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-2 text-ink-2 transition-colors duration-(--duration-quick) hover:bg-hover collapsed:m-0 collapsed:size-10 collapsed:p-0"
+            className="sidebar-toggle flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-2 transition-colors duration-(--duration-quick) hover:bg-hover"
           >
-            <SidebarIcon className="size-4 collapsed:size-4.5" />
+            <SidebarIcon />
           </button>
         </div>
         {props.search && <div className="px-2 pt-1 pb-2">{props.search}</div>}
@@ -109,7 +116,7 @@ export function Sidebar(props: SidebarProps) {
               <div className="flex flex-col gap-0.5 px-2">{props.foot}</div>
             </ROW_SET>
           )}
-          {props.account && <div className="flex flex-col gap-3 px-4 collapsed:items-center">{props.account}</div>}
+          {props.account && <div className="flex flex-col gap-3 px-4">{props.account}</div>}
         </div>
       </nav>
     </>
@@ -201,11 +208,12 @@ interface RowLook {
  * grey, and its word medium, as Laper's menu sets the page one is on. Under the pointer it is
  * lit (nav-hover), never as the page one is on is filled, and its icon gives way to a chevron
  * (D126); the arrow is kept over the page one is on, which the pointer does not light.
- * Folded, the icon alone, the word gone.
+ * Folded, the icon alone, the word gone (sidebar-row).
  */
 const COLUMN_ROW: RowLook = {
-  row: 'nav-item group/nav relative flex h-10 w-full shrink-0 cursor-default items-center gap-2 text-left overflow-hidden rounded-xl pr-3 pl-2 text-title text-ink transition-all duration-(--duration-move) ease-out not-aria-[current=page]:hover:bg-nav-hover aria-[current=page]:bg-selected collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:gap-0 collapsed:p-0',
-  label: 'min-w-0 flex-1 leading-5 select-none group-aria-[current=page]/nav:font-medium collapsed:hidden',
+  row: 'nav-item sidebar-row group/nav relative flex h-10 shrink-0 cursor-default items-center gap-2 text-left overflow-hidden rounded-xl text-title text-ink transition-colors duration-(--duration-move) ease-out not-aria-[current=page]:hover:bg-nav-hover aria-[current=page]:bg-selected',
+  label:
+    'sidebar-words min-w-0 flex-1 leading-5 select-none group-aria-[current=page]/nav:font-medium collapsed:hidden',
   glyph: (icon) => <NavGlyph icon={icon} />,
 }
 
@@ -307,7 +315,7 @@ export function NavButton(props: NavButtonProps) {
  * that grey itself in the dark scheme, and a step from it in the light one, so there the pill
  * takes the page's colour, the ground it stands on in Laper, and shows against the canvas in
  * both (D130). Folded into the column's 40px, the glass alone, unfilled as the column's other
- * icons are. Pressed in the menu, it closes it before the search opens.
+ * icons are (sidebar-search). Pressed in the menu, it closes it before the search opens.
  */
 export function SidebarSearch(props: SidebarSearchProps) {
   const { label, onClick, ...rest } = props
@@ -323,17 +331,17 @@ export function SidebarSearch(props: SidebarSearchProps) {
         aria-keyshortcuts={keyShortcuts(SEARCH_KEYS)}
         {...rest}
         onClick={closing}
-        className={`flex h-9 w-full shrink-0 cursor-default items-center gap-2 rounded-lg px-3 text-left text-caption text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-selected-soft ${folds ? 'bg-page collapsed:mx-auto collapsed:size-10 collapsed:justify-center collapsed:bg-transparent collapsed:p-0' : 'bg-tray'}`}
+        className={`flex shrink-0 cursor-default items-center gap-2 rounded-lg px-3 text-left text-caption text-ink-2 transition-colors duration-(--duration-fast) ease-standard hover:bg-selected-soft ${folds ? 'sidebar-search' : 'h-9 w-full bg-tray'}`}
       >
         <SearchIcon className="size-4 shrink-0" />
-        <span className={`min-w-0 flex-1 ${folds ? 'collapsed:hidden' : ''}`}>
-          <Truncate>{label}</Truncate>
+        <span className={`flex min-w-0 flex-1 items-center gap-2 ${folds ? 'sidebar-words collapsed:hidden' : ''}`}>
+          <span className="min-w-0 flex-1">
+            <Truncate>{label}</Truncate>
+          </span>
+          <kbd className="shrink-0 rounded-sm border border-line bg-page px-1.5 py-0.5 font-sans text-micro max-sm:hidden">
+            {SEARCH_KEYS.map((key) => (keyOf(key) === 'mod' ? (apple ? '⌘' : 'Ctrl ') : keyName(key, apple))).join('')}
+          </kbd>
         </span>
-        <kbd
-          className={`shrink-0 rounded-sm border border-line bg-page px-1.5 py-0.5 font-sans text-micro max-sm:hidden ${folds ? 'collapsed:hidden' : ''}`}
-        >
-          {SEARCH_KEYS.map((key) => (keyOf(key) === 'mod' ? (apple ? '⌘' : 'Ctrl ') : keyName(key, apple))).join('')}
-        </kbd>
       </button>
     </TruncateTrigger>
   )
@@ -374,7 +382,7 @@ type AccountTriggerProps = Omit<React.ComponentProps<'button'>, 'className' | 'c
  * The account card at the column's foot, Laper's user card (VH): a card on the page's surface
  * (rounded-2xl, edged, lit along its top) with a 36px avatar, the name (12/20 medium) over a
  * quiet line on the account where there is one (`detail`, 12/16 medium grey), and a chevron
- * that dips under the pointer. Folded, the avatar alone at 40.
+ * that dips under the pointer. Folded, the avatar alone at 40 (sidebar-card).
  */
 function AccountCard(props: AccountTriggerProps) {
   const { name, avatar, detail, ...rest } = props
@@ -382,22 +390,24 @@ function AccountCard(props: AccountTriggerProps) {
     <button
       type="button"
       {...rest}
-      className="group/account flex w-full cursor-default items-center gap-2 rounded-2xl border border-line bg-page px-2.5 py-2 text-left text-ink shadow-rim collapsed:size-10 collapsed:justify-center collapsed:rounded-full collapsed:border-0 collapsed:bg-transparent collapsed:p-0 collapsed:shadow-none"
+      className="sidebar-card group/account flex w-full cursor-default items-center gap-2 text-left text-ink"
     >
-      <Avatar size="md" name={name} className="collapsed:size-10 collapsed:text-heading">
+      <Avatar size="md" name={name}>
         {avatar}
       </Avatar>
-      <span className="min-w-0 flex-1 text-caption font-medium collapsed:hidden">
-        <span className="block leading-5">
-          <Truncate>{name}</Truncate>
-        </span>
-        {detail && (
-          <span className="block leading-4 text-ink-2">
-            <Truncate>{detail}</Truncate>
+      <span className="sidebar-words flex min-w-0 flex-1 items-center gap-2 collapsed:hidden">
+        <span className="min-w-0 flex-1 text-caption font-medium">
+          <span className="block leading-5">
+            <Truncate>{name}</Truncate>
           </span>
-        )}
+          {detail && (
+            <span className="block leading-4 text-ink-2">
+              <Truncate>{detail}</Truncate>
+            </span>
+          )}
+        </span>
+        <ChevronBigDownIcon className="size-3.5 transition-transform duration-(--duration-quick) group-hover/account:translate-y-0.5" />
       </span>
-      <ChevronBigDownIcon className="size-3.5 transition-transform duration-(--duration-quick) group-hover/account:translate-y-0.5 collapsed:hidden" />
     </button>
   )
 }

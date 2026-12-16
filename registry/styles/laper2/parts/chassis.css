@@ -1,0 +1,32 @@
+/*
+ * The chassis, Laper's `laper-app-chassis`: the paper card a page stands on, and a card that is
+ * a link. Its ground runs warm from its top to its foot under a light along its top edge, grained
+ * in two offset dots every 6px; its rim is a gradient through a transparent 1px edge, and it
+ * casts a soft drop. It is rounded as Laper's window is, 17.699px. What a wearer sets apart it
+ * sets on its own class: `--laper2-chassis-corner`, how it is rounded, and
+ * `--laper2-chassis-drop`, the shadow it casts where it sits at another height.
+ */
+
+/* A chassis takes these from its own class alone, never from a chassis it stands in. */
+@property --laper2-chassis-corner {
+  inherits: false;
+  syntax: '*';
+}
+
+@property --laper2-chassis-drop {
+  inherits: false;
+  syntax: '*';
+}
+
+.laper2-chassis {
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--laper2-chassis-corner, var(--radius-frame));
+  background:
+    radial-gradient(var(--laper2-chassis-grain-dot) 0.75px, transparent 0.75px) 0 0 / 6px 6px padding-box,
+    radial-gradient(var(--laper2-chassis-grain-dot-2) 0.75px, transparent 0.75px) 3px 3px / 6px 6px padding-box,
+    var(--laper2-chassis-sheen) padding-box,
+    var(--laper2-chassis-bg) 0 0 / 100% 100% padding-box,
+    var(--laper2-chassis-rim) 0 0 / 100% 100% border-box;
+  box-shadow: var(--laper2-chassis-drop, var(--laper2-chassis-shadow));
+}

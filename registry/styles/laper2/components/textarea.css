@@ -1,0 +1,24 @@
+/*
+ * Textarea (ui/laper2/textarea.tsx): the input's shell (input.css) as Laper's Textarea draws it,
+ * the textarea being the shell itself: 8px over and under what is typed and 12px at its sides,
+ * its lines on Laper's relaxed leading, at least 80px tall, and taller as its `rows` ask. Laper
+ * names a vertical resize its stylesheet does not have, leaving the browser's both ways; it is
+ * drawn as named, by height alone.
+ */
+
+.laper2-textarea {
+  cursor: text;
+  display: block;
+  height: auto;
+  min-height: 80px;
+  margin: 0;
+  padding: 8px 12px;
+  font-family: inherit;
+  line-height: 1.625;
+  resize: vertical;
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-ink-2);
+  }
+}

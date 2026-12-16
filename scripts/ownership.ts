@@ -1,18 +1,20 @@
-// Who draws each element of a style that draws its components from sheets (wren). A component's
-// module and its sheet share a name (`ui/wren/tabs.tsx`, `styles/wren/components/tabs.css`); a
-// drawing more than one component wears is a part (`styles/wren/parts/track.css`), which its
-// wearers extend and which a module of the same name may hand them (`ui/wren/track.tsx`). The
-// entry imports the parts into a layer under the components', so a component's sheet outranks
-// every part it extends by the cascade alone. Five rules hold the drawing together, so that a
-// change to one component reaches another only through what that one offers, and nothing
-// rests on which sheet comes first:
+// Who draws each element of a style that draws its components from sheets (wren, laper2), its
+// classes named for it (`wren-tabs-tab`). A component's module and its sheet share a name
+// (`ui/wren/tabs.tsx`, `styles/wren/components/tabs.css`); a drawing more than one component
+// wears is a part (`styles/wren/parts/track.css`), which its wearers extend and which a module
+// of the same name may hand them (`ui/wren/track.tsx`). The entry imports the parts into a
+// layer under the components', so a component's sheet outranks every part it extends by the
+// cascade alone. Five rules hold the drawing together, so that a change to one component
+// reaches another only through what that one offers, and nothing rests on which sheet comes
+// first:
 //
 // 1. A class is drawn by one sheet: it is the subject of that sheet's selectors alone.
 // 2. A module names its own sheet's classes and the parts', no other component's.
 // 3. A class a module puts on another component places it, as an app's class does: where it
-//    stands and how big, the custom properties that component reads, and `wren-reveal`. What
-//    is inside that component is drawn by that component. A part, under every component, could
-//    not place one, so a part's module may render a component but puts no class on it.
+//    stands and how big, the custom properties that component reads, and the style's `reveal`
+//    where it has one (`wren-reveal`). What is inside that component is drawn by that
+//    component. A part, under every component, could not place one, so a part's module may
+//    render a component but puts no class on it.
 // 4. Two parts' classes on one element set nothing in common, since between two parts only
 //    their order would decide.
 // 5. The entry imports every part into the parts layer, then every component into the
@@ -57,11 +59,8 @@ const PLACEMENT = new Set([
   ...['height', 'min-height', 'max-height', 'block-size', 'min-block-size', 'max-block-size'],
 ])
 
-/** What a class put on another component may apply: showing only while what holds it is hovered or focused. */
-const PLACEMENT_UTILITIES = new Set(['wren-reveal'])
-
-/** A class a module names; one ending in `-` is the start of names the module completes. Not a custom property's name. */
-const CLASS_NAME = /(?<![\w-])wren-[a-z0-9]+(?:-[a-z0-9]+)*-?/g
+/** A style's class a module names; one ending in `-` is the start of names the module completes. Not a custom property's name. */
+const classNames = (style: string) => new RegExp(`(?<![\\w-])${style}-[a-z0-9]+(?:-[a-z0-9]+)*-?`, 'g')
 
 function enclosingRule(node: Node): Rule | undefined {
   for (let parent = node.parent; parent; parent = parent.parent) if (parent.type === 'rule') return parent as Rule
@@ -104,10 +103,10 @@ function resolved(rule: Rule, memo: Map<Rule, string[]>): string[] {
 const MATCHES_ANY = new Set([':is', ':where', ':matches'])
 
 /**
- * The classes of the element a selector styles (its last compound's, through `:is()` and
- * `:where()`, not what it negates or holds), and those of what it stands in.
+ * The style's classes of the element a selector styles (its last compound's, through `:is()`
+ * and `:where()`, not what it negates or holds), and those of what it stands in.
  */
-function classesOf(selector: string) {
+function classesOf(selector: string, style: string) {
   const subject = new Set<string>()
   const context = new Set<string>()
   const visit = (branch: selectorParser.Selector, inSubject: boolean) => {
@@ -116,7 +115,7 @@ function classesOf(selector: string) {
     while (last > 0 && nodes[last - 1]?.type !== 'combinator') last -= 1
     nodes.forEach((node, index) => {
       const here = inSubject && index >= last
-      if (node.type === 'class' && node.value.startsWith('wren-')) (here ? subject : context).add(node.value)
+      if (node.type === 'class' && node.value.startsWith(`${style}-`)) (here ? subject : context).add(node.value)
       else if (node.type === 'pseudo' && MATCHES_ANY.has(node.value.toLowerCase()))
         for (const inner of node.nodes) visit(inner, here)
     })
@@ -132,12 +131,12 @@ interface Drawn {
   context: Set<string>
 }
 
-function drawingsOf(sheet: Sheet) {
+function drawingsOf(sheet: Sheet, style: string) {
   const memo = new Map<Rule, string[]>()
   const drawings: Drawn[] = []
   sheet.css.walkRules((rule) => {
     if (inKeyframes(rule)) return
-    for (const selector of resolved(rule, memo)) drawings.push({ rule, selector, ...classesOf(selector) })
+    for (const selector of resolved(rule, memo)) drawings.push({ rule, selector, ...classesOf(selector, style) })
   })
   return drawings
 }
@@ -156,20 +155,20 @@ type Constants = Map<string, Set<string>>
 const NOT_CODE = new Set(['loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments'])
 
 /** Every class named under a node of a module's tree, and through the constants it names. */
-function namedIn(node: unknown, constants: Constants, found = new Set<string>()) {
+function namedIn(node: unknown, names: RegExp, constants: Constants, found = new Set<string>()) {
   if (!node || typeof node !== 'object') return found
   if (Array.isArray(node)) {
-    for (const each of node) namedIn(each, constants, found)
+    for (const each of node) namedIn(each, names, constants, found)
     return found
   }
   const { type } = node as { type?: string }
   if (type === 'StringLiteral' || type === 'JSXText')
-    for (const [name] of (node as { value: string }).value.matchAll(CLASS_NAME)) found.add(name)
+    for (const [name] of (node as { value: string }).value.matchAll(names)) found.add(name)
   else if (type === 'TemplateElement')
-    for (const [name] of (node as { value: { raw: string } }).value.raw.matchAll(CLASS_NAME)) found.add(name)
+    for (const [name] of (node as { value: { raw: string } }).value.raw.matchAll(names)) found.add(name)
   else if (type === 'Identifier')
     for (const name of constants.get((node as { name: string }).name) ?? []) found.add(name)
-  for (const [key, value] of Object.entries(node)) if (!NOT_CODE.has(key)) namedIn(value, constants, found)
+  for (const [key, value] of Object.entries(node)) if (!NOT_CODE.has(key)) namedIn(value, names, constants, found)
   return found
 }
 
@@ -198,7 +197,11 @@ interface Read {
 type Program = ReturnType<typeof parse>['program']
 
 /** A module as the rules read it, given what its siblings' constants name. */
-function read(program: Program, exported: (from: string, name: string) => Set<string> | undefined): Read {
+function read(
+  program: Program,
+  names: RegExp,
+  exported: (from: string, name: string) => Set<string> | undefined,
+): Read {
   const sources = new Map<string, string>()
   const constants: Constants = new Map()
   for (const statement of program.body)
@@ -216,7 +219,7 @@ function read(program: Program, exported: (from: string, name: string) => Set<st
     if (declaration?.type === 'VariableDeclaration')
       for (const each of declaration.declarations)
         if (each.id.type === 'Identifier' && !draws(each.init)) {
-          const classes = namedIn(each.init, constants)
+          const classes = namedIn(each.init, names, constants)
           if (classes.size > 0) constants.set(each.id.name, classes)
         }
   }
@@ -240,7 +243,7 @@ function read(program: Program, exported: (from: string, name: string) => Set<st
       for (const attribute of element.attributes ?? []) {
         const { type, name, value } = attribute as { type: string; name?: { name?: unknown }; value?: unknown }
         if (type !== 'JSXAttribute' || typeof name?.name !== 'string') continue
-        const classes = /^className$|ClassName$/.test(name.name) ? namedIn(value, constants) : new Set<string>()
+        const classes = /^className$|ClassName$/.test(name.name) ? namedIn(value, names, constants) : new Set<string>()
         if (classes.size === 0) continue
         if (on) placed.push({ on, component, classes })
         if (name.name === 'className') worn.push({ line: element.loc?.start.line ?? 0, classes })
@@ -249,7 +252,7 @@ function read(program: Program, exported: (from: string, name: string) => Set<st
     for (const [key, value] of Object.entries(node)) if (!NOT_CODE.has(key)) visit(value)
   }
   visit(program)
-  return { named: namedIn(program, constants), constants, imports: new Set(sources.values()), placed, worn }
+  return { named: namedIn(program, names, constants), constants, imports: new Set(sources.values()), placed, worn }
 }
 
 /** Names in an order where each comes after those it depends on, and otherwise alphabetically. */
@@ -300,11 +303,14 @@ const listed = (classes: Iterable<string>) => [...classes].map((name) => `.${nam
 
 /** Every way a style's sheets, its modules and its entry (`index.css` as read) break the rules above, each said in a line. */
 export function ownershipBreaks({
+  style,
   sheets,
   modules,
   base,
   entry,
 }: {
+  /** The style, whose classes start with its name (`wren-`). */
+  style: string
   sheets: readonly Sheet[]
   modules: readonly Module[]
   /** The rules every component is drawn against, whose utilities' custom properties any class may set. */
@@ -316,7 +322,7 @@ export function ownershipBreaks({
   const isPart = (name: string) => sheetNamed.get(name)?.part === true
 
   // 1. A class is drawn by one sheet; where more draw it, it is the one named for it.
-  const drawings = new Map(sheets.map((sheet) => [sheet, drawingsOf(sheet)]))
+  const drawings = new Map(sheets.map((sheet) => [sheet, drawingsOf(sheet, style)]))
   const drawers = new Map<string, Set<string>>()
   for (const [sheet, drawn] of drawings)
     for (const { subject } of drawn)
@@ -324,7 +330,7 @@ export function ownershipBreaks({
   const owners = new Map<string, string>()
   for (const [name, by] of [...drawers].sort(([a], [b]) => a.localeCompare(b))) {
     const own = [...by]
-      .filter((sheet) => name === `wren-${sheet}` || name.startsWith(`wren-${sheet}-`))
+      .filter((sheet) => name === `${style}-${sheet}` || name.startsWith(`${style}-${sheet}-`))
       .sort((a, b) => b.length - a.length)[0]
     const owner = own ?? [...by].sort()[0]!
     owners.set(name, owner)
@@ -344,6 +350,7 @@ export function ownershipBreaks({
   // 2. A module names its own sheet's classes and the parts'. A module is read after those it
   //    imports, so the classes their constants name are known.
   const reads = new Map<string, Read>()
+  const names = classNames(style)
   const programs = new Map(
     modules.map(
       ({ name, code }) =>
@@ -364,7 +371,7 @@ export function ownershipBreaks({
   for (const name of ordered([...programs.keys()], (name) => dependencies.get(name)!))
     reads.set(
       name,
-      read(programs.get(name)!, (from, constant) => reads.get(from)?.constants.get(constant)),
+      read(programs.get(name)!, names, (from, constant) => reads.get(from)?.constants.get(constant)),
     )
   for (const [name, { named }] of reads) {
     const foreign = new Map<string, Set<string>>()
@@ -375,7 +382,9 @@ export function ownershipBreaks({
       breaks.push(`${name}.tsx names ${owner}.css's ${listed(classes)}`)
   }
 
-  // 3. A class put on another component places it.
+  // 3. A class put on another component places it, and may show only while what holds it is
+  //    hovered or focused.
+  const reveal = `${style}-reveal`
   const placing = new Map<string, { by: string; on: string; component: string }>()
   for (const [name, { placed }] of reads)
     for (const { on, component, classes } of placed)
@@ -405,7 +414,7 @@ export function ownershipBreaks({
           } else if (!PLACEMENT.has(node.prop.toLowerCase())) breaks.push(`${where} sets ${node.prop}`)
         } else if (node.type === 'atrule' && node.name === 'apply')
           for (const utility of node.params.split(/\s+/).filter(Boolean))
-            if (!PLACEMENT_UTILITIES.has(utility)) breaks.push(`${where} applies ${utility}`)
+            if (utility !== reveal) breaks.push(`${where} applies ${utility}`)
     }
 
   //    A part, under every component, would place a component's root in vain.

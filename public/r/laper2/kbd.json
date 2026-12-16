@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-kbd"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/kbd.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { KbdProps as ContractProps } from '../contract/kbd'\nimport { keyName, keyOf, useKeys } from '../contract/kbd'\n\n// Keys to press, as Laper's (its Kbd), drawn by styles/laper2/components/kbd.css: each key its\n// etched keycap, named in words or an arrow, joined by a faint +; or, as Laper writes a\n// shortcut in a tooltip and a menu's row, the keys as one word, in one cap or in plain type.\n\n/** A key's name on its own cap, as Laper writes it: as the contract names it, but Alt on every keyboard. */\nconst capName = (key: string, apple: boolean) => (key === 'Alt' ? 'Alt' : keyName(key, apple))\n\n/** The modifiers an Apple keyboard prints as a sign, as Laper writes ⌘ before a shortcut's key. */\nconst APPLE_SIGNS: Record<string, string> = { mod: '⌘', Meta: '⌘', Shift: '⇧', Alt: '⌥', Control: '⌃' }\n\n/** The keys as one word: run together after their signs on an Apple keyboard (\"⌘0\"), joined by + elsewhere (\"Ctrl+0\"). */\nconst shortcut = (keys: readonly string[], apple: boolean) =>\n  apple\n    ? keys.map((key) => APPLE_SIGNS[keyOf(key)] ?? keyName(key, true)).join('')\n    : keys.map((key) => keyName(key, false)).join('+')\n\nexport type KbdProps = ContractProps & {\n  /** The keys as one word in one cap, as Laper's tooltips show a shortcut. */\n  compact?: boolean | undefined\n  /** The keys as one word in plain type, as Laper's menu rows show a shortcut. */\n  plain?: boolean | undefined\n}\n\n/**\n * A screen reader hears the keys' names joined by \"+\", whatever is drawn. `mod` is Cmd on an\n * Apple keyboard and Ctrl elsewhere. Its caps are Laper's one size, 24px tall, standing in a\n * line of text on its middle.\n */\nexport function Kbd(props: KbdProps) {\n  const { keys, compact = false, plain = false } = props\n  const read = useKeys(keys)\n  const word = shortcut(read.keys, read.apple)\n  return (\n    <kbd className={clsx('laper2-kbd', plain && 'laper2-kbd-plain')}>\n      <span className=\"sr-only\">{read.spoken}</span>\n      <span aria-hidden=\"true\" className=\"laper2-kbd-caps\">\n        {plain ? (\n          word\n        ) : compact ? (\n          <span className=\"laper2-kbd-cap\">{word}</span>\n        ) : (\n          read.keys.map((key, index) => (\n            <span key={key} className=\"laper2-kbd-key\">\n              {index > 0 && <span className=\"laper2-kbd-plus\">+</span>}\n              <span className=\"laper2-kbd-cap\">{capName(key, read.apple)}</span>\n            </span>\n          ))\n        )}\n      </span>\n    </kbd>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/kbd.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

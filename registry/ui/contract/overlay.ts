@@ -96,16 +96,26 @@ interface OpenChangeDetails {
 }
 
 /**
+ * Whether a key was pressed on a control that is disabled yet kept in reach of the keyboard,
+ * which holds back the default of every key but Tab and acts on none (Base UI's
+ * `focusableWhenDisabled`).
+ */
+const onDisabledControl = (event: Event) =>
+  event.target instanceof Element && event.target.matches('[aria-disabled="true"]')
+
+/**
  * A popup's Root `onOpenChange`, round the one its caller gives: an Escape that something inside
  * has already acted on, holding back its default (a search it emptied), is not the popup's, so
  * the dismissal it asks for is refused and the next Escape closes it; anything else is passed
- * on. Base UI hears Escape on the document, after what is inside has.
+ * on, an Escape held back by a disabled control too, which acted on nothing. Base UI hears
+ * Escape on the document, after what is inside has.
  */
 export function innermostEscape<Details extends OpenChangeDetails>(
   onOpenChange?: ((open: boolean, details: Details) => void) | undefined,
 ) {
   return (open: boolean, details: Details) => {
-    if (!open && details.reason === 'escape-key' && details.event.defaultPrevented) details.cancel()
+    const taken = details.reason === 'escape-key' && details.event.defaultPrevented && !onDisabledControl(details.event)
+    if (!open && taken) details.cancel()
     else onOpenChange?.(open, details)
   }
 }

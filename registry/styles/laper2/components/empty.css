@@ -1,0 +1,64 @@
+/*
+ * Empty (ui/laper2/empty.tsx): Laper's EmptyState at its `md` size. A centred stack 12px apart,
+ * 24px in and 40px over, on the middle of whatever height it is given and never shorter than
+ * what it holds: the spot (empty-drawing.css) at 256px, no wider than its place; the title 14px
+ * at 500 in the ink; the line under it 12px in the secondary ink at 1.625, kept to 320px; the way
+ * forward 4px further down. It rises 6px into place over 420ms on Laper's settle curve as it
+ * arrives, and arrives still where motion is reduced.
+ */
+
+.laper2-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: fit-content;
+  padding: 40px 24px;
+  text-align: center;
+  animation: laper2-empty-rise 420ms var(--ease-settle) backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.laper2-empty-spot {
+  flex: none;
+  width: 256px;
+  max-width: 100%;
+}
+
+@keyframes laper2-empty-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.laper2-empty-title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 500;
+  line-height: var(--text-heading--line-height);
+  color: var(--color-ink);
+}
+
+.laper2-empty-description {
+  max-width: 320px;
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: 1.625;
+  color: var(--color-ink-2);
+}
+
+.laper2-empty-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-block-start: 4px;
+}

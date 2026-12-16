@@ -1,14 +1,16 @@
-import { createContext, use, useCallback, useState, useSyncExternalStore } from 'react'
+import { createContext, use, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
+import { shortcutHeard, typedAt } from './kbd'
 import { innermostEscape, useFinalFocus } from './overlay'
 import { keep } from './stored'
 
 // What every style's sidebar does the same way, whatever it looks like: whether it is folded,
 // and how wide it was made where the style lets it be, both kept for the next visit and held on
 // the document's root, so a style's sheets draw it with no script of their own and a page that
-// was left folded never paints open first. And where a sidebar's rows are drawn: in the column
-// beside the page, or in the panel a narrow window opens over it, which a row pressed closes, and
-// a choice in the account's menu, and which is there only while the window is narrow.
+// was left folded never paints open first; and the keys that fold it, where the style hears
+// them. And where a sidebar's rows are drawn: in the column beside the page, or in the panel a
+// narrow window opens over it, which a row pressed closes, and a choice in the account's menu,
+// and which is there only while the window is narrow.
 
 const FOLDED_KEY = 'ui.sidebar'
 const WIDTH_KEY = 'ui.sidebar-width'
@@ -62,6 +64,30 @@ export function setSidebarWidth(px: number | null) {
   if (px === null) root.style.removeProperty('--sidebar-width')
   else root.style.setProperty('--sidebar-width', `${Math.round(px)}px`)
   keep(WIDTH_KEY, px === null ? null : String(Math.round(px)))
+}
+
+/** The keys that fold the sidebar and open it again, where a style's sidebar hears them (`useSidebarFoldKey`). */
+export const SIDEBAR_FOLD_KEYS = ['mod', '['] as const
+
+/**
+ * Folds the sidebar or opens it on Mod+[, for a style's Sidebar that hears it, wherever the
+ * focus is but in a field, while the sidebar is beside the page (the window is not `narrow`, the
+ * style's media query), as a page's shortcut is heard (`shortcutHeard`). The key is the one in
+ * that place on the keyboard, whatever it types, so a layout that types `[` with another key
+ * held reaches it too. Two sidebars on a page (examples side by side) fold once between them:
+ * the first to hear the key holds back its default, and the other leaves it.
+ */
+export function useSidebarFoldKey(narrow: string) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'BracketLeft' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
+      if (event.repeat || typedAt(event.target) || !shortcutHeard(event, false) || matchMedia(narrow).matches) return
+      event.preventDefault()
+      setSidebarCollapsed(!folded())
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [narrow])
 }
 
 /** Where a sidebar's rows are drawn: the column beside the page, or the panel over it, and how that panel is closed. */

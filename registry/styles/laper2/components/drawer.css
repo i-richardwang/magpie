@@ -1,0 +1,21 @@
+/*
+ * Drawer (ui/laper2/drawer.tsx): an edge card (overlay.css) on the window's bottom edge, 24px
+ * over it and over a phone's home bar, and 24px in from the sides, 768px wide at most in the
+ * middle, as tall as what it holds up to 56px from the window's top, where a sheet starts. It
+ * rises from below with Laper's `slideUp`, its own height in 320ms on the drawer's curve.
+ */
+
+.laper2-drawer {
+  --laper2-drawer-edge: calc(24px + env(safe-area-inset-bottom));
+  --laper2-overlay-edge-x: 0;
+  --laper2-overlay-edge-y: 1;
+  --laper2-overlay-away: 100%;
+  --laper2-overlay-enter: 320ms;
+  --laper2-overlay-exit: 320ms;
+
+  inset-inline: 24px;
+  bottom: var(--laper2-drawer-edge);
+  max-width: 768px;
+  max-height: calc(100dvh - 56px - var(--laper2-drawer-edge));
+  margin-inline: auto;
+}

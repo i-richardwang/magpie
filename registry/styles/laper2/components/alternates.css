@@ -1,0 +1,14 @@
+/* Alternates (ui/laper2/alternates.tsx): every view in one cell, so the place is as tall as the tallest; those not shown keep their room unseen. */
+
+.laper2-alternates {
+  display: grid;
+}
+
+.laper2-alternates-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+
+  &[data-hidden] {
+    visibility: hidden;
+  }
+}

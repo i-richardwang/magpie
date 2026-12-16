@@ -1,0 +1,71 @@
+/*
+ * Checkbox (ui/laper2/checkbox.tsx): Laper's square box, the one its confirmations offer ("don't
+ * ask again"), drawn as every choice's control is placed (choice.css). At rest it is edged in
+ * the strong hairline on the page's ground at 70%, the edge darkening to the ink at 45% while
+ * the pointer is on the box or its words. Ticked it is filled in the brand, the tick in the
+ * brand's ink, on a faint shadow; mixed, the same fill holds a short dash in place of the tick.
+ * Found wrong, it is edged in danger's colour until it is ticked. With words, it is Laper's row:
+ * the keyboard's ring round the row, 4px out from the words, on 6px corners. The words are in
+ * the ink, as a Radio's are (choice.css), where Laper's own row sets them in the secondary ink.
+ */
+
+.laper2-checkbox {
+  border-color: var(--color-hairline-strong);
+  border-radius: calc(5px * var(--laper2-corner-k));
+  color: var(--color-brand-ink);
+  background-color: color-mix(in srgb, var(--color-ground) 70%, transparent);
+
+  &:hover:not([data-disabled], [data-checked], [data-indeterminate]),
+  .laper2-choice-label:hover > &:not([data-disabled], [data-checked], [data-indeterminate]) {
+    border-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  }
+
+  &[data-invalid]:not([data-checked], [data-indeterminate]) {
+    border-color: var(--color-danger);
+  }
+
+  &[data-checked],
+  &[data-indeterminate] {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+    box-shadow: var(--shadow-xs);
+  }
+}
+
+/*
+ * The row, padded 4px above, below and after the words, as Laper's is, so its ring stands clear
+ * of them; the ring is the box's, drawn round the row in its place.
+ */
+.laper2-checkbox-label {
+  padding-block: 4px;
+  padding-inline-end: 4px;
+  border-radius: var(--radius-sm);
+
+  &:has(> .laper2-checkbox:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  > .laper2-checkbox:focus-visible {
+    outline: none;
+  }
+}
+
+.laper2-checkbox-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  > svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* The mixed mark: a dash 8px long, as thick as the tick's stroke, its ends round. */
+.laper2-checkbox-dash {
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+}

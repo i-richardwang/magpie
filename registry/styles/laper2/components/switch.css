@@ -1,0 +1,82 @@
+/*
+ * Switch (ui/laper2/switch.tsx), Laper's toggle: a track sunk in grey, its thumb a white key
+ * filling its height inside its 1px rim; on, the track in the brand's green and the thumb slid
+ * to its end, toward the end of the line, rightward or, in a right-to-left page, leftward. The
+ * thumb slides over 150ms as the track's colours cross, and neither answers the pointer. The
+ * materials are Laper's toggle's (tokens.css). In a line of text it stands on the line's
+ * middle (base.css).
+ */
+
+.laper2-switch {
+  --laper2-switch-dir: 1;
+  /* How far the thumb slides: the track inside its rim, less the thumb. */
+  --laper2-switch-travel: calc(var(--laper2-switch-width) - 2px - var(--laper2-switch-thumb));
+
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--laper2-switch-width);
+  height: var(--laper2-switch-height);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--laper2-switch-track-off-border);
+  border-radius: calc(10px * var(--laper2-corner-k));
+  background-color: var(--laper2-switch-track-off-bg);
+  outline: none;
+  box-shadow: var(--laper2-switch-track-off-shadow);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+
+  @apply laper2-focus-ring;
+  @apply laper2-line-mark;
+
+  &:dir(rtl) {
+    --laper2-switch-dir: -1;
+  }
+
+  &[data-checked] {
+    border-color: var(--laper2-switch-track-on-border);
+    background-color: var(--laper2-switch-track-on-bg);
+    box-shadow: var(--laper2-switch-track-on-shadow);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.laper2-switch-md {
+  --laper2-switch-width: 36px;
+  --laper2-switch-height: 18px;
+  --laper2-switch-thumb: 16px;
+}
+
+.laper2-switch-sm {
+  --laper2-switch-width: 32px;
+  --laper2-switch-height: 16px;
+  --laper2-switch-thumb: 14px;
+}
+
+.laper2-switch-thumb {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--laper2-switch-thumb);
+  border-radius: calc(10px * var(--laper2-corner-k));
+  background: var(--laper2-switch-thumb-off-bg);
+  box-shadow: var(--laper2-switch-thumb-off-shadow);
+  transition: translate var(--duration-fast) var(--ease-out);
+
+  &[data-checked] {
+    translate: calc(var(--laper2-switch-travel) * var(--laper2-switch-dir)) 0;
+    background: var(--laper2-switch-thumb-on-bg);
+    box-shadow: var(--laper2-switch-thumb-on-shadow);
+  }
+}

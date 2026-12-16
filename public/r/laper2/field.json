@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-field"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/field.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\nimport { clsx } from 'clsx'\n\nimport type { FieldProps } from '../contract/field'\nimport { FieldError, FieldLabel, fieldRootProps } from '../contract/field'\n\n// A labelled control, drawn by styles/laper2/parts/field.css as Laper's settings row stacks one:\n// the name with its hint under it, then the control 10px under them, with what is wrong with it\n// under that, as Laper's sign-in form says it.\n\n/**\n * The error the caller gives is shown and read out while it stands; without one, the field\n * shows what its own checks find (the browser's constraints, `validate`) as the control is\n * left, unless told to check at another time, or what the form it is in was told about it by\n * its `name`. A press on the label focuses the control without pressing it (FieldLabel).\n */\nexport function Field(props: FieldProps) {\n  const { label, hint, className, children, ...rest } = props\n  return (\n    <BaseField.Root {...fieldRootProps(rest)} className={clsx('laper2-field', className)}>\n      <div className=\"laper2-field-title\">\n        <FieldLabel className=\"laper2-field-label\">{label}</FieldLabel>\n        {hint && <BaseField.Description className=\"laper2-field-hint\">{hint}</BaseField.Description>}\n      </div>\n      <div className=\"laper2-field-control\">\n        {children}\n        <FieldError error={props.error} className=\"laper2-field-error\" />\n      </div>\n    </BaseField.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

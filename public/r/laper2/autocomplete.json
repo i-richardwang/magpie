@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "autocomplete",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-autocomplete",
+    "@magpie-laper2/contract-labels",
+    "@magpie-laper2/contract-search",
+    "@magpie-laper2/input",
+    "@magpie-laper2/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/autocomplete.tsx",
+      "content": "import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'\nimport { clsx } from 'clsx'\nimport { useId } from 'react'\n\nimport type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'\nimport { AutocompleteRoot } from '../contract/autocomplete'\nimport { useLabels } from '../contract/labels'\nimport { SearchStatus } from '../contract/search'\nimport { InputStack, inputShell } from './input'\nimport { Spinner } from './spinner'\n\n// A line of text with suggestions under it. Laper has none: the field is its Input, in the\n// input's shell (styles/laper2/parts/input.css), and under it the list a select opens\n// (listbox.css), with styles/laper2/components/autocomplete.css, headed where it is given a\n// heading, each suggestion led by its icon and with its line under it where it has them. A\n// press on the field opens it where there is something to show, its first suggestion lit; a\n// spinner stands at the field's end while the suggestions are on their way, as at the end of a\n// SearchInput.\n\nexport function Autocomplete(props: AutocompleteProps) {\n  const { options, searching = false, empty, heading, placeholder, 'aria-label': label, className, ...root } = props\n  const labels = useLabels()\n  const headingId = useId()\n  return (\n    <AutocompleteRoot options={options} searching={searching} empty={empty} {...root}>\n      <BaseAutocomplete.InputGroup className={clsx(inputShell('md'), className)}>\n        <InputStack placeholder={placeholder}>\n          <BaseAutocomplete.Input aria-label={label} placeholder={placeholder} className=\"laper2-input-control\" />\n        </InputStack>\n        {searching && (\n          <span className=\"laper2-autocomplete-end\">\n            <Spinner size=\"sm\" />\n          </span>\n        )}\n      </BaseAutocomplete.InputGroup>\n      <BaseAutocomplete.Portal>\n        <BaseAutocomplete.Positioner sideOffset={6} align=\"start\" className=\"laper2-listbox-positioner\">\n          <BaseAutocomplete.Popup className=\"laper2-chassis laper2-menu-surface laper2-listbox\">\n            <BaseAutocomplete.Status className=\"sr-only\">\n              <SearchStatus searching={searching} found={options.length} />\n            </BaseAutocomplete.Status>\n            {heading && (\n              <p id={headingId} className=\"laper2-autocomplete-heading\">\n                {heading}\n              </p>\n            )}\n            <BaseAutocomplete.Empty className=\"laper2-listbox-empty\">\n              {/* The status says it is searching; this line shows it, where nothing is listed yet. */}\n              {searching ? <span aria-hidden=\"true\">{labels.searching}</span> : empty}\n            </BaseAutocomplete.Empty>\n            <BaseAutocomplete.List\n              aria-labelledby={heading && headingId}\n              aria-busy={searching || undefined}\n              className=\"laper2-listbox-list\"\n            >\n              {(option: AutocompleteOption) => (\n                <BaseAutocomplete.Item key={option.value} value={option} className=\"laper2-listbox-item\">\n                  {option.icon && (\n                    <span aria-hidden=\"true\" className=\"laper2-autocomplete-icon\">\n                      {option.icon}\n                    </span>\n                  )}\n                  {option.detail ? (\n                    <span className=\"laper2-listbox-item-text\">\n                      <span className=\"laper2-listbox-item-label\">{option.label ?? option.value}</span>\n                      <span className=\"laper2-listbox-item-detail\">{option.detail}</span>\n                    </span>\n                  ) : (\n                    <span className=\"laper2-listbox-item-label\">{option.label ?? option.value}</span>\n                  )}\n                </BaseAutocomplete.Item>\n              )}\n            </BaseAutocomplete.List>\n          </BaseAutocomplete.Popup>\n        </BaseAutocomplete.Positioner>\n      </BaseAutocomplete.Portal>\n    </AutocompleteRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/autocomplete.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

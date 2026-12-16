@@ -1,0 +1,25 @@
+/*
+ * TextLink (ui/laper2/text-link.tsx): a link in what is read, as Laper sets its links in text (a
+ * doc's "Let us know", "Back to docs"): in the brand, in the type around it, underlined under the
+ * pointer. Where it stands among words that are not read as running text (a column of names),
+ * what holds it may keep it in one ink (`--laper2-text-link-ink`) and say under the pointer that
+ * it can be followed by its line alone (`--laper2-text-link-hover-line`). What cuts it short
+ * where it shows, and so rings what of it shows itself, takes its ring from it
+ * (`--laper2-text-link-ring: none`).
+ */
+
+.laper2-text-link {
+  cursor: pointer;
+  color: var(--laper2-text-link-ink, var(--color-brand));
+  text-decoration: none;
+
+  @apply laper2-focus-ring;
+
+  &:focus-visible {
+    outline-style: var(--laper2-text-link-ring, solid);
+  }
+
+  &:hover {
+    text-decoration-line: var(--laper2-text-link-hover-line, underline);
+  }
+}

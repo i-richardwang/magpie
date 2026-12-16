@@ -1,0 +1,431 @@
+/*
+ * Button (ui/laper2/button.tsx), on Laper's own materials: the secondary on the cream plaque
+ * (its laper-cream-white), the primary and danger on the filled face (its laper-cream-emphasis,
+ * under its EmphasisEffect), the ghost and dashed on the bare tactile key (its
+ * laper-btn-tactile), every one 24px round as a squircle. An IconButton and a toolbar's buttons
+ * wear its icon square (`laper2-button-glyph`). The blocks are in the order they apply: the box,
+ * its sizes, its looks, what a prop adds, then its parts.
+ */
+
+.laper2-button {
+  /* How it grows or gives under a press, which a look that moves otherwise sets as its own. */
+  --laper2-button-scale-motion: var(--duration-press) var(--ease-standard);
+  /* A bare key's inset under a press (laper-btn-tactile), which a material redraws as its own. */
+  --laper2-button-pressed: inset 0 1px 2px light-dark(#0a0a091f, #0000005c), 0 0 transparent;
+
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-radius: var(--radius-xl);
+  font-weight: 500;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  box-shadow:
+    inset 0 0 transparent,
+    0 0 transparent;
+  transition:
+    translate var(--duration-press) var(--ease-standard),
+    scale var(--laper2-button-scale-motion),
+    box-shadow var(--duration-lift) var(--ease-standard),
+    background-color var(--duration-tint) var(--ease-standard),
+    border-color var(--duration-tint) var(--ease-standard),
+    color var(--duration-tint) var(--ease-standard);
+
+  /*
+   * Laper's material shadows swallow the ring its buttons ask for, so they show no focus; an
+   * outline is drawn apart from any shadow, and is laper2's ring.
+   */
+  @apply laper2-focus-ring;
+
+  /* A press sinks it a pixel, as every Laper key does; for a reader who prefers less motion, it stays put. */
+  &:active:not([data-disabled]) {
+    box-shadow: var(--laper2-button-pressed);
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 1px;
+    }
+  }
+
+  /* Disabled, it is dimmed as Laper dims a disabled IconButton, and nothing under the pointer lights it. */
+  &[data-disabled]:not([data-loading]) {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* At work it keeps its colours, as Laper's does, and its band is cut to its shape. */
+  &[data-loading] {
+    cursor: wait;
+    overflow: hidden;
+  }
+}
+
+/*
+ * Laper's sizes: a height, the gap between the icon and the words, the type, and the padding,
+ * which differs by what the button holds (words alone, an icon before them or after them, an
+ * icon alone), each set here as a custom property the content's class picks.
+ */
+.laper2-button-sm {
+  --laper2-button-icon-size: 14px;
+  --laper2-button-pad: 12px;
+  --laper2-button-pad-near: 10px;
+  --laper2-button-pad-far: 14px;
+  --laper2-button-pad-alone: 10px;
+  --laper2-button-gap: 6px;
+
+  gap: var(--laper2-button-gap);
+  height: 28px;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.laper2-button-md {
+  --laper2-button-icon-size: 16px;
+  --laper2-button-pad: 16px;
+  --laper2-button-pad-near: 12px;
+  --laper2-button-pad-far: 20px;
+  --laper2-button-pad-alone: 12px;
+  --laper2-button-gap: 8px;
+
+  gap: var(--laper2-button-gap);
+  height: 32px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+/* The large grows a step on a wide window, as Laper's does from 1280px. */
+.laper2-button-lg {
+  --laper2-button-icon-size: 16px;
+  --laper2-button-pad: 16px;
+  --laper2-button-pad-near: 14px;
+  --laper2-button-pad-far: 20px;
+  --laper2-button-pad-alone: 14px;
+  --laper2-button-gap: 8px;
+
+  gap: var(--laper2-button-gap);
+  height: 36px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+
+  @media (width >= 1280px) {
+    --laper2-button-icon-size: 18px;
+    --laper2-button-pad: 20px;
+    --laper2-button-pad-near: 16px;
+    --laper2-button-pad-far: 24px;
+    --laper2-button-pad-alone: 16px;
+
+    height: 40px;
+  }
+}
+
+/*
+ * What it holds sets its padding: the side an icon is on stands closer to the edge than the
+ * words' side. Words alone at work, for a reader who prefers less motion, give the small pixel
+ * loader before them (8px) and the gap its room out of their padding, so the button keeps its
+ * size.
+ */
+.laper2-button-words {
+  padding-inline: var(--laper2-button-pad);
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-loading] {
+      padding-inline: calc(var(--laper2-button-pad) - (8px + var(--laper2-button-gap)) / 2);
+    }
+  }
+}
+
+.laper2-button-icon-start {
+  padding-inline: var(--laper2-button-pad-near) var(--laper2-button-pad-far);
+}
+
+.laper2-button-icon-end {
+  flex-direction: row-reverse;
+  padding-inline: var(--laper2-button-pad-far) var(--laper2-button-pad-near);
+}
+
+.laper2-button-icon-only {
+  padding-inline: var(--laper2-button-pad-alone);
+}
+
+/*
+ * The cream plaque, an action among others: a sheen over a pale gradient, inside a rim that
+ * darkens toward its foot, drawn in a transparent edge, standing a little off the page. Under
+ * the pointer, and while the menu or popover it opened is open, it lifts; pressed, it sinks.
+ */
+.laper2-button-secondary,
+.laper2-button-pill {
+  border-width: 1px;
+  color: var(--color-ink);
+  background: var(--laper2-plaque-face);
+  box-shadow: var(--laper2-plaque-shadow);
+
+  &:is(:hover, [data-popup-open]):not([data-disabled]) {
+    background: var(--laper2-plaque-face-hover);
+    box-shadow: var(--laper2-plaque-shadow-hover);
+  }
+
+  &:active:not([data-disabled]) {
+    background: var(--laper2-plaque-face-active);
+    box-shadow: var(--laper2-plaque-shadow-active);
+  }
+}
+
+/* The plaque as a page's header sets it, Laper's header pills: the small one, 32px tall on a 12px corner. */
+.laper2-button-pill {
+  height: 32px;
+  border-radius: var(--radius-lg);
+}
+
+/*
+ * The filled face, the one action a screen leads to and the one that cannot be undone: a
+ * gradient from the tone lightened by white down to the tone, a pixel of the lighter tone along
+ * its top, standing a little off the page. Under the pointer its top lightens, it grows a little
+ * and casts a shadow in its tone; pressed, the gradient turns over under an inset and it gives a
+ * little, in the dark still lit by that shadow, as Laper's is. It grows and gives on Laper's
+ * spring (stiffness 400, damping 40), which settles in 300ms without overshooting, sampled as a
+ * curve. Each look sets its tone and the ink on it.
+ */
+.laper2-button-primary,
+.laper2-button-danger {
+  --laper2-button-from: color-mix(in oklch, var(--laper2-button-tone), white 15%);
+  --laper2-button-top: color-mix(in oklch, var(--laper2-button-tone), white 30%);
+  /*
+   * The shadow in its tone under the pointer: shaped apart in each scheme, so it is drawn twice,
+   * each in the colour of its own scheme and nothing in the other's.
+   */
+  --laper2-button-glow-dark: color-mix(in srgb, var(--laper2-button-tone) 36%, #0000007a);
+  --laper2-button-glow:
+    0 6px 14px -4px light-dark(color-mix(in srgb, var(--laper2-button-tone) 32%, #0a0a0929), transparent),
+    0 6px 16px -4px light-dark(transparent, var(--laper2-button-glow-dark));
+  --laper2-button-scale-motion: 300ms
+    linear(0, 0.062, 0.191, 0.337, 0.475, 0.594, 0.692, 0.769, 0.829, 0.874, 0.908, 0.934, 0.952, 0.966, 0.976, 1);
+
+  background: var(--laper2-button-top) linear-gradient(to bottom, var(--laper2-button-from), var(--laper2-button-tone));
+  box-shadow:
+    inset 0 1px 0 0 var(--laper2-button-top),
+    0 1px 2px #0a0a0914,
+    0 0 transparent,
+    0 0 transparent;
+
+  &:hover:not([data-disabled]) {
+    background-image: linear-gradient(to bottom, var(--laper2-button-top), var(--laper2-button-tone));
+    box-shadow:
+      inset 0 1px 0 0 var(--laper2-button-top),
+      0 1px 3px light-dark(#0a0a091f, #00000057),
+      var(--laper2-button-glow);
+  }
+
+  &:active:not([data-disabled]) {
+    background-image: linear-gradient(to bottom, var(--laper2-button-tone), var(--laper2-button-from));
+    box-shadow:
+      inset 0 1.5px 2.5px #0a0a093d,
+      0 1px 1px light-dark(#0a0a091a, transparent),
+      0 1px 3px light-dark(transparent, #00000057),
+      0 6px 16px -4px light-dark(transparent, var(--laper2-button-glow-dark));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover:not([data-disabled]) {
+      scale: 1.02;
+    }
+
+    &:active:not([data-disabled]) {
+      scale: 0.98;
+    }
+  }
+}
+
+.laper2-button-primary {
+  --laper2-button-tone: var(--color-brand);
+
+  color: var(--color-brand-ink);
+}
+
+.laper2-button-danger {
+  --laper2-button-tone: var(--color-danger);
+
+  color: var(--color-danger-ink);
+}
+
+/* The bare key, one repeated on every row: nothing until the pointer is over it, then a pale ground. */
+.laper2-button-ghost {
+  &:is(:hover, [data-popup-open]):not([data-disabled]) {
+    background-color: var(--color-accent);
+  }
+}
+
+/*
+ * The bare key in a dashed edge, for adding one more of what is listed above it: in the
+ * secondary ink, its edge half the brand and its words the ink under the pointer.
+ */
+.laper2-button-dashed {
+  border-width: 1px;
+  border-style: dashed;
+  border-color: var(--color-line);
+  color: var(--color-ink-2);
+
+  &:is(:hover, [data-popup-open]):not([data-disabled]) {
+    border-color: color-mix(in oklab, var(--color-brand) 50%, transparent);
+    color: var(--color-ink);
+  }
+}
+
+/*
+ * An icon alone on the bare key, Laper's IconButton: a square of `--laper2-button-square` on
+ * `--laper2-button-corner`, its icon in the ink, which its wearer sizes. Under the pointer, and
+ * while what it opened is open, the ink is laid faintly under it, deeper while pressed, and the
+ * press gives a little. A toggle that is on stands in the brand on a wash of it.
+ */
+.laper2-button-glyph {
+  width: var(--laper2-button-square);
+  height: var(--laper2-button-square);
+  padding: 0;
+  border-radius: var(--laper2-button-corner);
+  line-height: 1;
+
+  &:is(:hover, [data-popup-open]):not([data-disabled]) {
+    background-color: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  }
+
+  &:active:not([data-disabled]) {
+    background-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.98;
+    }
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--color-brand);
+    background-color: color-mix(in oklab, var(--color-brand) 12%, transparent);
+
+    &:hover:not([data-disabled]) {
+      background-color: color-mix(in oklab, var(--color-brand) 18%, transparent);
+    }
+  }
+}
+
+/* Pressed while disabled, Laper's button shakes, saying no; for a reader who prefers less motion it stays still. */
+.laper2-button[data-shake] {
+  animation: laper2-button-shake 0.5s ease-in-out;
+}
+
+@keyframes laper2-button-shake {
+  0%,
+  100% {
+    transform: translate(0);
+  }
+
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translate(-4px);
+  }
+
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translate(4px);
+  }
+}
+
+/*
+ * The words, set out as the button sets out its parts, over the band. At work they fade to half
+ * beside the loader in the icon's place; alone, to 85%, as Laper's under its shimmer.
+ */
+.laper2-button-label {
+  position: relative;
+  display: inline-flex;
+  gap: inherit;
+  align-items: center;
+  min-width: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  .laper2-button[data-loading] > & {
+    opacity: 0.5;
+  }
+
+  .laper2-button-words[data-loading] > & {
+    opacity: 0.85;
+  }
+}
+
+/*
+ * The icon's box, which draws it at the size's icon size and holds the sign of work in its place
+ * while the button is at work, so the button keeps its size. In a line it stands on the line's
+ * middle (base.css), as the words beside it do.
+ */
+.laper2-button-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--laper2-button-icon-size);
+  height: var(--laper2-button-icon-size);
+
+  @apply laper2-line-mark;
+
+  > svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/*
+ * The sign of work on a button with no icon: the band says it while it sweeps, so the loader
+ * shows only where the band stands still, before the words, as Laper sets its loader.
+ */
+.laper2-button-busy {
+  position: relative;
+  display: none;
+  flex: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: inline-flex;
+  }
+}
+
+/*
+ * Laper's shimmer: a band of the button's own ink sweeping across it while it is at work, a
+ * light one on a filled face and a dark one on the plaque, under its words. For a reader who
+ * prefers less motion it is a still wash of that ink.
+ */
+.laper2-button-band {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 4%,
+    color-mix(in srgb, currentcolor 10%, transparent) 26%,
+    color-mix(in srgb, currentcolor 28%, transparent) 50%,
+    color-mix(in srgb, currentcolor 10%, transparent) 74%,
+    transparent 96%
+  );
+  animation: laper2-button-sweep 1.35s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    background: color-mix(in srgb, currentcolor 12%, transparent);
+  }
+}
+
+@keyframes laper2-button-sweep {
+  from {
+    transform: translate(-100%);
+  }
+
+  to {
+    transform: translate(100%);
+  }
+}

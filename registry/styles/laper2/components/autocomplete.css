@@ -1,0 +1,51 @@
+/*
+ * Autocomplete (ui/laper2/autocomplete.tsx): the end of its field, in the input's shell
+ * (input.css), then what is its own in the list it opens under it (listbox.css).
+ */
+
+/* While the suggestions are on their way, a small spinner at the field's end, as a SearchInput's. */
+.laper2-autocomplete-end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/*
+ * What heads the list, in the type Laper names a field and hints at it: 10px, medium, in the
+ * secondary ink, over the suggestions.
+ */
+.laper2-autocomplete-heading {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 6px 8px 2px;
+  font-size: var(--text-micro);
+  font-weight: 500;
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-2);
+  user-select: none;
+}
+
+/*
+ * A suggestion's icon: 14px in the secondary ink, 8px before its words, level with the first
+ * line where a line stands under it.
+ */
+.laper2-autocomplete-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 8px;
+  color: var(--color-ink-2);
+
+  & > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .laper2-listbox-item:has(.laper2-listbox-item-detail) > & {
+    align-self: flex-start;
+    margin-block-start: 3px;
+  }
+}

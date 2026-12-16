@@ -1,9 +1,10 @@
 import { act, render, renderHook, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 
 import { refuseStorage } from '../../../testing/page'
 import { scrollNameOf } from '../../../testing/queries'
-import { EACH_STYLE } from '../../../testing/styles'
+import { EACH_RESIZING_STYLE, EACH_STYLE } from '../../../testing/styles'
 import { setSidePanelWidth, useSidePanelWidth } from './split-page'
 
 describe.each(EACH_STYLE)('a SplitPage drawn by %s', (_, { SplitPage, PanelEmpty, Button }) => {
@@ -48,6 +49,47 @@ describe.each(EACH_STYLE)('a SplitPage drawn by %s', (_, { SplitPage, PanelEmpty
     expect(within(second as HTMLElement).queryByText('No one has read anything yet.')).toBeTruthy()
   })
 })
+
+describe.each(EACH_RESIZING_STYLE)(
+  'a SplitPage drawn by %s, its side panel resized by its edge',
+  (_, { SplitPage }, made) => {
+    const { min, max, initial } = made.side
+
+    const renderPage = () =>
+      render(
+        <SplitPage main={{ title: 'Library', children: 'Drafts' }} side={{ title: 'Readers', children: 'Readers' }} />,
+      )
+
+    const edge = () => screen.getByRole('separator', { name: 'Resize Readers' })
+    const width = () => Number(edge().getAttribute('aria-valuenow'))
+
+    test('makes its side panel wider and narrower from the keyboard by its edge, named for it, within its bounds', async () => {
+      const user = userEvent.setup()
+      renderPage()
+      expect(width()).toBe(initial)
+      await user.tab()
+      expect(document.activeElement).toBe(edge())
+      await user.keyboard('{ArrowLeft}')
+      expect(width()).toBe(initial + 10)
+      expect(localStorage.getItem('ui.side-panel-width')).toBe(String(initial + 10))
+      await user.keyboard('{End}{Shift>}{ArrowRight}{/Shift}')
+      expect(width()).toBe(max - 50)
+      await user.keyboard('{Home}{ArrowRight}')
+      expect(width()).toBe(min)
+      expect(localStorage.getItem('ui.side-panel-width')).toBe(String(min))
+    })
+
+    test('stands its side panel at the width it was made on the visit before, and gives it back its own on a double click on its edge', async () => {
+      const user = userEvent.setup()
+      localStorage.setItem('ui.side-panel-width', String(max - 20))
+      renderPage()
+      expect(width()).toBe(max - 20)
+      await user.dblClick(edge())
+      expect(width()).toBe(initial)
+      expect(localStorage.getItem('ui.side-panel-width')).toBeNull()
+    })
+  },
+)
 
 describe('the side panel’s width as it was made', () => {
   test('is the style’s own on a first visit', () => {

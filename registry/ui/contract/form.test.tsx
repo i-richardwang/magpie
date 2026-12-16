@@ -295,6 +295,17 @@ describe.each(EACH_STYLE)('a form saving a draft, drawn by %s', (_, ui) => {
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
   })
 
+  test('closes the dialog on Escape with the focus on a submit that is not ready', async () => {
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    render(<Rename ui={ui} onOpenChange={onOpenChange} form />)
+    const rename = screen.getByRole('button', { name: 'Rename' })
+    expect(rename.getAttribute('aria-disabled')).toBe('true')
+    act(() => rename.focus())
+    await user.keyboard('{Escape}')
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
   test('lets the dialog close on a press outside once its DialogForm has gone', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()

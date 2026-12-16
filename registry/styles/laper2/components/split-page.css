@@ -1,0 +1,183 @@
+/*
+ * SplitPage and PanelEmpty (ui/laper2/split-page.tsx): two cards on the desk, the main one a
+ * page's chassis headed by a page's header bar (page.css), the side one a ticket (ticket.css);
+ * the handle the side one is resized by, in the gap between them; and what a panel says while
+ * it has nothing.
+ */
+
+/*
+ * The page: the cards side by side, 8px apart, from a frame 1024px wide, as Laper's stand from a
+ * window as wide (its lg), and one under the other on a narrower one. The frame is the window in
+ * an app and the box in an example (shell.css), and folding the sidebar or dragging its edge
+ * leaves it as wide, so neither sets the cards again. Side by side, neither is narrower than its
+ * least (below), which a frame that wide leaves room for beside the widest sidebar.
+ */
+.laper2-split-page {
+  --laper2-split-main-least: 320px;
+  --laper2-split-side-least: 240px;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  /* While its edge is dragged, the pointer is the edge's everywhere and nothing is selected. */
+  &[data-resizing] {
+    cursor: col-resize;
+    user-select: none;
+  }
+}
+
+.laper2-split-cards {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+
+/* The main card takes what the side one leaves, its gutter a page's at its narrowest (page.css). */
+.laper2-split-main {
+  --laper2-page-inset: 20px;
+  --laper2-page-column: 736px;
+
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * The side ticket, 264px wide until it is made otherwise, and in a narrow page no wider than
+ * 40% of it, so it stays the narrower, though never narrower than its least; once made a width
+ * (its least to 400px), at that width. Either way, never so wide that the main card is left
+ * narrower than its least.
+ */
+.laper2-split-side {
+  position: relative;
+  flex: none;
+  width: var(--laper2-split-side-width);
+  max-width: max(var(--laper2-split-side-least), min(40%, 100% - var(--laper2-split-main-least) - 8px));
+
+  &[data-made] {
+    max-width: calc(100% - var(--laper2-split-main-least) - 8px);
+  }
+}
+
+/* The side ticket's tools, at the band's end. */
+.laper2-split-tools {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+}
+
+/* What scrolls in a card, filling the card's rest. */
+.laper2-split-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+/* What the main card holds, in a column at most 736px wide, centred, in a page's gutter. */
+.laper2-split-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--laper2-page-column) + 2 * var(--laper2-page-inset));
+  margin-inline: auto;
+  padding: 28px var(--laper2-page-inset) 80px;
+}
+
+/*
+ * What the side ticket holds runs to its edges and keeps its own inset (a PaneList's rows,
+ * 10px in, as Laper's nav), 8px under the perforation and over the ticket's foot, its rows'
+ * rings kept whole there (base.css).
+ */
+.laper2-split-side-content {
+  padding-block: 8px;
+}
+
+/* The handle (resize-edge.css), in the 8px gap before the side ticket. */
+.laper2-split-edge {
+  inset-inline-start: -8px;
+  width: 8px;
+}
+
+/*
+ * On a frame narrower than 1024px: the side ticket under the main card, as wide, and the page
+ * scrolling them. The main card is as tall as what it holds and never shorter than the page, as
+ * a Page's chassis is, so the ticket comes whole after it and never as an edge at the page's
+ * foot; the ticket is as tall as what it holds. The side one is not resized.
+ */
+@container laper2-shell (width < 1024px) {
+  .laper2-split-cards {
+    overflow-y: auto;
+    flex-direction: column;
+  }
+
+  .laper2-split-main,
+  .laper2-split-side {
+    flex: none;
+  }
+
+  .laper2-split-main {
+    min-height: 100%;
+  }
+
+  .laper2-split-side {
+    width: auto;
+    max-width: none;
+  }
+
+  .laper2-split-edge {
+    display: none;
+  }
+}
+
+/*
+ * What a panel says while it has nothing, as Laper's inspector says it: one line of 12px in the
+ * secondary ink, centred, with 48px over and under it at least, in place of the padding of what
+ * holds it.
+ */
+.laper2-split-empty {
+  margin: 0;
+  padding: 48px 12px;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+:is(.laper2-split-content, .laper2-split-side-content):has(> .laper2-split-empty:only-child) {
+  display: grid;
+  align-content: center;
+  padding-block: 0;
+}
+
+/*
+ * A card whose height the page gives says it in the middle of what its header leaves, as
+ * Laper's inspector does: both side by side, so two such panels say it level, and the main one
+ * where the side one stands under it.
+ */
+@container laper2-shell (width >= 1024px) {
+  .laper2-split-scroll {
+    container: laper2-split-scroll / size;
+  }
+
+  :is(.laper2-split-content, .laper2-split-side-content):has(> .laper2-split-empty:only-child) {
+    min-height: 100cqb;
+  }
+}
+
+@container laper2-shell (width < 1024px) {
+  .laper2-split-main:has(.laper2-split-content > .laper2-split-empty:only-child) {
+    & .laper2-split-scroll {
+      container: laper2-split-scroll / size;
+    }
+
+    & .laper2-split-content {
+      min-height: 100cqb;
+    }
+  }
+}

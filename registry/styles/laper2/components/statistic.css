@@ -1,0 +1,172 @@
+/*
+ * Statistic (ui/laper2/statistic.tsx): Laper's figure, as its Usage page sets one in a row and its
+ * Referrals page sets the three it leads with. In a row (`md`), the figure, 20px bold in Laper's
+ * number face (Space Grotesk, tabular and lining, 2% closer, `font-number`), as Usage sets the
+ * balance, and 2px under it its name, 10px grey, as Usage names its figures. Leading a page
+ * (`lg`), the name first, 12px medium grey, and 4px under it the figure, 28px semibold in Inter,
+ * as Referrals sets its three. What it counts follows on the figure's baseline, 4px on, 12px
+ * medium grey. Under them, 4px down, the change in its tone's ink and the hint in grey, 8px
+ * apart, 10px as the word under a figure on Usage.
+ */
+
+.laper2-statistic {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* A figure of a row has its name 2px under it, and what goes with it 4px under that (below). */
+.laper2-statistic-md {
+  gap: 2px;
+}
+
+/*
+ * Figures side by side, in Laper's plaque of them: raised on its sheen and rim through a
+ * transparent edge, 24px round, each figure a cell of it, split from the next by a hairline as
+ * Laper's `divide-x divide-hairline` splits them. The cells are columns all as wide, as many to a
+ * line as are 188px at least; where they take more than one line, a hairline splits the lines
+ * too. Each cell lines its start and its top, and the plaque cuts off the lines at its edges.
+ */
+.laper2-statistic-grid {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--laper2-plaque-face);
+  box-shadow: var(--laper2-plaque-shadow);
+
+  & > * {
+    min-width: 0;
+    box-shadow:
+      -1px 0 0 0 var(--color-hairline),
+      0 -1px 0 0 var(--color-hairline),
+      -1px -1px 0 0 var(--color-hairline);
+  }
+
+  /* Padded as Laper pads its cells: 14px by 20px round a figure of a row, as on Usage; 20px round one leading a page, as on Referrals. */
+  & > * > .laper2-statistic-md {
+    padding: 14px 20px;
+  }
+
+  & > * > .laper2-statistic-lg {
+    padding: 20px;
+  }
+}
+
+/* Set at its column's end (`align`), and at its start where the grid lays its figures on more than one line. */
+.laper2-statistic-end:not([data-wrapped]) {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.laper2-statistic-label {
+  color: var(--color-ink-2);
+
+  .laper2-statistic-md > & {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+  }
+
+  .laper2-statistic-lg > & {
+    font-size: var(--text-caption);
+    font-weight: 500;
+    line-height: var(--text-caption--line-height);
+  }
+}
+
+.laper2-statistic-value {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.laper2-statistic-md > .laper2-statistic-value {
+  font-family: var(--font-number);
+  font-size: var(--text-figure);
+  font-weight: 700;
+  font-feature-settings:
+    'tnum' 1,
+    'lnum' 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: var(--text-figure--line-height);
+  letter-spacing: -0.02em;
+}
+
+.laper2-statistic-lg > .laper2-statistic-value {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+/* Set solid, so standing on the figure's baseline it never makes the figure's line taller. */
+.laper2-statistic-unit {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  color: var(--color-ink-2);
+}
+
+/*
+ * While the figure is read: Laper's Skeleton in the figure's line, as tall as the line and six of
+ * the figure's characters wide, never wider than its column.
+ */
+.laper2-statistic-skeleton {
+  width: 6ch;
+  max-width: 100%;
+  height: 1lh;
+}
+
+.laper2-statistic-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+
+  .laper2-statistic-md > & {
+    margin-block-start: 2px;
+  }
+
+  .laper2-statistic-end:not([data-wrapped]) > & {
+    justify-content: flex-end;
+  }
+}
+
+.laper2-statistic-change {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A change in its tone's ink: success's green for the better, danger's red for the worse, grey for neither. */
+.laper2-statistic-change-neutral {
+  color: var(--color-ink-2);
+}
+
+.laper2-statistic-change-success {
+  color: var(--color-ink-success);
+}
+
+.laper2-statistic-change-danger {
+  color: var(--color-ink-danger);
+}
+
+.laper2-statistic-hint {
+  color: var(--color-ink-2);
+}
+
+/* The change and the hint while the figure is read: their room held, unseen. */
+.laper2-statistic-held {
+  visibility: hidden;
+}

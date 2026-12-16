@@ -1,0 +1,221 @@
+/*
+ * ScrollArea (ui/laper2/scroll-area.tsx). The root is a column its viewport fills, so whatever
+ * bounds the root (a height, a maximum height, flex) bounds the viewport and its content
+ * scrolls within. The scrollbar is Laper's: a 6px handle laid over the content's edge, the
+ * right or (for an area that scrolls across) the bottom, shown while the pointer is over the
+ * area or it scrolls.
+ */
+
+/*
+ * The fade's two depths are registered, so a scroll-driven animation can carry them smoothly
+ * between none and full; keyframes stand at the top level, where nesting cannot hold them.
+ */
+@property --laper2-scroll-area-fade-top {
+  inherits: true;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@property --laper2-scroll-area-fade-bottom {
+  inherits: true;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@keyframes laper2-scroll-area-fade-top-in {
+  from {
+    --laper2-scroll-area-fade-top: 0px;
+  }
+
+  to {
+    --laper2-scroll-area-fade-top: var(--laper2-scroll-area-fade);
+  }
+}
+
+@keyframes laper2-scroll-area-fade-bottom-out {
+  from {
+    --laper2-scroll-area-fade-bottom: var(--laper2-scroll-area-fade);
+  }
+
+  to {
+    --laper2-scroll-area-fade-bottom: 0px;
+  }
+}
+
+/*
+ * What scrolling on past an end does: carries on to what holds the area unless its wearer sets
+ * `--laper2-scroll-area-overscroll` on its own class (`contain`, for a panel over the page). Each
+ * area sets it again, so an area inside another scrolls as it is told, not as the outer one.
+ */
+.laper2-scroll-area {
+  --laper2-scroll-area-overscroll: auto;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+
+  /*
+   * The viewport's ring, while it has the keyboard's focus, drawn here round it: what it holds
+   * may fade at its ends, which would fade a ring of its own with it. It stands inside the
+   * area's edge, as the area often fills a box that cuts off what runs past it (a page's body, a
+   * dialog's), and takes the area's corners, so where what places the area rounds it, its ring
+   * follows them. Scrolling across, the shade is drawn on the same layer, under the ring.
+   */
+  &:has(> .laper2-scroll-area-viewport:focus-visible)::after {
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* Scrolling the focus into view, it leaves the ring's reach in view round it (base.css). */
+.laper2-scroll-area-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: inherit;
+  overscroll-behavior: var(--laper2-scroll-area-overscroll);
+  outline: none;
+  scroll-padding: var(--focus-ring-reach);
+}
+
+/*
+ * What it holds takes the area's corners from the viewport, so where what places the area
+ * rounds it, what the area holds may take them in turn (a table's last row).
+ */
+.laper2-scroll-area-content {
+  border-radius: inherit;
+}
+
+/*
+ * Content fades out over the last 20px at an edge with more past it, as Laper's scroll-edge fade
+ * does (a quarter of it showing halfway), as far as there is more, so it closes up as the end is
+ * reached. A mask fades the content itself, so it holds over any ground. How far there is to go
+ * is Base UI's measure, on the viewport; where the browser drives animations by scrolling, the
+ * depth follows the distance to each end instead, so reaching one does not snap. The focus is
+ * scrolled clear of the fade, its ring too.
+ */
+.laper2-scroll-area-fade {
+  --laper2-scroll-area-fade: 20px;
+  --laper2-scroll-area-fade-top: min(var(--laper2-scroll-area-fade), var(--scroll-area-overflow-y-start, 0px));
+  --laper2-scroll-area-fade-bottom: min(var(--laper2-scroll-area-fade), var(--scroll-area-overflow-y-end, 0px));
+
+  scroll-padding-block: calc(var(--laper2-scroll-area-fade) + var(--focus-ring-reach));
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #0000003d calc(var(--laper2-scroll-area-fade-top) / 2),
+    #000 var(--laper2-scroll-area-fade-top),
+    #000 calc(100% - var(--laper2-scroll-area-fade-bottom)),
+    #0000003d calc(100% - var(--laper2-scroll-area-fade-bottom) / 2),
+    transparent 100%
+  );
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+
+  @supports (animation-timeline: scroll()) {
+    animation-name: laper2-scroll-area-fade-top-in, laper2-scroll-area-fade-bottom-out;
+    animation-duration: 1ms, 1ms;
+    animation-timing-function: linear, linear;
+    animation-fill-mode: both, both;
+    animation-timeline: scroll(self y), scroll(self y);
+    animation-range:
+      0 var(--laper2-scroll-area-fade),
+      calc(100% - var(--laper2-scroll-area-fade)) 100%;
+  }
+}
+
+/*
+ * Scrolling across, what it holds may set its words anywhere (a table's columns, a code block's
+ * lines), so the area casts a shade over it from a side with more past it (base.css), drawn over
+ * the viewport with the ring; what the keyboard reaches is scrolled clear of the shade, its ring
+ * too. The area is a layer of its own, so a ring its wearer raises over the shade (a table's
+ * row's) stays in it. It is as tall as what it holds, so what moves in that on its way into place
+ * (a table's row rising) is cut at the foot rather than counted as more to scroll down to.
+ */
+.laper2-scroll-area-across {
+  isolation: isolate;
+
+  @apply laper2-shade-inline;
+
+  & > .laper2-scroll-area-viewport {
+    @apply laper2-shade-inline-scroller;
+
+    & > .laper2-scroll-area-content {
+      overflow-y: clip;
+    }
+  }
+}
+
+/*
+ * The bar, Laper's OverlayScrollbars handle: 6px, 2px in from the area's edge and its ends, round
+ * at its ends, in the secondary ink at 11%; 20% under the pointer and 28% held. It has no track.
+ * It shows while the pointer is over the area and as it scrolls, and goes .15s after, on the
+ * standard curve; the pointer finds it 4px further in than it is drawn.
+ */
+.laper2-scroll-area-scrollbar {
+  pointer-events: none;
+  margin: 2px;
+  border-radius: 9999px;
+  corner-shape: round;
+  opacity: 0;
+  background: transparent;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  &::before {
+    content: '';
+    position: absolute;
+  }
+
+  &[data-hovering],
+  &[data-scrolling] {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  &[data-orientation='vertical'] {
+    width: 6px;
+
+    &::before {
+      inset-block: 0;
+      inset-inline: -4px -2px;
+    }
+  }
+
+  /* Across, the same turned on its side, along the bottom edge. */
+  &[data-orientation='horizontal'] {
+    height: 6px;
+
+    &::before {
+      inset-inline: 0;
+      inset-block: -4px -2px;
+    }
+  }
+}
+
+.laper2-scroll-area-thumb {
+  width: 100%;
+  height: 100%;
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: inherit;
+  background: color-mix(in oklch, var(--color-ink-2) 11%, transparent);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    background: color-mix(in oklch, var(--color-ink-2) 20%, transparent);
+  }
+
+  &:active {
+    background: color-mix(in oklch, var(--color-ink-2) 28%, transparent);
+  }
+}
