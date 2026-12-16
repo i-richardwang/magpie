@@ -1,0 +1,36 @@
+/*
+ * Select (ui/laper2/select.tsx): what is its own beside the field it is shown in (trigger.css)
+ * and the list it opens (listbox.css). The list is at least as wide as the field inside its 1px
+ * rim, so it runs 2px past the field's end, as Laper's does, and at least 128px, and wider
+ * where its longest label needs it, up to the room the window leaves, past which its labels
+ * wrap. It is gone at once on closing, as Laper's select's is.
+ */
+
+.laper2-select-popup {
+  --laper2-listbox-exit: 0s;
+
+  width: auto;
+  min-width: max(calc(var(--anchor-width) + 2px), 128px);
+}
+
+/*
+ * The list a compact or a pill select opens, Laper's dropdown select's menu: as wide as the
+ * field, rim and all, and at least 128px, popping back out over 150ms on closing.
+ */
+.laper2-select-dropdown {
+  --laper2-listbox-exit: var(--duration-fast);
+
+  min-width: max(var(--anchor-width), 128px);
+}
+
+/* An option 8px in from its start and 32px from its end, which the tick stands in, 8px from the row's end, as Laper's. */
+.laper2-select-item {
+  padding-inline: 8px 32px;
+}
+
+.laper2-select-tick {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 8px;
+  margin-block: auto;
+}

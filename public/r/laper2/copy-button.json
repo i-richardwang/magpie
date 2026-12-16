@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button",
+  "dependencies": [
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-copy",
+    "@magpie-laper2/contract-copy-button",
+    "@magpie-laper2/icon-button"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/copy-button.tsx",
+      "content": "import { Check, Copy } from 'lucide-react'\n\nimport { useCopy } from '../contract/copy'\nimport type { CopyButtonProps } from '../contract/copy-button'\nimport { IconButton } from './icon-button'\n\n// A button that copies, as a reply's copy button in Laper's chat: a small IconButton, a 14px\n// copy mark in the ink, which turns into a tick in the data green while the copy is fresh, one\n// shrinking away before the other grows in (styles/laper2/components/copy-button.css).\n\n/**\n * Named by what it copies (\"Copy API key\"), which shows in its tooltip; the toast says it was\n * copied, and the tick is seen, not said.\n */\nexport function CopyButton(props: CopyButtonProps) {\n  const { value, label, onClick, ...rest } = props\n  const { name, control } = useCopy(value, label, onClick)\n  return (\n    <IconButton\n      {...rest}\n      {...control}\n      size=\"sm\"\n      label={name}\n      icon={\n        <span className=\"laper2-copy-button-marks\">\n          <Copy className=\"laper2-copy-button-copy\" />\n          <Check className=\"laper2-copy-button-done\" />\n        </span>\n      }\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/copy-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

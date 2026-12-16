@@ -1,0 +1,30 @@
+/*
+ * ContextMenu (ui/laper2/context-menu.tsx): the area a right click opens it over, laid out as if
+ * it were not there, and the menu's card (menu.css) as Laper's context menu draws it: at least
+ * 172px wide, its icons 14px, growing from 94% as it opens and shrinking to 96% as it goes,
+ * over 150ms easing out, from the pointer's corner.
+ */
+
+.laper2-context-menu-area {
+  display: contents;
+}
+
+.laper2-context-menu {
+  --laper2-menu-icon-size: 14px;
+
+  transform-origin: var(--transform-origin);
+  min-width: 172px;
+  transition-timing-function: ease-out;
+  transition-duration: var(--duration-fast);
+  transition-property: opacity, scale;
+
+  &[data-starting-style] {
+    scale: 0.94;
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    scale: 0.96;
+    opacity: 0;
+  }
+}

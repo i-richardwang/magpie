@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-drawer",
+    "@magpie-laper2/overlay"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/drawer.tsx",
+      "content": "import type { DrawerProps } from '../contract/drawer'\nimport { EdgePanel, OverlayBody, OverlayFooter } from './overlay'\n\n// Drawers, drawn by styles/laper2/components/drawer.css: a dialog's card (overlay.tsx) risen\n// from below the window as Laper's modals rise under `slideUp`, standing 24px over its bottom\n// edge and in from its sides, as a sheet stands off its side.\n\n/** A modal card at the bottom of the window, which a swipe down asks to close. */\nexport function Drawer(props: DrawerProps) {\n  return <EdgePanel {...props} edge=\"down\" className=\"laper2-drawer\" />\n}\n\n/** What a drawer shows, the card's body: it scrolls once the card has risen as high as it goes. */\nexport const DrawerBody = OverlayBody\n\n/** The drawer's foot, the card's, under its seam: the caller's buttons, at its end. */\nexport const DrawerFooter = OverlayFooter\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/drawer.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

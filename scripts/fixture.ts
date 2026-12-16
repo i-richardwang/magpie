@@ -192,7 +192,7 @@ async function partialStyles(app: string, styles: string[]) {
   await cp('fixture/partial', join(app, 'src'), { recursive: true })
   await importsRolesFirst(app, styles)
   await verify(app)
-  console.log('contract-style: installed alone, then loaded a Button from either style with the shared props')
+  console.log('contract-style: installed alone, then loaded a Button from any style with the shared props')
 }
 
 /** Install each complete style from its registry and check the CSS import order. */

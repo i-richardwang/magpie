@@ -1,0 +1,33 @@
+/*
+ * RankKey (ui/laper2/indicator.tsx): Laper's leaderboard rank (RankTag), a key cut from its
+ * rank's colour (`--laper2-indicator-rank`): the number in it, 12px semibold, on the colour
+ * darkening from 20% at the top to 38% at the foot, edged 1.5px in it at 70% and stood on a 3px
+ * foot of it at 95%, its corners 0.4em, 0.4em in and 2px over. Its top edge and its number
+ * catch the etched light.
+ */
+
+.laper2-indicator-rank {
+  user-select: none;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0.4em;
+  border-style: solid;
+  border-width: 1.5px 1.5px 3px;
+  border-color: color-mix(in srgb, var(--laper2-indicator-rank) 70%, transparent);
+  border-block-end-color: color-mix(in srgb, var(--laper2-indicator-rank) 95%, transparent);
+  border-radius: calc(0.4em * var(--laper2-corner-k));
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--laper2-indicator-rank);
+  text-shadow: 0 1px 0 var(--laper2-etch-highlight);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--laper2-indicator-rank) 20%, transparent),
+    color-mix(in srgb, var(--laper2-indicator-rank) 38%, transparent)
+  );
+  box-shadow: inset 0 1px 0 0 var(--laper2-etch-highlight);
+}

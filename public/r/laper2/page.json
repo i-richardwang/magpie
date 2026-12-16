@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-current",
+    "@magpie-laper2/contract-page",
+    "@magpie-laper2/contract-scrolling-row",
+    "@magpie-laper2/scroll-area",
+    "@magpie-laper2/track",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/page.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { useRef } from 'react'\n\nimport { currentPageProps } from '../contract/current'\nimport type { PageLinkProps, PageProps } from '../contract/page'\nimport { useScrollingRow } from '../contract/scrolling-row'\nimport { ScrollArea } from './scroll-area'\nimport { TRACK_ITEM, TrackThumb, TrackWords, trackClass, trackRowClass, useThumb } from './track'\nimport { TruncateTrigger } from './truncate'\n\n// A page, drawn by styles/laper2/components/page.css as Laper's app page: a chassis card on the\n// desk (parts/chassis.css), headed by a 46px header bar with the title at its start and the\n// controls at its end over an etched rule, and under it what the page holds, scrolling. Its\n// sub-pages stand in a toolbar row under the header, as Laper's Assets page sets its switch\n// there, on the track a segmented control is drawn on (parts/track.css). A SplitPage heads its\n// main panel with the same header.\n\n/**\n * A page's header bar, 46px: the title at its start, the state 8px after it (under it where the\n * two do not fit), and the controls at its end, which stay beside the title while it keeps 10rem\n * there (all of it, where it is shorter), and else wrap onto lines of their own under it.\n */\nexport function PageHeader(props: {\n  title: string\n  /** The title's id, for what it names. */\n  titleId?: string | undefined\n  /** The state beside the title: a Tag, a Status. */\n  status?: React.ReactNode | undefined\n  /** The controls at its end. */\n  actions?: React.ReactNode | undefined\n}) {\n  const { title, titleId, status, actions } = props\n  return (\n    <header className=\"laper2-page-header\">\n      <div className=\"laper2-page-heading\">\n        <h1 id={titleId} data-title={title} className=\"laper2-page-title\">\n          {title}\n        </h1>\n        {status && <div className=\"laper2-page-status\">{status}</div>}\n      </div>\n      {actions && <div className=\"laper2-page-actions\">{actions}</div>}\n    </header>\n  )\n}\n\n/**\n * The sub-pages, the toolbar row a navigation landmark and the track's row the links, the thumb\n * under the one whose link says it is in view (`aria-current`), which is scrolled into view where\n * they are more than the row shows, as is a link the keyboard reaches.\n */\nfunction Subpages({ title, children }: { title: string; children: React.ReactNode }) {\n  const row = useRef<HTMLDivElement>(null)\n  const thumb = useThumb(row, 'aria-current')\n  const scrolling = useScrollingRow(row, 'aria-current')\n  return (\n    <nav aria-label={title} className=\"laper2-page-subpages\">\n      <div className={trackClass('choice', 'sm')}>\n        <div ref={row} {...thumb} {...scrolling} className={trackRowClass('scrolls')}>\n          <TrackThumb />\n          {children}\n        </div>\n      </div>\n    </nav>\n  )\n}\n\nexport function Page(props: PageProps) {\n  const { title, status, actions, subpages, children } = props\n  return (\n    <div className=\"laper2-chassis laper2-page\">\n      <PageHeader title={title} status={status} actions={actions} />\n      {subpages && <Subpages title={title}>{subpages}</Subpages>}\n      <ScrollArea scrollRestoration className=\"laper2-page-body\">\n        <div className=\"laper2-page-content\">{children}</div>\n      </ScrollArea>\n    </div>\n  )\n}\n\n/**\n * A sub-page, an item of the track: an `<a>`, or the router's link through `render`. Its name is\n * cut where it is wider than the track lets it be, and shown whole on demand.\n */\nexport function PageLink(props: PageLinkProps) {\n  return (\n    <TruncateTrigger>\n      <Link {...props} />\n    </TruncateTrigger>\n  )\n}\n\n/** The link itself, given what the TruncateTrigger round it hands it. */\nfunction Link(props: PageLinkProps) {\n  const { current, render, children, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>(\n      { className: TRACK_ITEM, children: <TrackWords>{children}</TrackWords> },\n      currentPageProps(current),\n      rest,\n    ),\n  })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/page.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,77 @@
+/*
+ * Skeleton (ui/laper2/skeleton.tsx): Laper's Skeleton, a block in the accent grey, 4px round, a
+ * light sweeping across it from its start to its end, the ink at 8% at its middle (5% on a dark
+ * page), at the pace and from the point its module gives it. For a reader who prefers less motion
+ * it holds still (base.css ends the sweep at once, past its end, where it is unseen). In a line,
+ * or beside a label, it stands on the line's middle (base.css), as what it stands for does.
+ */
+
+.laper2-skeleton {
+  /* Laper's --accent, a step lighter than the muted grey on a dark page. */
+  --laper2-skeleton-ground: var(--color-accent);
+  --laper2-skeleton-light: light-dark(
+    color-mix(in srgb, var(--color-ink) 8%, transparent),
+    color-mix(in srgb, var(--color-ink) 5%, transparent)
+  );
+
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 1em;
+  background: var(--laper2-skeleton-ground);
+
+  @apply laper2-line-mark;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, var(--laper2-skeleton-light) 50%, transparent 100%);
+    animation: laper2-skeleton-sweep var(--laper2-skeleton-duration) var(--laper2-skeleton-delay) infinite ease-in-out
+      both;
+  }
+}
+
+@keyframes laper2-skeleton-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Its corners, by what it stands for: Laper's default 4px for words, its field's 12px, its chart's 6px, a pill's full round. */
+.laper2-skeleton-text {
+  border-radius: var(--radius-xs);
+}
+
+.laper2-skeleton-block {
+  border-radius: var(--radius-lg);
+}
+
+.laper2-skeleton-plot {
+  border-radius: var(--radius-sm);
+}
+
+.laper2-skeleton-control {
+  border-radius: 9999px;
+  corner-shape: round;
+}
+
+/* Laper's SkeletonText: its lines 8px apart. */
+.laper2-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* A line: 12px tall and 4px round, at the width its module gives it. */
+.laper2-skeleton-line {
+  height: 12px;
+  border-radius: var(--radius-xs);
+}

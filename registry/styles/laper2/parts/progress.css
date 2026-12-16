@@ -1,0 +1,44 @@
+/*
+ * The bar a Progress and a Meter are, as Laper's Progress is: a fully round track
+ * (`--laper2-progress-track`; unless its wearer gives another, the ink at 12% on the page's
+ * ground, as Laper's loading bar's, which shows on a card in either scheme) as tall as its
+ * wearer sets (`--laper2-progress-height`), filled from its start to the reading in
+ * `--laper2-progress-fill`, the brand unless its wearer gives another, its leading end round
+ * unless its wearer cuts it square (`--laper2-progress-fill-end`). Base UI writes the fill's
+ * width; it and its colour ease there over 300ms, as Laper's fill does.
+ */
+
+.laper2-progress {
+  --laper2-progress-fill: var(--color-brand);
+  --laper2-progress-track: color-mix(in srgb, var(--color-ink) 12%, var(--color-ground));
+
+  display: block;
+  min-width: 0;
+}
+
+/* Laper's Progress at `medium`, 6px, and `small`, 4px. */
+.laper2-progress-md {
+  --laper2-progress-height: 6px;
+}
+
+.laper2-progress-sm {
+  --laper2-progress-height: 4px;
+}
+
+.laper2-progress-track {
+  overflow: hidden;
+  height: var(--laper2-progress-height);
+  border-radius: 9999px;
+  corner-shape: round;
+  background: var(--laper2-progress-track);
+}
+
+.laper2-progress-indicator {
+  height: 100%;
+  border-radius: var(--laper2-progress-fill-end, inherit);
+  corner-shape: round;
+  background: var(--laper2-progress-fill);
+  transition:
+    width var(--duration-slow) var(--ease-standard),
+    background-color var(--duration-slow) var(--ease-standard);
+}

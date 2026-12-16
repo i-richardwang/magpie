@@ -8,7 +8,7 @@ import { createContext, use } from 'react'
 //
 // `Labels` is every word any style says, in one dictionary, so an app sets its words once
 // whichever style it installs: those the contract and every style say first, then those only
-// one style's own drawing says.
+// some styles' own drawing says.
 
 export interface Labels {
   // Said by the contract itself, or by every style.
@@ -83,7 +83,7 @@ export interface Labels {
   previousMonth: string
   nextMonth: string
 
-  // Said by laper alone.
+  // Said by laper and laper2.
   /** Beside the key that takes the option a search has highlighted, where a list shows its keys. */
   choose: string
   /** The steps down to the level a tree's options are browsed at. */
@@ -103,6 +103,10 @@ export interface Labels {
   paletteSelect: string
   paletteClose: string
 
+  // Said by laper2 and wren.
+  /** The edge a panel is made wider or narrower by, the sidebar or a side panel, given the panel's name. */
+  resizePanel: (panel: string) => string
+
   // Said by wren alone.
   /** What the button to one page is called, given its number. */
   page: (page: number) => string
@@ -119,8 +123,6 @@ export interface Labels {
   /** In the command palette's foot, beside the key that opens the highlighted result, and the keys that move the highlight. */
   paletteOpen: string
   paletteMove: string
-  /** The edge a side panel is made wider or narrower by, given the panel's title. */
-  resizePanel: (panel: string) => string
   /** The calendar's steps to the year before and the year after. */
   previousYear: string
   nextYear: string
@@ -194,6 +196,7 @@ export const ENGLISH: Labels = {
   noneChosen: 'None chosen',
   paletteSelect: 'to select',
   paletteClose: 'to close',
+  resizePanel: (panel) => `Resize ${panel}`,
   page: (page) => `Page ${count(page)}`,
   previousPages: (pages) => `Previous ${count(pages)} pages`,
   nextPages: (pages) => `Next ${count(pages)} pages`,
@@ -203,7 +206,6 @@ export const ENGLISH: Labels = {
   reset: 'Reset',
   paletteOpen: 'Open',
   paletteMove: 'Select',
-  resizePanel: (panel) => `Resize ${panel}`,
   previousYear: 'Previous year',
   nextYear: 'Next year',
   dropFiles: 'Click or drag file to this area to upload',

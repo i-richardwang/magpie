@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "legend",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-content",
+    "@magpie-laper2/contract-legend",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/legend.tsx",
+      "content": "import { Toggle } from '@base-ui/react/toggle'\nimport { clsx } from 'clsx'\n\nimport { hasContent } from '../contract/content'\nimport type { LegendItemProps, LegendProps } from '../contract/legend'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// The contract's Legend, drawn by styles/laper2/components/legend.css as Laper's Context page\n// names the parts of its token meter: a tile to each series, its dot and name over its figure.\n\n/** The contract's Legend: a list of a chart's series, the tiles under one another beside a chart, or in a row that wraps over or under one. */\nexport function Legend({ 'aria-label': label, orientation = 'vertical', children }: LegendProps) {\n  return (\n    <ul aria-label={label} className={clsx('laper2-legend', `laper2-legend-${orientation}`)}>\n      {children}\n    </ul>\n  )\n}\n\n/**\n * An entry of the legend, Laper's tile: the series' dot and its name, small and grey, and under\n * them its figure in Laper's mono, then its word. A name longer than its room is cut, and shown\n * whole on demand (Truncate). One that picks its series out is Base UI's Toggle; while one is\n * pressed, the others stand at 40%, as Laper's chart stands the series not chosen.\n */\nexport function LegendItem(props: LegendItemProps) {\n  const { color, label, value, detail, pressed = false, onPressedChange } = props\n  const entry = (\n    <>\n      <span className=\"laper2-legend-name\">\n        <span aria-hidden=\"true\" className=\"laper2-legend-dot\" style={{ background: color }} />\n        <Truncate>{label}</Truncate>\n      </span>\n      {hasContent(value) && <span className=\"laper2-legend-value\">{value}</span>}\n      {hasContent(detail) && <span className=\"laper2-legend-detail\">{detail}</span>}\n    </>\n  )\n  return (\n    <li className=\"laper2-legend-entry\">\n      {onPressedChange ? (\n        <TruncateTrigger wraps>\n          <Toggle\n            pressed={pressed}\n            onPressedChange={onPressedChange}\n            className=\"laper2-legend-tile laper2-legend-toggle\"\n          >\n            {entry}\n          </Toggle>\n        </TruncateTrigger>\n      ) : (\n        <span className=\"laper2-legend-tile\">{entry}</span>\n      )}\n    </li>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/legend.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

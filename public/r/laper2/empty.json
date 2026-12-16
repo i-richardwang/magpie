@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-content",
+    "@magpie-laper2/contract-empty",
+    "@magpie-laper2/empty-drawing"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/empty.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport { hasContent } from '../contract/content'\nimport type { EmptyProps } from '../contract/empty'\nimport { EmptyDrawing } from './empty-drawing'\n\n/**\n * The contract's Empty, drawn by styles/laper2/components/empty.css as Laper's EmptyState at its\n * `md` size: a centred stack 12px apart in a gutter of 24px by 40px, Laper's empty spot on top at\n * 256px (no wider than its place), the title under it 14px at 500 in the ink, the line under that\n * 12px in the secondary ink at a relaxed leading, no wider than 320px, and the way forward 4px\n * further under them all. It rises 6px into place as it arrives, and the spot's top tray slides\n * out under the pointer. A height its caller gives it is the least it takes: it fills that height\n * with the stack on its middle, and grows past it rather than let the stack run out of it.\n *\n * The spot is the mark, whatever is missing, as Laper's EmptyState draws one over every empty\n * place: an icon the caller gives is not drawn beside it.\n */\nexport function Empty(props: EmptyProps) {\n  const { title, description, className, children } = props\n  return (\n    <div className={clsx('laper2-empty', className)}>\n      <EmptyDrawing className=\"laper2-empty-spot\" />\n      <p className=\"laper2-empty-title\">{title}</p>\n      {hasContent(description) && <p className=\"laper2-empty-description\">{description}</p>}\n      {hasContent(children) && <div className=\"laper2-empty-action\">{children}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/empty.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "indicator",
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/indicator.tsx",
+      "content": "import type { CSSProperties } from 'react'\n\n// A rank beside the name it goes with, drawn by styles/laper2/components/indicator.css as\n// Laper's community leaderboard draws one (RankTag).\n\n/** A rank's colour, as Laper's leaderboard gives it: gold, silver and copper for the podium, a pale grey past it. */\nconst RANK_COLOURS = ['#F4A300', '#8C9097', '#BF6A00'] as const\nconst PAST_PODIUM = '#B8BCC2'\n\n/**\n * A place in an order, as Laper's leaderboard ranks are: a small key with its number (\"#1\") in\n * gold, silver or copper for the first three and a pale grey past them, read out by its label\n * (\"1st in order\").\n */\nexport function RankKey({ place, 'aria-label': label }: { place: number; 'aria-label': string }) {\n  return (\n    <span\n      role=\"img\"\n      aria-label={label}\n      className=\"laper2-indicator-rank\"\n      style={{ '--laper2-indicator-rank': RANK_COLOURS[place - 1] ?? PAST_PODIUM } as CSSProperties}\n    >\n      #{place}\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/indicator.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

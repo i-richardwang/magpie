@@ -1,0 +1,175 @@
+/*
+ * Page (ui/laper2/page.tsx), as Laper's app page: the chassis card it is drawn on; its header
+ * bar and what the bar holds, which a SplitPage's main panel is headed by too; the toolbar row
+ * its sub-pages stand in; and what scrolls under them, with the column in it.
+ *
+ * The page's gutter is Laper's home page's: 20px, 32px from a frame 640px wide, 40px from one
+ * 1024px wide, as Laper's steps at its sm and lg. It goes by the frame's width (the shell's,
+ * shell.css) where Laper's goes by the window's, as an app's frame is its window and an
+ * example's is the box it is shown in; so folding the sidebar or dragging its edge, which leave
+ * the frame as wide, leave the gutter where it is, as Laper's do. A SplitPage's main card keeps
+ * a gutter of its own (split-page.css).
+ */
+
+/* The card, filling what the frame gives it, cutting off what runs past its corners. */
+.laper2-page {
+  --laper2-page-inset: 20px;
+  /* The column what it holds stands in, as wide as Laper's design pages' at most (max-w-6xl). */
+  --laper2-page-column: 1152px;
+
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+@container laper2-shell (width >= 640px) {
+  .laper2-page {
+    --laper2-page-inset: 32px;
+  }
+}
+
+@container laper2-shell (width >= 1024px) {
+  .laper2-page {
+    --laper2-page-inset: 40px;
+  }
+}
+
+/*
+ * The header, Laper's app page header: 46px at least over an etched rule (a dark line and a
+ * light one under it), so its rule stands 47px under the card's top, level with the sidebar's
+ * perforation. The title and its state at its start and the controls 8px apart at its end, 12px
+ * clear of the title, both at the page's gutter, as Laper's headers stand whatever column the
+ * page sets under them; where the controls go under the title, 6px under, with 8px over and
+ * under the lines.
+ */
+.laper2-page-header {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 47px;
+  padding-block: 8px;
+  padding-inline: var(--laper2-page-inset);
+  border-block-end: 1px solid var(--laper2-hairline-etch);
+  box-shadow: 0 1px 0 0 var(--laper2-hairline-top);
+}
+
+/*
+ * The title and its state, the state 8px after the title; where the two do not fit on one line,
+ * the state goes under the title, starting where it starts. It takes what the controls leave on
+ * their line, the title wrapping in it, while the title keeps 10rem there (all of it, where it
+ * is shorter; `.laper2-page-title`); only past that do the controls go under it.
+ */
+.laper2-page-heading {
+  display: flex;
+  flex: 1 1 min-content;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+/*
+ * The title, as Laper's: 14.5px at 500, drawn a little tight, in the ink at 92%; whole, over as
+ * many lines as it takes. Under its words, unseen and as tall as nothing, the title again
+ * (`data-title`) on one line, cut at 10rem, holds it at least that wide, or as wide as it is
+ * where it is shorter.
+ */
+.laper2-page-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--color-ink) 92%, transparent);
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: attr(data-title);
+    display: block;
+    max-width: 10rem;
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+}
+
+/*
+ * The state: as wide as its words where it has the room, and narrower where it has not, its
+ * words cut there. Its least width is none, so it never holds the heading wider than the title
+ * does. Where nothing can hover, its words are not cut but wrap, so there it keeps them on one
+ * line while the header is wide enough for them, the controls going under the heading first.
+ */
+.laper2-page-status {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  align-items: center;
+  min-width: 0;
+
+  @media (hover: none) {
+    flex: none;
+    width: max-content;
+    max-width: 100%;
+  }
+}
+
+.laper2-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+/*
+ * The sub-pages' toolbar row, as Laper's Assets toolbar: 12px over and under, at the page's
+ * gutter, over the hairline at 70%.
+ */
+.laper2-page-subpages {
+  display: flex;
+  flex: none;
+  padding-block: 12px;
+  padding-inline: var(--laper2-page-inset);
+  border-block-end: 1px solid color-mix(in srgb, var(--color-hairline) 70%, transparent);
+}
+
+/* What scrolls under the header, filling the card's rest; what it holds measures itself by it. */
+.laper2-page-body {
+  container: laper2-page-body / size;
+  flex: 1;
+  min-height: 0;
+}
+
+/*
+ * The column what the page holds stands in, centred, the gutter at its sides, 28px under the
+ * header and 80px clear of the card's foot, its sections 20px apart, as Laper's settings
+ * sections stack. It is as tall as the card's rest at least, and says how far its sides are
+ * from the card's (`--laper2-page-bleed`), so a form's footer can close the page on the card's
+ * foot, from side to side (form.css); the column then ends at that footer.
+ */
+.laper2-page-content {
+  --laper2-page-bleed: max(var(--laper2-page-inset), (100cqi - var(--laper2-page-column)) / 2);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  max-width: calc(var(--laper2-page-column) + 2 * var(--laper2-page-inset));
+  min-height: 100cqb;
+  margin-inline: auto;
+  padding-block: 28px 80px;
+  padding-inline: var(--laper2-page-inset);
+
+  &:has(> :last-child > .laper2-form-footer) {
+    padding-block-end: 0;
+  }
+}

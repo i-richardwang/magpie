@@ -1,0 +1,33 @@
+/*
+ * ClearButton (ui/laper2/clear-button.tsx): the cross that empties a field, as Laper's asset
+ * search draws it: a 16px round key holding a 12px cross, in the secondary ink and in ink under
+ * the pointer. It shows whenever there is something to empty, as Laper's does. Where it stands
+ * is its wearer's to say.
+ */
+
+.laper2-clear-button {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  corner-shape: round;
+  color: var(--color-ink-2);
+  background: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+
+  > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  &:hover {
+    color: var(--color-ink);
+  }
+}

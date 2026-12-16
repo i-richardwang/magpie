@@ -1,0 +1,207 @@
+/*
+ * Input (ui/laper2/input.tsx): the shell every field typed into is drawn in, as Laper draws its
+ * Input and Textarea, then its sizes, then the control inside it with the placeholder drawn over
+ * it, and the icon beside them. A wearer that draws a state otherwise sets the shell's
+ * properties on its own class (number-field.css).
+ */
+
+/*
+ * Laper's field: flat, the field's face inside a 1px edge on 12px corners, its words 13px. Under
+ * the pointer and while what it holds has the focus, its edge turns the brand's and the brand's
+ * glow spreads round it, both over 200ms, as Laper sets them from its field's hover and focus;
+ * there is no ring of its own, the glow being its focus. Where the system sets the colours the
+ * glow is not drawn, so a transparent outline, which the system draws, shows the focus instead.
+ */
+.laper2-input {
+  /* Its edge at rest, and its edge and glow while lit. */
+  --laper2-input-edge: var(--color-line);
+  --laper2-input-lit: var(--color-brand);
+  --laper2-input-glow: var(--laper2-glow);
+
+  cursor: text;
+  display: inline-flex;
+  gap: var(--laper2-input-gap);
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--laper2-input-height);
+  padding-inline: 10px;
+  border: 1px solid var(--laper2-input-edge);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+  background: var(--color-page);
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--laper2-input-lit);
+    box-shadow: var(--laper2-input-glow);
+  }
+
+  &:focus-within {
+    outline: var(--focus-ring-width) solid transparent;
+  }
+
+  /*
+   * Laper draws no field found wrong; it is drawn here as the field is, in the danger colour:
+   * its edge at rest, and its edge and glow while lit.
+   */
+  &:is([data-invalid], :has(.laper2-input-control[data-invalid])) {
+    --laper2-input-edge: var(--color-danger);
+    --laper2-input-lit: var(--color-danger);
+    --laper2-input-glow: var(--laper2-glow-danger);
+  }
+
+  /*
+   * Disabled, it fades to 60% and answers nothing under the pointer. It is read from the control
+   * the shell holds, not from anything beside it.
+   */
+  &:is([data-disabled], :has(.laper2-input-control[data-disabled])) {
+    cursor: not-allowed;
+    opacity: 0.6;
+
+    &:hover {
+      border-color: var(--laper2-input-edge);
+      box-shadow: none;
+    }
+  }
+}
+
+/*
+ * Laper's three heights. What is typed stands 10px in from the edge, or after an icon, 28px in
+ * at the small size and 32px at the others, as Laper's searches set theirs; the icon stands 10px
+ * in from the field's outer edge, over its line, as Laper lays it over the field.
+ */
+.laper2-input-sm {
+  --laper2-input-height: 28px;
+  --laper2-input-icon-size: 13px;
+  --laper2-input-gap: calc(28px - 9px - var(--laper2-input-icon-size));
+}
+
+.laper2-input-md {
+  --laper2-input-height: 32px;
+  --laper2-input-icon-size: 14px;
+  --laper2-input-gap: calc(32px - 9px - var(--laper2-input-icon-size));
+}
+
+.laper2-input-lg {
+  --laper2-input-height: 36px;
+  --laper2-input-icon-size: 14px;
+  --laper2-input-gap: calc(32px - 9px - var(--laper2-input-icon-size));
+}
+
+/*
+ * The control and its placeholder, drawn over it (ui/laper2/input.tsx), one on the other: what
+ * takes the room its shell leaves, as wide as a share of it rather than as the control's own
+ * width, so a shell squeezed by what holds it gives way rather than standing out of it. A field
+ * that draws no shell of its own stands it on its own line too (the search heading a Combobox's
+ * list, a CommandPalette's field), setting its type and how far in its words stand
+ * (`--laper2-input-control-inset`) on what holds it, for the control and the placeholder alike.
+ */
+.laper2-input-stack {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+/*
+ * The control: a bare line typed into, filling the stack. What is typed longer than its room is
+ * cut with an ellipsis while the control is left, and scrolls under the caret while it has the
+ * focus. Laper's placeholder is in the secondary ink.
+ */
+.laper2-input-control {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--laper2-input-control-inset, 0px);
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-overflow: ellipsis;
+  appearance: none;
+  background: transparent;
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-ink-2);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  /*
+   * In a stack, its own placeholder is kept, for what it says and to tell when it shows, but
+   * unseen: the one drawn over it shows instead.
+   */
+  .laper2-input-stack > &::placeholder {
+    color: transparent;
+  }
+}
+
+/*
+ * The placeholder drawn over the control while the control shows its own, on exactly its pixels:
+ * as far in, and on the control's own line, as the browser stands its placeholder. It is
+ * generated content, as the browser's is, which a search of the page does not find nor a copy
+ * take. The browser cuts its own placeholder with an ellipsis only while the field is left, and
+ * at the letter while it has the caret; this one is cut with an ellipsis wherever the caret is.
+ * As the browser's, it takes no width of its own, so a field given no width is as wide as its
+ * control, however long the placeholder.
+ */
+.laper2-input-placeholder {
+  pointer-events: none;
+  visibility: hidden;
+  contain: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: var(--laper2-input-placeholder-align, start);
+  min-width: 0;
+  padding-inline: var(--laper2-input-control-inset, 0px);
+  color: var(--color-ink-2);
+
+  &::before {
+    content: attr(data-placeholder);
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .laper2-input-control:placeholder-shown + & {
+    visibility: visible;
+  }
+}
+
+/*
+ * What stands beside the control, on the line's middle (base.css) as what is typed is: Laper's
+ * icon over its field, sized by the shell (`--laper2-input-icon-size`) and in the field's ink, as
+ * Laper's icons take the colour of what holds them; at the field's start, 10px in from its outer
+ * edge.
+ */
+.laper2-input-slot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+
+  @apply laper2-line-mark;
+
+  &:first-child {
+    margin-inline-start: -1px;
+  }
+
+  > svg {
+    width: var(--laper2-input-icon-size);
+    height: var(--laper2-input-icon-size);
+  }
+}

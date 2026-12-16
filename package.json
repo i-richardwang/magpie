@@ -12,13 +12,17 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p registry/lock && tsc --noEmit -p scripts && tsc --noEmit -p workbench",
     "fixture": "bun scripts/fixture.ts",
     "geometry": "bun scripts/geometry.ts",
-    "compare": "bun scripts/compare.ts"
+    "compare": "bun scripts/compare.ts",
+    "motion": "bun scripts/motion.ts"
   },
   "devDependencies": {
     "@babel/parser": "7.29.14",
     "@base-ui/react": "1.9.0",
     "@biomejs/biome": "2.6.7",
+    "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/noto-sans-sc": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/montserrat": "^5.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.104.5",

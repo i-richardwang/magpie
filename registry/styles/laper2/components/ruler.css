@@ -1,0 +1,64 @@
+/*
+ * Ruler (ui/laper2/ruler.tsx): Laper's arrangement ruler, 36px high, in the muted ink: a 1px
+ * line in the border colour along its foot, a 4px tick at each step at 35%, a 9px one at each
+ * mark at 85%, a mark's name in 10px mono. The step chosen and its reach are shaded in the
+ * data's green at 12% and barred along the foot in it, which Laper's, only measuring, has not.
+ * The thumb's input takes the focus, and the ring is drawn round the whole ruler.
+ */
+
+.laper2-ruler {
+  position: relative;
+  border-radius: var(--radius-xs);
+
+  &:has(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.laper2-ruler-drawing {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 36px;
+  color: var(--color-ink-2);
+}
+
+.laper2-ruler-chosen {
+  fill: var(--color-chart-1);
+}
+
+.laper2-ruler-foot {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.laper2-ruler-tick,
+.laper2-ruler-mark {
+  stroke: currentcolor;
+  stroke-width: 1;
+}
+
+.laper2-ruler-tick {
+  stroke-opacity: 0.35;
+}
+
+.laper2-ruler-mark {
+  stroke-opacity: 0.85;
+}
+
+.laper2-ruler-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: currentcolor;
+}
+
+/* Over the whole ruler, half a step in from either end. */
+.laper2-ruler-control {
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  position: absolute;
+  inset: 0;
+  padding-inline: calc(50% / var(--laper2-ruler-steps));
+}

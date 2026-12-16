@@ -1,0 +1,345 @@
+/*
+ * The track (ui/laper2/track.tsx), Laper's segment track: items in a row in a sunken well, the
+ * chosen one lifted on a plaque, its thumb, that springs to the next one chosen. A Segmented,
+ * Tabs, a Page's sub-pages and a ToggleGroup's segmented look wear it. The ground
+ * (`laper2-track`) holds the row (`-row`), and the row holds the thumb and the items; where they
+ * are more than it shows, the row scrolls sideways inside the ground, fading at an end with
+ * more past it, where the ground casts a shade over it too (base.css), so an end that falls on
+ * the blank between two items still says there are more; the ground keeps its rim and its
+ * corners. Each wearer chooses:
+ *
+ * - a look, on the ground: `-choice`, its items touching, as Laper's segmented control's do (a
+ *   Segmented, sub-pages); or `-views`, its items 2px apart, as Laper's tabs and its filter chips
+ *   are (Tabs, a ToggleGroup);
+ * - a size, on the ground: `-sm`, 30px, or `-md`, 36px, as Laper's two, or `-chips`, 34px, its
+ *   items fully round, as Laper's filter chips;
+ * - how its items take the row, on the row: `-shares`, giving way to share its width, each
+ *   cutting its words but never below about five characters (`-label`), past which the row
+ *   scrolls (a Segmented); `-equal`, sharing it so in equal parts (a Segmented as wide as its
+ *   block); or `-scrolls`, at their own widths (Tabs, sub-pages, a ToggleGroup).
+ *
+ * In any, no item is wider than the row's own box (its content box: as wide as it shows, less
+ * its inset); its words are cut there (`-words`) and shown whole on demand. Where the items so
+ * laid out are more than the row shows, it scrolls, and is marked so (`data-overflows`,
+ * useScrollingRow): a shared row's items then take their whole words too, and in a row of items
+ * at their own widths, one among others leaves 48px of the row at each side, where the next
+ * one's words show (`--laper2-track-peek`). An item brought into view stands clear of the fades
+ * where it fits between them, and in the row's middle where it does not, the fades falling on
+ * its own insets first. A row whose items fit cuts nothing but what sharing it takes.
+ *
+ * An item is chosen as Base UI or the router marks it: checked, pressed, active, or the page in
+ * view. The thumb stands where useThumb writes, as `--laper2-track-thumb-left`, `-top`, `-width`
+ * and `-height`, once the row is marked `data-measured`; until then, and in a row with no
+ * thumb, a chosen item draws the plaque itself, so nothing chosen is ever drawn unchosen. The
+ * thumb moves on Laper's spring, which ends at once for a reader who prefers less motion
+ * (base.css).
+ */
+
+/* The ground, Laper's well: as wide as its row, and never wider than what holds it. */
+.laper2-track {
+  /* How far in from its rim the items stand, all round. */
+  --laper2-track-inset: 2px;
+  /* Its rim, a border the well's gradient shows through. */
+  --laper2-track-edge: 1px;
+  /* How much of a scrolling row of items at their own widths one among others leaves at each side, for the words of the one next to it. */
+  --laper2-track-peek: 48px;
+  /*
+   * How the thumb moves: Laper's spring (stiffness 420, damping 35, mass 0.7), which settles
+   * in 400ms without overshooting, sampled as a curve.
+   */
+  --laper2-track-slide: 400ms;
+  --laper2-track-spring: linear(
+    0,
+    0.087,
+    0.254,
+    0.427,
+    0.576,
+    0.694,
+    0.782,
+    0.848,
+    0.894,
+    0.927,
+    0.95,
+    0.966,
+    0.977,
+    0.984,
+    0.989,
+    0.993,
+    0.995,
+    0.997,
+    0.998,
+    0.999,
+    1
+  );
+
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  border: var(--laper2-track-edge) solid transparent;
+  border-radius: var(--laper2-track-radius);
+  background:
+    var(--laper2-well-bg) padding-box,
+    var(--laper2-well-rim) border-box;
+  box-shadow: var(--laper2-well-shadow);
+
+  @apply laper2-shade-inline;
+}
+
+/* Not stretched in a column or a grid, unless what holds it places it otherwise: this weighs nothing. */
+:where(.laper2-track) {
+  align-self: flex-start;
+  justify-self: start;
+}
+
+/*
+ * Laper's segment buttons have no edge, its tabs a 1px one: an item keeps its edge, where a plaque
+ * drawn on it lays its rim, and here takes it out of its inset, so it is as wide as Laper's.
+ */
+.laper2-track-choice {
+  --laper2-track-gap: 0px;
+  --laper2-track-item-pad: calc(var(--laper2-track-item-inset) - 1px);
+}
+
+.laper2-track-views {
+  --laper2-track-gap: 2px;
+  --laper2-track-item-pad: var(--laper2-track-item-inset);
+}
+
+/* The ground's height is its items', its inset and its rim: 30px and 36px, as Laper's. */
+.laper2-track-sm {
+  --laper2-track-item-height: 24px;
+  --laper2-track-item-inset: 10px;
+  --laper2-track-radius: calc(11px * var(--laper2-corner-k));
+  --laper2-track-item-radius: calc(9px * var(--laper2-corner-k));
+}
+
+.laper2-track-md {
+  --laper2-track-item-height: 30px;
+  --laper2-track-item-inset: 12px;
+  --laper2-track-radius: var(--radius-lg);
+  --laper2-track-item-radius: calc(10px * var(--laper2-corner-k));
+}
+
+/*
+ * Laper's filter chips (its RecordsFilterBar): 28px pills in a well 24px round, their words as
+ * strong at rest as the secondary ink is.
+ */
+.laper2-track-chips {
+  --laper2-track-item-height: 28px;
+  --laper2-track-item-inset: 10px;
+  --laper2-track-radius: var(--radius-xl);
+  --laper2-track-item-radius: 9999px;
+  --laper2-track-item-rest: 1;
+
+  :is(.laper2-track-thumb, .laper2-track-item) {
+    corner-shape: round;
+  }
+}
+
+/*
+ * The row: the ground inside its rim, rounded as it is there, its items the inset in from it
+ * all round. Where they are more than it shows, it scrolls sideways with its scrollbar hidden,
+ * as the ground bounds it, and fades at an end with more past it, over twice the blank between
+ * two items' words (each one's inset and the gap); an item brought into view that fits between
+ * the fades stands clear of them by the inset more (`--laper2-fade-inset`).
+ */
+.laper2-track-row {
+  --laper2-fade-blank: calc(2 * var(--laper2-track-item-inset) + var(--laper2-track-gap));
+  --laper2-fade-inset: var(--laper2-track-inset);
+
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: var(--laper2-track-gap);
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--laper2-track-inset);
+  overflow-x: auto;
+  border-radius: calc(var(--laper2-track-radius) - var(--laper2-track-edge));
+  scrollbar-width: none;
+
+  /* The scrolling the ground's shade follows; what is brought into view stands clear of the fade, the wider of the two. */
+  @apply laper2-shade-inline-scroller;
+  @apply laper2-fade-inline;
+}
+
+/*
+ * The plaque the chosen item stands on, as Laper lays one in a well: its sheen and its fill
+ * inside a 1px rim, on the small shadow of a key set in a well.
+ */
+.laper2-track-thumb,
+.laper2-track-item:is([data-checked], [data-pressed], [data-active], [aria-current='page']) {
+  --laper2-track-plaque: var(--laper2-plaque-face);
+  --laper2-track-plaque-shadow: var(--laper2-plaque-shadow-in-well);
+}
+
+/*
+ * The thumb, laid under the items at the chosen one's box, once that has been measured: from
+ * the row's left and top, as it is measured, so in either direction of the words, scrolled or
+ * not.
+ */
+.laper2-track-thumb {
+  pointer-events: none;
+  position: absolute;
+  top: var(--laper2-track-thumb-top);
+  left: var(--laper2-track-thumb-left);
+  display: none;
+  box-sizing: border-box;
+  width: var(--laper2-track-thumb-width);
+  height: var(--laper2-track-thumb-height);
+  border: 1px solid transparent;
+  border-radius: var(--laper2-track-item-radius);
+  background: var(--laper2-track-plaque);
+  box-shadow: var(--laper2-track-plaque-shadow);
+  transition-timing-function: var(--laper2-track-spring);
+  transition-duration: var(--laper2-track-slide);
+  transition-property: left, top, width, height;
+
+  [data-measured] > & {
+    display: block;
+  }
+}
+
+/*
+ * An item, a button or a link, which sheds what either brings of its own: its words in the
+ * secondary ink at 78% (or as strong as its wearer sets, `--laper2-track-item-rest`), in the
+ * ink and whole under the pointer, which changes nothing else, so an item under it never looks
+ * chosen; the chosen one in the ink on the plaque, whether the pointer is on it or not. Its
+ * strength eases and its colour turns at once, as Laper's do. It is never wider than the row's
+ * content box (100% of what a flex item's width is measured against), so the row's inset is
+ * taken off once and nothing else is. Its ring is drawn inside it, where the row, which may
+ * scroll, cannot cut it.
+ */
+.laper2-track-item {
+  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  /* Over the thumb. */
+  z-index: 1;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: var(--laper2-track-item-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--laper2-track-item-pad);
+  border: 1px solid transparent;
+  border-radius: var(--laper2-track-item-radius);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: var(--laper2-track-item-rest, 0.78);
+  background: transparent;
+  outline: none;
+  transition: opacity var(--duration-base) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  &:is([data-checked], [data-pressed], [data-active], [aria-current='page']) {
+    color: var(--color-ink);
+    opacity: 1;
+
+    /* Where no thumb stands under it yet, or the row has none, the chosen item is drawn on the plaque. */
+    .laper2-track-row:not([data-measured]) > & {
+      background: var(--laper2-track-plaque);
+      box-shadow: var(--laper2-track-plaque-shadow);
+    }
+  }
+
+  &:hover:not([data-disabled]) {
+    color: var(--color-ink);
+    opacity: 1;
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    color: var(--color-ink-2);
+    opacity: 0.35;
+  }
+
+  /* Where the row is shared, the items give way to share it, each down to its words' least (`-label`). */
+  .laper2-track-shares > & {
+    flex: 0 1 auto;
+  }
+
+  /* Where it is shared in equal parts, each takes as much as the others whatever its words. */
+  .laper2-track-equal > & {
+    flex: 1 1 0;
+  }
+
+  /* Where it scrolls, or a shared row scrolls anyway, each keeps its whole words. */
+  .laper2-track-scrolls > &,
+  .laper2-track-row[data-overflows] > & {
+    flex: none;
+  }
+
+  /* At its own width among more than the row shows, it is narrower than the row by the peek at each side, so a row scrolled to it still shows one beside it. */
+  .laper2-track-scrolls[data-overflows] > &:not(:only-of-type) {
+    max-width: calc(100% - 2 * var(--laper2-track-peek));
+  }
+}
+
+/*
+ * An item's words, which give way to nothing where the item is narrower than they are: the
+ * words' one column is let narrower than they are, so the Truncate in it cuts them. An icon
+ * among them stands before them on their line's middle, 14px, as far from them as the icon
+ * the item holds itself (`-icon`).
+ */
+.laper2-track-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    margin-block: calc((1lh - 14px) / 2);
+    margin-inline-end: 6px;
+    vertical-align: top;
+  }
+}
+
+/*
+ * An option's words where the row is shared: never cut below about five characters (5ic), or
+ * all of them where they are fewer, the least that tells whether the row scrolls. Under them,
+ * unseen and as tall as nothing, the same words (`data-words`) cut at that width hold them at
+ * least as wide.
+ */
+.laper2-track-label {
+  display: block;
+  min-width: 0;
+
+  &::after {
+    content: attr(data-words);
+    display: block;
+    max-width: 5ic;
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+}
+
+/* What stands before an item's words, 14px, on their line's middle (base.css). */
+.laper2-track-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+
+  @apply laper2-line-mark;
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}

@@ -626,10 +626,13 @@ export function installProbe() {
     }
   }
 
-  /** How far `boxes` stand past the ends of `span` along an axis, or `null` where every one lies wholly past them, hidden. */
+  /**
+   * How far `boxes` stand past the ends of `span` along an axis, or `null` where every one lies
+   * past them, hidden: wholly, or but for a hairline, which shows nothing of it.
+   */
   function pastSpan(boxes: Box[], span: Span, axis: 'x' | 'y') {
     const [start, end] = axis === 'x' ? (['left', 'right'] as const) : (['top', 'bottom'] as const)
-    if (boxes.every((box) => box[end] <= span.start || box[start] >= span.end)) return null
+    if (boxes.every((box) => box[end] < span.start + HAIRLINE || box[start] > span.end - HAIRLINE)) return null
     const past: Partial<Record<Side, number>> = {}
     const before = Math.max(...boxes.map((box) => span.start - box[start]))
     const after = Math.max(...boxes.map((box) => box[end] - span.end))

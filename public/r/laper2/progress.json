@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-progress"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/progress.tsx",
+      "content": "import { Progress as BaseProgress } from '@base-ui/react/progress'\nimport { clsx } from 'clsx'\n\nimport type { ProgressProps, ProgressSize } from '../contract/progress'\n\n// How far a task has got, drawn by styles/laper2/parts/progress.css as Laper's Progress is: a\n// fully round bar in the brand on the muted grey, easing to each new width (progress.css). It\n// draws the ratio only; the count is written beside it by the caller.\n\n/** Laper's Progress at `medium` (6px), or `small` (4px) under a figure or in a row. */\nconst SIZES: Record<ProgressSize, string> = {\n  sm: 'laper2-progress-sm',\n  md: 'laper2-progress-md',\n}\n\nexport function Progress(props: ProgressProps) {\n  const { size = 'md', className, ...rest } = props\n  return (\n    <BaseProgress.Root {...rest} className={clsx('laper2-progress', SIZES[size], className)}>\n      <BaseProgress.Track className=\"laper2-progress-track\">\n        <BaseProgress.Indicator className=\"laper2-progress-indicator\" />\n      </BaseProgress.Track>\n    </BaseProgress.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/progress.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,107 @@
+/*
+ * The row a group of settings holds, a RowList's row and a SettingRow, as Laper's settings rows
+ * are (SettingsRow): what it holds 20px in from the card's sides and 16px over and under, its
+ * two ends 24px apart and centred on each other unless its wearer aligns them otherwise
+ * (`--laper2-ruled-row-align`), parted from the row before it by Laper's seam (below); then the
+ * control at its end and its widths, and a phone's card, where a row that stacks stands its name
+ * over its control.
+ */
+
+.laper2-ruled-row {
+  --laper2-ruled-row-align: center;
+  --laper2-ruled-row-pad-block: 16px;
+  --laper2-ruled-row-pad-inline: 20px;
+
+  position: relative;
+  display: flex;
+  gap: 24px;
+  align-items: var(--laper2-ruled-row-align);
+  justify-content: space-between;
+  padding: var(--laper2-ruled-row-pad-block) var(--laper2-ruled-row-pad-inline);
+}
+
+/*
+ * A row parted from the row before it by Laper's seam (laper-app-seam): an etched line across
+ * the whole card, edge to edge, and under it a line of light, so it reads as a groove pressed
+ * into the card. It parts a ruled row from another, and whatever stands directly in a frame of
+ * rows from the one before it there (docs/contract.md, Frames), which is a row of it too,
+ * whatever it is (a band, a titled group, a RowList, an app's own row). The frame rules its
+ * rows, so any two meet on one seam and none is drawn at its ends; a table's frame is left
+ * out, its head and body the table's to rule. The seam is the row's `::before`, as a laper2
+ * row's rule is wherever it stands; a row of a frame leaves its `::before` to it. Laper's seam
+ * is an element of its own, 1px between two rows, so a ruled row it parts stands 1px lower, as
+ * Laper's does. Only what stands under laper2's root is ruled so, as a page holding another
+ * style's sheets beside laper2's rules its frames in that style's way.
+ */
+:where(:root[data-style='laper2']) {
+  .laper2-ruled-row + .laper2-ruled-row,
+  :where([data-frame='rows']:not(table)) > * + * {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      height: 1px;
+      background: var(--laper2-hairline-etch);
+      box-shadow: 0 1px 0 0 var(--laper2-hairline-top);
+    }
+
+    &.laper2-ruled-row {
+      padding-block-start: calc(var(--laper2-ruled-row-pad-block) + 1px);
+    }
+  }
+}
+
+/*
+ * The control stands at the row's end, in the room the name leaves (Laper's `flex-1
+ * justify-end`), at its kind's width as Laper's settings pages set it (`-input`, a text field's
+ * 256px, `w-64`; `-select`, a select's 240px; `-segmented`, a few segments' 320px), giving way
+ * where the row is narrower; where the row keeps a control's own size (`-own`), at that size.
+ */
+.laper2-ruled-row-end {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, var(--laper2-ruled-row-width, max-content));
+  justify-content: end;
+  min-width: 0;
+
+  .laper2-ruled-row-own > & {
+    justify-items: end;
+  }
+}
+
+.laper2-ruled-row-input {
+  --laper2-ruled-row-width: 256px;
+}
+
+.laper2-ruled-row-select {
+  --laper2-ruled-row-width: 240px;
+}
+
+.laper2-ruled-row-segmented {
+  --laper2-ruled-row-width: 320px;
+}
+
+/*
+ * On a phone a row that stacks (`-stacks`) stands its name over its control, 10px apart, the
+ * control across the row, as Laper's stacked settings row (`vstack`, `w-full`) sets it; one at
+ * its own size keeps it, at the row's start.
+ */
+@media (width < 576px) {
+  .laper2-ruled-row-stacks {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+
+    > .laper2-ruled-row-end {
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: stretch;
+    }
+
+    &.laper2-ruled-row-own > .laper2-ruled-row-end {
+      justify-items: start;
+    }
+  }
+}

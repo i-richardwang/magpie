@@ -1,0 +1,117 @@
+/*
+ * Legend (ui/laper2/legend.tsx): the tiles Laper's Context page names a meter's parts by. Each is
+ * 12px round, edged in the hairline at 70% on the page's ground at half, 10px in: the series'
+ * 8px dot and its name, 11px grey, 6px apart, and 4px under them the figure in IBM Plex Mono,
+ * 12px semibold, in the ink; a word under it in the name's grey. Beside a chart they stand one
+ * under another, over or under one in a row that wraps, 10px apart.
+ */
+
+.laper2-legend {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.laper2-legend-vertical {
+  flex-direction: column;
+}
+
+.laper2-legend-horizontal {
+  flex-wrap: wrap;
+}
+
+.laper2-legend-entry {
+  min-width: 0;
+}
+
+.laper2-legend-horizontal > .laper2-legend-entry {
+  max-width: 100%;
+}
+
+.laper2-legend-tile {
+  /* Laper's --background, at half. */
+  --laper2-legend-ground: color-mix(in srgb, var(--color-ground) 50%, transparent);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-hairline) 70%, transparent);
+  border-radius: var(--radius-lg);
+  font: inherit;
+  color: var(--color-ink);
+  text-align: start;
+  white-space: nowrap;
+  background: var(--laper2-legend-ground);
+}
+
+/*
+ * One that picks its series out, as Laper's pressable tiles of this kind answer (its Appearance
+ * page's size tiles): under the pointer its edge darkens to the ink at 30% and its name turns to
+ * the ink, over 150ms; ringed while it has the keyboard, in Laper's ring round the tile, as
+ * those tiles are; while one is pressed, the others stand at 40%.
+ */
+.laper2-legend-toggle {
+  cursor: pointer;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: color-mix(in srgb, var(--color-ink) 30%, transparent);
+
+      .laper2-legend-name {
+        color: var(--color-ink);
+      }
+    }
+  }
+}
+
+/* The one the keyboard is on stands whole, its ring with it. */
+.laper2-legend:has(.laper2-legend-toggle[data-pressed]) .laper2-legend-toggle:not([data-pressed], :focus-visible) {
+  opacity: 0.4;
+}
+
+.laper2-legend-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 11px;
+  line-height: var(--leading-page);
+  color: var(--color-ink-2);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.laper2-legend-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  corner-shape: round;
+}
+
+.laper2-legend-value {
+  margin-block-start: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-caption--line-height);
+}
+
+.laper2-legend-detail {
+  margin-block-start: 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-page);
+  color: var(--color-ink-2);
+}

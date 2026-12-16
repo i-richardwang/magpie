@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-card",
+    "@magpie-laper2/contract-frame",
+    "@magpie-laper2/skeleton",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/card.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\n\nimport type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'\nimport { frame } from '../contract/frame'\nimport { Skeleton } from './skeleton'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// Cards, drawn by styles/laper2/components/card.css as Laper's AppleCard: the chassis's paper,\n// 32-rounded and set lower than a page, in columns at least 240px wide. A card's name, on two\n// lines at most, over its quiet line, on one, each cut where it runs past them and shown whole on\n// demand (Truncate); what it holds at its foot, framed by the card (docs/contract.md, Frames). A\n// card that opens its page swells under the pointer and gives as it is pressed.\n\n/** The cards side by side, in as many columns at least 240px wide as fit, 16px apart. */\nexport function CardGrid(props: CardGridProps) {\n  return (\n    <ul aria-label={props['aria-label']} className=\"laper2-card-grid\">\n      {props.children}\n    </ul>\n  )\n}\n\n/** The contract's Card. */\nexport function Card(props: CardProps) {\n  const { title, description, unavailable, children } = props\n  // Its cut words are shown whole from the whole card, which its title's link covers.\n  return (\n    <TruncateTrigger wraps>\n      <li className=\"laper2-chassis laper2-card\">\n        <div className=\"laper2-card-heading\">\n          <h3 className=\"laper2-card-title\">\n            <Truncate lines={2}>{title}</Truncate>\n          </h3>\n          {description && (\n            <p className=\"laper2-card-description\">\n              <Truncate>{description}</Truncate>\n            </p>\n          )}\n        </div>\n        {unavailable ? (\n          <CardUnavailable {...unavailable} />\n        ) : (\n          children && (\n            <div {...frame('inset')} className=\"laper2-card-foot\">\n              {children}\n            </div>\n          )\n        )}\n      </li>\n    </TruncateTrigger>\n  )\n}\n\n/** The way to the page a card stands for, as its name: its hit area the whole card. */\nexport function CardLink(props: CardLinkProps) {\n  const { render, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>({ className: 'laper2-card-link' }, rest),\n  })\n}\n\n/** A card while it is read, as Laper's project tiles wait: its name held by a 16px bar, its quiet line by a 12px one, over what its caller holds. */\nexport function CardSkeleton(props: CardSkeletonProps) {\n  return (\n    <li aria-hidden=\"true\" className=\"laper2-chassis laper2-card\">\n      <div className=\"laper2-card-heading\">\n        <Skeleton className=\"laper2-card-skeleton-title\" />\n        <Skeleton className=\"laper2-card-skeleton-description\" />\n      </div>\n      {props.children && <div className=\"laper2-card-foot\">{props.children}</div>}\n    </li>\n  )\n}\n\n/** In place of what it cannot show, at its foot: what is wrong, quietly, and the way to put it right at the line's end, over the card's link. */\nfunction CardUnavailable({ reason, action }: Unavailable) {\n  return (\n    <div className=\"laper2-card-unavailable\">\n      <p className=\"laper2-card-reason\">{reason}</p>\n      {action}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/card.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

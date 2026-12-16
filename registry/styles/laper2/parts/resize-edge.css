@@ -1,0 +1,47 @@
+/*
+ * ResizeEdge (ui/laper2/resize-edge.tsx), Laper's `laper-resize-handle`: the strip in the gap
+ * between two panels that the one beside it is made wider or narrower by, the sidebar's and a
+ * SplitPage's side panel's. Its wearer places it in the gap and sets its width, the gap's. It is
+ * drawn as a 3px line down its middle, 12px short of its ends, in the secondary ink at 28%,
+ * shown under the pointer and while it has the keyboard's focus, and in the brand at 42% while
+ * it is dragged; it fades in and out on the standard curve.
+ */
+.laper2-resize-edge {
+  touch-action: none;
+  cursor: col-resize;
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 8px;
+  height: auto;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 12px;
+    inset-inline-start: 50%;
+    width: 3px;
+    translate: -50% 0;
+    border-radius: 9999px;
+    corner-shape: round;
+    background-color: color-mix(in srgb, var(--color-ink-2) 28%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  &:is(:hover, :focus-visible)::after {
+    opacity: 1;
+  }
+
+  /* With the keyboard's focus it is drawn as a drag draws it, so the focus is plain. */
+  &:is(:focus-visible, [data-resizing])::after {
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--color-brand) 42%, transparent);
+  }
+}

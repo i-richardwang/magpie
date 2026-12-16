@@ -16,6 +16,12 @@ is checked in both schemes for words out of their box, neighbours over each othe
 squashed in place of scrolling, with a report of how every page changed for a reader to look
 over.
 
+A third style, `laper2`, copies Laper's logged-in app as it has looked since its redesign of
+late 2026 (`docs/laper2.md`): every component of the contract, and what `laper` offers beyond it
+wherever the redesigned Laper still has it. An app installs it as it does any style, from
+`public/r/laper2/`, and names it on its root (`data-style="laper2"`). `laper` stays the Laper
+of before the redesign; an app drawn by it keeps its look, and moves when it chooses.
+
 What an installed app meets, and what it changes for it:
 
 - A size an app passes in `className` wins over a laper component's own, whatever order the
@@ -28,13 +34,16 @@ What an installed app meets, and what it changes for it:
   `field`, `input`, `listbox`, `menu`, `overlay`, `progress`, `resize-edge`, `ruled-row`,
   `scroll-area`) and `components/copy-button.css`, which its lock test names. wren's class
   names are its own: an app's sheet names none of them, nor its code the constants that held
-  them (`TABS_LIST` and `TAB`, gone from `tabs.tsx`) or the hook that places a track's thumb
-  (`useThumb`, now in `track.tsx`).
-- A `SplitPage` lays out its panels by the page's width, not the window's: laper's stand side
-  by side once the page is 48rem wide, where they did from a 1024px window, and wren's stack
-  where the page is under 620px, where they did below a 992px window. A split page in a narrow
-  frame on a wide window stacks, where its main panel was squeezed to a few pixels. A panel's
-  header keeps its title first, its actions beside it while they fit and under it past that.
+  them (`TABS_LIST` and `TAB`, gone from `tabs.tsx`), the hook that places a track's thumb
+  (`useThumb`, now in `track.tsx`), or a resized panel's bounds (`PanelBounds` and
+  `widthWithin`, now in the contract's `resize-edge.ts`).
+- A `SplitPage` stands in an `AppShell` as its page, and lays out its panels by the room it is
+  given rather than by the window: laper's stand side by side once the AppShell's frame is
+  1024px wide, as Laper's do once its window is (in an app the frame is the window), and wren's
+  stack where the page is under 620px, where they went by a 992px window. A split page in a
+  narrow frame on a wide window stacks, where its main panel was squeezed to a few pixels. A
+  panel's header keeps its title first, its actions beside it while they fit and under it past
+  that.
 - A `Segmented` never cuts a label below about five characters: past that its track scrolls
   sideways, as `Tabs`' does, each option then whole. No tab, sub-page link or toggle is wider
   than its row: one that is is cut and shown whole on demand. The chosen one is brought into
@@ -98,6 +107,16 @@ What an installed app meets, and what it changes for it:
 - Hover on a filter, a track's item, a toggle and an `IconButton` or a toolbar's button no
   longer looks chosen: a bare icon stands on the faintest fill under the pointer, a step short
   of a pressed one's.
+- Escape closes a Dialog, a Sheet, a Drawer, a Popover and a Menu with the focus on a disabled
+  control in it too (a form's Save that is not ready). Before, it stayed open until the focus
+  moved.
+- wren's sidebar folds and opens as one motion: the card's inset from it, the room the page's
+  header makes for the button opening it, and that button's coming in move with its width, where
+  before they stepped as the fold began, the title jumping and sliding back.
+- laper's sidebar folds and opens as one motion: each icon, the search, the fold button and the
+  account's avatar go straight from where they stand open to where they stand folded, and the
+  words, the logo and the account card's face fade as the column cuts them off. Before, they
+  took their folded places as the fold began and slid back, as Laper's own do (D133).
 
 ## 0.5.0 — 2026-12-04
 

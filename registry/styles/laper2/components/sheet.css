@@ -1,0 +1,32 @@
+/*
+ * Sheet (ui/laper2/sheet.tsx): an edge card (overlay.css) placed as Laper's edit drawer is, 56px
+ * from the window's top, under where the app's header ends, 24px from its bottom and from its
+ * side, which Base UI writes as `data-swipe-direction`, 540px wide (the character editor's),
+ * at most 90% of the window. It slides its own width in on the drawer's curve in 250ms.
+ */
+
+/* The edit drawer's veil, blurred by 4px. */
+.laper2-sheet-backdrop {
+  --laper2-overlay-scrim-blur: blur(4px);
+}
+
+.laper2-sheet {
+  --laper2-overlay-edge-x: 1;
+  --laper2-overlay-edge-y: 0;
+  --laper2-overlay-away: 100%;
+  --laper2-overlay-enter: 250ms;
+  --laper2-overlay-exit: 250ms;
+
+  inset-block: 56px 24px;
+  width: min(540px, 90vw);
+
+  &[data-swipe-direction='right'] {
+    right: 24px;
+  }
+
+  &[data-swipe-direction='left'] {
+    --laper2-overlay-edge-x: -1;
+
+    left: 24px;
+  }
+}

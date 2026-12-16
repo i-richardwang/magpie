@@ -1,0 +1,165 @@
+/*
+ * The list of options a field opens (ui/laper2/select.tsx, combobox.tsx, autocomplete.tsx), on
+ * Laper's menu surface: the positioner Base UI places, the card in it, what the card says in
+ * place of options, the list, an option and its parts. The card pops in from its field as
+ * Laper's menus do, and back out the same way. A wearer extends an element with a class of its
+ * own on it.
+ */
+
+.laper2-listbox-positioner {
+  z-index: var(--z-index-popup);
+  outline: none;
+
+  /* Never shown while its field is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+/*
+ * The card, worn over Laper's menu surface (menu.css), which draws its paper and lights its
+ * rows: as wide as its field, its labels wrapping whole where they are longer, and at most as
+ * tall as the room the window leaves. Its options stand 6px in from its edges. It pops in over
+ * 150ms, rising 8px and growing from 95%, and goes the same way back over
+ * `--laper2-listbox-exit`.
+ */
+.laper2-listbox {
+  --laper2-listbox-exit: var(--duration-fast);
+  /* How far in from the card's edges the options stand. */
+  --laper2-listbox-pad: 6px;
+
+  transform-origin: var(--transform-origin);
+  display: flex;
+  flex-direction: column;
+  width: var(--anchor-width);
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+  padding: var(--laper2-listbox-pad);
+  font-size: var(--text-caption);
+  line-height: 20px;
+  transition-timing-function: ease-out;
+  transition-duration: var(--duration-fast);
+  transition-property: opacity, transform;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(8px) scale(0.95);
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--laper2-listbox-exit);
+  }
+
+  /*
+   * The arrow keys move the highlight while the option under the pointer keeps its hover
+   * fill; while one is highlighted the others lose it, so two never light up together.
+   */
+  &:has([data-highlighted]) .laper2-listbox-item:hover:not([data-highlighted]) {
+    background: transparent;
+  }
+}
+
+/*
+ * What the card says in place of options, that it is searching or that it found none: in the
+ * secondary ink, on the caption's own line rather than a row's, as Laper's selector says it.
+ */
+.laper2-listbox-empty:not(:empty) {
+  padding-block: 8px;
+  padding-inline: 10px;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+/*
+ * The rows, 1px apart, scrolling where they outgrow the card. They fade while the next are on
+ * their way, which the list says (`aria-busy`).
+ */
+.laper2-listbox-list {
+  overflow-y: auto;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  outline: none;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+/*
+ * An option, as Laper's menu rows are: 32px for a line (6px, its 20px line, 6px), on 12px
+ * corners, 10px in at each side, lit under the pointer or the keys; faded where it cannot be
+ * chosen.
+ */
+.laper2-listbox-item {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding-block: 6px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  outline: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover,
+  &[data-highlighted] {
+    background-color: var(--laper2-menu-hover);
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+}
+
+.laper2-listbox-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* An option in two parts: its label over the line on it, each wrapping whole. */
+.laper2-listbox-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The line under a label, in the secondary ink on the label's own line height, as Laper's selector's. */
+.laper2-listbox-item-detail {
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* The mark on the chosen option: Laper's tick, 16px in a 14px box at the row's end, in the ink. */
+.laper2-listbox-item-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: auto;
+  color: var(--color-ink);
+
+  > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+}

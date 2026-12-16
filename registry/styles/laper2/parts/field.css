@@ -1,0 +1,68 @@
+/*
+ * The field: a labelled control, which a Field (ui/laper2/field.tsx) and a SettingRow wear, its
+ * words as Laper's settings rows set theirs. The field, then what it holds: the name with its
+ * hint, then the control with its error.
+ */
+
+/*
+ * Stacked, as Laper's settings row stacks a control under its name: the control 10px under the
+ * name and its hint.
+ */
+.laper2-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+/* The name with its hint 2px under it. */
+.laper2-field-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: start;
+}
+
+/*
+ * The name: 12px, medium, in ink. Not a native label (ui/laper2/field.tsx), so it keeps a label's
+ * arrow under the pointer.
+ */
+.laper2-field-label {
+  cursor: default;
+  width: fit-content;
+  max-width: 100%;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink);
+}
+
+/* The hint: 10px on a relaxed leading, in the secondary ink. */
+.laper2-field-hint {
+  margin: 0;
+  font-size: var(--text-micro);
+  line-height: 1.625;
+  color: var(--color-ink-2);
+  overflow-wrap: break-word;
+}
+
+/* The control with what is wrong with it 4px under it. */
+.laper2-field-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  min-width: 0;
+}
+
+/*
+ * What is wrong, as Laper's sign-in form says it under a field: 10px, in the danger ink, where
+ * Laper's names an error colour its stylesheet does not have.
+ */
+.laper2-field-error {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-danger);
+}

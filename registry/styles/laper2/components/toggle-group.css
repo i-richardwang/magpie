@@ -1,0 +1,212 @@
+/*
+ * ToggleGroup (ui/laper2/toggle-group.tsx) in its `bar` look, Laper's format bar: the glass, the
+ * row in it, a toggle and what it holds, then the mark under the one that is on. Its `segmented`
+ * look, Laper's filter chips, is drawn on the track (parts/track.css).
+ */
+
+/*
+ * The pill of frosted glass: the card's colour at 38% over a blur of what is under it, a gloss
+ * over its top half, lit along its top and shaded along its foot inside a faint edge, floating
+ * off the page. As wide as its toggles, and never wider than what holds it.
+ */
+.laper2-toggle-group {
+  --laper2-toggle-group-edge: light-dark(color-mix(in srgb, var(--color-line) 60%, transparent), #ffffff14);
+
+  display: inline-flex;
+  overflow: hidden;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-block: 4px;
+  border-radius: 9999px;
+  corner-shape: round;
+  background:
+    linear-gradient(to bottom, var(--laper2-etch-highlight), transparent) top / 100% 50% no-repeat,
+    light-dark(color-mix(in srgb, var(--color-page) 38%, transparent), #0000004d);
+  box-shadow:
+    inset 0 0 0 1px var(--laper2-toggle-group-edge),
+    inset 0 1px 1px light-dark(#ffffffb8, transparent),
+    inset 0 1px 0 light-dark(transparent, #ffffff0d),
+    inset 0 -1px 1px light-dark(#00000009, #0000004d),
+    0 6px 16px #0000001a,
+    0 2px 4px #0000000f;
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+/* Not stretched in a column or a grid, unless what holds it places it otherwise: this weighs nothing. */
+:where(.laper2-toggle-group) {
+  align-self: flex-start;
+  justify-self: start;
+}
+
+/*
+ * The row the toggles stand in, 4px from the glass's top and foot and 12px in from its ends. Where
+ * they outgrow it, it scrolls sideways with its scrollbar hidden and fades at an end with more
+ * past it, as a track's row does, over twice the most blank there is between one toggle's words
+ * and the next one's (66px less the shortest words, about two letters), so wherever the row
+ * ends, the words nearest it are dimmed.
+ */
+.laper2-toggle-group-row {
+  --laper2-fade-blank: 54px;
+  --laper2-fade-inset: 12px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline: 12px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+
+  @apply laper2-fade-inline;
+}
+
+/*
+ * A toggle: its icon over its words, 2px apart, at least 66px wide, in a pill. One that is off
+ * has its words in the ink at 60%, a faint ground under the pointer; one that is on has them in
+ * the ink, in medium; the icon is in the ink in both, as Laper's shows. Disabled it fades to 40%,
+ * and to 55% where it is on, so the one that is on is not the faintest of its row. Its ring,
+ * Laper's, the brand at 65%, is drawn inside it, where the row, which scrolls, cannot cut it off.
+ */
+.laper2-toggle {
+  --focus-ring-color: color-mix(in oklab, var(--color-brand) 65%, transparent);
+  --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 66px;
+  max-width: 100%;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 9999px;
+  corner-shape: round;
+  font: inherit;
+  color: color-mix(in oklab, var(--color-ink) 60%, transparent);
+  background: transparent;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  /* Under the pointer, a black veil at 5% in either scheme, as Laper's. */
+  &:hover:not([data-pressed], [data-disabled]) {
+    background-color: #0000000d;
+  }
+
+  &[data-pressed] {
+    color: var(--color-ink);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.4;
+
+    &[data-pressed] {
+      opacity: 0.55;
+    }
+  }
+}
+
+.laper2-toggle-icon {
+  display: inline-flex;
+  color: var(--color-ink);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * Its words, 10px, in medium while it is on; the room they take is the room they take in
+ * medium, held by an unseen copy, so turning a toggle on moves none beside it. Where the
+ * toggle is narrower than they are, the Truncate in them cuts them.
+ */
+.laper2-toggle-words {
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  max-width: 100%;
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  white-space: nowrap;
+
+  > *,
+  &::after {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  &::after {
+    content: attr(data-words);
+    overflow: hidden;
+    height: 0;
+    font-weight: 500;
+    visibility: hidden;
+  }
+
+  [data-pressed] > & {
+    font-weight: 500;
+  }
+}
+
+/*
+ * The mark under the toggle that is on: a line of the brand fading out at both ends, blurred,
+ * just under its foot, where the row cuts off all but its glow. Where at most one is on, it
+ * slides to the next one turned on, on Laper's spring (stiffness 300, damping 35), which settles
+ * in 500ms without overshooting, sampled as a curve; where several may be, each one on has its
+ * own.
+ */
+.laper2-toggle-group-mark,
+.laper2-toggle-group-multiple .laper2-toggle[data-pressed]::after {
+  pointer-events: none;
+  position: absolute;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, transparent, var(--color-brand), transparent);
+  filter: blur(1px);
+}
+
+.laper2-toggle-group-mark {
+  --laper2-toggle-group-slide: 500ms
+    linear(
+      0,
+      0.07,
+      0.214,
+      0.371,
+      0.513,
+      0.633,
+      0.728,
+      0.801,
+      0.856,
+      0.896,
+      0.926,
+      0.948,
+      0.963,
+      0.974,
+      0.982,
+      0.987,
+      0.991,
+      0.994,
+      0.996,
+      0.997,
+      1
+    );
+
+  transition:
+    left var(--laper2-toggle-group-slide),
+    width var(--laper2-toggle-group-slide);
+}
+
+.laper2-toggle-group-multiple .laper2-toggle[data-pressed]::after {
+  content: '';
+  inset-inline: 10%;
+  bottom: -2px;
+}

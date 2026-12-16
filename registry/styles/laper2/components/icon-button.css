@@ -1,0 +1,23 @@
+/*
+ * IconButton (ui/laper2/icon-button.tsx): the icon square on the bare key (`laper2-button-glyph`,
+ * button.css) in Laper's three sizes: a square of 24px on an 8px corner round a 14px icon, of
+ * 28px on 12px round 16px, and of 32px on 12px round 16px.
+ */
+
+.laper2-icon-button-sm {
+  --laper2-button-square: 24px;
+  --laper2-button-corner: var(--radius-md);
+  --laper2-button-icon-size: 14px;
+}
+
+.laper2-icon-button-md {
+  --laper2-button-square: 28px;
+  --laper2-button-corner: var(--radius-lg);
+  --laper2-button-icon-size: 16px;
+}
+
+.laper2-icon-button-lg {
+  --laper2-button-square: 32px;
+  --laper2-button-corner: var(--radius-lg);
+  --laper2-button-icon-size: 16px;
+}

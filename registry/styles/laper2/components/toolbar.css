@@ -1,0 +1,26 @@
+/*
+ * Toolbar (ui/laper2/toolbar.tsx): Laper's canvas toolbar, a strip of its paper chassis
+ * (parts/chassis.css) 44px tall on a 24px corner, its buttons 2px apart and 4px in from its
+ * ends; then its buttons.
+ */
+
+/* As wide as what it holds, and never wider than its place. */
+.laper2-toolbar {
+  --laper2-chassis-corner: var(--radius-xl);
+
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  height: 44px;
+  padding-inline: 4px;
+  color: var(--color-ink);
+}
+
+/* Its buttons, the icon square (`laper2-button-glyph`, button.css) at an IconButton's middle size: 28px on a 12px corner round a 16px icon. */
+.laper2-toolbar-button {
+  --laper2-button-square: 28px;
+  --laper2-button-corner: var(--radius-lg);
+  --laper2-button-icon-size: 16px;
+}

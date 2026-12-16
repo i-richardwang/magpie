@@ -1,0 +1,111 @@
+/*
+ * NumberField (ui/laper2/number-field.tsx): Laper's NumberStepper. The row, the box the number is
+ * typed in, its unit, then the two steps either side of it.
+ */
+
+/* The steps and the box in a row, 8px apart, the box taking what the steps leave. */
+.laper2-number-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+/*
+ * The box: the input's shell (input.css) 36px tall on 8px corners, at least 60px wide, its
+ * figures 12px, medium and centred, 12px in from its edges, or 48px from both where a unit
+ * stands at its end. Unlike an Input it is lit only in focus, not under the pointer.
+ */
+.laper2-number-field-box {
+  --laper2-input-placeholder-align: center;
+
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+  height: 36px;
+  padding-inline: 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-caption);
+  font-weight: 500;
+
+  &:hover:not(:focus-within) {
+    border-color: var(--laper2-input-edge);
+    box-shadow: none;
+  }
+
+  &:has(.laper2-number-field-unit) {
+    padding-inline: 48px;
+  }
+}
+
+.laper2-number-field-control {
+  text-align: center;
+}
+
+/* The unit, 12px in from the box's end, in the secondary ink at the regular weight. */
+.laper2-number-field-unit {
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  font-weight: 400;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+/*
+ * A step: a 36px key on 8px corners, the muted grey inside the line, its chevron 16px in the
+ * secondary ink. Under the pointer it grows a little and a 3px ring of the brand at 20% spreads
+ * round it; it gives under a press (both kept still for those who ask for less motion). Where
+ * the number can go no further that way, or cannot be changed, it fades to 40% and answers
+ * nothing.
+ */
+.laper2-number-field-step {
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  color: var(--color-ink-2);
+  background: var(--color-muted);
+  transition:
+    scale var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:not([data-disabled], [data-readonly]) {
+    &:hover {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 20%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover {
+        scale: 1.05;
+      }
+
+      &:active {
+        scale: 0.95;
+      }
+    }
+  }
+
+  &:is([data-disabled], [data-readonly]) {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}

@@ -1,8 +1,9 @@
 # The laper style
 
-Magpie's `laper` style is a copy of Laper's (laper.ai) logged-in app. This document is the
-standard every change to it follows, and every app drawn by it. What it shares with every
-other style, and what belongs in Magpie at all, is in `docs/contract.md`.
+Magpie's `laper` style is a copy of Laper's (laper.ai) logged-in app as it looked before its
+redesign of late 2026; the Laper of today is the `laper2` style (`docs/laper2.md`). This
+document is the standard every change to it follows, and every app drawn by it. What it shares
+with every other style, and what belongs in Magpie at all, is in `docs/contract.md`.
 
 ## Principles
 
@@ -348,6 +349,7 @@ again, so the numbers skip.
 | D130 | The search at the top of the sidebar's column | Laper's app sidebar has none; its docs' search pill is muted on the page | In the column, the page's colour on the sidebar's canvas; in the narrow menu, muted on the page as Laper's | Laper's muted is the sidebar's own colour in dark, so on the canvas the pill vanished |
 | D131 | Radio and Checkbox cards laid out in a row | Each as wide as what holds it (Laper only stacks them) | In a row, each as wide as its words, the row's room left over shared among them; a label wraps at its spaces, and a word is broken only where the row has not the room for every card's words | Cards of one width broke a word in a card with room beside it |
 | D132 | A SplitPage's side panel header, beside the main panel | In the page's gutter, 20px out from its entries | At its entries' 12px, its actions ending where they do | It heads the column they make |
+| D133 | Sidebar, folding | Its rows, search and account card take their folded layout as the fold begins and tween their width on a curve of their own, so their icons leap to the column's middle and slide back | Every key goes straight from where it stands open to where it stands folded, on the column's one tween; the words and the logo fade as the column cuts them off, and are gone once it has folded | Laper bug: what moves goes back on itself |
 
 ## Verifying parity
 

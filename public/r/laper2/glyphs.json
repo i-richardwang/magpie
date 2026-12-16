@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "glyphs",
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/glyphs.tsx",
+      "content": "// The glyphs of Laper's own stroke set: drawn on a 24px grid, 2px strokes with round caps and\n// joins, in the colour of the words round them. What holds one sets it in an element of its own,\n// which its sheet sizes and colours it through. Each says nothing: what holds it is named.\n\n/** A glyph of the set by its path: one a single component draws is written there. */\nexport function Glyph({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth={2}\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  )\n}\n\n/** Laper's single tick (check-tick-single). */\nexport const TickGlyph = () => <Glyph d=\"m5.5 12.5 4.517 5.225.4-.701a28.6 28.6 0 0 1 8.7-9.42L20 7\" />\n\n/** Laper's cross (multiple-cross-cancel-default). */\nexport const CrossGlyph = () => <Glyph d=\"m6 18 6-6m0 0 6-6m-6 6L6 6m6 6 6 6\" />\n\n/** Laper's small chevron down (chevron-down), its select's. */\nexport const ChevronDownGlyph = () => (\n  <Glyph d=\"M8 10.14a20.4 20.4 0 0 0 3.702 3.893c.175.141.42.141.596 0A20.4 20.4 0 0 0 16 10.14\" />\n)\n\n/** Laper's large chevron down (chevron-big-down), its dropdown select's. */\nexport const ChevronBigDownGlyph = () => (\n  <Glyph d=\"M6 9a30.6 30.6 0 0 0 5.49 5.817c.3.244.72.244 1.02 0A30.6 30.6 0 0 0 18 9\" />\n)\n\n/** Laper's chevron left (chevron-left). */\nexport const ChevronLeftGlyph = () => (\n  <Glyph d=\"M14.125 8.14a20.4 20.4 0 0 0-3.894 3.701.47.47 0 0 0 0 .596 20.4 20.4 0 0 0 3.894 3.702\" />\n)\n\n/** Laper's chevron right (chevron-right). */\nexport const ChevronRightGlyph = () => (\n  <Glyph d=\"M10 8.14a20.4 20.4 0 0 1 3.894 3.701.47.47 0 0 1 0 .596A20.4 20.4 0 0 1 10 16.139\" />\n)\n\n/** Laper's large chevron right (chevron-big-right), at the end of a row that opens a menu. */\nexport const ChevronBigRightGlyph = () => (\n  <Glyph d=\"M9 18a30.6 30.6 0 0 0 5.817-5.49.8.8 0 0 0 0-1.02A30.6 30.6 0 0 0 9 6\" />\n)\n\n/** Laper's double chevron left (double-chevron-left). */\nexport const DoubleChevronLeftGlyph = () => (\n  <Glyph d=\"M11 8a20.4 20.4 0 0 0-3.894 3.702.47.47 0 0 0 0 .596A20.4 20.4 0 0 0 11 16m6-8a20.4 20.4 0 0 0-3.894 3.702.47.47 0 0 0 0 .596A20.4 20.4 0 0 0 17 16\" />\n)\n\n/** Laper's double chevron right (double-chevron-right). */\nexport const DoubleChevronRightGlyph = () => (\n  <Glyph d=\"M13 8a20.4 20.4 0 0 1 3.894 3.702.47.47 0 0 1 0 .596A20.4 20.4 0 0 1 13 16M7 8a20.4 20.4 0 0 1 3.894 3.702.47.47 0 0 1 0 .596A20.4 20.4 0 0 1 7 16\" />\n)\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/glyphs.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

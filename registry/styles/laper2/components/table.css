@@ -1,0 +1,417 @@
+/*
+ * Table (ui/laper2/table.tsx): Laper's RecordsTable, set straight on what holds it. The column
+ * names stand in a row 32px tall over its rule, 12px medium grey; the rows are 48px tall in 13px
+ * type, the first column, which names each row, in medium ink, the others in grey, a column of
+ * figures too, in digits of one width. Every rule is Laper's etched line with a line of light
+ * under it (`--records-rule`, `--records-rule-light`): under the names, and between two rows, none
+ * under the last. Cells are 12px in from their sides, and the outer ones as far in as the rows of
+ * a card where the table stands in one. A cell's text stays on one line; a table wider than what
+ * holds it scrolls sideways, in a ScrollArea (scroll-area.css). Under the rows, over a seam, the
+ * foot sets a total or the controls that page the list.
+ *
+ * Its columns are laid out from what they hold, until one is given its width (a TableHead's,
+ * `data-width`): then they keep the widths given, whatever the rows of a page or an order hold,
+ * and those given none share the rest. A column with no width of its own keeps a least width
+ * (`--laper2-table-column-least`): eight characters of the rows' type, room to read a name by, or
+ * twelve where nothing can hover and a name wraps whole, room for a few of its words a line. It
+ * is measured once, on the table, so the column names' smaller type keeps the same room. Where
+ * what holds the table is narrower than all that, it scrolls rather than squeeze them. What a
+ * cell holds stays in its column, its words cut there (truncate.css).
+ *
+ * Laid out from what they hold, each column keeps that least, or all it holds where that is
+ * less: a short name and a figure keep their own widths, and a field, which has no width of its
+ * own and fills what it is given, gets the least to be typed in. Where a browser cannot size a
+ * box by what it holds (calc-size), the name's column (the first) alone keeps the least. Laid
+ * out by their widths, every column given none keeps it. A column's name keeps the same least
+ * inside the padding its head sets it in.
+ */
+
+/* Registered, so it is a length where the table sets it, in the table's type, and passed on as one. */
+@property --laper2-table-column-least {
+  inherits: true;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+.laper2-table {
+  --laper2-table-padding-inline: 12px;
+  /* How far in the outer cells stand: Laper's 12px, as far as a card's rows in a frame of rows (ruled-row.css). */
+  --laper2-table-edge: var(--laper2-table-padding-inline);
+  --laper2-table-column-least: 8ic;
+  --laper2-table-rule: var(--laper2-hairline-etch);
+  --laper2-table-rule-light: var(--laper2-hairline-top);
+  /* A row under the pointer and a column's name under it: the ink at 4.5% (--records-wash). */
+  --laper2-table-wash: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+  /* Laper's timings: a wash or an arrow easing in (120ms), a row rising into place (240ms), a beat between two rows (30ms). */
+  --laper2-table-fade: 120ms;
+  --laper2-table-rise: 240ms;
+  --laper2-table-beat: 30ms;
+
+  box-sizing: border-box;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+
+  @media (hover: none) {
+    --laper2-table-column-least: 12ic;
+  }
+
+  :where([data-frame='rows']) > & {
+    --laper2-table-edge: 20px;
+  }
+}
+
+.laper2-table-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  &:not(:has(> thead > tr > [data-width])) {
+    @supports (min-width: calc-size(max-content, size)) {
+      & > thead > tr > .laper2-table-cell > :where(.laper2-table-head) {
+        min-width: calc-size(max-content, min(size, var(--laper2-table-head-least)));
+      }
+
+      & > tbody > tr > .laper2-table-cell > * {
+        min-width: calc-size(max-content, min(size, var(--laper2-table-column-least)));
+      }
+    }
+
+    @supports not (min-width: calc-size(max-content, size)) {
+      & > thead > tr > .laper2-table-cell:first-child > :where(.laper2-table-head) {
+        min-width: var(--laper2-table-head-least);
+      }
+    }
+  }
+
+  &:has(> thead > tr > [data-width]) {
+    table-layout: fixed;
+    width: max-content;
+    min-width: 100%;
+
+    /* What a row's cells hold never widens its column, so the least width is the columns' alone. */
+    & > tbody > tr > .laper2-table-cell > * {
+      contain: inline-size;
+    }
+
+    & > thead > tr > .laper2-table-cell:not([data-width]) > :where(.laper2-table-head) {
+      min-width: var(--laper2-table-head-least);
+    }
+  }
+}
+
+.laper2-table-cell {
+  overflow: hidden;
+  padding-inline: var(--laper2-table-padding-inline);
+  text-align: start;
+  white-space: nowrap;
+  vertical-align: middle;
+
+  &:first-child {
+    padding-inline-start: var(--laper2-table-edge);
+  }
+
+  &:last-child {
+    padding-inline-end: var(--laper2-table-edge);
+  }
+}
+
+.laper2-table-cell-numeric {
+  text-align: end;
+}
+
+/*
+ * The column names: 12px, medium, in the secondary ink, in a row 32px tall over its rule, each
+ * starting where the cells under it start, padded as its cells are so a column is as wide as it
+ * is given whether it sorts or not.
+ */
+.laper2-table-grid > thead > tr > .laper2-table-cell {
+  box-sizing: content-box;
+  height: 32px;
+  padding-block: 0;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  border-block-end: 1px solid var(--laper2-table-rule);
+  box-shadow: 0 1px 0 0 var(--laper2-table-rule-light);
+}
+
+/*
+ * A row's cells each hold a line of text, set as any line is and centred on the row; a mark or a
+ * control in it stands on the line's middle (base.css). A row is 48px whatever its line holds,
+ * Laper's, room for two lines of words that wrap whole where nothing can hover: a cell's height,
+ * edge to edge, is the least its row may be, and what is taller makes its row taller. Each cell
+ * is lit along its top by the rule's light and etched along its foot, as Laper's are; the last
+ * row's foot is left bare.
+ */
+.laper2-table-grid > tbody > tr > .laper2-table-cell {
+  box-sizing: border-box;
+  height: 48px;
+  padding-block: 4px;
+  color: var(--color-ink-2);
+  border-block-end: 1px solid var(--laper2-table-rule);
+  box-shadow: inset 0 1px 0 0 var(--laper2-table-rule-light);
+  transition: background-color var(--laper2-table-fade) var(--ease-out);
+
+  &:first-child {
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  &.laper2-table-cell-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.laper2-table-grid > tbody > tr:last-child > .laper2-table-cell {
+  border-block-end-color: transparent;
+}
+
+/*
+ * A row rises 4px into place as it arrives, over 240ms, each a beat of 30ms after the one above
+ * it, up to the twelfth, as Laper's rows come in; where the browser cannot count a row's place,
+ * all rise at once. It is what a way in stretched over it covers (a RowLink's, a RowButton's:
+ * its cells hold nothing positioned of their own, so its hit area is the row's), and it is
+ * washed under the pointer, the way in lighting nothing of its own; while the way in has the
+ * keyboard, the row is the anchor its ScrollArea rings it by (below). Where the browser cannot
+ * place a box by another (anchor positioning), the row rings itself, whole, inside its edge at
+ * its own corners, raised over the area's shade. A name in a cell that opens its detail (a
+ * TextLink) stays in the cell's ink, the column being a list of names, and is underlined under
+ * the pointer to say it can be followed.
+ */
+.laper2-table-row {
+  --laper2-text-link-ink: currentColor;
+  --laper2-text-link-hover-line: underline;
+
+  position: relative;
+  animation: laper2-table-row-rise var(--laper2-table-rise) var(--ease-glide) backwards;
+
+  @supports (animation-delay: calc(sibling-index() * 1ms)) {
+    animation-delay: calc(min(sibling-index() - 1, 12) * var(--laper2-table-beat));
+  }
+
+  @media (hover: hover) {
+    &:hover > .laper2-table-cell {
+      background-color: var(--laper2-table-wash);
+    }
+  }
+
+  &:has(.laper2-row-target:focus-visible) {
+    anchor-name: --laper2-table-row-in-view;
+  }
+
+  @supports not (anchor-name: --laper2-table-row-in-view) {
+    &:has(.laper2-row-target:focus-visible)::after {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: inherit;
+      outline: var(--focus-ring-width) solid var(--color-brand);
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+  }
+}
+
+@keyframes laper2-table-row-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/*
+ * The ScrollArea the rows scroll across in rings the row whose way in has the keyboard where it
+ * shows, in Laper's ring for a cell of its sheet, 2px of the brand inside the edge: across the
+ * area's width, at the row's height, so all four sides are in sight however far the row runs
+ * past an edge, over the shade cast at the area's sides (scroll-area.css). Its corners are the
+ * row's: the last row's, the bottom corners the area takes where the table ends a card (below).
+ */
+@supports (anchor-name: --laper2-table-row-in-view) {
+  .laper2-table-scroll:has(.laper2-row-target:focus-visible)::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+    top: anchor(--laper2-table-row-in-view top);
+    bottom: anchor(--laper2-table-row-in-view bottom);
+    inset-inline: 0;
+    outline: var(--focus-ring-width) solid var(--color-brand);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .laper2-table-scroll:has(.laper2-table-row:last-child .laper2-row-target:focus-visible)::before {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+}
+
+/*
+ * Where the table stands flush at the foot of a frame of rows (a Section's card), its last row
+ * takes the frame's bottom corners, each element between passing them on where it is the last
+ * of what holds it, so the row's wash and ring keep inside the card's corners; over a foot,
+ * and where a frame pads the table or none holds it, they are square. The ScrollArea takes them
+ * on to what it holds (scroll-area.css).
+ */
+:where([data-frame='rows']) > .laper2-table:last-child,
+.laper2-table-scroll:last-child,
+.laper2-table-grid,
+.laper2-table-grid > tbody,
+.laper2-table-row:last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+/*
+ * A column's name and Laper's arrow after it, 4px on, in a box across the head, 12px in, at the
+ * column's end where its cells stand at their end (a column of figures). A column that sorts has
+ * it as its button, laid over the whole head, the head's padding its own, as Laper's is: lighter
+ * until the pointer is on it, then in the ink on the wash, its arrow showing; ringed 2px inside
+ * the head in the brand while it has the keyboard.
+ */
+.laper2-table-head {
+  /* How far it reaches over the head's padding, and pads its words in again: a sorting head's own padding. */
+  --laper2-table-head-start: 0px;
+  --laper2-table-head-end: 0px;
+  /* The column's least, kept by its words inside that padding. */
+  --laper2-table-head-least: calc(
+    var(--laper2-table-column-least) +
+    var(--laper2-table-head-start) +
+    var(--laper2-table-head-end)
+  );
+
+  box-sizing: border-box;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: calc(100% + var(--laper2-table-head-start) + var(--laper2-table-head-end));
+  min-width: 0;
+  margin-inline: calc(-1 * var(--laper2-table-head-start)) calc(-1 * var(--laper2-table-head-end));
+  padding-inline: var(--laper2-table-head-start) var(--laper2-table-head-end);
+
+  .laper2-table-cell-numeric > & {
+    justify-content: flex-end;
+  }
+}
+
+.laper2-table-sort {
+  --laper2-table-head-start: var(--laper2-table-padding-inline);
+  --laper2-table-head-end: var(--laper2-table-padding-inline);
+
+  height: 32px;
+  margin-block: 0;
+  padding-block: 0;
+  border: 0;
+  font: inherit;
+  color: var(--laper2-ink-muted);
+  text-align: inherit;
+  background: none;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--laper2-table-fade) var(--ease-out),
+    color var(--laper2-table-fade) var(--ease-out);
+
+  .laper2-table-cell:first-child > & {
+    --laper2-table-head-start: var(--laper2-table-edge);
+  }
+
+  .laper2-table-cell:last-child > & {
+    --laper2-table-head-end: var(--laper2-table-edge);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-ink);
+      background: var(--laper2-table-wash);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-brand);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}
+
+/* Laper's arrow: 12px in the secondary ink, unseen until the pointer is on its head; in the brand while the rows are sorted by its column, turned while they fall. */
+.laper2-table-arrow {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-ink-2);
+  opacity: 0;
+  transition:
+    opacity var(--laper2-table-fade) var(--ease-out),
+    transform var(--duration-fast) var(--ease-glide),
+    color var(--laper2-table-fade) var(--ease-out);
+
+  &:not([data-sort='none']) {
+    color: var(--color-brand);
+    opacity: 1;
+  }
+
+  &[data-sort='descending'] {
+    transform: rotate(180deg);
+  }
+
+  @media (hover: hover) {
+    .laper2-table-sort:hover > & {
+      opacity: 1;
+    }
+  }
+
+  & > svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/*
+ * Under the rows, over a seam: a total, or the controls that page the list, at the end, 12px over
+ * and under and as far in as the cells, as Laper's billing table sets its pages under its rows.
+ * Words in it are 12px, in the glyph grey of Laper's table foot.
+ */
+.laper2-table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px var(--laper2-table-edge);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-3);
+  border-block-start: 1px solid var(--laper2-table-rule);
+  box-shadow: inset 0 1px 0 0 var(--laper2-table-rule-light);
+}
+
+/*
+ * With no rows, the column names scroll sideways with no bar, there being nothing in them to
+ * read, shaded from a side with more past it as the rows are (base.css): their box casts the
+ * shade over the row of them that scrolls in it.
+ */
+.laper2-table-names {
+  @apply laper2-shade-inline;
+}
+
+.laper2-table-names-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  @apply laper2-shade-inline-scroller;
+}
+
+/* What the caller says in the rows' stead: 13px grey in the middle, 24px over and under, as Laper's sheet says it holds nothing. */
+.laper2-table-empty {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px var(--laper2-table-edge);
+  color: var(--color-ink-2);
+  text-align: center;
+}

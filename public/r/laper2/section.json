@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "section",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/button",
+    "@magpie-laper2/contract-focus",
+    "@magpie-laper2/contract-frame",
+    "@magpie-laper2/contract-labels",
+    "@magpie-laper2/contract-section"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/section.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { useId, useRef } from 'react'\n\nimport { useHandFocus } from '../contract/focus'\nimport type { FrameContent } from '../contract/frame'\nimport { frame } from '../contract/frame'\nimport { useLabels } from '../contract/labels'\nimport type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'\nimport { SectionOutline, useSectionHeading } from '../contract/section'\nimport { Button } from './button'\n\n// A section, drawn by styles/laper2/components/section.css as Laper's settings section: its\n// title and the line under it, with its controls at their end, 4px in and 8px over a raised\n// plaque, 24px round, that holds what the section holds. The plaque is a framed surface\n// (docs/contract.md, Frames); inside another, the section is a titled group, its plaque let go.\n\n/** How the card holds what it holds, and so how its frame holds it; rows need no class of their own. */\nconst CONTENT: Record<SectionContent, { frame: FrameContent; className?: string }> = {\n  rows: { frame: 'rows' },\n  figure: { frame: 'inset', className: 'laper2-section-figure' },\n  table: { frame: 'rows', className: 'laper2-section-table' },\n}\n\n/**\n * Rows run edge to edge on the plaque and keep their own inset, as Laper's settings rows do; a\n * figure is inset 16px, as Laper's design exhibits are; a Table is clipped to the plaque's\n * corners.\n */\nexport function Section(props: SectionProps) {\n  const { title, description, actions, variant, failure, children } = props\n  const titleId = useId()\n  const heading = useRef<HTMLHeadingElement>(null)\n  const { Heading, inner } = useSectionHeading()\n  const content = failure ? CONTENT.rows : CONTENT[props.content ?? 'rows']\n  return (\n    <section aria-labelledby={titleId} className=\"laper2-section\">\n      <header className=\"laper2-section-header\">\n        <div className=\"laper2-section-heading\">\n          <Heading\n            ref={heading}\n            id={titleId}\n            className={clsx('laper2-section-title', variant === 'danger' && 'laper2-section-title-danger')}\n          >\n            {title}\n          </Heading>\n          {description && <p className=\"laper2-section-description\">{description}</p>}\n        </div>\n        {actions && <div className=\"laper2-section-actions\">{actions}</div>}\n      </header>\n      <div {...frame(content.frame)} className={clsx('laper2-section-card', content.className)}>\n        {failure ? (\n          <SectionFailure {...failure} heading={heading} />\n        ) : (\n          <SectionOutline value={inner}>{children}</SectionOutline>\n        )}\n      </div>\n    </section>\n  )\n}\n\n/** The one quiet line the plaque says in place of what it does not have, where a row's words would start. */\nexport function SectionEmpty({ children }: SectionEmptyProps) {\n  return <p className=\"laper2-section-empty\">{children}</p>\n}\n\n/**\n * In place of what could not be read, as Laper's Assets say it: that it could not be, quietly,\n * and at the line's end a small secondary button that reads it again, at work while it does.\n * Once it is read, the button goes, and where it held the focus the section's title takes it.\n */\nfunction SectionFailure({\n  onRetry,\n  retrying,\n  heading,\n}: Retry & { heading: React.RefObject<HTMLHeadingElement | null> }) {\n  const labels = useLabels()\n  const retry = useHandFocus(heading)\n  return (\n    <div className=\"laper2-section-failure\">\n      <p className=\"laper2-section-empty\">{labels.readFailed}</p>\n      <Button ref={retry} size=\"sm\" loading={retrying} onClick={onRetry}>\n        {labels.retry}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/section.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

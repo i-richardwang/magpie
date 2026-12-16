@@ -94,6 +94,109 @@
 @custom-variant collapsed (&:where([data-sidebar='collapsed'] *));
 
 /*
+ * How far the sidebar is folded, from 0 (open, 240px) to 1 (its icons, 72px): the one thing that
+ * moves as it folds and opens, on Laper's width tween (300ms, its standard curve). The column's
+ * width, and where each key on it stands and how big, follow from it, so all of it travels on
+ * one curve and goes straight from where it stands open to where it stands folded (D133). What
+ * the folded column lacks, the logo and the words, keeps its shape, cut off by the narrowing
+ * column, and fades.
+ */
+@property --sidebar-fold {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@utility sidebar-column {
+  width: calc(--spacing(60) - --spacing(42) * var(--sidebar-fold));
+  transition: --sidebar-fold var(--duration-move) var(--ease-standard);
+
+  @variant collapsed {
+    --sidebar-fold: 1;
+  }
+}
+
+/*
+ * What the folded column lacks: the logo, and the words of a row, the search and the account
+ * card. It shows while the column is less than a third folded, and is taken out of the page
+ * (`collapsed:hidden`, beside it) only once the column has folded.
+ */
+@utility sidebar-words {
+  opacity: calc(1 - 3 * var(--sidebar-fold));
+  transition: display var(--duration-move) allow-discrete;
+}
+
+/*
+ * The fold button: 32px at the logo row's end, 4px short of the column's edge, its glyph 16px;
+ * folded, 40px in the column's middle, its glyph 18px.
+ */
+@utility sidebar-toggle {
+  width: calc(--spacing(8) + --spacing(2) * var(--sidebar-fold));
+  height: calc(--spacing(8) + --spacing(2) * var(--sidebar-fold));
+  margin-inline: auto calc(--spacing(3) * var(--sidebar-fold) - --spacing(2));
+
+  & > svg {
+    width: calc(--spacing(4) + --spacing(0.5) * var(--sidebar-fold));
+    height: calc(--spacing(4) + --spacing(0.5) * var(--sidebar-fold));
+  }
+}
+
+/*
+ * The search: a 36px pill across the column on the page's colour; folded, 40px in its middle,
+ * unfilled. Its glass stays 12px in from its start, the middle of the folded key.
+ */
+@utility sidebar-search {
+  width: calc(100% - --spacing(4) * var(--sidebar-fold));
+  height: calc(--spacing(9) + --spacing(1) * var(--sidebar-fold));
+  margin-inline: calc(--spacing(2) * var(--sidebar-fold));
+  background-color: color-mix(in srgb, var(--color-page) calc(100% * (1 - var(--sidebar-fold))), transparent);
+}
+
+/*
+ * A row: across the column, 8px of padding at its start and 12px at its end; folded, 40px in the
+ * column's middle. Its icon's slot stays 8px in from its start, the middle of the folded key.
+ */
+@utility sidebar-row {
+  margin-inline: calc(--spacing(2) * var(--sidebar-fold));
+  padding-inline: --spacing(2) calc(--spacing(3) * (1 - var(--sidebar-fold)));
+}
+
+/*
+ * The account card: across the column, its corners Laper's 2xl, edged, on the page's colour and
+ * lit along its top (its face, drawn under it so that it can fade), the avatar 36px and 11px in
+ * from its corner; folded, the avatar alone, 40px, filling a key as round as it, the face gone.
+ * A squircle, as every rounded corner is (base.css).
+ */
+@utility sidebar-card {
+  position: relative;
+  isolation: isolate;
+  padding-block: calc((--spacing(2) + 1px) * (1 - var(--sidebar-fold)));
+  padding-inline: calc((--spacing(2.5) + 1px) * (1 - var(--sidebar-fold)));
+  border-radius: calc(var(--radius-2xl) + (--spacing(5) - var(--radius-2xl)) * var(--sidebar-fold));
+  corner-shape: squircle;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid var(--color-line);
+    border-radius: inherit;
+    corner-shape: inherit;
+    background-color: var(--color-page);
+    box-shadow: var(--shadow-rim);
+    opacity: calc(1 - var(--sidebar-fold));
+  }
+
+  /* The avatar, the first thing on it, its letters 14px open and 16px folded. */
+  & > :first-child {
+    width: calc(--spacing(9) + --spacing(1) * var(--sidebar-fold));
+    height: calc(--spacing(9) + --spacing(1) * var(--sidebar-fold));
+    font-size: calc(var(--text-title) + (var(--text-heading) - var(--text-title)) * var(--sidebar-fold));
+  }
+}
+
+/*
  * Where a component stands among frames (docs/contract.md, Frames): anywhere inside a framed
  * surface (framed), where it draws its frameless form; directly in one (on-frame), where
  * that form can run out to the frame's edges; and directly in a frame of rows (on-rows),

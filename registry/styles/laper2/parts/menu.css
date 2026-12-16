@@ -1,0 +1,312 @@
+/*
+ * Laper's menu surface and the rows on it (ui/laper2/menu.tsx). The surface is the card a Menu,
+ * a ContextMenu, a Popover and the CommandPalette float on, Laper's `laper-menu-surface`: worn
+ * over the chassis paper (chassis.css), so a card that is one wears both,
+ * `laper2-chassis laper2-menu-surface`. Its corners are 24px and it casts the menu's shadow;
+ * inside it, what lights a row under the pointer is a tint of the ink, not the page's grey.
+ * Then how a Menu's and a Popover's card rises into place; the positioner Base UI places a menu
+ * in; the menu's card; and its rows: a row, the danger look, a row with an indicator, the
+ * separator, a group's heading, the account menu's header, and a row's parts (icon, label,
+ * indicator, submenu chevron). What a wearer sets apart it sets on its own class:
+ * `--laper2-menu-icon-size`, how large a row's icon is drawn.
+ */
+
+.laper2-menu-surface {
+  --laper2-chassis-corner: var(--radius-xl);
+  --laper2-chassis-drop: var(--laper2-menu-shadow);
+  /* The tints a row is lit by on the surface, Laper's: 7.5% of the ink, 9% in the dark scheme; a chosen one, 11% and 14%. */
+  --laper2-menu-hover: light-dark(
+    color-mix(in srgb, var(--color-ink) 7.5%, transparent),
+    color-mix(in srgb, var(--color-ink) 9%, transparent)
+  );
+  --laper2-menu-accent: light-dark(
+    color-mix(in srgb, var(--color-ink) 11%, transparent),
+    color-mix(in srgb, var(--color-ink) 14%, transparent)
+  );
+
+  isolation: isolate;
+  color: var(--color-ink);
+  outline: none;
+}
+
+/*
+ * A Menu's and a Popover's way in: up 8px from 95%, fading in, over 150ms easing out, from the
+ * side of its trigger (Base UI's `--transform-origin`), and back the same way as it goes, as
+ * Laper's menus pop. The rise is the same whichever side it opens on.
+ */
+.laper2-menu-pop {
+  transform-origin: var(--transform-origin);
+  transition-timing-function: ease-out;
+  transition-duration: var(--duration-fast);
+  transition-property: opacity, transform;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(8px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.laper2-menu-positioner {
+  z-index: var(--z-index-popup);
+
+  /* Never shown while its trigger is scrolled out of sight. */
+  &[data-anchor-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+/*
+ * A menu's card: its rows a pixel apart, 6px in from its edge, at least 128px wide and
+ * otherwise as wide as its rows, scrolling where the window leaves it too little room.
+ */
+.laper2-menu {
+  --laper2-menu-icon-size: 16px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 128px;
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+  padding: 6px;
+}
+
+/* The account menu, 292px wide, its icons 15px, as Laper's is drawn. */
+.laper2-menu-account {
+  --laper2-menu-icon-size: 15px;
+
+  width: 292px;
+}
+
+/*
+ * A row: 12px type on a 20px line, 6px over and under and 10px in, so 32px tall, rounded 12px.
+ * Under the pointer or the keys, or holding its submenu open, it is lit by the surface's tint;
+ * the colour eases in on the standard curve. It has no ring: the light is the focus.
+ */
+.laper2-menu-item {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-caption);
+  line-height: 20px;
+  /* A row drawn as a link keeps a row's ink: this layer comes after the base rule for links. */
+  color: var(--color-ink);
+  text-align: start;
+  text-decoration: none;
+  outline: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:is([data-highlighted], [data-popup-open]) {
+    background: var(--laper2-menu-hover);
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+}
+
+/* An action that cannot be undone: in danger's ink, its icon too, lit by the same tint. */
+.laper2-menu-item-danger {
+  color: var(--color-ink-danger);
+}
+
+/* A row with a tick or a dot, its label 32px in, the indicator in the room before it. */
+.laper2-menu-item-inset {
+  padding-inline: 32px 8px;
+}
+
+.laper2-menu-separator {
+  flex: none;
+  height: 1px;
+  margin: 4px -6px;
+  background: var(--color-line);
+}
+
+/* A group's heading, as Laper heads the groups of a menu: small, in the secondary ink, at a row's inset. */
+.laper2-menu-group-label {
+  user-select: none;
+  padding: 6px 10px;
+  font-size: var(--text-micro);
+  font-weight: 500;
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-2);
+}
+
+/*
+ * The account menu's head, as Laper heads it: 4px under the card's inner edge, 6px in from its
+ * sides and over what follows, a row at least 52px tall, 6px round what it holds and rounded
+ * 12px: the 32px porthole, then, 12px after it, the name in semibold at 15px and, 2px under it,
+ * what they are signed up to at 13px in the secondary ink. Pressable, it is lit as a row is
+ * under the pointer or the keys, its name turns to the brand and its chevron, 15px in the ink,
+ * steps 2px on.
+ */
+.laper2-menu-header {
+  padding: 4px 6px 6px;
+}
+
+.laper2-menu-header-row {
+  --laper2-avatar-size: 32px;
+
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  text-align: start;
+  text-decoration: none;
+  outline: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.laper2-menu-header-pressable {
+  cursor: pointer;
+  user-select: none;
+
+  &[data-highlighted] {
+    background: var(--laper2-menu-hover);
+  }
+}
+
+.laper2-menu-header-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.laper2-menu-header-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  transition: color var(--duration-fast) var(--ease-standard);
+
+  .laper2-menu-header-pressable[data-highlighted] & {
+    color: var(--color-brand);
+  }
+}
+
+.laper2-menu-header-plan {
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.laper2-menu-header-chevron {
+  display: flex;
+  flex: none;
+  transition: translate var(--duration-fast) var(--ease-standard);
+
+  .laper2-menu-header-pressable[data-highlighted] & {
+    translate: 2px 0;
+  }
+
+  & svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/*
+ * A row's icon, in the row's ink, 8px clear of the label beyond the row's gap, as Laper's menus
+ * set their icons (`mr-2`); the account menu's stand at the gap alone.
+ */
+.laper2-menu-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--laper2-menu-icon-size);
+  height: var(--laper2-menu-icon-size);
+  margin-inline-end: 8px;
+
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .laper2-menu-account & {
+    margin-inline-end: 0;
+  }
+}
+
+/* A row's label, whole over as many lines as it takes. */
+.laper2-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The room a tick or a dot stands in, 8px in from the row's start, 14px square. */
+.laper2-menu-indicator {
+  position: absolute;
+  inset-inline-start: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+}
+
+.laper2-menu-tick {
+  display: flex;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.laper2-menu-dot {
+  display: flex;
+
+  & svg {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+/* The chevron at a submenu's row's end, 16px. */
+.laper2-menu-arrow {
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* A submenu's card slides in 10px from towards its row, fading in, and back as it goes, as Laper's do. */
+.laper2-menu-submenu {
+  transition-timing-function: ease-out;
+  transition-duration: var(--duration-fast);
+  transition-property: opacity, translate;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    translate: -10px 0;
+    opacity: 0;
+  }
+}

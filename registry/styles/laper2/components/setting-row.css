@@ -1,0 +1,51 @@
+/*
+ * SettingRow and FieldGroup (ui/laper2/setting-row.tsx): Laper's settings row, worn over the row
+ * a group of settings holds (ruled-row.css), which lays it out and sets its control's width,
+ * and holding a field's words (field.css). The row, its name, the control's column and what is
+ * wrong with the control, then the group.
+ */
+
+/*
+ * Beside each other, the name and the control are centred on each other in a line of their own
+ * and what is wrong with the control stands in the next, so neither moves as an error comes. On
+ * a phone the row stacks, as the ruled row lays it.
+ */
+@media (width >= 576px) {
+  .laper2-setting-row {
+    display: grid;
+    grid-template: auto auto / minmax(0, auto) minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .laper2-setting-row-title {
+    grid-area: 1 / 1;
+  }
+
+  .laper2-setting-row-control {
+    grid-area: 1 / 2 / span 2;
+    grid-template-rows: subgrid;
+    align-items: center;
+  }
+}
+
+/* The name and its hint, at most 260px wide. */
+.laper2-setting-row-title {
+  max-width: 260px;
+
+  @media (width < 576px) {
+    max-width: none;
+  }
+}
+
+/* What is wrong with the control, 4px under it. */
+.laper2-setting-row-error {
+  margin-block-start: 4px;
+}
+
+/* A FieldGroup: a fieldset that draws nothing of its own, the rows in it the group. */
+.laper2-setting-row-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

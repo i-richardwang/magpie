@@ -30,7 +30,7 @@ describe('who draws what', () => {
       module('track', "export const OPTION = 'wren-track-option'"),
       module('tabs', "import { OPTION } from './track'\nexport const TAB = [OPTION, 'wren-tabs-tab'].join(' ')"),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf(['track'], ['tabs']) })).toEqual([])
+    expect(ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf(['track'], ['tabs']) })).toEqual([])
   })
 
   test('finds a class two sheets draw, nested or not', () => {
@@ -41,7 +41,13 @@ describe('who draws what', () => {
         '.wren-toggle { .wren-segmented > & {} & > .wren-segmented-option:hover { color: red } }',
       ),
     ]
-    const breaks = ownershipBreaks({ sheets, modules: [], base, entry: entryOf([], ['segmented', 'toggle-group']) })
+    const breaks = ownershipBreaks({
+      style: 'wren',
+      sheets,
+      modules: [],
+      base,
+      entry: entryOf([], ['segmented', 'toggle-group']),
+    })
     expect(breaks).toEqual([".wren-segmented-option is segmented.css's, and toggle-group.css draws it too"])
   })
 
@@ -52,7 +58,13 @@ describe('who draws what', () => {
       component('tag', '.wren-tag {}'),
     ]
     expect(
-      ownershipBreaks({ sheets, modules: [], base, entry: entryOf([], ['accordion', 'collapsible', 'tag']) }),
+      ownershipBreaks({
+        style: 'wren',
+        sheets,
+        modules: [],
+        base,
+        entry: entryOf([], ['accordion', 'collapsible', 'tag']),
+      }),
     ).toEqual([])
   })
 
@@ -62,9 +74,9 @@ describe('who draws what', () => {
       module('segmented', "export const OPTION = 'wren-segmented-option'"),
       module('tabs', "import { OPTION } from './segmented'\nexport const TAB = [OPTION, 'wren-tabs-tab'].join(' ')"),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf([], ['segmented', 'tabs']) })).toEqual([
-      "tabs.tsx names segmented.css's .wren-segmented-option",
-    ])
+    expect(
+      ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf([], ['segmented', 'tabs']) }),
+    ).toEqual(["tabs.tsx names segmented.css's .wren-segmented-option"])
   })
 
   test('reads each selector of a list apart, and an import however it is quoted', () => {
@@ -84,7 +96,7 @@ describe('who draws what', () => {
     const entry = postcss.parse(
       '@import "./components/tag.css" layer(components); @import "./components/card.css" layer(components);',
     )
-    expect(ownershipBreaks({ sheets, modules, base, entry })).toEqual([
+    expect(ownershipBreaks({ style: 'wren', sheets, modules, base, entry })).toEqual([
       "card.tsx names tag.css's .wren-tag",
       'card.css draws inside Tag, which card.tsx puts .wren-card-tag on: .wren-card-tag svg',
     ])
@@ -94,9 +106,9 @@ describe('who draws what', () => {
     const sheets = [component('select', '.wren-select-md {} .wren-select-lg {}'), component('combobox', '')]
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the source of a module under test, whose template completes a name
     const modules = [module('combobox', 'const size = (s: string) => `wren-select-${s}`')]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf([], ['combobox', 'select']) })).toEqual([
-      "combobox.tsx names select.css's .wren-select-",
-    ])
+    expect(
+      ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf([], ['combobox', 'select']) }),
+    ).toEqual(["combobox.tsx names select.css's .wren-select-"])
   })
 
   test('lets a class put on another component place it and set what it reads, and nothing else', () => {
@@ -118,7 +130,9 @@ describe('who draws what', () => {
         "import { Tag } from './tag'\nexport const C = () => <Tag className='wren-code-block-language' />",
       ),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf([], ['tag', 'code-block']) })).toEqual([
+    expect(
+      ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf([], ['tag', 'code-block']) }),
+    ).toEqual([
       '.wren-code-block-language, which code-block.tsx puts on Tag, sets font-family',
       '.wren-code-block-language, which code-block.tsx puts on Tag, sets --wren-tag-ground, which tag.css does not read',
       'code-block.css draws inside Tag, which code-block.tsx puts .wren-code-block-language on: .wren-code-block-language svg',
@@ -137,9 +151,9 @@ describe('who draws what', () => {
         "import { Select } from './select'\nconst SIZE = 'wren-pagination-size'\nexport const P = () => <Select triggerClassName={SIZE} />",
       ),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf([], ['select', 'pagination']) })).toEqual([
-      '.wren-pagination-size, which pagination.tsx puts on Select, sets color',
-    ])
+    expect(
+      ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf([], ['select', 'pagination']) }),
+    ).toEqual(['.wren-pagination-size, which pagination.tsx puts on Select, sets color'])
   })
 
   test('lets a component extend what it puts on a part', () => {
@@ -154,7 +168,9 @@ describe('who draws what', () => {
         "import { EdgePanel } from './overlay'\nexport const D = () => <EdgePanel className='wren-drawer' />",
       ),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf(['overlay'], ['drawer']) })).toEqual([])
+    expect(ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf(['overlay'], ['drawer']) })).toEqual(
+      [],
+    )
   })
 
   test('lets a part render a component, and finds one that puts a class on it', () => {
@@ -171,9 +187,9 @@ describe('who draws what', () => {
         "import { Truncate } from './truncate'\nimport { ScrollArea } from './scroll-area'\nexport const I = () => <><Truncate /><ScrollArea className='wren-input-unit' /></>",
       ),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf(['input'], ['scroll-area', 'truncate']) })).toEqual([
-      "input.tsx, a part's, puts .wren-input-unit on ScrollArea, a component, which outranks it",
-    ])
+    expect(
+      ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf(['input'], ['scroll-area', 'truncate']) }),
+    ).toEqual(["input.tsx, a part's, puts .wren-input-unit on ScrollArea, a component, which outranks it"])
   })
 
   test('holds the entry to the parts, then the components, each after what it renders and otherwise by name', () => {
@@ -195,7 +211,7 @@ describe('who draws what', () => {
         "@import './components/select.css' layer(components);",
       ].join('\n'),
     )
-    expect(ownershipBreaks({ sheets, modules, base, entry })).toEqual([
+    expect(ownershipBreaks({ style: 'wren', sheets, modules, base, entry })).toEqual([
       'index.css imports button outside layer(components.parts)',
       'index.css imports the components in this order: alert, select, pagination',
       'index.css imports every part before the components',
@@ -218,9 +234,9 @@ describe('who draws what', () => {
         "import { CopyButton } from './copy-button'\nexport const C = () => <CopyButton className='wren-code-block-copy' />",
       ),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf([], ['code-block', 'icon-button']) })).toEqual([
-      'index.css imports the components in this order: icon-button, code-block',
-    ])
+    expect(
+      ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf([], ['code-block', 'icon-button']) }),
+    ).toEqual(['index.css imports the components in this order: icon-button, code-block'])
   })
 
   test('finds two parts on one element that set one thing, a shorthand meeting its longhands', () => {
@@ -235,7 +251,9 @@ describe('who draws what', () => {
         "export const Row = () => <div className='wren-field wren-ruled-row'><span className='wren-field-label wren-track-label' /></div>",
       ),
     ]
-    expect(ownershipBreaks({ sheets, modules, base, entry: entryOf(['field', 'ruled-row', 'track'], []) })).toEqual([
+    expect(
+      ownershipBreaks({ style: 'wren', sheets, modules, base, entry: entryOf(['field', 'ruled-row', 'track'], []) }),
+    ).toEqual([
       "setting-row.tsx:1 puts field.css's .wren-field and ruled-row.css's .wren-ruled-row on one element, and both set display, padding-block",
     ])
   })

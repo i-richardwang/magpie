@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-field",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-labels",
+    "@magpie-laper2/contract-number-field",
+    "@magpie-laper2/input"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/number-field.tsx",
+      "content": "import { NumberField as BaseNumberField } from '@base-ui/react/number-field'\nimport { ChevronLeft, ChevronRight } from 'lucide-react'\n\nimport { useLabels } from '../contract/labels'\nimport type { NumberFieldProps as ContractProps } from '../contract/number-field'\nimport { useNumberFieldProps } from '../contract/number-field'\nimport { InputStack } from './input'\n\n// A number typed or stepped, as Laper's NumberStepper, drawn by styles/laper2/components/\n// number-field.css: the number centred in a box drawn in the input's shell (styles/laper2/parts/\n// input.css), between a step down on its left and a step up on its right, each a key of its\n// own. The steps answer the pointer; the keyboard steps from the box with the arrow keys, as\n// Base UI has it.\n\n/** The contract's NumberField, with its unit set inside the box. */\nexport type NumberFieldProps = ContractProps & {\n  /** What the number counts, set inside the box at its end: `GB`, `days`. */\n  unit?: string | undefined\n}\n\nexport function NumberField(props: NumberFieldProps) {\n  const { input, root } = useNumberFieldProps(props)\n  const { unit, ...rest } = root\n  const labels = useLabels()\n  return (\n    <BaseNumberField.Root {...rest}>\n      <BaseNumberField.Group className=\"laper2-number-field\">\n        <BaseNumberField.Decrement aria-label={labels.decrease} className=\"laper2-number-field-step\">\n          <ChevronLeft aria-hidden=\"true\" />\n        </BaseNumberField.Decrement>\n        <span className=\"laper2-input laper2-number-field-box\">\n          <InputStack placeholder={input.placeholder}>\n            <BaseNumberField.Input {...input} className=\"laper2-input-control laper2-number-field-control\" />\n          </InputStack>\n          {unit && <span className=\"laper2-number-field-unit\">{unit}</span>}\n        </span>\n        <BaseNumberField.Increment aria-label={labels.increase} className=\"laper2-number-field-step\">\n          <ChevronRight aria-hidden=\"true\" />\n        </BaseNumberField.Increment>\n      </BaseNumberField.Group>\n    </BaseNumberField.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/number-field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

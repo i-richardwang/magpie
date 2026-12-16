@@ -57,6 +57,7 @@
     "@magpie-wren/contract-provider",
     "@magpie-wren/contract-radio",
     "@magpie-wren/contract-readout",
+    "@magpie-wren/contract-resize-edge",
     "@magpie-wren/contract-row-list",
     "@magpie-wren/contract-scroll-area",
     "@magpie-wren/contract-scrolling-row",

@@ -1,0 +1,37 @@
+/*
+ * Tabs (ui/laper2/tabs.tsx), drawn on the track of views whose row scrolls (parts/track.css):
+ * the list is the row, Base UI's indicator its thumb and the tabs its items. This sheet holds
+ * only what is its own: the column the list and the panel stand in, the indicator placed by
+ * the `--active-tab-*` variables Base UI writes on it, and the panel. An unchosen tab's words
+ * are in the secondary ink whole, as Laper's tabs' are, where a segment's are thinned, and the
+ * plaque stands under the tab chosen at once, as Laper's does, where a segment's springs to it.
+ */
+
+.laper2-tabs {
+  --laper2-track-item-rest: 1;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.laper2-tabs-indicator {
+  --laper2-track-slide: 0ms;
+  --laper2-track-thumb-left: var(--active-tab-left);
+  --laper2-track-thumb-top: var(--active-tab-top);
+  --laper2-track-thumb-width: var(--active-tab-width);
+  --laper2-track-thumb-height: var(--active-tab-height);
+}
+
+/*
+ * A panel stands 8px under the tabs, as Laper's. It takes focus as the next stop after them, so
+ * it shows the ring, 2px out from it, as Laper's panel does.
+ */
+.laper2-tabs-panel {
+  --focus-ring-offset: 2px;
+
+  margin-block-start: 8px;
+  outline: none;
+
+  @apply laper2-focus-ring;
+}

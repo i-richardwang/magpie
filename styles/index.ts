@@ -1,5 +1,6 @@
 import type { Contract, Style } from '../registry/ui/contract/components'
 import * as laper from './laper'
+import * as laper2 from './laper2'
 import * as wren from './wren'
 
 /**
@@ -18,4 +19,4 @@ const style = <Given extends Style>(
   given: Given & Conforming<Given> & Record<Exclude<keyof Given, keyof Style>, never>,
 ): Style => given
 
-export const STYLES = { laper: style(laper), wren: style(wren) }
+export const STYLES = { laper: style(laper), laper2: style(laper2), wren: style(wren) }

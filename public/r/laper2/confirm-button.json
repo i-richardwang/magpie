@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-button",
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/button",
+    "@magpie-laper2/contract-confirm-button",
+    "@magpie-laper2/dialog"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/confirm-button.tsx",
+      "content": "import type { ConfirmButtonProps } from '../contract/confirm-button'\nimport { useConfirmButton } from '../contract/confirm-button'\nimport { Button } from './button'\nimport { ConfirmDialog } from './dialog'\n\n/**\n * An action that cannot be undone, as Laper's Delete account is: its filled danger Button, which\n * asks first in its ConfirmDialog, the question `label`'s and the action `confirmLabel`. While\n * the action runs (`loading`) the button is at work as a Button is: Laper's shimmer sweeps under\n * its words.\n */\nexport function ConfirmButton(props: ConfirmButtonProps) {\n  const { button, dialog } = useConfirmButton(props)\n  return (\n    <>\n      <Button {...button} />\n      <ConfirmDialog {...dialog} />\n    </>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/confirm-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

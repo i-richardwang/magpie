@@ -1,0 +1,65 @@
+/*
+ * RollingFigure (ui/laper2/rolling-figure.tsx): Laper's RollingNumber. Each digit stands in a
+ * window a line and a fifth tall, its tape of the ten rolled up to the digit over 340ms on the
+ * glide, a beat of 26ms later for each place nearer the figure's start, the window's top and
+ * bottom eighth masked so a digit passing reads as rolling. What is not a digit stands still on
+ * the same line. A place arriving fades in, over 220ms as Laper's settle. The figure keeps the
+ * type of what holds it, in digits of one width, and its line: where that is shorter than the
+ * windows (a figure set solid, 28px on 28px), they reach over and under it as far as they are
+ * masked rather than make it taller.
+ */
+
+.laper2-rolling-figure {
+  --laper2-rolling-figure-roll: 340ms;
+  --laper2-rolling-figure-beat: 26ms;
+  --laper2-rolling-figure-arrive: 220ms;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-block: min(0px, (1lh - 1.2em) / 2);
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+}
+
+.laper2-rolling-figure-digit,
+.laper2-rolling-figure-sign {
+  display: inline-flex;
+  height: 1.2em;
+  line-height: 1.2em;
+  animation: laper2-rolling-figure-arrive var(--laper2-rolling-figure-arrive) var(--ease-settle) backwards;
+}
+
+.laper2-rolling-figure-digit {
+  position: relative;
+  overflow: hidden;
+  align-items: flex-start;
+  justify-content: center;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+}
+
+.laper2-rolling-figure-sign {
+  align-items: center;
+}
+
+.laper2-rolling-figure-tape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate3d(0, calc(-1 * var(--laper2-rolling-figure-digit) * 10%), 0);
+  transition: transform var(--laper2-rolling-figure-roll) var(--ease-glide);
+  transition-delay: calc(var(--laper2-rolling-figure-place) * var(--laper2-rolling-figure-beat));
+}
+
+.laper2-rolling-figure-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.2em;
+}
+
+@keyframes laper2-rolling-figure-arrive {
+  from {
+    opacity: 0;
+  }
+}

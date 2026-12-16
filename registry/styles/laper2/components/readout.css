@@ -1,0 +1,74 @@
+/*
+ * Readout (ui/laper2/readout.tsx): Laper's chart tooltip. A card 6px round, edged in the
+ * border's grey, 4px over and 8px in, on the popover's ground with Laper's small shadow; its
+ * heading in IBM Plex Mono, 10px grey, 2px over the rows; each row in the same face, 11px in
+ * figures of one width, 2px apart: an 8px swatch at 1px round, the name in grey 6px on, and the
+ * figure in the ink at the row's end, at least 8px off. A series not picked out stands at 40%.
+ * The rows added up stand under them, over the border's line.
+ */
+
+.laper2-readout {
+  --laper2-readout-shadow: var(--shadow-sm);
+
+  pointer-events: none;
+  position: absolute;
+  z-index: 10;
+  padding: 4px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  background: var(--color-raised);
+  box-shadow: var(--laper2-readout-shadow);
+}
+
+.laper2-readout-title {
+  margin-block-end: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: var(--leading-page);
+  color: var(--color-ink-2);
+}
+
+.laper2-readout-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.laper2-readout-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-page);
+  color: var(--color-ink);
+}
+
+/* A series not picked out, pushed back as Laper's chart pushes back the series not chosen. */
+.laper2-readout-row-dimmed {
+  opacity: 0.4;
+}
+
+.laper2-readout-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.laper2-readout-label {
+  color: var(--color-ink-2);
+}
+
+.laper2-readout-value {
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+}
+
+.laper2-readout-total {
+  margin-block-start: 2px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--color-line);
+}

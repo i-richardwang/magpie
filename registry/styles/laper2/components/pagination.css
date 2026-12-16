@@ -1,0 +1,177 @@
+/*
+ * Pagination and PaginationLinks (ui/laper2/pagination.tsx, pagination-links.tsx), as Laper's:
+ * the rows in view out of how many, the choice of a page's size after a short rule, and the way
+ * to another page at the row's end, its controls joined. Where the row has no room for all of
+ * it, what does not fit goes down a line, the way to another page still at the end.
+ */
+
+/*
+ * The row: its parts 8px apart, its lines 12px apart. It cuts off what stands out past its
+ * sides by more than a ring reaches (and nothing above or below, where the controls' shadow
+ * falls), so the rule before the choice of a page's size, standing out before it, is cut away
+ * where that choice starts a line.
+ */
+.laper2-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 8px;
+  align-items: center;
+  clip-path: inset(-8px calc(-1 * var(--focus-ring-reach)));
+  width: 100%;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+/*
+ * Which rows are in view, in the secondary ink, its figures one width. It is held as wide as
+ * it is at its widest, every figure the total's (its data-widest, unseen under it and no taller
+ * than nothing), so the row wraps alike from page to page. The choice of a page's size stands
+ * 16px further from it than the row's parts do.
+ */
+.laper2-pagination-info {
+  flex: none;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+
+  &:has(+ .laper2-pagination-size) {
+    margin-inline-end: 16px;
+  }
+
+  &::after {
+    content: attr(data-widest);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+}
+
+/*
+ * The choice of a page's size: its words in the secondary ink, 8px before Laper's dropdown
+ * select, and before them, 16px off, the rule Laper sets between it and the count: 24px of the
+ * line, 16px out from the choice, so past the row's side where the choice starts a line.
+ */
+.laper2-pagination-size {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-end: calc(100% + 16px);
+    height: 24px;
+    border-inline-start: 1px solid var(--color-line);
+  }
+}
+
+.laper2-pagination-size-label {
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+/* The way to another page, at the row's end. */
+.laper2-pagination-controls {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/*
+ * One of the controls joined in a row, as Laper's: 32px tall on the page's ground, a hairline
+ * ring and a faint shadow round it, each overlapping the last by its edge, the row's ends on
+ * 8px corners. The one with the focus trades its hairline for the focus ring and is raised over
+ * its neighbours, so the ring shows whole.
+ */
+.laper2-pagination-joined {
+  --laper2-pagination-shadow: var(--shadow-xs);
+
+  position: relative;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  margin-inline-start: -1px;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  color: var(--color-ink);
+  background-color: var(--color-ground);
+  outline: none;
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    var(--laper2-pagination-shadow);
+
+  &:first-child {
+    margin-inline-start: 0;
+    border-start-start-radius: var(--radius-md);
+    border-end-start-radius: var(--radius-md);
+  }
+
+  &:last-child {
+    border-start-end-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+  }
+
+  /* Where the system sets the colours, the ring is not drawn, so an outline shows the focus. */
+  &:focus-visible {
+    z-index: 1;
+    outline: var(--focus-ring-width) solid transparent;
+    box-shadow:
+      0 0 0 var(--focus-ring-width) var(--focus-ring-color),
+      var(--laper2-pagination-shadow);
+  }
+}
+
+/*
+ * A step, a button or a link: its glyph 16px in the middle, lit in Laper's accent under the
+ * pointer, faded under the not-allowed cursor where there is no page that way.
+ */
+.laper2-pagination-step {
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  padding-block: 0;
+  padding-inline: 8px;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover:not([data-disabled], [aria-disabled='true']) {
+    background-color: var(--color-accent);
+  }
+
+  &:is([data-disabled], [aria-disabled='true']) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/* The page's number, 48px wide, its figures one width in the middle, ringed while it has the focus however it came by it. */
+.laper2-pagination-number {
+  width: 48px;
+  padding-block: 0;
+  padding-inline: 4px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-overflow: ellipsis;
+
+  &:focus {
+    z-index: 1;
+    outline: var(--focus-ring-width) solid transparent;
+    box-shadow:
+      0 0 0 var(--focus-ring-width) var(--focus-ring-color),
+      var(--laper2-pagination-shadow);
+  }
+}

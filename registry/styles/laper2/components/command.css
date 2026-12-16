@@ -1,0 +1,327 @@
+/*
+ * CommandPalette (ui/laper2/command.tsx), as Laper's: the veil, the viewport the card hangs in,
+ * the card on the menu surface (menu.css) 672px wide at most, its field's row, what was found
+ * under a line of the border, and the foot. The veil fades and the card pops up from 90% as
+ * they open, and back as they go, on the dialog's timing (.15s on the standard curve).
+ */
+
+/* Laper's veil for it: the ink at 40%, which darkens the page in the light scheme and lightens it in the dark. */
+.laper2-command-backdrop {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  background: color-mix(in oklab, var(--color-ink) 40%, transparent);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+/*
+ * A press on it, round the card, is a press outside the palette. The card hangs from the top
+ * Laper's centred card has at its tallest: half of what the window leaves round its list at
+ * its tallest (60% of the window) and the 91px round that (the field's row, 48px, the foot,
+ * 41px, and the card's two edges). A shorter one keeps that top, and what it finds grows down
+ * under the field.
+ */
+.laper2-command-viewport {
+  position: fixed;
+  z-index: var(--z-index-popup);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block-start: max(16px, (100dvh - 60dvh - 91px) / 2);
+}
+
+.laper2-command {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: calc(100% - 32px);
+  max-width: 672px;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    scale var(--duration-fast) var(--ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    scale: 0.9;
+    opacity: 0;
+  }
+}
+
+/*
+ * The field's row, 48px: the glass, the field in 13px type with nothing round it (the input's
+ * bare control, input.css), and the close button, 12px apart.
+ */
+.laper2-command-head {
+  --laper2-input-control-inset: 0px;
+
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.laper2-command-glass {
+  display: flex;
+  flex: none;
+  color: var(--color-ink-2);
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* The close button, its cross in the secondary ink and in the ink under the pointer; on a phone, a larger target. */
+.laper2-command-close {
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-2);
+  background: transparent;
+  transition: color var(--duration-fast) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (width < 640px) {
+    margin: -10px;
+    padding: 14px;
+  }
+}
+
+/* What was found, under a line of the border, scrolling once it is 60% of the window tall. */
+.laper2-command-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.laper2-command-list {
+  max-height: 60dvh;
+}
+
+.laper2-command-results {
+  padding: 8px;
+}
+
+/* The rows of placeholder, 2px apart, each a bar 14px tall in a 24px row, of varied widths. */
+.laper2-command-placeholders {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.laper2-command-placeholder {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 6px 8px;
+}
+
+.laper2-command-placeholder-bar {
+  width: 62%;
+  height: 14px;
+
+  .laper2-command-placeholder:nth-child(2) > & {
+    width: 45%;
+  }
+
+  .laper2-command-placeholder:nth-child(3) > & {
+    width: 70%;
+  }
+
+  .laper2-command-placeholder:nth-child(4) > & {
+    width: 38%;
+  }
+}
+
+.laper2-command-empty {
+  margin: 0;
+  padding: 32px;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+/* What was found last fades while the next answer is on its way, which the list says (`aria-busy`). */
+.laper2-command-groups {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  &:empty {
+    display: none;
+  }
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+/* A group, 8px over the next, its results 2px apart. */
+.laper2-command-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  & + & {
+    margin-block-start: 8px;
+  }
+}
+
+/* A group's name, small and semibold in the secondary ink, at a result's inset. */
+.laper2-command-heading {
+  user-select: none;
+  margin-block-end: 2px;
+  padding: 4px 8px 0;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-2);
+}
+
+/*
+ * A result: its icon, its title, then a dash and the line on it, and the arrow at its end; the
+ * highlighted one, and the one under the pointer, lit by the surface's tint, its arrow shown.
+ */
+.laper2-command-item {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  text-align: start;
+  text-decoration: none;
+  outline: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:is([data-highlighted], :hover) {
+    background: var(--laper2-menu-hover);
+  }
+}
+
+.laper2-command-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-ink-2);
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* The title and the line on it, each whole over as many lines as it takes. */
+.laper2-command-words {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.laper2-command-title {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The dash before the line on a title, in the type of the page round it, 16px on a 24px line, as
+ * Laper's has no size of its own: it is what makes a result with a line 36px tall.
+ */
+.laper2-command-dash {
+  flex: none;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.laper2-command-description {
+  min-width: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* What was searched for, marked in the brand at 20%. */
+.laper2-command-mark {
+  border-radius: var(--radius-xs);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-brand) 20%, transparent);
+}
+
+.laper2-command-arrow {
+  display: flex;
+  flex: none;
+  color: var(--color-ink-2);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  .laper2-command-item[data-highlighted] > & {
+    opacity: 1;
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * The foot, on the muted ground at half under a line of the border, in 10px type: what can be
+ * found, cut short where it runs out of room, then the keys and what they do.
+ */
+.laper2-command-foot {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-2);
+  background: color-mix(in oklab, var(--color-muted) 50%, transparent);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.laper2-command-hint {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.laper2-command-keys {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}

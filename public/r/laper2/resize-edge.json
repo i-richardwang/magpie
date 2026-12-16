@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "resize-edge",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-resize-edge"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/resize-edge.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { ResizeEdgeProps } from '../contract/resize-edge'\nimport { useResizeEdge } from '../contract/resize-edge'\n\n// The edge a panel is made wider or narrower by, drawn by styles/laper2/parts/resize-edge.css:\n// the sidebar's and a SplitPage's side panel's.\n\nexport function ResizeEdge(props: ResizeEdgeProps) {\n  return <hr {...useResizeEdge(props)} className={clsx('laper2-resize-edge', props.className)} />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/resize-edge.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -3,12 +3,13 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { clsx } from 'clsx'
 import { ChevronDown, Menu as MenuGlyph, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
-import { createContext, use, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createContext, use, useCallback, useId, useRef } from 'react'
 
 import { currentPageProps } from '../contract/current'
 import { useHandFocus } from '../contract/focus'
-import { keyShortcuts, shortcutHeard, typedAt } from '../contract/kbd'
+import { keyShortcuts } from '../contract/kbd'
 import { useLabels } from '../contract/labels'
+import type { PanelBounds } from '../contract/resize-edge'
 import type {
   AppShellProps,
   NavButtonProps,
@@ -19,10 +20,12 @@ import type {
 } from '../contract/shell'
 import { SEARCH_KEYS, useSkipLink } from '../contract/shell'
 import {
+  SIDEBAR_FOLD_KEYS,
   SIDEBAR_PLACE,
   setSidebarCollapsed,
   setSidebarWidth,
   useSidebarCollapsed,
+  useSidebarFoldKey,
   useSidebarMenuChange,
   useSidebarPanel,
   useSidebarPress,
@@ -30,7 +33,6 @@ import {
 } from '../contract/sidebar'
 import { Avatar } from './avatar'
 import { Menu, MenuSeparator } from './menu'
-import type { PanelBounds } from './resize-edge'
 import { ResizeEdge } from './resize-edge'
 import { Tooltip } from './tooltip'
 import { Truncate, TruncateTrigger } from './truncate'
@@ -49,37 +51,6 @@ const WIDTH: PanelBounds = { min: 240, max: 400, initial: 280 }
 const NARROW = '(width < 992px)'
 
 /**
- * Folds the sidebar or opens it on Mod+[, wherever the focus is but in a field, while the sidebar
- * is beside the page, as a page's shortcut is heard (`shortcutHeard`). The key is the one in
- * that place on the keyboard, whatever it types, so a layout that types `[` with another key
- * held reaches it too.
- */
-function onFoldKey(event: KeyboardEvent) {
-  if (event.code !== 'BracketLeft' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
-  if (event.repeat || typedAt(event.target) || !shortcutHeard(event, false) || window.matchMedia(NARROW).matches) return
-  event.preventDefault()
-  setSidebarCollapsed(document.documentElement.dataset.sidebar !== 'collapsed')
-}
-
-/**
- * How many sidebars are drawn: the one listener for Mod+[ is on the document while any is, so
- * two sidebars on a page (examples side by side) fold once between them, not twice.
- */
-let listening = 0
-
-function useFoldKey() {
-  useEffect(() => {
-    if (listening++ === 0) document.addEventListener('keydown', onFoldKey)
-    return () => {
-      if (--listening === 0) document.removeEventListener('keydown', onFoldKey)
-    }
-  }, [])
-}
-
-/** The keys that fold it and open it again. */
-const FOLD_KEYS = ['mod', '['] as const
-
-/**
  * The square icon button the frame's controls are drawn as, 28px with a 16px glyph, faint until
  * the pointer is over it; its name and the keys that do the same are in a tooltip under it.
  */
@@ -92,7 +63,7 @@ function FrameButton(
 ) {
   const { label, glyph, className, ...rest } = props
   return (
-    <Tooltip content={label} keys={FOLD_KEYS} side="bottom">
+    <Tooltip content={label} keys={SIDEBAR_FOLD_KEYS} side="bottom">
       <button type="button" aria-label={label} {...rest} className={clsx('wren-shell-icon', className)}>
         {glyph}
       </button>
@@ -117,7 +88,7 @@ function FoldButton() {
       aria-expanded
       glyph={<PanelLeftClose aria-hidden="true" />}
       onClick={() => setSidebarCollapsed(true)}
-      className="wren-sidebar-fold"
+      className="wren-sidebar-toggle"
     />
   )
 }
@@ -174,7 +145,7 @@ export function AppShell(props: AppShellProps) {
  * The edge the sidebar is made wider or narrower by, 16px across the seam: drawn as nothing, it
  * shows only the pointer that drags it, and the focus ring.
  */
-function SidebarEdge({ nav, onResizing }: { nav: string; onResizing: (resizing: boolean) => void }) {
+function SidebarEdge({ nav }: { nav: string }) {
   const labels = useLabels()
   return (
     <ResizeEdge
@@ -184,7 +155,6 @@ function SidebarEdge({ nav, onResizing }: { nav: string; onResizing: (resizing: 
       bounds={WIDTH}
       grows="end"
       onResize={setSidebarWidth}
-      onResizing={onResizing}
       className="wren-sidebar-handle"
     />
   )
@@ -221,13 +191,12 @@ export function Sidebar(props: SidebarProps) {
   const labels = useLabels()
   const folded = useSidebarCollapsed()
   const navId = useId()
-  const [resizing, setResizing] = useState(false)
   const { root, popup, place } = useSidebarPanel(NARROW)
-  useFoldKey()
+  useSidebarFoldKey(NARROW)
 
   return (
     <>
-      <div className="wren-sidebar" data-resizing={resizing || undefined}>
+      <div className="wren-sidebar">
         <div className="wren-sidebar-clip">
           <nav
             id={navId}
@@ -239,7 +208,7 @@ export function Sidebar(props: SidebarProps) {
             <SidebarContent {...props} end={<FoldButton />} />
           </nav>
         </div>
-        {!folded && <SidebarEdge nav={navId} onResizing={setResizing} />}
+        {!folded && <SidebarEdge nav={navId} />}
       </div>
       <BaseDrawer.Root {...root} swipeDirection="left">
         <header className="wren-sidebar-bar">

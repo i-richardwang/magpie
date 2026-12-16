@@ -1,0 +1,112 @@
+/*
+ * Tag (ui/laper2/tag.tsx): Laper's Tag at the size its product sets it (`xs`), in its photon
+ * material (laper-photon-tag): a fully round pill 6px in and 2px over, its words 10px medium, an
+ * icon 10px before them, 4px off. A tone (`--laper2-tag-tone`) colours it all: its 1px edge, a wash
+ * over the card's ground, its words mixed into the ink, a line of light along its top, and a
+ * faint glow inside and under it. Nothing to report is Laper's untinted tag, the ink's edge on
+ * the card's white; a tone is Laper's tinted one, its edge, wash, words and glow stronger, and
+ * each stronger again on a dark page. Laper draws its glow a touch wider on a dark page (1.25px
+ * inside, 5px under); here it keeps the light page's spread, which a colour alone cannot change.
+ */
+
+.laper2-tag {
+  --laper2-tag-tone: var(--color-ink);
+  /* How strongly the tone shows in the edge, the wash, the words and the glow, on a light and on a dark page. */
+  --laper2-tag-edge: light-dark(
+    color-mix(in srgb, var(--laper2-tag-tone) 18%, transparent),
+    color-mix(in srgb, var(--laper2-tag-tone) 28%, transparent)
+  );
+  --laper2-tag-wash: var(--color-page);
+  --laper2-tag-ink: var(--color-ink);
+  --laper2-tag-glow: light-dark(
+    color-mix(in srgb, var(--laper2-tag-tone) 8%, transparent),
+    color-mix(in srgb, var(--laper2-tag-tone) 18%, transparent)
+  );
+  --laper2-tag-height: calc(var(--text-micro) * var(--text-micro--line-height) + 2 * 2px + 2px);
+
+  user-select: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  height: var(--laper2-tag-height);
+  margin-block: calc((1lh - var(--laper2-tag-height)) / 2);
+  padding: 2px 6px;
+  border: 1px solid var(--laper2-tag-edge);
+  border-radius: 9999px;
+  corner-shape: round;
+  color: var(--laper2-tag-ink);
+  white-space: nowrap;
+  vertical-align: top;
+  background-color: var(--laper2-tag-wash);
+  /* A tone given anew eases in over 150ms, as Laper's tag does. */
+  transition-timing-function: var(--ease-standard);
+  transition-duration: var(--duration-fast);
+  transition-property: background-color, border-color, box-shadow, color;
+  box-shadow:
+    inset 0 1px light-dark(color-mix(in srgb, white 90%, transparent), #ffffff3d),
+    inset 0 0 5px 1px var(--laper2-tag-glow),
+    0 1px 4px light-dark(var(--laper2-tag-glow), color-mix(in srgb, black 34%, transparent));
+}
+
+/* A tone: Laper's tinted tag, in the tone's hue (its `data-tone`); news in the info blue, which Laper's Tag has no rule for. */
+.laper2-tag-info,
+.laper2-tag-success,
+.laper2-tag-warning,
+.laper2-tag-danger {
+  --laper2-tag-edge: light-dark(
+    color-mix(in srgb, var(--laper2-tag-tone) 42%, transparent),
+    color-mix(in srgb, var(--laper2-tag-tone) 52%, transparent)
+  );
+  --laper2-tag-wash: light-dark(
+    color-mix(in srgb, var(--laper2-tag-tone) 8%, var(--color-page)),
+    color-mix(in srgb, var(--laper2-tag-tone) 12%, var(--color-page))
+  );
+  --laper2-tag-ink: light-dark(
+    color-mix(in srgb, var(--laper2-tag-tone) 82%, var(--color-ink)),
+    color-mix(in srgb, var(--laper2-tag-tone) 84%, var(--color-ink))
+  );
+  --laper2-tag-glow: light-dark(
+    color-mix(in srgb, var(--laper2-tag-tone) 14%, transparent),
+    color-mix(in srgb, var(--laper2-tag-tone) 26%, transparent)
+  );
+}
+
+.laper2-tag-info {
+  --laper2-tag-tone: var(--color-info);
+}
+
+/* What is done, in the green Laper's Tag says success in, the brand's. */
+.laper2-tag-success {
+  --laper2-tag-tone: var(--color-brand);
+}
+
+.laper2-tag-warning {
+  --laper2-tag-tone: var(--color-warning);
+}
+
+.laper2-tag-danger {
+  --laper2-tag-tone: var(--color-danger);
+}
+
+.laper2-tag-words {
+  min-width: 0;
+  font-size: var(--text-micro);
+  font-weight: 500;
+  line-height: var(--text-micro--line-height);
+}
+
+/* An icon before the words, 10px, on their line's middle (base.css). */
+.laper2-tag-icon {
+  display: inline-flex;
+  flex: none;
+
+  @apply laper2-line-mark;
+
+  > svg {
+    width: 10px;
+    height: 10px;
+  }
+}

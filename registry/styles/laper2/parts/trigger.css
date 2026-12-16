@@ -1,0 +1,232 @@
+/*
+ * The field a choice is shown in and opened from (ui/laper2/trigger.ts): a Select's, a
+ * Combobox's, a DatePicker's. The box, which holds the control and the clear button laid over
+ * the control's end; its sizes and looks, which the control reads; then the control, the room
+ * for the choice, the chevron, what stands in the chevron's place while a choice is saved, and
+ * the clear button. The looks are Laper's three: its select's field, its dropdown select's
+ * shorter field, and its header's pill, a plaque.
+ */
+
+.laper2-trigger {
+  /* The chevron's size, and the bare clear button's. */
+  --laper2-trigger-mark: 14px;
+  /*
+   * How far in from the end of what the control holds the clear button's end stands: before the
+   * chevron, by the gap that parts them, unless a wearer lays it over a mark of its own.
+   */
+  --laper2-trigger-clear-inset: calc(var(--laper2-trigger-mark) + 8px);
+
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.laper2-trigger-md {
+  --laper2-trigger-height: 32px;
+  --laper2-trigger-font-size: var(--text-body);
+  --laper2-trigger-line-height: var(--text-body--line-height);
+}
+
+/* Laper's small select, as its tables' display settings size it: 28px, in its smallest type. */
+.laper2-trigger-sm {
+  --laper2-trigger-height: 28px;
+  --laper2-trigger-font-size: var(--text-micro);
+  --laper2-trigger-line-height: var(--text-micro--line-height);
+}
+
+/*
+ * Laper's select: on the page's ground, its edge the line at 60%, lit by the pointer, the
+ * focus, however it came, or its list open, its edge then the brand's and the glow round it, as
+ * Laper's fields are. Its chevron is the small one, in the ink at half strength, and stays still.
+ */
+.laper2-trigger-field {
+  --laper2-trigger-edge: color-mix(in srgb, var(--color-line) 60%, transparent);
+  --laper2-trigger-ground: var(--color-page);
+  --laper2-trigger-pad: 10px;
+  --laper2-trigger-mark: 16px;
+}
+
+/*
+ * Laper's dropdown select, as its pagination sizes it: 32 × 80, its edge the whole line, lit
+ * by the pointer, the keyboard's focus or its list open. Its chevron is the large one, in the
+ * secondary ink, turning over as the list opens.
+ */
+.laper2-trigger-compact {
+  --laper2-trigger-edge: var(--color-line);
+  --laper2-trigger-ground: var(--color-page);
+  --laper2-trigger-pad: 10px;
+  --laper2-trigger-height: 32px;
+  --laper2-trigger-font-size: var(--text-body);
+  --laper2-trigger-line-height: var(--text-body--line-height);
+
+  width: 80px;
+}
+
+/*
+ * The pill in a page's header: Laper's raised plaque, 32px tall on 12px corners, as wide as
+ * its words up to 240px, which rises under the pointer and while its list is open, and sinks a
+ * pixel under a press. Its chevron is the large one, turning.
+ */
+.laper2-trigger-pill {
+  --laper2-trigger-height: 32px;
+  --laper2-trigger-font-size: var(--text-caption);
+  --laper2-trigger-line-height: var(--text-caption--line-height);
+  --laper2-trigger-edge: transparent;
+  --laper2-trigger-pad: 10px;
+
+  width: fit-content;
+  max-width: 240px;
+}
+
+.laper2-trigger-control {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--laper2-trigger-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--laper2-trigger-pad);
+  border: 1px solid var(--laper2-trigger-edge);
+  border-radius: var(--radius-lg);
+  font-family: inherit;
+  font-size: var(--laper2-trigger-font-size);
+  line-height: var(--laper2-trigger-line-height);
+  text-align: start;
+  color: var(--color-ink);
+  background: var(--laper2-trigger-ground);
+  outline: none;
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+
+  /*
+   * Lit, as a field is: its edge the brand's and the glow round it. Found wrong, its edge is
+   * danger's at rest, and lit, the glow is in danger's colour too, as an Input's is. Where the
+   * system sets the colours, the glow is not drawn, so the keyboard's ring shows the focus.
+   */
+  .laper2-trigger-field &:is(:hover, :focus):not([data-disabled]),
+  .laper2-trigger-compact &:is(:hover, :focus-visible):not([data-disabled]) {
+    border-color: var(--color-brand);
+    box-shadow: var(--laper2-glow);
+    outline: var(--focus-ring-width) solid transparent;
+  }
+
+  &[data-invalid] {
+    --laper2-trigger-edge: var(--color-danger);
+
+    .laper2-trigger-field &:is(:hover, :focus):not([data-disabled]),
+    .laper2-trigger-compact &:is(:hover, :focus-visible):not([data-disabled]) {
+      border-color: var(--color-danger);
+      box-shadow: var(--laper2-glow-danger);
+    }
+  }
+
+  .laper2-trigger-pill & {
+    gap: 6px;
+    padding-inline: 14px var(--laper2-trigger-pad);
+    font-weight: 500;
+    background: var(--laper2-plaque-face);
+    box-shadow: var(--laper2-plaque-shadow);
+    transition:
+      translate var(--duration-press) var(--ease-standard),
+      box-shadow var(--duration-lift) var(--ease-standard),
+      background var(--duration-tint) var(--ease-standard),
+      color var(--duration-tint) var(--ease-standard);
+
+    @apply laper2-focus-ring;
+
+    &:is(:hover, [data-popup-open]):not([data-disabled]) {
+      background: var(--laper2-plaque-face-hover);
+      box-shadow: var(--laper2-plaque-shadow-hover);
+    }
+
+    &:active:not([data-disabled]) {
+      translate: 0 1px;
+      background: var(--laper2-plaque-face-active);
+      box-shadow: var(--laper2-plaque-shadow-active);
+    }
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+/* The room for the choice, its words cut where they run past it (truncate.css). */
+.laper2-trigger-value {
+  flex: 1;
+  min-width: 0;
+
+  /*
+   * A placeholder stands in for a choice until one is made, in the secondary ink: what holds
+   * the choice marks itself so, or the room is marked. The room takes the ink, so the dots that
+   * cut a long one short are in it too.
+   */
+  &[data-placeholder],
+  &:has([data-placeholder]) {
+    color: var(--color-ink-2);
+  }
+
+  /*
+   * Room after it for the clear button that stands before the chevron: the button, as wide as
+   * the chevron, and the gap that parts them; the room's own gap parts it from the choice.
+   */
+  .laper2-trigger-clearable & {
+    margin-inline-end: var(--laper2-trigger-clear-inset);
+  }
+}
+
+/*
+ * The chevron: the field's small one in the ink at half strength, still, as Laper's select's;
+ * the others' large one in the secondary ink, turning over as the list opens, as Laper's
+ * dropdown select's.
+ */
+.laper2-trigger-chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-ink-2);
+  transition: transform var(--duration-base) var(--ease-standard);
+
+  > svg {
+    width: var(--laper2-trigger-mark);
+    height: var(--laper2-trigger-mark);
+  }
+
+  .laper2-trigger-field & {
+    color: var(--color-ink);
+    opacity: 0.5;
+  }
+
+  :is(.laper2-trigger-compact, .laper2-trigger-pill) [data-popup-open] > & {
+    transform: rotate(180deg);
+  }
+}
+
+/* What stands in the chevron's place while a choice is saved, as wide as the chevron. */
+.laper2-trigger-busy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--laper2-trigger-mark);
+  color: var(--color-ink-2);
+}
+
+/*
+ * The clear button (clear-button.css), laid over the control's end on the middle of its line:
+ * its end `--laper2-trigger-clear-inset` in from the end of what the control holds, past the
+ * control's 1px edge and its padding.
+ */
+.laper2-trigger-clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(1px + var(--laper2-trigger-pad) + var(--laper2-trigger-clear-inset));
+  margin-block: auto;
+}

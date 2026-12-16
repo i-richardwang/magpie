@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-status",
+    "@magpie-laper2/tooltip",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/status.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { StatusProps } from '../contract/status'\nimport { Tooltip } from './tooltip'\nimport { Truncate } from './truncate'\n\n// How something stands, drawn by styles/laper2/components/status.css as Laper draws a state:\n// with words, its status pill, a fully round wash of the tone's hue at 10% holding a 6px dot and\n// the words in the hue, 10px medium, the words cut short where they run past their room and\n// shown whole on demand (Truncate); alone, the dot of Laper's status indicator, 8px, whose name\n// shows in a tooltip. A change of tone changes the colour, and nothing moves.\n\n/** The contract's Status: a `<span>` that passes on what a `<span>` takes, so it can open a Tooltip. */\nexport function Status(props: StatusProps) {\n  const { tone, icon, className, children, ...rest } = props\n  if (children === undefined) {\n    return (\n      <Tooltip content={rest['aria-label']}>\n        <span {...rest} role=\"img\" className={clsx('laper2-status-mark', `laper2-status-${tone}`, className)} />\n      </Tooltip>\n    )\n  }\n  return (\n    <span {...rest} className={clsx('laper2-status', `laper2-status-${tone}`, className)}>\n      <span aria-hidden=\"true\" className=\"laper2-status-icon\">\n        {icon ?? <span className=\"laper2-status-dot\" />}\n      </span>\n      <Truncate>{children}</Truncate>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/status.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

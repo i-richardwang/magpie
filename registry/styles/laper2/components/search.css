@@ -1,0 +1,42 @@
+/*
+ * SearchInput (ui/laper2/search.tsx): Laper's asset search, an Input (input.css) with its
+ * glass, then the control, then the end that holds the cross or the spinner.
+ */
+
+/*
+ * Its width is what it is given, or else its place's, as a line of text takes, and never what it
+ * holds: what shows at its end comes and goes as it is used, and the field stays put. Where its
+ * place is itself as wide as what it holds (a column sized by its content), the field counts as
+ * 220px there, as wide as Laper sets its asset search. Its end stands 8px in from its edge, as
+ * Laper's cross does.
+ */
+.laper2-search {
+  min-width: 0;
+  max-width: 100%;
+  padding-inline-end: 7px;
+  contain: inline-size;
+  contain-intrinsic-inline-size: 220px;
+}
+
+/*
+ * The field empties by its own cross. The browser's is gone, not only unseen, so what is typed
+ * runs to the end's room.
+ */
+.laper2-search-control::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
+
+/*
+ * The end: a 16px room that the cross, or the spinner while the list follows, takes, kept while
+ * neither shows. What is typed stops 28px inside the field's line, as in Laper's, so 5px short
+ * of the room, which stands 8px in from the field's outer edge.
+ */
+.laper2-search-end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  margin-inline-start: calc(1px + 28px - 8px - 16px - var(--laper2-input-gap));
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-placement",
+    "@magpie-laper2/contract-separator"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/separator.tsx",
+      "content": "import { Separator as BaseSeparator } from '@base-ui/react/separator'\nimport { clsx } from 'clsx'\n\nimport type { Align } from '../contract/placement'\nimport type { SeparatorProps } from '../contract/separator'\n\n/**\n * A line between content, as Laper's Separator and Divider draw it (styles/laper2/components/\n * separator.css): 1px of the border's grey, across or upright, solid or dashed. Words in a line\n * across are set small and grey with 12px either side, the line running from both edges to them,\n * or, by `align`, from one edge alone, as the Divider's `labelPosition` puts them.\n */\nexport function Separator(\n  props: SeparatorProps & {\n    /** Where the words sit along the line: in its middle, at its start or at its end. `center` unless given. */\n    align?: Align | undefined\n  },\n) {\n  const { orientation = 'horizontal', dashed = false, children, align = 'center', className } = props\n  if (orientation === 'horizontal' && children != null) {\n    // The lines either side are drawn only: the words alone are read.\n    const line = <span aria-hidden=\"true\" className=\"laper2-separator-line\" />\n    return (\n      <div className={clsx('laper2-separator-labelled', dashed && 'laper2-separator-dashed', className)}>\n        {align !== 'start' && line}\n        <span className=\"laper2-separator-text\">{children}</span>\n        {align !== 'end' && line}\n      </div>\n    )\n  }\n  return (\n    <BaseSeparator\n      orientation={orientation}\n      className={clsx(\n        'laper2-separator',\n        `laper2-separator-${orientation}`,\n        dashed && 'laper2-separator-dashed',\n        className,\n      )}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/separator.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

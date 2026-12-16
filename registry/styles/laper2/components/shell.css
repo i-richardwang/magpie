@@ -1,0 +1,714 @@
+/*
+ * AppShell and Sidebar (ui/laper2/shell.tsx), as Laper's app frame: the desk and the link past
+ * the sidebar; the sidebar as a ticket (its head band, the perforation, its lower part), its
+ * tool, its edge, its rows, its search and who is signed in; the same sidebar folded to Laper's
+ * icon rail; and on a narrow window the bar on the desk and the panel it opens. The page draws
+ * its own card on the desk (page.css).
+ *
+ * Whether the sidebar is folded, and how wide it was made, are on the document's root
+ * (`data-sidebar="collapsed"`, `--sidebar-width`), restored before the page paints.
+ */
+
+/*
+ * The desk, Laper's `laper-app-desk`: the canvas grained with a 1px dot every 4px, and the
+ * frame. Its width, the window's in an app and the box's in an example, is what the page's
+ * gutter steps by (page.css) and what sets a split page's cards side by side (split-page.css),
+ * as Laper's go by the window's; folding the sidebar or dragging its edge leaves it as wide. The
+ * page stands 8px in from its top, end and foot, and the sidebar keeps the same 8px at its start.
+ */
+.laper2-shell {
+  container: laper2-shell / inline-size;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  box-sizing: border-box;
+  height: 100dvh;
+  padding-block: 8px;
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(var(--laper2-desk-grain) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* The first Tab stop, out of sight until it has the focus, then a plaque in the top left corner. */
+.laper2-shell-skip {
+  position: absolute;
+  z-index: var(--z-index-popup);
+  inset-block-start: -100px;
+  inset-inline-start: 12px;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-weight: 500;
+  color: var(--color-ink);
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--laper2-plaque-face);
+  box-shadow: var(--laper2-plaque-shadow);
+
+  @apply laper2-focus-ring;
+
+  &:focus {
+    inset-block-start: 12px;
+  }
+}
+
+/*
+ * The page, filling what the sidebar leaves, 8px in from the frame's end, which keeps the
+ * frame's width the whole window's; the skip link focuses it, and it shows no ring for that.
+ */
+.laper2-shell-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding-inline-end: 8px;
+  outline: none;
+}
+
+/*
+ * The sidebar's column: the ticket, as wide as it was made within its bounds, with the desk's
+ * 8px before it and the 8px gap to the page after it, where its edge stands. Folded, it is
+ * Laper's 48px icon rail, the ticket's edge and 5px inside it standing in for the rail's 6px
+ * padding.
+ *
+ * How far it is folded, `--laper2-sidebar-fold`, from 0 (open) to 1 (the rail), is the one thing
+ * that moves: every size, colour and fade of the column and what stands on it follows from it,
+ * so all of it travels on one curve and nothing changes at once on the way. What the rail keeps,
+ * its keys and their marks, goes from where it stands open to where it stands on the rail; what
+ * the rail lacks, the paper, the logo and the labels, keeps its shape, cut off by the narrowing
+ * column as Laper's editor cuts off its panel, and fades. Opening takes Laper's panel-open .32s
+ * and folding its panel-close .2s, on the drawer's curve. The width is not eased itself, so a
+ * drag of the edge moves it at once.
+ */
+@property --laper2-sidebar-fold {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.laper2-sidebar {
+  --laper2-sidebar-width: clamp(208px, var(--sidebar-width, 224px), 324px);
+  /* How long it takes to open, and to fold (below), which its logo goes out of reach after. */
+  --laper2-sidebar-fold-duration: 320ms;
+
+  position: relative;
+  flex: none;
+  box-sizing: content-box;
+  width: calc(var(--laper2-sidebar-width) + (48px - var(--laper2-sidebar-width)) * var(--laper2-sidebar-fold));
+  padding-inline: calc(8px * (1 - var(--laper2-sidebar-fold)));
+  transition: --laper2-sidebar-fold var(--laper2-sidebar-fold-duration) var(--ease-drawer);
+
+  :root[data-style='laper2'][data-sidebar='collapsed'] & {
+    --laper2-sidebar-fold: 1;
+    --laper2-sidebar-fold-duration: 200ms;
+  }
+}
+
+/* The column's ticket (ticket.css), filling the sidebar; its face goes as the column folds. */
+.laper2-sidebar-column {
+  --laper2-ticket-face-shown: calc(1 - var(--laper2-sidebar-fold));
+
+  user-select: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* The head and its band, drawing in to the rail's 5px at its sides. */
+.laper2-sidebar-head {
+  padding-inline: calc(12px * (1 - var(--laper2-sidebar-fold)));
+}
+
+.laper2-sidebar-band {
+  gap: calc(6px * (1 - var(--laper2-sidebar-fold)));
+  padding-inline: calc(8px - 3px * var(--laper2-sidebar-fold));
+}
+
+/*
+ * What the rail lacks besides the paper: the logo, and every key's label. It shows only while
+ * the column is less than a third folded, where it has room as it stands open.
+ */
+.laper2-sidebar-logo,
+.laper2-sidebar-key-label {
+  opacity: calc(1 - 3 * var(--laper2-sidebar-fold));
+}
+
+/*
+ * The logo in the band, where Laper's ticket sets its wordmark: on the face, not etched, and on
+ * one line however little of it the band has room for. Folded, it is out of reach as well as out
+ * of sight, from when the column has folded until it starts to open again.
+ */
+.laper2-sidebar-logo {
+  color: var(--color-ink);
+  white-space: nowrap;
+  text-shadow: none;
+
+  :root[data-style='laper2'][data-sidebar='collapsed'] .laper2-sidebar & {
+    visibility: hidden;
+    transition: visibility var(--laper2-sidebar-fold-duration);
+  }
+}
+
+/*
+ * What becomes a key of the rail: the fold button, the rows, the search and who is signed in.
+ * Each is as round open as it says (`--laper2-sidebar-key-radius`), and 14px round on the rail.
+ * A key presses in to .94 on Laper's rail spring (its `--rail-*` keys), as far as the column is
+ * folded: open, not at all.
+ */
+.laper2-sidebar-toggle,
+.laper2-sidebar-row,
+.laper2-sidebar-search,
+.laper2-sidebar-account {
+  --laper2-sidebar-key-spring: linear(
+    0,
+    0.0662,
+    0.2245,
+    0.4231,
+    0.6234,
+    0.7999,
+    0.9393,
+    1.0372,
+    1.0963,
+    1.1227,
+    1.1247,
+    1.1106,
+    1.0878,
+    1.0621,
+    1.0378,
+    1.0173,
+    1.0019,
+    0.9916,
+    0.986,
+    0.9841,
+    0.9848,
+    0.9871,
+    0.9902,
+    0.9935,
+    0.9964,
+    0.9987,
+    1.0004,
+    1.0014,
+    1.0019,
+    1.002,
+    1.0018,
+    1.0015,
+    1
+  );
+  /* The press, in each key's transitions: the spring over the 628ms it takes to settle. */
+  --laper2-sidebar-key-press: scale 628ms var(--laper2-sidebar-key-spring);
+
+  border-radius: calc(
+    var(--laper2-sidebar-key-radius) +
+    (14px * var(--laper2-corner-k) - var(--laper2-sidebar-key-radius)) *
+    var(--laper2-sidebar-fold)
+  );
+
+  &:active:not(:disabled) {
+    scale: calc(1 - 0.06 * var(--laper2-sidebar-fold));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      scale: none;
+    }
+  }
+}
+
+/*
+ * The fold button: a tool at the band's end (ticket.css), growing into the rail's head key, 36px
+ * and 14px round with its glyph at 20px. Under the pointer it takes the tool's look open and the
+ * key's on the rail, the desk's selected fill at 60% with the glyph left grey.
+ */
+.laper2-sidebar-toggle {
+  --laper2-sidebar-key-radius: var(--radius-md);
+
+  width: calc(26px + 10px * var(--laper2-sidebar-fold));
+  height: calc(26px + 10px * var(--laper2-sidebar-fold));
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    var(--laper2-sidebar-key-press);
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(
+      in srgb,
+      var(--laper2-ticket-hairline),
+      transparent calc(100% * var(--laper2-sidebar-fold))
+    );
+    color: color-mix(in srgb, var(--color-ink), var(--color-ink-3) calc(100% * var(--laper2-sidebar-fold)));
+    background-color: color-mix(
+      in srgb,
+      var(--laper2-ticket-hover),
+      color-mix(in srgb, var(--color-selected) 60%, transparent) calc(100% * var(--laper2-sidebar-fold))
+    );
+  }
+
+  & > svg {
+    width: calc(15px + 5px * var(--laper2-sidebar-fold));
+    height: calc(15px + 5px * var(--laper2-sidebar-fold));
+  }
+}
+
+/*
+ * A row, the search and who is signed in each draw how they look open under themselves
+ * (`::before`) and how they look as a key of the rail over that (`::after`), out to the edge of
+ * the box, and the fold fades the one into the other. Under the pointer a key takes the desk's
+ * selected fill at 60%. Each keeps a space of its own (`--laper2-sidebar-key-gap`) between its
+ * mark and its label, which the rail closes, and between what its label holds.
+ */
+.laper2-sidebar-row,
+.laper2-sidebar-search,
+.laper2-sidebar-account {
+  position: relative;
+  isolation: isolate;
+  gap: calc(var(--laper2-sidebar-key-gap) * (1 - var(--laper2-sidebar-fold)));
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border: 1px solid transparent;
+    border-radius: inherit;
+  }
+
+  &::before {
+    opacity: calc(1 - var(--laper2-sidebar-fold));
+  }
+
+  &::after {
+    opacity: var(--laper2-sidebar-fold);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  &:hover:not([aria-current='page'], :disabled)::after {
+    background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+  }
+}
+
+/*
+ * A key's mark: a row's icon, the search's glass, or who is signed in's avatar. On the rail the
+ * key's padding is gone and its mark stands in its middle, 17px in: the mark slides there from
+ * where the key sets it, by half the key less half itself.
+ */
+.laper2-sidebar-key-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  translate: calc((17px - 50%) * var(--laper2-sidebar-fold));
+
+  &:dir(rtl) {
+    translate: calc((50% - 17px) * var(--laper2-sidebar-fold));
+  }
+
+  & > svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* A key's label: its words and whatever follows them, cut off where the key ends. */
+.laper2-sidebar-key-label {
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  gap: var(--laper2-sidebar-key-gap);
+  align-items: center;
+  min-width: 0;
+}
+
+.laper2-sidebar-search-slot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding-block-start: 8px;
+  padding-inline: calc(10px - 5px * var(--laper2-sidebar-fold));
+}
+
+/*
+ * The places, scrolling under the perforation, 10px in and 8px under it, as Laper's nav; the
+ * foot's rows pushed to its bottom. It reaches up by the ring's reach, so the first row's ring
+ * is not cut off, and keeps that much in view round a row it scrolls to. On the rail its keys
+ * stand 6px over its foot.
+ */
+.laper2-sidebar-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-block-start: calc(-1 * var(--focus-ring-reach));
+  padding-block: calc(8px + var(--focus-ring-reach)) calc(8px - 2px * var(--laper2-sidebar-fold));
+  padding-inline: calc(10px - 5px * var(--laper2-sidebar-fold));
+  scroll-padding-block: var(--focus-ring-reach);
+  scrollbar-width: none;
+}
+
+/* Rows in a group, 1px apart as Laper's; keys on the rail 6px apart as its. */
+.laper2-sidebar-places,
+.laper2-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: calc(1px + 5px * var(--laper2-sidebar-fold));
+}
+
+.laper2-sidebar-foot {
+  margin-block-start: auto;
+  padding-block-start: 12px;
+}
+
+/* Who is signed in, at the foot: 10px in and from the bottom, 4px under the rows; on the rail, 6px from the bottom. */
+.laper2-sidebar-account-slot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding-block: calc(4px * (1 - var(--laper2-sidebar-fold))) calc(10px - 4px * var(--laper2-sidebar-fold));
+  padding-inline: calc(10px - 5px * var(--laper2-sidebar-fold));
+}
+
+/*
+ * A row, Laper's app nav row: 32px at least, 24px round, 5px over and under and 10px in, its
+ * 16px icon 10px from its words (14px, 1.35). At rest the words are the ink at 82% and the icon
+ * at 65%; under the pointer the ticket's tint at 72% on the plaque's edge at 55%, its words as
+ * they were, where Laper turns them to the ink, so that on a dark ticket it is not taken for
+ * the row one is at (docs/laper2.md); that one is raised on a plaque, sitting low on the
+ * ticket, its words at 500 and its icon in the ink. On the rail, a 36px key, 14px round, its
+ * icon 20px in the rail's grey; the place one is at takes the desk's selected fill, flat, its
+ * icon in the ink.
+ */
+.laper2-sidebar-row {
+  --laper2-sidebar-key-radius: var(--radius-xl);
+  --laper2-sidebar-key-gap: 10px;
+
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(32px + 4px * var(--laper2-sidebar-fold));
+  margin: 0;
+  padding-block: 5px;
+  padding-inline: calc(10px * (1 - var(--laper2-sidebar-fold)));
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--text-heading);
+  line-height: 1.35;
+  /* A row drawn as a link keeps a row's colours: this layer comes after the base rule for links. */
+  color: color-mix(in srgb, var(--color-ink) 82%, transparent);
+  text-align: start;
+  text-decoration: none;
+  background: transparent;
+  transition:
+    color var(--duration-tint) var(--ease-standard),
+    var(--laper2-sidebar-key-press);
+
+  @apply laper2-focus-ring;
+
+  &::before {
+    transition:
+      background-color var(--duration-tint) var(--ease-standard),
+      border-color var(--duration-tint) var(--ease-standard),
+      box-shadow var(--duration-tint) var(--ease-standard);
+  }
+
+  &:hover:not([aria-current='page'], :disabled)::before {
+    border-color: color-mix(in srgb, var(--laper2-plaque-border) 55%, transparent);
+    background-color: color-mix(in srgb, var(--laper2-ticket-hover) 72%, transparent);
+  }
+
+  &[aria-current='page'] {
+    font-weight: 500;
+    color: var(--color-ink);
+
+    &::before {
+      background: var(--laper2-plaque-face);
+      box-shadow: var(--laper2-ticket-plaque-shadow);
+    }
+
+    &::after {
+      background-color: var(--color-selected);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.laper2-sidebar-row-icon {
+  width: calc(16px + 4px * var(--laper2-sidebar-fold));
+  height: calc(16px + 4px * var(--laper2-sidebar-fold));
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-ink) 65%, transparent),
+    var(--color-ink-3) calc(100% * var(--laper2-sidebar-fold))
+  );
+
+  [aria-current='page'] > & {
+    color: var(--color-ink);
+  }
+}
+
+/*
+ * The search, Laper's header search well: 28px, sunken, 8px round, 10px in, its 12px glass at
+ * 70% of the secondary ink 6px from its words (12px, the secondary ink), and the keys on one
+ * cap at its end. Under the pointer the well deepens, and it sinks 1px as it is pressed. On the
+ * rail, a key with the glass.
+ */
+.laper2-sidebar-search {
+  --laper2-sidebar-key-radius: var(--radius-md);
+  --laper2-sidebar-key-gap: 6px;
+
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(28px + 8px * var(--laper2-sidebar-fold));
+  margin: 0;
+  padding-block: 0;
+  padding-inline: calc(10px * (1 - var(--laper2-sidebar-fold))) calc(4px * (1 - var(--laper2-sidebar-fold)));
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--text-caption);
+  line-height: 1;
+  color: var(--color-ink-2);
+  text-align: start;
+  background: transparent;
+  transition:
+    translate var(--duration-press) var(--ease-standard),
+    color var(--duration-tint) var(--ease-standard),
+    var(--laper2-sidebar-key-press);
+
+  @apply laper2-focus-ring;
+
+  &::before {
+    background:
+      var(--laper2-well-bg) padding-box,
+      var(--laper2-well-rim) border-box;
+    box-shadow: var(--laper2-well-shadow);
+    transition: box-shadow var(--duration-lift) var(--ease-standard);
+  }
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  &:hover::before {
+    box-shadow:
+      inset 0 1px 2.5px light-dark(#0a0a0912, transparent),
+      inset 0 1.5px 4px light-dark(transparent, #0000008f),
+      0 1px 2px light-dark(#ffffffa6, #ffffff14);
+  }
+
+  &:active {
+    translate: 0 calc(1px * (1 - var(--laper2-sidebar-fold)));
+  }
+
+  &:active::before {
+    box-shadow:
+      inset 0 2px 4px light-dark(#0a0a0929, transparent),
+      inset 0 2.5px 6px light-dark(transparent, #000000c7),
+      0 1px light-dark(#ffffffb3, transparent),
+      0 1px 1px light-dark(transparent, #ffffff08);
+  }
+}
+
+/* The search's glass: 12px at 70% of the secondary ink, 20px in the rail's grey. */
+.laper2-sidebar-search-glass {
+  width: calc(12px + 8px * var(--laper2-sidebar-fold));
+  height: calc(12px + 8px * var(--laper2-sidebar-fold));
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-ink-2) 70%, transparent),
+    var(--color-ink-3) calc(100% * var(--laper2-sidebar-fold))
+  );
+}
+
+.laper2-sidebar-search-keys {
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/*
+ * Who is signed in, Laper's account plaque: raised, 24px round, 6px over and under and 8px in,
+ * sitting low on the ticket; their 32px avatar 8px from their name (13.5px at 500, 1.3) over the
+ * line on the account in mono (11px at 500, 16px, the secondary ink), and the chevron at its end.
+ * Under the pointer the plaque lifts and the chevron dips; pressed, it sinks 1px; while its menu
+ * is open, the chevron turns over, in the ink. On the rail, a key with the avatar.
+ */
+.laper2-sidebar-account {
+  --laper2-avatar-size: 32px;
+  --laper2-sidebar-key-radius: var(--radius-xl);
+  --laper2-sidebar-key-gap: 8px;
+
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding-block: calc(6px * (1 - var(--laper2-sidebar-fold)));
+  padding-inline: calc(8px * (1 - var(--laper2-sidebar-fold)));
+  border: 1px solid transparent;
+  font: inherit;
+  color: var(--color-ink);
+  text-align: start;
+  background: transparent;
+  transition:
+    translate var(--duration-press) var(--ease-standard),
+    var(--laper2-sidebar-key-press);
+
+  @apply laper2-focus-ring;
+
+  &::before {
+    background: var(--laper2-plaque-face);
+    box-shadow: var(--laper2-ticket-plaque-shadow);
+    transition: box-shadow var(--duration-lift) var(--ease-standard);
+  }
+
+  &:hover::before {
+    background: var(--laper2-plaque-face-hover);
+    box-shadow: var(--laper2-plaque-shadow-hover);
+  }
+
+  &:active {
+    translate: 0 calc(1px * (1 - var(--laper2-sidebar-fold)));
+  }
+
+  &:active::before {
+    background: var(--laper2-plaque-face-active);
+    box-shadow: var(--laper2-plaque-shadow-active);
+  }
+}
+
+.laper2-sidebar-account-words {
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.laper2-sidebar-account-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.laper2-sidebar-account-detail {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-ink-2);
+}
+
+.laper2-sidebar-account-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--color-ink-2);
+  transition:
+    translate var(--duration-base) var(--ease-standard),
+    rotate var(--duration-base) var(--ease-standard);
+
+  .laper2-sidebar-account:hover & {
+    translate: 0 2px;
+  }
+
+  .laper2-sidebar-account[data-pressed] & {
+    translate: none;
+    rotate: 180deg;
+    color: var(--color-ink);
+  }
+}
+
+/* Its edge (resize-edge.css): Laper's resize handle, filling the 8px gap after the ticket. */
+.laper2-sidebar-edge {
+  inset-inline-end: 0;
+  width: 8px;
+}
+
+/*
+ * On a narrow window: Laper's phone bar, 46px of the desk, 12px in, its 24px button 8px from
+ * the logo, an etched rule under it.
+ */
+.laper2-sidebar-bar {
+  display: none;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 46px;
+  padding-inline: 12px;
+  color: var(--color-ink);
+  border-block-end: 1px solid var(--laper2-hairline-etch);
+  box-shadow: 0 1px 0 0 var(--laper2-hairline-top);
+}
+
+.laper2-sidebar-bar-logo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The bar's button: a ghost square of 24px with a 16px glyph, as Laper's burger. */
+.laper2-sidebar-menu {
+  width: 24px;
+  height: 24px;
+  color: var(--color-ink);
+
+  & > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * The panel: the same ticket (an edge panel, overlay.css), 264px wide at most 88% of the window,
+ * standing 8px under the bar and in from the window's start, as tall as Laper's phone panel and,
+ * as it, casting no shadow.
+ */
+.laper2-sidebar-panel {
+  --laper2-overlay-edge-x: -1;
+  --laper2-overlay-edge-y: 0;
+  --laper2-overlay-away: 24px;
+
+  inset-block-start: calc(46px + 8px);
+  inset-inline-start: 8px;
+  width: 264px;
+  max-width: 88vw;
+  height: min(78dvh, 640px);
+  outline: none;
+}
+
+@media (width < 768px) {
+  .laper2-shell {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .laper2-sidebar {
+    display: none;
+  }
+
+  .laper2-sidebar-bar {
+    display: flex;
+  }
+
+  .laper2-shell-main {
+    padding: 8px;
+  }
+}

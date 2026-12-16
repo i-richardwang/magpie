@@ -1,0 +1,54 @@
+/*
+ * Separator (ui/laper2/separator.tsx): Laper's 1px line in the border's grey (#e6e5e3, #393837 in
+ * the dark), with no room of its own round it, which is its owner's to give, as Laper's Divider
+ * gives it. Across, it is as wide as what holds it; upright, as tall as the row it stands in, or
+ * the type round it outside a row. Words in it are 12px in the secondary ink, 12px from the line
+ * either side.
+ */
+
+.laper2-separator {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0 solid var(--color-line);
+}
+
+.laper2-separator-horizontal {
+  width: 100%;
+  border-top-width: 1px;
+}
+
+.laper2-separator-vertical {
+  display: inline-block;
+  align-self: stretch;
+  min-height: 1em;
+  border-inline-start-width: 1px;
+  vertical-align: middle;
+}
+
+/* Laper's dashes: the dashed border's own, as its Divider draws them beside words. */
+.laper2-separator-dashed {
+  border-style: dashed;
+}
+
+.laper2-separator-labelled {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.laper2-separator-line {
+  flex: 1 1 0;
+  border-top: 1px solid var(--color-line);
+
+  .laper2-separator-dashed > & {
+    border-top-style: dashed;
+  }
+}
+
+.laper2-separator-text {
+  padding-inline: 12px;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}

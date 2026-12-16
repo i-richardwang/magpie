@@ -1,0 +1,250 @@
+/*
+ * Swatch and ColorPicker (ui/laper2/color.tsx): Laper's chart swatch, then its
+ * HoneycombColorPicker: the pill that opens it, the lens, and a colour on the lens.
+ */
+
+/*
+ * The swatch: a square on 1px corners, 8px beside a name or a figure and 10px beside a title,
+ * in its colour or the chart's first, on the line's middle as a word is (base.css).
+ */
+.laper2-swatch {
+  display: inline-grid;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: calc(1px * var(--laper2-corner-k));
+  background-color: var(--color-chart-1);
+
+  @apply laper2-line-mark;
+}
+
+.laper2-swatch-md {
+  width: 10px;
+  height: 10px;
+}
+
+/* Hatched, where a drawing has too little to shade: the faintest ink at half, close enough for 8px to hold more than one line. */
+.laper2-swatch-hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--color-ink-3) 50%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/*
+ * The pill: Laper's raised plaque, 40px tall and 20px in at its sides, the chosen colour's 20px
+ * ball 8px before its name, 12px and medium. Under the pointer and while the lens is open it
+ * lifts, and it sinks a pixel under a press, as Laper's plaques do.
+ */
+.laper2-color-trigger {
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding-inline: 20px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  corner-shape: round;
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--laper2-plaque-face);
+  box-shadow: var(--laper2-plaque-shadow);
+  user-select: none;
+  transition:
+    translate var(--duration-press) var(--ease-standard),
+    box-shadow var(--duration-lift) var(--ease-standard),
+    background var(--duration-tint) var(--ease-standard),
+    color var(--duration-tint) var(--ease-standard);
+
+  @apply laper2-focus-ring;
+
+  &:hover,
+  &[data-popup-open] {
+    background: var(--laper2-plaque-face-hover);
+    box-shadow: var(--laper2-plaque-shadow-hover);
+  }
+
+  &:active {
+    translate: 0 1px;
+    background: var(--laper2-plaque-face-active);
+    box-shadow: var(--laper2-plaque-shadow-active);
+  }
+}
+
+.laper2-color-trigger-dot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+}
+
+.laper2-color-trigger-name {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: var(--text-caption--line-height);
+  white-space: nowrap;
+}
+
+.laper2-color-positioner {
+  z-index: var(--z-index-popup);
+}
+
+/*
+ * The lens: round, lifted by Laper's largest shadow, with a 4px rim of all its colours just
+ * outside it at 70%. It turns once as it grows out of its middle, over 800ms; it goes at once,
+ * as Laper's does. Its size is the component's, which knows how many colours it holds.
+ *
+ * The rim is a disc of its colours 4px wider than the lens, under the lens's black face (the
+ * cells' ground), so only its edge shows.
+ */
+.laper2-color-lens {
+  --laper2-color-open: 800ms;
+
+  position: relative;
+  border-radius: 9999px;
+  corner-shape: round;
+  outline: none;
+  box-shadow: var(--shadow-xl);
+  animation: laper2-color-lens-open var(--laper2-color-open) var(--ease-settle) both;
+
+  &::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    corner-shape: round;
+    background: var(--laper2-color-rim);
+    opacity: 0.7;
+  }
+}
+
+@keyframes laper2-color-lens-open {
+  from {
+    opacity: 0;
+    scale: 0.1;
+    rotate: 0deg;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 360deg;
+  }
+}
+
+/* The lens's face: black in either scheme, for the colours to glow on. */
+.laper2-color-cells {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: round;
+  background: #000;
+}
+
+/*
+ * A colour: a radio holding a breathing ball, 52px across, centred on its place. It arrives
+ * after the lens has opened, its ring a beat after the one inside it; under the pointer or the
+ * keys it stops breathing and comes over its neighbours, its ball growing from 40px to 52px.
+ * Where it sits, how its ring lies over the outer one, and its beat are the component's.
+ */
+.laper2-color-cell {
+  /* How long a colour takes to arrive, and its ball to grow. */
+  --laper2-color-arrive: 600ms;
+  --laper2-color-grow: 300ms;
+
+  cursor: pointer;
+  position: absolute;
+  z-index: var(--laper2-color-layer);
+  display: flex;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  corner-shape: round;
+  background: none;
+  outline: none;
+  translate: -50% -50%;
+  animation: laper2-color-appear var(--laper2-color-arrive) var(--ease-settle) var(--laper2-color-delay) backwards;
+
+  &:focus-visible {
+    z-index: 100;
+    --laper2-color-ball-size: 52px;
+    --laper2-color-breathing: paused;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      z-index: 100;
+      --laper2-color-ball-size: 52px;
+      --laper2-color-breathing: paused;
+    }
+  }
+}
+
+@keyframes laper2-color-appear {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+/* The ball's breath, from its full size down to a size of its own and back, on a beat of its own. */
+.laper2-color-breath {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  animation: laper2-color-breathe var(--laper2-color-breathe) ease-in-out var(--laper2-color-breathe-delay) infinite;
+  animation-play-state: var(--laper2-color-breathing, running);
+}
+
+@keyframes laper2-color-breathe {
+  50% {
+    scale: var(--laper2-color-breathe-min);
+  }
+}
+
+/*
+ * The ball, glowing in its own colour. The chosen one is ringed: a 2px ring of the page's ground
+ * round it, then a glow of the ink, as Laper's marks its colour.
+ */
+.laper2-color-ball {
+  position: relative;
+  width: var(--laper2-color-ball-size, 40px);
+  height: var(--laper2-color-ball-size, 40px);
+  border-radius: 9999px;
+  corner-shape: round;
+  background-color: var(--laper2-color-ball);
+  box-shadow:
+    0 0 12px 3px color-mix(in srgb, var(--laper2-color-ball) 40%, transparent),
+    0 0 6px 1.5px color-mix(in srgb, var(--laper2-color-ball) 27%, transparent);
+  transition:
+    width var(--laper2-color-grow) var(--ease-out),
+    height var(--laper2-color-grow) var(--ease-out),
+    box-shadow var(--laper2-color-grow) var(--ease-out);
+
+  [data-checked] > .laper2-color-breath > &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: round;
+    box-shadow:
+      0 0 0 2px var(--color-ground),
+      0 0 8px 4px color-mix(in srgb, var(--color-ink) 30%, transparent),
+      0 0 16px 6px color-mix(in srgb, var(--color-ink) 15%, transparent);
+  }
+}

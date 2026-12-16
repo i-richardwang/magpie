@@ -1,0 +1,44 @@
+/*
+ * Radio (ui/laper2/radio.tsx): Laper's selection mark, its toggle's material in small, placed
+ * as every choice's control is (choice.css). Unchosen, a round well sunk in the toggle's grey;
+ * chosen, the toggle's green, a white thumb 8px across growing in its middle. Laper's mark
+ * answers neither the pointer nor a press. Its ring is the brand's at full strength, as Laper's
+ * is, so it shows round the chosen mark's own green. Found wrong, it is edged in danger's
+ * colour until one is chosen.
+ */
+
+.laper2-radio {
+  --focus-ring-color: var(--color-brand);
+
+  border-color: var(--laper2-switch-track-off-border);
+  border-radius: 9999px;
+  corner-shape: round;
+  background-color: var(--laper2-switch-track-off-bg);
+  box-shadow: var(--laper2-switch-track-off-shadow);
+
+  &[data-invalid]:not([data-checked]) {
+    border-color: var(--color-danger);
+  }
+
+  &[data-checked] {
+    border-color: var(--laper2-switch-track-on-border);
+    background-color: var(--laper2-switch-track-on-bg);
+    box-shadow: var(--laper2-switch-track-on-shadow);
+  }
+}
+
+/* The thumb, kept while unchosen at no size, so it grows in and shrinks away over 150ms. */
+.laper2-radio-indicator {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  corner-shape: round;
+  background: var(--laper2-switch-thumb-on-bg);
+  box-shadow: var(--laper2-switch-thumb-on-shadow);
+  transition: scale var(--duration-fast) var(--ease-standard);
+
+  &[data-unchecked] {
+    scale: 0;
+  }
+}

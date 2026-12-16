@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-chosen-box",
+    "@magpie-laper2/contract-scrolling-row",
+    "@magpie-laper2/contract-toggle-group",
+    "@magpie-laper2/track",
+    "@magpie-laper2/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/toggle-group.tsx",
+      "content": "import { Toggle as BaseToggle } from '@base-ui/react/toggle'\nimport { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'\nimport { clsx } from 'clsx'\nimport { createContext, use, useRef } from 'react'\n\nimport { useChosenBox } from '../contract/chosen-box'\nimport { useScrollingRow } from '../contract/scrolling-row'\nimport type { ToggleGroupProps as ContractGroupProps, ToggleProps } from '../contract/toggle-group'\nimport { TRACK_ICON, TRACK_ITEM, TrackWords, trackClass, trackRowClass } from './track'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// A few toggles side by side, in one of Laper's two bars of them. `bar`, as its editor's format\n// bar (FormatBar), drawn by styles/laper2/components/toggle-group.css: a pill of frosted glass,\n// each toggle its icon over its words, a mark glowing under the one that is on, sliding to the\n// next one turned on; where several may be on, under each. `segmented`, as its records' filter\n// chips (RecordsFilterBar): the toggles round pills in a sunken well, each one on lifted on its\n// plaque, drawn on the track (styles/laper2/parts/track.css). In both the toggles stand in a row\n// that scrolls sideways where they are more than it shows, fading at an end with more past it,\n// and no toggle is wider than the row: its words are cut there, and shown whole on demand.\n\n/** Whether the group's toggles are a track's items, which each reads; else they are the format bar's. */\nconst ON_TRACK = createContext(false)\n\n/** The contract's ToggleGroup, in one of laper2's two looks. */\nexport type ToggleGroupProps<Value extends string = string> = ContractGroupProps<Value> & {\n  /** `bar` unless given. */\n  variant?: 'bar' | 'segmented' | undefined\n}\n\n/**\n * A toggle the keyboard reaches is brought into view, as the browser does not scroll one already\n * partly in sight (useScrollingRow); a pressed one is left where it is, under the pointer.\n */\nexport function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {\n  const {\n    'aria-label': label,\n    value,\n    onValueChange,\n    multiple = false,\n    disabled,\n    variant = 'bar',\n    children,\n    className,\n  } = props\n  const onTrack = variant === 'segmented'\n  const row = useRef<HTMLDivElement>(null)\n  const scrolling = useScrollingRow(row, null)\n  const mark = useChosenBox(row, onTrack || multiple ? null : 'data-pressed', markUnder)\n  return (\n    <ON_TRACK value={onTrack}>\n      <div\n        className={clsx(\n          onTrack ? trackClass('views', 'chips') : ['laper2-toggle-group', multiple && 'laper2-toggle-group-multiple'],\n          className,\n        )}\n      >\n        <BaseToggleGroup<Value>\n          ref={row}\n          aria-label={label}\n          value={value}\n          onValueChange={onValueChange}\n          multiple={multiple}\n          disabled={disabled}\n          {...scrolling}\n          className={onTrack ? trackRowClass('scrolls') : 'laper2-toggle-group-row'}\n        >\n          {children}\n          {mark && <span aria-hidden=\"true\" className=\"laper2-toggle-group-mark\" style={mark} />}\n        </BaseToggleGroup>\n      </div>\n    </ON_TRACK>\n  )\n}\n\n/**\n * On the format bar, its icon over its words, at least 66px wide and as wide as its words set in\n * medium whether it is on or not, so turning one on moves none beside it.\n */\nexport function Toggle<Value extends string>(props: ToggleProps<Value>) {\n  const { value, label, icon, disabled } = props\n  const onTrack = use(ON_TRACK)\n  return (\n    <TruncateTrigger>\n      <BaseToggle<Value> value={value} disabled={disabled} className={onTrack ? TRACK_ITEM : 'laper2-toggle'}>\n        {icon && (\n          <span aria-hidden=\"true\" className={onTrack ? TRACK_ICON : 'laper2-toggle-icon'}>\n            {icon}\n          </span>\n        )}\n        {onTrack ? (\n          <TrackWords>{label}</TrackWords>\n        ) : (\n          <span data-words={label} className=\"laper2-toggle-words\">\n            <Truncate>{label}</Truncate>\n          </span>\n        )}\n      </BaseToggle>\n    </TruncateTrigger>\n  )\n}\n\n/**\n * Where the mark lies under the toggle that is on: across its middle 80%, just under its foot,\n * where the row cuts off all but the glow it casts upward, as Laper's does.\n */\nfunction markUnder(on: HTMLElement) {\n  return {\n    left: on.offsetLeft + on.offsetWidth * 0.1,\n    top: on.offsetTop + on.offsetHeight,\n    width: on.offsetWidth * 0.8,\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/toggle-group.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -7,7 +7,9 @@
 /*
  * The page, measured by its own width, not the window's, as it is not always the window less
  * the sidebar: the panels stand side by side while it holds the main one's least width beside
- * the side one's (below), and one under the other where it does not.
+ * the side one's (below), and one under the other where it does not. A sidebar folding or
+ * opening beside it sets them again where it carries the page across that width, as a box made
+ * wider sets its words again.
  */
 .wren-split-page {
   --wren-split-main-least: 320px;

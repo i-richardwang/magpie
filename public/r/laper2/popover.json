@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/button",
+    "@magpie-laper2/contract-labels",
+    "@magpie-laper2/contract-overlay",
+    "@magpie-laper2/contract-popover",
+    "@magpie-laper2/glyphs"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/popover.tsx",
+      "content": "import { Popover as BasePopover } from '@base-ui/react/popover'\n\nimport { useLabels } from '../contract/labels'\nimport { usePopupParts } from '../contract/overlay'\nimport type { PopoverProps } from '../contract/popover'\nimport type { ButtonProps } from './button'\nimport { Button } from './button'\nimport { ChevronBigDownGlyph } from './glyphs'\n\n// What a press opens beside its trigger, drawn by styles/laper2/components/popover.css: Laper's\n// PopoverContent, the menu surface 288px wide, 8px off its trigger and centred on it unless told\n// otherwise, each of what it holds a band of its own with a line between each two, as the\n// display settings of Laper's tables are laid out. It rises 8px from a little smaller as it\n// opens and sinks back as it goes, as a menu does.\n\n/**\n * The trigger is Base UI's, drawn as the caller's button (`render`), so it keeps its own role\n * and name and gains `aria-expanded` and the `data-pressed` mark a Button reads to stay\n * pressed while the popover is open.\n */\nexport function Popover(props: PopoverProps) {\n  const { trigger, children, 'aria-label': name, side = 'bottom', align = 'center', open, onOpenChange } = props\n  const { root, popup } = usePopupParts(onOpenChange)\n  return (\n    <BasePopover.Root open={open} {...root}>\n      <BasePopover.Trigger render={trigger} />\n      <BasePopover.Portal>\n        <BasePopover.Positioner side={side} align={align} sideOffset={8} className=\"laper2-popover-positioner\">\n          <BasePopover.Popup\n            {...popup}\n            aria-label={name}\n            className=\"laper2-chassis laper2-menu-surface laper2-menu-pop laper2-popover\"\n          >\n            {children}\n          </BasePopover.Popup>\n        </BasePopover.Positioner>\n      </BasePopover.Portal>\n    </BasePopover.Root>\n  )\n}\n\n/**\n * The pill in a page's header a Popover opens from, Laper's header pill (a Button of the `pill`\n * look, the small plaque 32px tall on a 12px corner): it shows `label`, the choice made in the\n * popover, and a chevron, and is read out as what it sets, then what it shows (Labels.named).\n */\nexport function PopoverPill(\n  props: Omit<ButtonProps, 'children' | 'className' | 'variant' | 'size' | 'icon' | 'loading' | 'aria-label'> & {\n    'aria-label': string\n    label: string\n  },\n) {\n  const { label, 'aria-label': what, ...rest } = props\n  const labels = useLabels()\n  return (\n    <Button {...rest} variant=\"pill\" aria-label={labels.named(what, label)} className=\"laper2-popover-pill\">\n      {label}\n      <span className=\"laper2-popover-pill-chevron\">\n        <ChevronBigDownGlyph />\n      </span>\n    </Button>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/popover.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

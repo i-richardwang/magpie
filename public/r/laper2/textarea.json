@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-laper2/lock",
+    "@magpie-laper2/styles",
+    "@magpie-laper2/contract-textarea"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/laper2/textarea.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\nimport { clsx } from 'clsx'\n\nimport type { TextareaProps } from '../contract/textarea'\nimport { splitTextareaProps } from '../contract/textarea'\n\n// Text of several lines, as Laper's Textarea: the textarea is itself the input's shell\n// (styles/laper2/parts/input.css), lit as an Input is, with styles/laper2/components/\n// textarea.css: its lines on a relaxed leading, at least 80px tall, as tall as its `rows`\n// where they ask for more, and dragged taller by its corner.\n\nexport function Textarea(props: TextareaProps) {\n  const { control, textarea, className } = splitTextareaProps(props)\n  return (\n    // Base UI's field control, rendered as a textarea, so the field around it names, describes and judges it.\n    <BaseField.Control\n      {...control}\n      className={clsx('laper2-input laper2-textarea', className)}\n      render={<textarea {...textarea} />}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/laper2/textarea.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
