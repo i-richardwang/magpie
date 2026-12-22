@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { watchSizes } from '../../../testing/page'
 import { useSteadyHeight } from './steady-height'
 
 /** A part of the page showing `view`, held steady across a change of it. */
@@ -24,13 +25,11 @@ function Rows({ page, loaded = page !== null }: { page: string | null; loaded?: 
   )
 }
 
-/** The sizes the stand-in ResizeObserver has yet to report. */
-let unreported: (() => void)[] = []
+/** Lays the page out, as a browser does before it paints. */
+let layOut: () => void
 
-/** Lays the page out, as a browser does before it paints: what is watched has its size reported. */
-const layOut = () => {
-  for (const report of unreported.splice(0)) report()
-}
+/** What the part holds grows or shrinks, and is laid out again. */
+let resize: () => void
 
 /** Puts what everything holds `bottom` pixels down the viewport, which is 768 tall. */
 const endsAt = (bottom: number) =>
@@ -40,22 +39,7 @@ describe('a part held at its height across a switch', () => {
   beforeEach(() => {
     // jsdom lays nothing out: the part is 400 tall, and its size is reported once it is laid out.
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400)
-    unreported = []
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        watching = false
-        constructor(private readonly report: ResizeObserverCallback) {}
-        observe() {
-          this.watching = true
-          unreported.push(() => this.watching && this.report([], this as unknown as ResizeObserver))
-        }
-        unobserve() {}
-        disconnect() {
-          this.watching = false
-        }
-      },
-    )
+    ;({ laidOut: layOut, resized: resize } = watchSizes())
     vi.stubGlobal('innerHeight', 768)
   })
 
@@ -102,6 +86,28 @@ describe('a part held at its height across a switch', () => {
     endsAt(900)
     fireEvent.scroll(document)
     expect(part.style.minHeight).toBe('')
+  })
+
+  test('says it keeps room for as long as what it holds ends short of its foot', async () => {
+    // The part ends 400 down the viewport, and what it holds where `content` says.
+    let content = 400
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return new DOMRect(0, 0, 0, this.matches('p') ? content : 400)
+    })
+    const { rerender } = render(<Part view="Page 1" />)
+    layOut()
+    const part = screen.getByTestId('part')
+    rerender(<Part view="Page 2" />)
+    expect(part.hasAttribute('data-room')).toBe(false)
+    content = 150
+    part.replaceChildren(document.createElement('p'))
+    // What is put in is watched once the page hears of it.
+    await Promise.resolve()
+    layOut()
+    expect(part.hasAttribute('data-room')).toBe(true)
+    content = 400
+    resize()
+    expect(part.hasAttribute('data-room')).toBe(false)
   })
 
   test('lets it go at once where what it holds already ends below the edge', () => {

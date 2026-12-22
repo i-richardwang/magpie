@@ -1,7 +1,7 @@
 /*
  * Table (ui/wren/table.tsx): the table laid straight on what holds it, with no frame. The column
  * names sit on a faint band over a rule, 12px over and under them, and a rule runs under every
- * row, 49px tall; cells are 16px in from their sides. A cell's text stays on one line; a table
+ * row, 49px tall, but the last at the foot of a card; cells are 16px in from their sides. A cell's text stays on one line; a table
  * wider than what holds it scrolls sideways, in a ScrollArea (scroll-area.css). Under the rows,
  * the foot sets a total or the controls that page the list at the end.
  *
@@ -107,6 +107,14 @@
   box-shadow:
     inset 0 -1px 0 var(--wren-table-rule),
     inset 0 999px 0 var(--color-fill-quaternary);
+
+  &:first-child {
+    border-start-start-radius: inherit;
+  }
+
+  &:last-child {
+    border-start-end-radius: inherit;
+  }
 }
 
 /*
@@ -201,8 +209,18 @@
  * takes the frame's bottom corners, each element between passing them on where it is the last
  * of what holds it, so the row's light and ring keep inside the card's corners; over a foot,
  * and where a frame pads the table or none holds it, they are square. The ScrollArea takes them
- * on to what it holds (scroll-area.css).
+ * on to what it holds (scroll-area.css). Flush at the frame's head, the top ones go the same way
+ * to the outer column names, for the rings of the area and of a name that sorts.
  */
+:where([data-frame='rows']) > .wren-table:first-child,
+.wren-table-scroll,
+.wren-table-grid,
+.wren-table-grid > thead,
+.wren-table-grid > thead > tr {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
 :where([data-frame='rows']) > .wren-table:last-child,
 .wren-table-scroll:last-child,
 .wren-table-grid,
@@ -212,9 +230,18 @@
   border-end-end-radius: inherit;
 }
 
+/* There the last row's rule would lie along the card's edge, a second line beside it, so it is let go (D121). */
+:where([data-frame='rows'])
+  > .wren-table:last-child
+  > .wren-table-scroll:last-child
+  .wren-table-row:last-child
+  > .wren-table-cell {
+  border-block-end-color: transparent;
+}
+
 /*
  * A column sorted by, or to sort by: its name, then 4px on, the sorter. The name and the sorter
- * are one button, ringed round the header while it has the keyboard.
+ * are one button, ringed round the header, at its corners, while it has the keyboard.
  */
 .wren-table-sort {
   display: inline-flex;
@@ -235,11 +262,13 @@
     --focus-ring-offset: calc(-1 * var(--focus-ring-width));
 
     cursor: pointer;
+    border-radius: inherit;
 
     &::after {
       content: '';
       position: absolute;
       inset: 0;
+      border-radius: inherit;
     }
 
     @apply focus-ring-after;

@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
+import { watchSizes } from '../../../testing/page'
 import { EACH_STYLE } from '../../../testing/styles'
 import { CHINESE } from './labels-zh'
 
@@ -117,5 +118,54 @@ describe.each(EACH_STYLE)('a Section drawn by %s', (_, ui) => {
       </Section>,
     )
     expect(screen.getByText('No invoices yet')).toBeTruthy()
+  })
+
+  test('keeps what it holds while that is read again, in use, and says it is busy', async () => {
+    const user = userEvent.setup()
+    const onPress = vi.fn()
+    const members = <Button onClick={onPress}>Kim Osei</Button>
+    const { rerender } = render(
+      <Section title="Members" refreshing>
+        {members}
+      </Section>,
+    )
+    const member = screen.getByRole('button', { name: 'Kim Osei' })
+    expect(member.closest('[aria-busy="true"]')).toBeTruthy()
+    await user.click(member)
+    expect(onPress).toHaveBeenCalledOnce()
+    rerender(<Section title="Members">{members}</Section>)
+    expect(screen.getByRole('button', { name: 'Kim Osei' })).toBe(member)
+    expect(member.closest('[aria-busy]')).toBeNull()
+  })
+
+  test('says that it could not be read rather than that it is busy', () => {
+    render(<Section title="Members" refreshing failure={{ onRetry: () => {}, retrying: false }} />)
+    expect(screen.getByText("Couldn't load").closest('[aria-busy]')).toBeNull()
+  })
+
+  test('stays as tall as it was across a change of its view, round the frame its rows stand in', () => {
+    // jsdom lays nothing out: every box is 400 tall, and is told so once it is laid out.
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400)
+    const { laidOut } = watchSizes()
+    const { rerender } = render(
+      <Section title="Readers" view="report">
+        <p>Weekly numbers</p>
+      </Section>,
+    )
+    laidOut()
+    rerender(
+      <Section title="Readers" view="report">
+        <p>Monthly review</p>
+      </Section>,
+    )
+    const frame = () => screen.getByRole('paragraph').parentElement
+    expect(frame()?.dataset.frame).toBe('rows')
+    expect(frame()?.style.minHeight).toBe('')
+    rerender(
+      <Section title="Readers" view="team">
+        <p>Growth</p>
+      </Section>,
+    )
+    expect(frame()?.style.minHeight).toBe('400px')
   })
 })

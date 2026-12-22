@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import type { Style } from '../../../registry/ui/contract/components'
+import type { TableSort } from '../../../registry/ui/contract/table'
 import { Case, wait } from '../demo'
 
 export const title = 'Section'
@@ -40,6 +41,93 @@ function Failing({ ui }: { ui: Style }) {
         },
       }}
     />
+  )
+}
+
+/** How the readers are counted, and what each count lists: every report, or the few teams they are of. */
+const COUNTS = {
+  report: [
+    ['Weekly numbers', 412],
+    ['Monthly review', 97],
+    ['Pipeline health', 1180],
+    ['Churn by plan', 268],
+    ['Support load', 53],
+  ],
+  team: [
+    ['Growth', 777],
+    ['Platform', 1233],
+  ],
+} as const
+
+type By = keyof typeof COUNTS
+
+/** A column of what a count lists: the name, or its readers. */
+type Column = 0 | 1
+
+/**
+ * A section whose switch changes what its table lists, read again in a second. Every column
+ * sorts and every row opens what it names, so the keyboard comes to rest in each of its corners.
+ */
+function Readers({ ui }: { ui: Style }) {
+  const [by, setBy] = useState<By>('report')
+  const [order, setOrder] = useState<{ column: Column; sort: TableSort }>({ column: 1, sort: 'descending' })
+  const [refreshing, setRefreshing] = useState(false)
+  const refresh = () => {
+    setRefreshing(true)
+    void wait(1500).then(() => setRefreshing(false))
+  }
+  const sorts = (column: Column) => {
+    const sort = order.column === column ? order.sort : 'none'
+    return { sort, onSort: () => setOrder({ column, sort: sort === 'ascending' ? 'descending' : 'ascending' }) }
+  }
+  const compared = (a: string | number, b: string | number) =>
+    String(a).localeCompare(String(b), undefined, { numeric: true }) * (order.sort === 'ascending' ? 1 : -1)
+  const listed = COUNTS[by].toSorted((a, b) => compared(a[order.column], b[order.column]))
+  return (
+    <ui.Section
+      title="Readers"
+      content="table"
+      view={by}
+      refreshing={refreshing}
+      actions={
+        <>
+          <ui.Segmented
+            aria-label="Counted by"
+            value={by}
+            onValueChange={setBy}
+            options={[
+              { value: 'report', label: 'Report' },
+              { value: 'team', label: 'Team' },
+            ]}
+          />
+          <ui.Button size="sm" onClick={refresh}>
+            Refresh
+          </ui.Button>
+        </>
+      }
+    >
+      <ui.Table
+        aria-label="Readers"
+        head={
+          <>
+            <ui.TableHead {...sorts(0)}>{by === 'report' ? 'Report' : 'Team'}</ui.TableHead>
+            <ui.TableHead numeric {...sorts(1)}>
+              Readers
+            </ui.TableHead>
+          </>
+        }
+        empty="No readers yet."
+      >
+        {listed.map(([name, readers]) => (
+          <ui.TableRow key={name}>
+            <ui.TableCell>
+              <ui.RowButton onClick={() => {}}>{name}</ui.RowButton>
+            </ui.TableCell>
+            <ui.TableCell numeric>{readers}</ui.TableCell>
+          </ui.TableRow>
+        ))}
+      </ui.Table>
+    </ui.Section>
   )
 }
 
@@ -98,6 +186,13 @@ export default function SectionDemo({ ui }: { ui: Style }) {
             ))}
           </ui.Table>
         </ui.Section>
+      </Case>
+      <Case
+        title="A switch of what it lists, read again"
+        note="The card keeps its height from the longer list to the shorter, until the room that leaves is out of view. Read again, what it lists stays, faded, until the answer comes; an answer that comes at once fades nothing."
+        layout="wide"
+      >
+        <Readers ui={ui} />
       </Case>
       <Case title="Nothing in it" layout="stack">
         <ui.Section title="Invoices">

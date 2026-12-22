@@ -263,7 +263,7 @@
     --duration-quick: 200ms;
     /* A panel sliding over the screen: a drawer, a phone's menu. */
     --duration-drawer: 250ms;
-    /* Something moving to where it goes: the sidebar folding, its pages lighting, a progress bar's fill, a card's sheets fanning (Laper's duration-300). */
+    /* Something moving to where it goes: the sidebar folding, its pages lighting, a progress bar's fill, a card's sheets fanning (Laper's duration-300); and what a Section holds fading while it is read again. */
     --duration-move: 300ms;
     /* A figure changing: a meter's fill growing; a toast coming and going (Laper's toast .5s). */
     --duration-figure: 500ms;

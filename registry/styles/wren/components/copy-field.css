@@ -15,7 +15,10 @@
   background: var(--color-fill-tertiary);
 }
 
-/* The value, in the code face at the body's size, stays on one line, whole, and scrolls sideways when it is wider than the row. */
+/*
+ * The value, in the code face at the body's size, stays on one line, whole, and scrolls sideways
+ * when it is wider than the row, reached and ringed by the keyboard then.
+ */
 .wren-copy-field-value {
   overflow: auto hidden;
   flex: 1;
@@ -26,4 +29,7 @@
   color: var(--color-ink);
   white-space: pre;
   scrollbar-width: none;
+  border-radius: var(--radius-xs);
+
+  @apply focus-ring;
 }

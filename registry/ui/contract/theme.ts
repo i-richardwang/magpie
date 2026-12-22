@@ -48,7 +48,7 @@ export const useColorScheme = () => useSyncExternalStore(subscribe, chosen, () =
 function turnAtOnce(change: () => void) {
   const still = document.createElement('style')
   still.textContent = '*,*::before,*::after{transition:none!important}'
-  document.head.append(still)
+  document.head.appendChild(still)
   change()
   getComputedStyle(document.documentElement).colorScheme
   setTimeout(() => still.remove(), 1)

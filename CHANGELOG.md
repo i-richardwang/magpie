@@ -7,6 +7,42 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## Unreleased
+
+A Section sees to what an app used to wrap its content for: what it holds fades while it is read
+again, and the card keeps its height across a switch, with nothing put between the card and what
+stands in it. Every mark of focus is whole at a card's rounded corners, which `bun run geometry`
+now measures.
+
+What an installed app meets, and what it changes for it:
+
+- `Section` takes `refreshing`, while what it holds is read again: that stays, in use, faded to
+  60% after a beat, and the card says it is busy. It takes `view`, which names what a switch has
+  it show: across a change of it the card stays as tall as it was, until the room that leaves is
+  out of view. An app that put a box of its own round a Section's content for either (a
+  `useSteadyHeight` ref, a utility that fades) takes the box away and passes these: a row takes
+  the card's corners only where it stands directly in the card, so in a box of the app's the
+  last row's ring was cut off at them.
+- `useSteadyHeight` is what components are made of, no longer listed among what an app calls. It
+  works as it did.
+- A Section's card holds what it is given in one element more, which carries `data-frame` in the
+  card's stead.
+- A table at the head of a card rings what scrolls it, and in laper2 and wren an outer column's
+  name that sorts, at the card's corners, where they were cut off. A laper2 `Page`'s and
+  `SplitPage`'s body is ringed at its card's bottom corners too.
+- What a Section inside another frame holds takes the frame's corners where the Section ends it.
+  A wren table's last row has no rule at the foot of a card, where it ran along the card's edge.
+- What the keyboard scrolls by itself, a wren `CopyField`'s long value and a laper2 `SplitPage`'s
+  stacked cards, is ringed as the style rings everything, where the browser drew its own.
+- A `TableSkeleton` is the table itself, with no box round it. In a laper2 Section's card its
+  columns start where those of the table to come do, where they stood 8px nearer the edges and
+  moved as the rows arrived; laper's, wider than its frame, is no stop for the keyboard.
+- The shade at the sides of a laper table wider than its card fills the card's bottom corners,
+  where it left a sliver bare.
+- The installed files type-check beside the types of a Cloudflare Worker
+  (`@cloudflare/workers-types`), which hide an element's own `append`. An app that declared it
+  again for Magpie's sake deletes that.
+
 ## 0.6.0 — 2026-12-15
 
 Every component looks right where it is used, with nothing added round it: each wren element is

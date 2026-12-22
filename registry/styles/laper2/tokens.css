@@ -148,7 +148,8 @@
     /*
      * How long a change inside a component takes, plain variables, as Tailwind has no duration
      * namespace: `fast` for a control's answer to the pointer (Laper's 150ms), `base` for a
-     * control's states (200ms), `slow` for a bar's fill moving to where it goes (300ms).
+     * control's states (200ms), `slow` for a bar's fill moving to where it goes and what a
+     * Section holds fading while it is read again (300ms).
      */
     --duration-fast: 150ms;
     --duration-base: 200ms;

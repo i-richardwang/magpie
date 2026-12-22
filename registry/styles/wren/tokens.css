@@ -176,7 +176,8 @@
      * option's words, a heading's fill), `hover` for a ground or an edge easing under the
      * pointer on the standard curve (a row's, a page button's, a filter's, a drop zone's) and a
      * scrollbar showing and widening, `base` for a control's states, `slow` for moving parts,
-     * `slower` for a link's colour and a bar's fill.
+     * `slower` for a link's colour, a bar's fill and what a Section holds fading while it is
+     * read again.
      */
     --duration-fast: 120ms;
     --duration-hover: 150ms;

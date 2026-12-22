@@ -1,31 +1,38 @@
 import { useId, useRef } from 'react'
 
 import { useHandFocus } from '../contract/focus'
-import type { FrameContent } from '../contract/frame'
-import { frame } from '../contract/frame'
 import { useLabels } from '../contract/labels'
 import type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'
-import { SectionOutline, useSectionHeading } from '../contract/section'
+import { SectionOutline, useSectionBody, useSectionHeading } from '../contract/section'
 import { Button } from './button'
 
 /**
- * The card a tray holds its content in, a framed surface (docs/contract.md, Frames); in a Section
- * inside another frame, no card, only a rule between its title and what it holds.
+ * The card a tray holds its content on; in a Section inside another frame, no card, only a rule
+ * between its title and what it holds, which takes the frame's corners where the Section stands
+ * at its foot.
  */
-const CARD = 'not-framed:rounded-2xl not-framed:bg-page not-framed:shadow-card framed:border-t'
+const CARD =
+  'flex flex-1 flex-col not-framed:rounded-2xl not-framed:bg-page not-framed:shadow-card framed:rounded-b-[inherit] framed:border-t'
 
 /**
- * How a Section's card holds what it is given, and so how its frame holds it: rows edge to edge,
- * a figure inset p-6 (Laper's settings-row rhythm), or a Table, clipped to the card's corners as
- * it scrolls sideways, its first and last columns inset as far as the card's rows and header are.
+ * What holds the content, filling the card and taking its corners: the frame of what it holds
+ * (docs/contract.md, Frames). It has none at its foot while it keeps room there, so what ends
+ * above that is square (`data-room`). While the content is read again it fades to 60%, as a list
+ * does while it is searched, a beat late and at an easy pace, so a quick answer does not
+ * flicker, and comes back at once (D134).
  */
-const SECTION_CONTENT: Record<SectionContent, { frame: FrameContent; className: string }> = {
-  rows: { frame: 'rows', className: CARD },
-  figure: { frame: 'inset', className: `${CARD} [--frame-inset:--spacing(6)] p-(--frame-inset)` },
-  table: {
-    frame: 'rows',
-    className: `${CARD} overflow-hidden [&_:is(th,td):first-child]:pl-6 [&_:is(th,td):last-child]:pr-6`,
-  },
+const BODY =
+  'flex-1 rounded-[inherit] data-room:rounded-b-none transition-opacity duration-(--duration-fast) ease-standard aria-busy:opacity-60 aria-busy:delay-(--duration-fast) aria-busy:duration-(--duration-move)'
+
+/**
+ * How it holds it: rows edge to edge, a figure inset p-6 (Laper's settings-row rhythm), or a
+ * Table, clipped to the card's corners as it scrolls sideways, its first and last columns inset
+ * as far as the card's rows and header are.
+ */
+const CONTENT: Record<SectionContent, string> = {
+  rows: '',
+  figure: '[--frame-inset:--spacing(6)] p-(--frame-inset)',
+  table: 'overflow-hidden [&_:is(th,td):first-child]:pl-6 [&_:is(th,td):last-child]:pr-6',
 }
 
 /**
@@ -43,11 +50,11 @@ export function Section(props: SectionProps) {
   const titleId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   const { Heading, inner } = useSectionHeading()
-  const content = props.failure ? SECTION_CONTENT.rows : SECTION_CONTENT[props.content ?? 'rows']
+  const { content, body } = useSectionBody(props)
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col not-framed:rounded-2xl not-framed:bg-tray not-framed:p-1 not-framed:shadow-inset on-frame:-mx-(--frame-inset) on-frame:first:-mt-(--frame-inset) on-frame:last:-mb-(--frame-inset)"
+      className="flex flex-col not-framed:rounded-2xl not-framed:bg-tray not-framed:p-1 not-framed:shadow-inset on-frame:-mx-(--frame-inset) on-frame:first:-mt-(--frame-inset) on-frame:last:-mb-(--frame-inset) on-frame:last:rounded-b-[inherit]"
     >
       {/*
         Inset as far as the rows of the card, so the title and the content share one edge. A
@@ -68,12 +75,14 @@ export function Section(props: SectionProps) {
         so it fits beside the sidebar, beside a page's list of sub-pages and in a dialog alike.
         It fills the tray, so trays side by side in a grid end on one line.
       */}
-      <div {...frame(content.frame)} className={`@container flex-1 ${content.className}`}>
-        {props.failure ? (
-          <SectionFailure {...props.failure} heading={heading} />
-        ) : (
-          <SectionOutline value={inner}>{props.children}</SectionOutline>
-        )}
+      <div className={`@container ${CARD}`}>
+        <div {...body} className={`${BODY} ${CONTENT[content]}`}>
+          {props.failure ? (
+            <SectionFailure {...props.failure} heading={heading} />
+          ) : (
+            <SectionOutline value={inner}>{props.children}</SectionOutline>
+          )}
+        </div>
       </div>
     </section>
   )

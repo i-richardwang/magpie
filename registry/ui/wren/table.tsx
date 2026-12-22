@@ -12,7 +12,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, SKELETON_ROWS } from '../contract/table'
+import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
 
@@ -34,10 +34,15 @@ import { Truncate, TruncateTrigger } from './truncate'
  * frame.
  */
 export function Table(props: TableProps) {
-  const { head, empty, foot, children, ...name } = props
+  return <Drawn {...props} />
+}
+
+/** The table, on a root given `root` besides. */
+function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
+  const { root, head, empty, foot, children, ...name } = props
   if (hasNoChildren(children)) {
     return (
-      <div className="wren-table">
+      <div {...root} className="wren-table">
         <div className="wren-table-names">
           <div tabIndex={-1} className="wren-table-names-row">
             <table aria-hidden="true" inert className="wren-table-grid">
@@ -52,7 +57,7 @@ export function Table(props: TableProps) {
     )
   }
   return (
-    <div className="wren-table">
+    <div {...root} className="wren-table">
       <ScrollArea orientation="horizontal" className="wren-table-scroll">
         <table {...name} {...frame('rows')} className="wren-table-grid">
           <thead>
@@ -68,18 +73,16 @@ export function Table(props: TableProps) {
 
 /**
  * The contract's TableSkeleton: the table's column names over `rows` rows of `children`, at most
- * `SKELETON_ROWS`, out of reach of assistive technology and the keyboard, even where it scrolls.
+ * `SKELETON_ROWS`, out of reach (`OUT_OF_REACH`).
  */
 export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
   return (
-    <div aria-hidden="true" inert>
-      <Table head={head} empty={null}>
-        {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's rows are places, not items; they never move
-          <TableRow key={index}>{children}</TableRow>
-        ))}
-      </Table>
-    </div>
+    <Drawn root={OUT_OF_REACH} head={head} empty={null}>
+      {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's rows are places, not items; they never move
+        <TableRow key={index}>{children}</TableRow>
+      ))}
+    </Drawn>
   )
 }
 

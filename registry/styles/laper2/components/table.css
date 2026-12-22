@@ -137,6 +137,14 @@
   color: var(--color-ink-2);
   border-block-end: 1px solid var(--laper2-table-rule);
   box-shadow: 0 1px 0 0 var(--laper2-table-rule-light);
+
+  &:first-child {
+    border-start-start-radius: inherit;
+  }
+
+  &:last-child {
+    border-start-end-radius: inherit;
+  }
 }
 
 /*
@@ -255,8 +263,18 @@
  * takes the frame's bottom corners, each element between passing them on where it is the last
  * of what holds it, so the row's wash and ring keep inside the card's corners; over a foot,
  * and where a frame pads the table or none holds it, they are square. The ScrollArea takes them
- * on to what it holds (scroll-area.css).
+ * on to what it holds (scroll-area.css). Flush at the frame's head, the top ones go the same way
+ * to the outer column names, for the rings of the area and of a name that sorts.
  */
+:where([data-frame='rows']) > .laper2-table:first-child,
+.laper2-table-scroll,
+.laper2-table-grid,
+.laper2-table-grid > thead,
+.laper2-table-grid > thead > tr {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
 :where([data-frame='rows']) > .laper2-table:last-child,
 .laper2-table-scroll:last-child,
 .laper2-table-grid,
@@ -271,7 +289,7 @@
  * column's end where its cells stand at their end (a column of figures). A column that sorts has
  * it as its button, laid over the whole head, the head's padding its own, as Laper's is: lighter
  * until the pointer is on it, then in the ink on the wash, its arrow showing; ringed 2px inside
- * the head in the brand while it has the keyboard.
+ * the head in the brand while it has the keyboard, at the head's own corners.
  */
 .laper2-table-head {
   /* How far it reaches over the head's padding, and pads its words in again: a sorting head's own padding. */
@@ -319,10 +337,14 @@
 
   .laper2-table-cell:first-child > & {
     --laper2-table-head-start: var(--laper2-table-edge);
+
+    border-start-start-radius: inherit;
   }
 
   .laper2-table-cell:last-child > & {
     --laper2-table-head-end: var(--laper2-table-edge);
+
+    border-start-end-radius: inherit;
   }
 
   @media (hover: hover) {

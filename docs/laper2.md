@@ -155,6 +155,7 @@ what it was drawn from.
 | 63 | Tooltip | Laper's has no cap | 280px at most; above by default, as its icon keys' tips |
 | 64 | CommandPalette | Laper's is centred and grows round its middle, with no group headings | It hangs from the top so its field stays put; groups are headed; rows wrap; the footer stays on a phone |
 | 65 | Toast | Laper cuts a message at two lines and gives toasts behind the front one its width | The message and the title wrap whole and the toast grows; toasts behind keep their own width; the title is the bold line; no action |
+| 66 | Section, what it holds read again | A page being read draws skeletons; nothing was found marking what is read again in place | It fades to 60%, as a list does while it is searched, 150ms late and over 300ms, so a quick answer does not flicker, and comes back at once |
 
 ## Verifying parity
 

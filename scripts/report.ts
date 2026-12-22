@@ -2,7 +2,7 @@
 // to each kind of fault in each place, and those lines gathered over every page, window and
 // scheme, so the frame round every page, which draws the same on each, is told of once.
 
-import type { Layout, Side } from './probe'
+import type { Corner, Layout, Side } from './probe'
 
 export type Scheme = 'light' | 'dark'
 
@@ -25,8 +25,8 @@ export function listed(names: readonly string[]) {
   return quoted.length > 1 ? `${quoted.slice(0, -1).join(', ')} and ${quoted.at(-1)}` : (quoted[0] ?? '')
 }
 
-/** How far past an edge something stands, on each side it does, the edge being `whose`. */
-export const sides = (past: Partial<Record<Side, number>>, whose = 'its') =>
+/** How far past an edge something stands, on each side and at each corner it does, the edge being `whose`. */
+export const sides = (past: Partial<Record<Side | Corner, number>>, whose = 'its') =>
   Object.entries(past)
     .map(([side, by]) => `${by}px past ${whose} ${side}`)
     .join(', ')

@@ -32,10 +32,10 @@ export function Frame(props: { initial: string; shell: () => React.ReactNode }) 
   return <RouterProvider router={router} />
 }
 
-/** A whole app in a Frame, in a box clipped to its rounded corners, as a window shows it. */
+/** A whole app in a Frame, in a box that cuts it off as a window does: at rounded corners on a desktop, square on a phone. */
 export function AppWindow(props: { initial: string; shell: () => React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-md">
+    <div className="relative overflow-hidden md:rounded-md">
       <Frame {...props} />
     </div>
   )
