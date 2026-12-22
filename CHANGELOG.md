@@ -7,7 +7,7 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
-## Unreleased
+## 0.7.0 — 2026-12-21
 
 A Section sees to what an app used to wrap its content for: what it holds fades while it is read
 again, and the card keeps its height across a switch, with nothing put between the card and what
