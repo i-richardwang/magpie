@@ -1,6 +1,7 @@
 /*
  * Section (ui/wren/section.tsx): the tray, its head (the title, its line, its controls), the
- * card in it and how the card holds what it is given, then the empty line and the failure.
+ * card in it, the body that fills the card and how it holds what it is given, then the empty
+ * line and the failure.
  */
 
 /*
@@ -107,6 +108,32 @@
     0 3px 6px -4px light-dark(var(--color-line-soft), transparent);
 }
 
+/*
+ * What holds the content, filling the card and taking its corners, but none at its foot while it
+ * keeps room there, so what ends above that is square (`data-room`). While the content is read
+ * again it fades to 60%, as a list does while it is searched, a beat late and at an easy pace, so
+ * a quick answer does not flicker, and comes back at once (D120).
+ */
+.wren-section-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: inherit;
+  transition: opacity var(--duration-base) var(--ease-out);
+
+  &[data-room] {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+    transition-delay: var(--duration-fast);
+    transition-duration: var(--duration-slower);
+  }
+}
+
 /* A figure, 16px in from the card's edges, which leaves what it holds room to reach past its words (base.css). */
 .wren-section-figure {
   --wren-outdent: initial;
@@ -126,7 +153,8 @@
  * holds; the rule as far in as the head and the rows are, as rows rule theirs (ruled-row.css).
  * Directly in the frame it runs out to the frame's edges, through any padding of it, so its
  * head and rows stand as far in as the frame's own; among a frame's rows it is one of them,
- * ruled by the frame from the row before it as they are (ruled-row.css).
+ * ruled by the frame from the row before it as they are (ruled-row.css). At the frame's foot,
+ * what it holds takes the frame's corners.
  */
 .wren-section:where([data-frame] *) {
   --wren-section-card-inset: 0px;
@@ -138,6 +166,8 @@
   > .wren-section-card {
     position: relative;
     border-radius: 0;
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
     background: none;
     box-shadow: none;
 
@@ -161,6 +191,8 @@
 
   &:last-child {
     margin-block-end: calc(var(--frame-inset) * -1);
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
   }
 }
 

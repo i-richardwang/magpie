@@ -16,6 +16,44 @@ export function layOut({ tall = 100, wide = 200 }: { tall?: number; wide?: numbe
 }
 
 /**
+ * Watches sizes as a browser does, as jsdom has none to tell: what is watched has its size
+ * reported once the page is laid out (`laidOut`), and again as it changes (`resized`).
+ */
+export function watchSizes() {
+  const watching = new Set<() => void>()
+  let unreported: (() => void)[] = []
+  const laidOut = () => {
+    const reports = unreported
+    unreported = []
+    for (const report of reports) if (watching.has(report)) report()
+  }
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      private readonly report: () => void
+      constructor(told: ResizeObserverCallback) {
+        this.report = () => told([], this as unknown as ResizeObserver)
+      }
+      observe() {
+        watching.add(this.report)
+        unreported.push(this.report)
+      }
+      unobserve() {}
+      disconnect() {
+        watching.delete(this.report)
+      }
+    },
+  )
+  return {
+    laidOut,
+    resized: () => {
+      unreported.push(...watching)
+      laidOut()
+    },
+  }
+}
+
+/**
  * Puts in a clipboard that takes what is written, or refuses it, and gives back what writes to
  * it. A user-event setup puts in one of its own, so this comes after the test's user.
  */

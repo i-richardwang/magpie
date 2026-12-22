@@ -2,45 +2,17 @@ import { act, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { watchSizes } from '../../../testing/page'
 import { useScrollingRow } from './scrolling-row'
 
-/** The sizes the stand-in ResizeObserver has yet to report. */
-let unreported: (() => void)[] = []
-
-/** What each stand-in ResizeObserver reports, while it watches anything. */
-let watching: (() => void)[] = []
-
-/** Lays the page out, as a browser does before it paints: what is watched has its size reported. */
-const layOut = () => {
-  for (const report of unreported.splice(0)) report()
-}
+/** Lays the page out, as a browser does before it paints. */
+let layOut: () => void
 
 /** The row changes size, as the window narrows or widens, and is laid out again. */
-const resize = () => {
-  unreported.push(...watching)
-  layOut()
-}
+let resize: () => void
 
 beforeEach(() => {
-  unreported = []
-  watching = []
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      watching = false
-      constructor(private readonly report: ResizeObserverCallback) {
-        watching.push(() => this.watching && this.report([], this as unknown as ResizeObserver))
-      }
-      observe() {
-        this.watching = true
-        unreported.push(() => this.watching && this.report([], this as unknown as ResizeObserver))
-      }
-      unobserve() {}
-      disconnect() {
-        this.watching = false
-      }
-    },
-  )
+  ;({ laidOut: layOut, resized: resize } = watchSizes())
   // Every row is 200 wide; jsdom lays nothing out, so this stands in for the style.
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
 })

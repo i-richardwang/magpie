@@ -1,0 +1,8 @@
+{
+  // The same app served by a Cloudflare Worker, whose types declare an `Element` of their own that
+  // merges with the page's: what Magpie calls on an element must still be the page's.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node", "@cloudflare/workers-types"]
+  }
+}

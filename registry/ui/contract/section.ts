@@ -1,6 +1,8 @@
 import { createContext, use } from 'react'
 
 import type { ButtonVariant } from './button'
+import { frame } from './frame'
+import { useSteadyHeight } from './steady-height'
 
 // The one container content is grouped in, on a page or in a dialog, in every style: a titled
 // card (its title a heading, which names it as a region to assistive technology), with a line on
@@ -12,7 +14,11 @@ import type { ButtonVariant } from './button'
 // (`Labels.retry`), a button that shows the read under way while it is; why it failed is
 // nothing the viewer can act on, so it is not shown. While it is still loading, its caller
 // draws it with skeletons in place of what is to come: a Skeleton for its title, a
-// TableSkeleton for its table.
+// TableSkeleton for its table. Once it has loaded, what it holds may be read again or switched
+// for another view of it, and the card sees to both itself: what it held last stays, faded,
+// while the next is on its way (`refreshing`), and a shorter view leaves the card as tall as it
+// was (`view`). So an app puts no box of its own between the card and what it holds, which
+// would stand between them at the card's edges and corners.
 
 /** How what could not be read is read again: `onRetry` asks once more, and `retrying` is while it is on its way. */
 export interface Retry {
@@ -39,6 +45,18 @@ export interface SectionProps {
   content?: SectionContent | undefined
   /** What it holds could not be read: the card says so in place of it, with the way to read it again. */
   failure?: Retry | undefined
+  /**
+   * What it holds is being read again, for another range or a newer answer: it stays, faded, and
+   * in use, until the next comes, and the card says it is busy. An answer that comes at once
+   * fades nothing.
+   */
+  refreshing?: boolean | undefined
+  /**
+   * Which view of what it holds it shows, where a switch changes that (its rows counted by one
+   * thing, then by another): across a change of it the card stays as tall as it was, so a shorter
+   * view does not pull the page up under the viewer, until the room that leaves is out of view.
+   */
+  view?: React.Key | undefined
   children?: React.ReactNode | undefined
 }
 
@@ -67,6 +85,25 @@ export const SectionOutline = createContext<SectionLevel>(OUTLINE_START)
 export function useSectionHeading() {
   const level = use(SectionOutline)
   return { Heading: `h${level}` as const, inner: Math.min(level + 1, 6) as SectionLevel }
+}
+
+/**
+ * What the element a Section's card holds its content in is given: the frame it is to what it
+ * holds (docs/contract.md, Frames); its height kept across a change of `view`, `data-room` on it
+ * while that leaves room under what it holds, which then takes none of its corners; and that it
+ * is busy while what it holds is `refreshing`. With it, how it holds that, where what failed is
+ * said as `rows` are.
+ */
+export function useSectionBody({ content = 'rows', failure, refreshing, view }: SectionProps) {
+  const steady = useSteadyHeight<HTMLDivElement>(view)
+  const held = failure ? 'rows' : content
+  const body = {
+    ...frame(held === 'figure' ? 'inset' : 'rows'),
+    // A card with one view has no change to be held across.
+    ref: view === undefined ? undefined : steady,
+    'aria-busy': (refreshing && !failure) || undefined,
+  }
+  return { content: held, body }
 }
 
 declare module './components' {

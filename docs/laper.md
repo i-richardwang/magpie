@@ -216,8 +216,8 @@ Rules:
 - **Views that take one place by turns** (Alternates, laper's own), all of them given at once:
   the place is always as tall as the tallest, so changing which is shown moves nothing below
   it, and those not shown keep their room, out of sight and out of reach. Where what a part
-  shows is replaced rather than known in advance, the contract's `useSteadyHeight` holds it as
-  tall as it was only until the room it keeps is out of view.
+  shows is replaced rather than known in advance (a Section's content, by its `view`; a Table's
+  rows, by its page), it is held as tall as it was only until the room it keeps is out of view.
 
 ## Deviation register
 
@@ -350,6 +350,7 @@ again, so the numbers skip.
 | D131 | Radio and Checkbox cards laid out in a row | Each as wide as what holds it (Laper only stacks them) | In a row, each as wide as its words, the row's room left over shared among them; a label wraps at its spaces, and a word is broken only where the row has not the room for every card's words | Cards of one width broke a word in a card with room beside it |
 | D132 | A SplitPage's side panel header, beside the main panel | In the page's gutter, 20px out from its entries | At its entries' 12px, its actions ending where they do | It heads the column they make |
 | D133 | Sidebar, folding | Its rows, search and account card take their folded layout as the fold begins and tween their width on a curve of their own, so their icons leap to the column's middle and slide back | Every key goes straight from where it stands open to where it stands folded, on the column's one tween; the words and the logo fade as the column cuts them off, and are gone once it has folded | Laper bug: what moves goes back on itself |
+| D134 | What a Section holds while it is read again | A page being read draws skeletons; nothing was found marking what is read again in place | Faded to 60% until the new answer comes, 150ms late and over 300ms, and back at once | As D33: what is shown is seen to be on its way out, and a quick answer does not flicker |
 
 ## Verifying parity
 

@@ -56,7 +56,7 @@ const CONTENT = {
  * the shade cast across it.
  */
 const VIEWPORT_RING =
-  'relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-[>:focus-visible]:after:outline-2 has-[>:focus-visible]:after:-outline-offset-2 has-[>:focus-visible]:after:outline-ring'
+  'relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:[corner-shape:inherit] has-[>:focus-visible]:after:outline-2 has-[>:focus-visible]:after:-outline-offset-2 has-[>:focus-visible]:after:outline-ring'
 
 /** The contract's ScrollArea. */
 export function ScrollArea(props: ScrollAreaProps) {

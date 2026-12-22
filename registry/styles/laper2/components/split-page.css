@@ -74,10 +74,15 @@
   align-items: center;
 }
 
-/* What scrolls in a card, filling the card's rest. */
+/*
+ * What scrolls in a card, filling the card's rest. Its foot is the card's, so it is rounded there
+ * as both cards are, and its ring follows their corners.
+ */
 .laper2-split-scroll {
   flex: 1;
   min-height: 0;
+  border-end-start-radius: var(--radius-frame);
+  border-end-end-radius: var(--radius-frame);
 }
 
 /* What the main card holds, in a column at most 736px wide, centred, in a page's gutter. */
@@ -112,8 +117,12 @@
  */
 @container laper2-shell (width < 1024px) {
   .laper2-split-cards {
+    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
+
     overflow-y: auto;
     flex-direction: column;
+
+    @apply laper2-focus-ring;
   }
 
   .laper2-split-main,

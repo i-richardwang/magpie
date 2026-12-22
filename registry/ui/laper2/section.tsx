@@ -2,24 +2,19 @@ import { clsx } from 'clsx'
 import { useId, useRef } from 'react'
 
 import { useHandFocus } from '../contract/focus'
-import type { FrameContent } from '../contract/frame'
-import { frame } from '../contract/frame'
 import { useLabels } from '../contract/labels'
 import type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'
-import { SectionOutline, useSectionHeading } from '../contract/section'
+import { SectionOutline, useSectionBody, useSectionHeading } from '../contract/section'
 import { Button } from './button'
 
 // A section, drawn by styles/laper2/components/section.css as Laper's settings section: its
 // title and the line under it, with its controls at their end, 4px in and 8px over a raised
-// plaque, 24px round, that holds what the section holds. The plaque is a framed surface
-// (docs/contract.md, Frames); inside another, the section is a titled group, its plaque let go.
+// plaque, 24px round. What the section holds stands in a body that fills the plaque, the frame
+// of what it holds (docs/contract.md, Frames), which fades while that is read again; inside
+// another frame, the section is a titled group, its plaque let go.
 
-/** How the card holds what it holds, and so how its frame holds it; rows need no class of their own. */
-const CONTENT: Record<SectionContent, { frame: FrameContent; className?: string }> = {
-  rows: { frame: 'rows' },
-  figure: { frame: 'inset', className: 'laper2-section-figure' },
-  table: { frame: 'rows', className: 'laper2-section-table' },
-}
+/** How the body holds what it holds; rows and a table, which run to its edges, need no class of their own. */
+const CONTENT: Partial<Record<SectionContent, string>> = { figure: 'laper2-section-figure' }
 
 /**
  * Rows run edge to edge on the plaque and keep their own inset, as Laper's settings rows do; a
@@ -31,7 +26,7 @@ export function Section(props: SectionProps) {
   const titleId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   const { Heading, inner } = useSectionHeading()
-  const content = failure ? CONTENT.rows : CONTENT[props.content ?? 'rows']
+  const { content, body } = useSectionBody(props)
   return (
     <section aria-labelledby={titleId} className="laper2-section">
       <header className="laper2-section-header">
@@ -47,12 +42,14 @@ export function Section(props: SectionProps) {
         </div>
         {actions && <div className="laper2-section-actions">{actions}</div>}
       </header>
-      <div {...frame(content.frame)} className={clsx('laper2-section-card', content.className)}>
-        {failure ? (
-          <SectionFailure {...failure} heading={heading} />
-        ) : (
-          <SectionOutline value={inner}>{children}</SectionOutline>
-        )}
+      <div className="laper2-section-card">
+        <div {...body} className={clsx('laper2-section-body', CONTENT[content])}>
+          {failure ? (
+            <SectionFailure {...failure} heading={heading} />
+          ) : (
+            <SectionOutline value={inner}>{children}</SectionOutline>
+          )}
+        </div>
       </div>
     </section>
   )

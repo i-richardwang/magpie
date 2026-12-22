@@ -5,14 +5,17 @@
 /** A side of a box. */
 export type Side = 'left' | 'right' | 'top' | 'bottom'
 
+/** A corner of a box. */
+export type Corner = 'top left corner' | 'top right corner' | 'bottom left corner' | 'bottom right corner'
+
 /** A mark of focus cut off by what holds it. */
 export interface Cut {
   /** Where the mark is drawn: on the control, on its `::before` or `::after`, or on what holds it. */
   drawnOn: string
   /** What cuts it off: an element that clips what it holds, or the window. */
   by: string
-  /** How far past that edge it stands, in px, on each side it does. */
-  past: Partial<Record<Side, number>>
+  /** How far past that edge it stands, in px, on each side it does, and at each rounded corner that cuts it. */
+  past: Partial<Record<Side | Corner, number>>
 }
 
 /** Where the keyboard's focus has come to rest, and what is wrong with how it is drawn. */
@@ -142,6 +145,13 @@ declare global {
 export function installProbe() {
   const SIDES = ['left', 'right', 'top', 'bottom'] as const
   type Box = Record<Side, number>
+  /** The corners, by the sides each joins and the name its properties go by. */
+  const CORNERS = [
+    { corner: 'top left corner', x: 'left', y: 'top', property: 'top-left' },
+    { corner: 'top right corner', x: 'right', y: 'top', property: 'top-right' },
+    { corner: 'bottom left corner', x: 'left', y: 'bottom', property: 'bottom-left' },
+    { corner: 'bottom right corner', x: 'right', y: 'bottom', property: 'bottom-right' },
+  ] as const
   /** Less than this is a rounding of layout, not a cut or a move. */
   const TOLERANCE = 0.5
 
@@ -298,7 +308,7 @@ export function installProbe() {
     return { left, top, right: left + element.clientWidth, bottom: top + element.clientHeight }
   }
 
-  /** Where an element cuts off what it holds along one axis, and whether it scrolls along it. */
+  /** Where an element cuts off what it holds along one axis, and whether it has more to scroll through along it. */
   interface Span {
     start: number
     end: number
@@ -310,13 +320,15 @@ export function installProbe() {
    * clip`, paint containment) cuts it off at its edge, or as far out as its overflow-clip-margin.
    * One that scrolls (`hidden`, `auto`, `scroll`) cuts it off at the ends of what it scrolls
    * through, as what lies short of them is brought into view by scrolling it; a mark past them is
-   * never seen, as a mark of focus does not widen what there is to scroll.
+   * never seen, as a mark of focus does not widen what there is to scroll. One with nothing more
+   * to scroll through cuts it off where it stands, as one that clips does.
    */
   function clipOf(element: Element): { x: Span | null; y: Span | null } {
     const style = getComputedStyle(element)
     if (style.display === 'contents' || style.display === 'inline') return { x: null, y: null }
     const paint = /\b(paint|strict|content)\b/.test(style.contain)
     const box = paddingBox(element)
+    const scrolls = { x: element.scrollWidth > element.clientWidth, y: element.scrollHeight > element.clientHeight }
     const margin = Number.parseFloat(style.overflowClipMargin.match(/-?[\d.]+px/)?.[0] ?? '0')
     const inset = (padding: string) =>
       style.overflowClipMargin.includes('content-box') ? Number.parseFloat(padding) : 0
@@ -334,12 +346,12 @@ export function installProbe() {
             ? {
                 start: box.right - element.scrollLeft - element.scrollWidth,
                 end: box.right - element.scrollLeft,
-                scrolls: true,
+                scrolls: scrolls.x,
               }
             : {
                 start: box.left - element.scrollLeft,
                 end: box.left - element.scrollLeft + element.scrollWidth,
-                scrolls: true,
+                scrolls: scrolls.x,
               }
     const y =
       style.overflowY === 'clip' || (paint && style.overflowY === 'visible')
@@ -349,42 +361,132 @@ export function installProbe() {
           : {
               start: box.top - element.scrollTop,
               end: box.top - element.scrollTop + element.scrollHeight,
-              scrolls: true,
+              scrolls: scrolls.y,
             }
     return { x, y }
   }
 
   /**
-   * What cuts off a mark round `box`: each element above it that clips and holds it, walking up
-   * the boxes that hold it, so a box positioned against one past a clipping element is not cut by
-   * that element; then the window. Past one that scrolls, an axis is the scroller's alone: what is
-   * seen of the mark along it is what the scroller shows, scrolled wherever it is.
+   * A rounded corner's curve: how far it runs along the box's top or foot (`x`) and along its
+   * side (`y`), and the power it is drawn by: 2 for a round one, 4 for a squircle.
    */
-  function cutsOf(drawnOn: string, box: Box, reach: Box, position: string, above: Element | null): Cut[] {
-    const ring = {
-      left: box.left - reach.left,
-      right: box.right + reach.right,
-      top: box.top - reach.top,
-      bottom: box.bottom + reach.bottom,
+  interface Curve {
+    x: number
+    y: number
+    power: number
+  }
+
+  /**
+   * The curve of each corner of a box `drawn` round one `border` big, whose style rounds it: a
+   * ring's, wider by as far as it stands out, or what a box cuts off to, tighter by its edges. A
+   * square corner stays square however far out the ring round it stands.
+   */
+  function curvesOf(style: CSSStyleDeclaration, border: Box, drawn: Box): Record<Corner, Curve> {
+    const size = { x: border.right - border.left, y: border.bottom - border.top }
+    const radii = CORNERS.map(({ property }) => {
+      const [x = '0px', y = x] = style.getPropertyValue(`border-${property}-radius`).split(' ')
+      const length = (radius: string, of: number) =>
+        radius.endsWith('%') ? (Number.parseFloat(radius) / 100) * of : Number.parseFloat(radius)
+      return { x: length(x, size.x), y: length(y, size.y) }
+    })
+    // Two corners longer together than the side they share shrink, and the rest with them.
+    const [topLeft, topRight, bottomLeft, bottomRight] = radii as [Curve, Curve, Curve, Curve]
+    const fits = Math.min(
+      1,
+      size.x / (topLeft.x + topRight.x),
+      size.x / (bottomLeft.x + bottomRight.x),
+      size.y / (topLeft.y + bottomLeft.y),
+      size.y / (topRight.y + bottomRight.y),
+    )
+    return Object.fromEntries(
+      CORNERS.map(({ corner, x, y, property }, index) => {
+        const radius = radii[index]!
+        const square = radius.x === 0 || radius.y === 0
+        const out = (side: Side) =>
+          side === 'left' || side === 'top' ? border[side] - drawn[side] : drawn[side] - border[side]
+        const shape = style.getPropertyValue(`corner-${property}-shape`).match(/superellipse\((.+)\)/)?.[1] ?? '1'
+        const curve = {
+          x: square ? 0 : Math.max(0, radius.x * fits + out(x)),
+          y: square ? 0 : Math.max(0, radius.y * fits + out(y)),
+          power: 2 ** Number(shape.replace('infinity', 'Infinity')),
+        }
+        return [corner, curve]
+      }),
+    ) as Record<Corner, Curve>
+  }
+
+  /** How many points of a mark's curve are held against the corner that may cut it. */
+  const CURVE_POINTS = 16
+
+  /**
+   * How far a mark's corner stands past the rounded corner of what cuts it off: the farthest its
+   * curve leaves the other's, in the square the other is drawn in. Out of that square the box's
+   * straight edges cut it, which are measured by themselves.
+   */
+  function pastCorner(mark: Box, curve: Curve, clip: Box, cutting: Curve, { x, y }: (typeof CORNERS)[number]) {
+    if (cutting.x === 0 || cutting.y === 0) return 0
+    // From the corner inwards, along either side.
+    const inwards = (side: Side) =>
+      side === 'left' || side === 'top' ? mark[side] - clip[side] : clip[side] - mark[side]
+    const start = { x: inwards(x), y: inwards(y) }
+    let past = 0
+    for (let point = 0; point <= CURVE_POINTS; point++) {
+      const angle = (point / CURVE_POINTS) * (Math.PI / 2)
+      const along = start.x + curve.x * (1 - Math.cos(angle) ** (2 / curve.power))
+      const down = start.y + curve.y * (1 - Math.sin(angle) ** (2 / curve.power))
+      if (along < -TOLERANCE || down < -TOLERANCE || along >= cutting.x || down >= cutting.y) continue
+      const [across, up] = [cutting.x - along, cutting.y - down]
+      const out = ((across / cutting.x) ** cutting.power + (up / cutting.y) ** cutting.power) ** (1 / cutting.power)
+      if (out > 1) past = Math.max(past, Math.hypot(across, up) * (1 - 1 / out))
     }
+    return past
+  }
+
+  /**
+   * What cuts off a mark: each element above it that clips and holds it, walking up the boxes that
+   * hold it, so a box positioned against one past a clipping element is not cut by that element;
+   * then the window. Past one that scrolls, an axis is the scroller's alone: what is seen of the
+   * mark along it is what the scroller shows, scrolled wherever it is. What cuts it off at its
+   * edges cuts a ring at its rounded corners too, as it stands where the focus came to rest.
+   */
+  function cutsOf({ drawnOn, style: drawn, box, reach, position, above }: Mark): Cut[] {
+    const ring = reach
+      ? {
+          left: box.left - reach.left,
+          right: box.right + reach.right,
+          top: box.top - reach.top,
+          bottom: box.bottom + reach.bottom,
+        }
+      : box
+    const curves = reach && curvesOf(drawn, box, ring)
     const cuts: Cut[] = []
     const open = { x: true, y: true }
-    const check = (by: string, x: Span | null, y: Span | null) => {
-      const amounts: Partial<Record<Side, number>> = {}
+    const check = (by: string, x: Span | null, y: Span | null, element?: Element) => {
+      const past: Partial<Record<Side | Corner, number>> = {}
+      const add = (where: Side | Corner, amount: number) => {
+        if (amount > TOLERANCE) past[where] = Math.round(amount * 10) / 10
+      }
+      if (curves && element && x && y && open.x && open.y) {
+        const shown = paddingBox(element)
+        const clip = {
+          left: x.scrolls ? shown.left : x.start,
+          right: x.scrolls ? shown.right : x.end,
+          top: y.scrolls ? shown.top : y.start,
+          bottom: y.scrolls ? shown.bottom : y.end,
+        }
+        const cutting = curvesOf(getComputedStyle(element), element.getBoundingClientRect(), clip)
+        for (const each of CORNERS)
+          add(each.corner, pastCorner(ring, curves[each.corner], clip, cutting[each.corner], each))
+      }
       if (x && open.x) {
-        amounts.left = x.start - ring.left
-        amounts.right = ring.right - x.end
+        add('left', x.start - ring.left)
+        add('right', ring.right - x.end)
         open.x = !x.scrolls
       }
       if (y && open.y) {
-        amounts.top = y.start - ring.top
-        amounts.bottom = ring.bottom - y.end
+        add('top', y.start - ring.top)
+        add('bottom', ring.bottom - y.end)
         open.y = !y.scrolls
-      }
-      const past: Partial<Record<Side, number>> = {}
-      for (const side of SIDES) {
-        const amount = amounts[side] ?? 0
-        if (amount > TOLERANCE) past[side] = Math.round(amount * 10) / 10
       }
       if (Object.keys(past).length > 0) cuts.push({ drawnOn, by, past })
     }
@@ -393,7 +495,7 @@ export function installProbe() {
       const style = getComputedStyle(element)
       if ((held === 'absolute' || held === 'fixed') && !holds(style, held === 'fixed')) continue
       const clip = clipOf(element)
-      if (clip.x || clip.y) check(describeBox(element), clip.x, clip.y)
+      if (clip.x || clip.y) check(describeBox(element), clip.x, clip.y, element)
       held = style.position
     }
     // What is fixed to the window stays in it; what is not scrolls with the page.
@@ -448,11 +550,15 @@ export function installProbe() {
     return { left, right, top, bottom }
   }
 
-  /** A mark of focus: where it is drawn, its box, how far it stands out of it, and what holds it. */
+  /**
+   * A mark of focus: where it is drawn, its box, how far a ring stands out of it, and what holds
+   * it. One that fills or edges its box has no ring: it is whole in the shape of what cuts it.
+   */
   interface Mark {
     drawnOn: string
+    style: CSSStyleDeclaration
     box: Box
-    reach: Box
+    reach: Box | null
     position: string
     above: Element | null
   }
@@ -461,7 +567,8 @@ export function installProbe() {
    * Every place the focus draws a mark: a ring round the control, its `::before` or `::after`, or
    * what holds it (a field's frame, lit while its input has the focus), each where it differs from
    * how it is drawn with nothing focused. Where focus draws no ring, what it fills or edges is its
-   * mark (a table's row, lit): its box, which then must not be cut off.
+   * mark (a table's row, lit): its box, which then must not be cut off. A ring the browser draws
+   * for want of the style's is a fault whatever its box.
    */
   function marksRound(control: Element) {
     const rings: Mark[] = []
@@ -477,6 +584,9 @@ export function installProbe() {
         const reach = was?.ring === now.ring ? null : reachOf(style)
         const lit = was !== undefined && was.fill !== now.fill
         if (!reach && !lit) continue
+        // An input clipped away behind what draws it (a slider's) is not seen, nor is its ring.
+        if (reach && style.outlineStyle === 'auto' && style.clipPath === 'none')
+          unmeasured.push("its ring is the browser's own, not the style's")
         const drawnOn = `${element === control ? 'it' : describeBox(element)}${part ?? ''}`
         const placed = style.position === 'absolute' || style.position === 'fixed'
         if (part && !placed) {
@@ -486,8 +596,9 @@ export function installProbe() {
         }
         const mark = {
           drawnOn,
+          style,
           box: part ? pseudoBox(element, style) : element.getBoundingClientRect(),
-          reach: reach ?? { left: 0, right: 0, top: 0, bottom: 0 },
+          reach,
           position: style.position,
           above: part ? element : element.parentElement,
         }
@@ -1071,7 +1182,7 @@ export function installProbe() {
       seen.add(control)
       await window.geometry.settle()
       const { found, unmeasured } = marksRound(control)
-      const cuts = found.flatMap((mark) => cutsOf(mark.drawnOn, mark.box, mark.reach, mark.position, mark.above))
+      const cuts = found.flatMap(cutsOf)
       // What takes typing shows its focus by its caret where nothing else is drawn, as a browser has it.
       const unmarked = found.length === 0 && unmeasured.length === 0 && !takesTyping(control)
       return {

@@ -54,6 +54,13 @@ export type ColumnWidth = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic' | '%'}`
 export const SKELETON_ROWS = 10
 
 /**
+ * What a TableSkeleton gives the root of the table it draws, out of reach of assistive
+ * technology, the pointer and the keyboard, even where it scrolls. It draws no box round that,
+ * so it stands in a frame (docs/contract.md, Frames) where the table to come does.
+ */
+export const OUT_OF_REACH = { 'aria-hidden': true, inert: true } as const
+
+/**
  * A table while its rows load: the same frame and column names over placeholder rows, so
  * nothing moves when the rows arrive. As a Skeleton is, it is hidden from assistive technology;
  * that the rows are on their way is said by the region it fills (`aria-busy`).

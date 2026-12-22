@@ -97,7 +97,7 @@ export default function FramesDemo({ ui }: { ui: Style }) {
       </Case>
       <Case
         title="A Section in a Section"
-        note="Inside another frame a Section is a titled group: its title and line, a rule, what it holds; no tray and no card. It runs out to the frame's edges, so its title and rows stand as far in as the frame's own."
+        note="Inside another frame a Section is a titled group: its title and line, a rule, what it holds; no tray and no card. It runs out to the frame's edges, so its title and rows stand as far in as the frame's own, and its last row, at the frame's foot, takes the frame's corners."
         layout="wide"
       >
         <Compare
@@ -115,8 +115,29 @@ export default function FramesDemo({ ui }: { ui: Style }) {
                 <ui.Section title="Sessions" description="Where you are signed in">
                   <ui.RowList>
                     <ui.Row label="This Mac">Now</ui.Row>
-                    <ui.Row label="iPhone">2 days ago</ui.Row>
+                    <ui.Row>
+                      <ui.RowButton onClick={() => {}}>iPhone, 2 days ago</ui.RowButton>
+                    </ui.Row>
                   </ui.RowList>
+                </ui.Section>
+              </ui.Section>
+              <ui.Section title="Account">
+                <ui.RowList>
+                  <ui.Row label="Email">mira@example.com</ui.Row>
+                </ui.RowList>
+                <ui.Section title="Sessions" content="table">
+                  <ui.Table aria-label="Sessions" head={<ui.TableHead>Device</ui.TableHead>} empty="No sessions">
+                    <ui.TableRow>
+                      <ui.TableCell>
+                        <ui.RowButton onClick={() => {}}>This Mac</ui.RowButton>
+                      </ui.TableCell>
+                    </ui.TableRow>
+                    <ui.TableRow>
+                      <ui.TableCell>
+                        <ui.RowButton onClick={() => {}}>iPhone</ui.RowButton>
+                      </ui.TableCell>
+                    </ui.TableRow>
+                  </ui.Table>
                 </ui.Section>
               </ui.Section>
               <ui.Section title="Account">

@@ -11,7 +11,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, SKELETON_ROWS } from '../contract/table'
+import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS } from '../contract/table'
 import { ChevronBigDownIcon, ChevronBigUpIcon } from './icons'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
@@ -32,7 +32,9 @@ import { Truncate, TruncateTrigger } from './truncate'
 // flush at the foot of a frame of rows (a Section's card), its last row takes the frame's bottom
 // corners, each element between passing them on where it is the last of what holds it, so the
 // row's light and ring keep inside the card's corners; over a foot, and where a frame pads the
-// table or none holds it, they are square.
+// table or none holds it, or where it keeps room under a shorter page (`data-room`), they are
+// square. At the frame's head, what scrolls it takes the top ones the same way, for the ring it
+// draws round itself.
 //
 // Widths: the table lays itself out from what its cells hold, until a column is given its width
 // (a TableHead's `width`): then the columns keep the widths given, as Laper's sheets lay out by
@@ -50,16 +52,21 @@ const ROW_LINE = 'border-b border-line-faint last:border-b-0'
 
 /** The contract's Table, showing every row it is given. With no rows it says `empty` in their place, its column names and its foot gone with them. */
 export function Table(props: TableProps) {
-  const { head, empty, foot, children, ...name } = props
+  return <Drawn {...props} />
+}
+
+/** The table, on a root given `root` besides. */
+function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
+  const { root, head, empty, foot, children, ...name } = props
   const rows = Children.toArray(children)
   // The rows of another page lead with another row.
   const first = rows[0]
   const steady = useSteadyHeight<HTMLDivElement>(isValidElement(first) ? first.key : null)
   return (
-    <div className="on-rows:last:rounded-b-[inherit]">
-      <div ref={steady} className="last:rounded-b-[inherit]">
+    <div {...root} className="on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]">
+      <div ref={steady} className="rounded-t-[inherit] last:rounded-b-[inherit] data-room:rounded-b-none">
         {rows.length > 0 ? (
-          <ScrollArea orientation="horizontal" className="ring-row-in-view rounded-b-[inherit]">
+          <ScrollArea orientation="horizontal" className="ring-row-in-view rounded-[inherit]">
             <table
               {...name}
               {...frame('rows')}
@@ -86,21 +93,19 @@ export function Table(props: TableProps) {
 
 /**
  * The contract's TableSkeleton: its column names in place over `rows` rows, at most
- * `SKELETON_ROWS`. Its rows are ruled as the table's, the last as well, and do not light under
- * the pointer, as Laper's loading sheet's do not.
+ * `SKELETON_ROWS`, out of reach (`OUT_OF_REACH`). Its rows are ruled as the table's, the last as
+ * well, and do not light under the pointer, as Laper's loading sheet's do not.
  */
 export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
   return (
-    <div aria-hidden="true">
-      <Table head={head} empty={null}>
-        {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-          <tr key={index} className="border-b border-line-faint">
-            {children}
-          </tr>
-        ))}
-      </Table>
-    </div>
+    <Drawn root={OUT_OF_REACH} head={head} empty={null}>
+      {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
+        <tr key={index} className="border-b border-line-faint">
+          {children}
+        </tr>
+      ))}
+    </Drawn>
   )
 }
 

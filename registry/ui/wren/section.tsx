@@ -2,24 +2,21 @@ import { clsx } from 'clsx'
 import { useId, useRef } from 'react'
 
 import { useHandFocus } from '../contract/focus'
-import type { FrameContent } from '../contract/frame'
-import { frame } from '../contract/frame'
 import { useLabels } from '../contract/labels'
 import type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'
-import { SectionOutline, useSectionHeading } from '../contract/section'
+import { SectionOutline, useSectionBody, useSectionHeading } from '../contract/section'
 import { Button } from './button'
 
 // A section, drawn by styles/wren/components/section.css: a faint tray with its title, a line
 // under it and its controls at its head, holding a card on the page's ground, inset 3px from
-// the tray's sides and foot, with what the section holds. The card is a framed surface
-// (docs/contract.md, Frames); inside another, the section is a titled group, its tray and card
-// let go.
+// the tray's sides and foot. What the section holds stands in a body that fills the card, the
+// frame of what it holds (docs/contract.md, Frames), which fades while that is read again;
+// inside another frame, the section is a titled group, its tray and card let go.
 
-/** How the card holds what it holds, and so how its frame holds it; rows need no class of their own. */
-const CONTENT: Record<SectionContent, { frame: FrameContent; className?: string }> = {
-  rows: { frame: 'rows' },
-  figure: { frame: 'inset', className: 'wren-section-figure' },
-  table: { frame: 'rows', className: 'wren-section-table' },
+/** How the body holds what it holds; rows, which run to its edges, need no class of their own. */
+const CONTENT: Partial<Record<SectionContent, string>> = {
+  figure: 'wren-section-figure',
+  table: 'wren-section-table',
 }
 
 /**
@@ -31,7 +28,7 @@ export function Section(props: SectionProps) {
   const titleId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   const { Heading, inner } = useSectionHeading()
-  const content = failure ? CONTENT.rows : CONTENT[props.content ?? 'rows']
+  const { content, body } = useSectionBody(props)
   return (
     <section aria-labelledby={titleId} className="wren-section">
       <header className="wren-section-header">
@@ -47,12 +44,14 @@ export function Section(props: SectionProps) {
         </div>
         {actions && <div className="wren-section-actions">{actions}</div>}
       </header>
-      <div {...frame(content.frame)} className={clsx('wren-section-card', content.className)}>
-        {failure ? (
-          <SectionFailure {...failure} heading={heading} />
-        ) : (
-          <SectionOutline value={inner}>{children}</SectionOutline>
-        )}
+      <div className="wren-section-card">
+        <div {...body} className={clsx('wren-section-body', CONTENT[content])}>
+          {failure ? (
+            <SectionFailure {...failure} heading={heading} />
+          ) : (
+            <SectionOutline value={inner}>{children}</SectionOutline>
+          )}
+        </div>
       </div>
     </section>
   )

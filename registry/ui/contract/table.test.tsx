@@ -125,6 +125,29 @@ describe.each(EACH_STYLE)(
       expect(container.querySelector('table')?.closest('[aria-hidden="true"]')).toBeTruthy()
     })
 
+    test('while its rows load, stands in its frame as it will once they are there', () => {
+      const cells = (
+        <>
+          <TableCell>Fern</TableCell>
+          <TableCell numeric>12</TableCell>
+        </>
+      )
+      const { container, rerender } = render(
+        <TableSkeleton head={head} rows={1}>
+          {cells}
+        </TableSkeleton>,
+      )
+      const skeleton = container.firstElementChild
+      expect(skeleton?.matches('[aria-hidden="true"][inert]')).toBe(true)
+      rerender(
+        <Table aria-label="Plants" head={head} empty="No plants yet">
+          <TableRow>{cells}</TableRow>
+        </Table>,
+      )
+      expect(container.firstElementChild?.className).toBe(skeleton?.className)
+      expect(skeleton?.className).not.toBe('')
+    })
+
     test('while its rows load, holds no more of them than SKELETON_ROWS', () => {
       const { container } = render(
         <TableSkeleton head={head} rows={500}>

@@ -142,11 +142,16 @@
   border-block-end: 1px solid color-mix(in srgb, var(--color-hairline) 70%, transparent);
 }
 
-/* What scrolls under the header, filling the card's rest; what it holds measures itself by it. */
+/*
+ * What scrolls under the header, filling the card's rest; what it holds measures itself by it.
+ * Its foot is the card's, so it takes the card's corners there, and its ring follows them.
+ */
 .laper2-page-body {
   container: laper2-page-body / size;
   flex: 1;
   min-height: 0;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 
 /*
