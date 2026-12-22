@@ -11,9 +11,9 @@ import { Select } from './select'
 // The pages of a list, as Laper's Pagination: which rows are shown out of how many, then,
 // where the reader picks it, how many a page holds, set off from the count by a short rule,
 // and at the row's far end the way to another page (first, previous, a page's number typed in,
-// next, last), in one row at the foot of the list (px-3 py-3, the cells' own inset), under a
-// line. Laper's row does not wrap; where the list is narrower than the row, ours puts the
-// controls under the count (D28).
+// next, last), in one row at the foot of the list, under a line and as far in as the cells
+// (list-foot). Laper's row does not wrap; where the list is narrower than the row, ours puts
+// the controls under the count (D28).
 //
 // A list that is all here pages in place (Pagination, the contract's), and offers the choice of
 // how many rows a page holds where the app takes it. A list of one page shows the count alone.
@@ -103,8 +103,9 @@ function PageNumber({ page, last, onPage }: { page: number; last: number; onPage
 }
 
 /**
- * The joined steps, named `label`: first, previous, the page's number, next, last. Each step is
- * drawn by `step`, a button's or a link's; the typed number is taken by `onPage`.
+ * The joined steps, named `label`: first, previous, the page's number, next, last, at the row's
+ * end, on a line of their own too. Each step is drawn by `step`, a button's or a link's; the
+ * typed number is taken by `onPage`.
  */
 export function PaginationSteps(props: {
   page: number
@@ -116,7 +117,7 @@ export function PaginationSteps(props: {
   const labels = useLabels()
   const { page, last, onPage, label, step } = props
   return (
-    <nav aria-label={label ?? labels.pagination} className="inline-flex items-center">
+    <nav aria-label={label ?? labels.pagination} className="ml-auto inline-flex items-center">
       {step({ label: labels.firstPage, page: 1, disabled: page <= 1, children: <DoubleChevronLeftIcon /> })}
       {step({ label: labels.previousPage, page: page - 1, disabled: page <= 1, children: <ChevronLeftIcon /> })}
       <PageNumber page={page} last={last} onPage={onPage} />
@@ -129,8 +130,8 @@ export function PaginationSteps(props: {
 /**
  * The short rule between the count and the choice of how many rows a page holds, in the middle
  * of the gap between them, 16px either side of it: 16px out from the choice, so past the foot's
- * 12px inset. Where the choice starts a line, the rule falls outside the foot, which clips it,
- * so it is drawn only while the two share a line.
+ * 12px inset. Where the choice starts a line, the rule falls outside the foot, which is clipped
+ * 3px out, past the rings of what it holds, so it is drawn only while the two share a line.
  */
 const PAGINATION_RULE = <span aria-hidden="true" className="absolute right-full mr-4 h-6 border-l border-line" />
 
@@ -156,7 +157,7 @@ export function PaginationFoot(props: {
   const showing = labels.showing && `${labels.showing} `
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-y-3 overflow-x-clip border-t border-line px-3 py-3 ${sizeChoice ? 'gap-x-[calc(--spacing(8)+1px)]' : 'gap-x-2'} ${className}`}
+      className={`list-foot flex flex-wrap items-center justify-between gap-y-3 [clip-path:inset(--spacing(-2)_-3px)] ${sizeChoice ? 'gap-x-[calc(--spacing(8)+1px)]' : 'gap-x-2'} ${className}`}
     >
       {/* As wide as the count is at its longest (its figures all one width), so what follows it does not move from page to page. */}
       <p

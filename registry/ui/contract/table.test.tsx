@@ -86,6 +86,12 @@ describe.each(EACH_STYLE)(
       expect(screen.getByText('2 plants in all')).toBeTruthy()
     })
 
+    test('has no foot where there is nothing to show in one', () => {
+      const parts = (foot?: React.ReactNode) => renderTable(PLANTS, foot).container.firstElementChild!.childElementCount
+      expect(parts('2 plants in all')).toBe(parts() + 1)
+      expect(parts(false)).toBe(parts())
+    })
+
     test('shows every row it is given, with nothing to page through', () => {
       const many = Array.from({ length: 30 }, (_, index) => ({ name: `Plant ${index + 1}`, count: index }))
       renderTable(many)
@@ -239,25 +245,23 @@ describe.each(EACH_STYLE)(
       ])
     })
 
-    test('places a column by the class given its head and each of its cells', () => {
-      const placed = (
+    test('marks the cells of a secondary column, and its head, for its style to leave out', () => {
+      const pared = (
         <>
           <TableHead>Plant</TableHead>
-          <TableHead className="@max-lg:hidden">Note</TableHead>
+          <TableHead secondary>Note</TableHead>
         </>
       )
       const { container } = render(
-        <Table aria-label="Plants" head={placed} empty="No plants yet">
+        <Table aria-label="Plants" head={pared} empty="No plants yet">
           <TableRow>
             <TableCell>Fern</TableCell>
-            <TableCell className="@max-lg:hidden">Shade</TableCell>
+            <TableCell secondary>Shade</TableCell>
           </TableRow>
         </Table>,
       )
-      const placedCells = [...container.querySelectorAll('th, td')].map((cell) =>
-        cell.classList.contains('@max-lg:hidden'),
-      )
-      expect(placedCells).toEqual([false, true, false, true])
+      const marked = [...container.querySelectorAll('th, td')].map((cell) => cell.hasAttribute('data-secondary'))
+      expect(marked).toEqual([false, true, false, true])
     })
 
     test('is passed over by the keyboard while it fits its frame', async () => {

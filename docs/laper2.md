@@ -130,7 +130,7 @@ what it was drawn from.
 | 38 | Autocomplete | Laper has none | Input over the menu surface's rows; a group's heading in the 10px hint type |
 | 39 | DatePicker | Laper's calendar is collapsed (its build drops `--cell-size`) and draws an opaque square inside its card; Clear shows once a day is chosen | 32px days, as its classes name; the month clear on the menu surface; six weeks always; an error when invalid; Clear only where `clearable` |
 | 40 | Swatch | Laper has no component | Its chart tooltip's square; shades and the hatch are laper2's own |
-| 41 | Checkbox | Laper's product marks a choice of several with its round mark, which is its radio's | The square box of "don't ask again"; mixed, a dash on the brand; its words in the ink, as a Radio's |
+| 41 | Checkbox | Laper's product marks a choice of several with its round mark, which is its radio's | The square box of "don't ask again"; mixed, a dash on the brand; its words in the ink, as a Radio's; the 4px its ring stands clear by goes round the box too, where Laper's touches it, and hangs out before it; in a frame of rows it hangs out all round, so the words stand level with a fact's name and end where the row does |
 | 42 | Tabs | Laper's list grows and never scrolls | More tabs than fit scroll, a name too long is cut (the contract's); the row fades at an end with more past it, far enough that the words nearest it are dimmed, the well shaded there too, and in a row that scrolls a tab among others leaves 48px at each side for the next one's words |
 | 43 | Select | Laper's dropdown shows no tick; nothing loads | A tick on the chosen option; `loading` sets the loader in the chevron's place; the grain stays in WebKit |
 | 44 | Combobox | Laper's selector cards differ | The chosen row ticked in the brand (EntityRosterPopover); one line of key hints, which goes while the card has nothing to choose |
@@ -138,7 +138,7 @@ what it was drawn from.
 | 46 | ColorPicker | Laper's lens holds its full palette | Fewer colours stand in a smaller lens |
 | 47 | Tag | Laper's Tag defaults to `sm`, but its product sets `xs` everywhere; `info` has no rule and renders grey; the dark glow is a touch wider | `xs`; `info` in the info blue; the light page's spread in both schemes |
 | 48 | Avatar | Laper's has a loading sweep and a presence dot | Neither: the contract has no such state |
-| 49 | Table | Laper's rows have no padding, its head stands in a band, its figures are start-aligned, its foot says "Rows: N", its empty table says "No data" with no head, and a hovered head washes its column | 4px over and under a row, so two lines fit its 48px; the head scrolls with the rows; figures end-aligned under end-aligned heads; the invoice grid's Pagination as the foot; an empty table keeps its head over an Empty; no column wash |
+| 49 | Table | Laper's rows have no padding, its head stands in a band, its figures are start-aligned, its foot says "Rows: N", its empty table says "No data" with no head, the arrow of its sort follows every name, and a hovered head washes its column | 4px over and under a row, so two lines fit its 48px; the head scrolls with the rows; figures end-aligned under end-aligned heads, the arrow before the name there, so the two end in line; the invoice grid's Pagination as the foot; an empty table keeps its head over an Empty; no column wash |
 | 50 | Statistic | Laper has no shared component | `lg` from Referrals (Inter 28/600, label above), `md` from Usage (Space Grotesk 20/700, label below); a grid is its plaque split by hairlines, with one between lines where it wraps; the unit and the change line are laper2's |
 | 51 | Progress | Laper's track is `--muted`, which is a card's own ground in dark | The loading bar's track, the ink at 12% on the ground |
 | 52 | Meter | Laper never colours a meter by how full it is | Warning and danger in its Progress variants' hues; the fill cut square, as the Context meter's |
@@ -156,6 +156,7 @@ what it was drawn from.
 | 64 | CommandPalette | Laper's is centred and grows round its middle, with no group headings | It hangs from the top so its field stays put; groups are headed; rows wrap; the footer stays on a phone |
 | 65 | Toast | Laper cuts a message at two lines and gives toasts behind the front one its width | The message and the title wrap whole and the toast grows; toasts behind keep their own width; the title is the bold line; no action |
 | 66 | Section, what it holds read again | A page being read draws skeletons; nothing was found marking what is read again in place | It fades to 60%, as a list does while it is searched, 150ms late and over 300ms, so a quick answer does not flicker, and comes back at once |
+| 67 | Skeleton on a light page | `--accent`, an opaque grey | The same grey laid as the ink at 3.5%: alike on the page, and seen on a plaque, whose foot is darker than the grey |
 
 ## Verifying parity
 

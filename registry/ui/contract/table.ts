@@ -20,10 +20,17 @@ import { Children } from 'react'
 // whole), and the table scrolls sideways where its frame is narrower than all that, rather than
 // squeeze them. A cell's words longer than their column are cut short and shown whole on
 // demand, as a Truncate's are: a cell of words is drawn as one, and words among other things in
-// a cell are given one by its caller. A table that is paged or sorted gives its secondary
-// columns (a state, figures, dates, actions) their widths and leaves the one it is read by (a
-// name, a description) to fill; a short table of a few rows, given none, is laid out as its
-// words are. Its skeleton, given the same column names, keeps the same columns.
+// a cell are given one by its caller. A table that is paged or sorted gives the other columns (a
+// state, figures, dates, actions) their widths and leaves the one it is read by (a name, a
+// description) to fill; a short table of a few rows, given none, is laid out as its words are.
+// Its skeleton, given the same column names, keeps the same columns.
+//
+// A column its rows can be read without is `secondary`: it is left out where the table is
+// narrower than 32rem, so the others keep their room there, and the last one still shown ends
+// where the table's last column does. A width is the column's whole, its cells' padding and all,
+// so widths that leave the name its room in 32rem never have a table that shows every column
+// scroll. The table is as wide as what holds it and lends that no width of its own, so a box
+// sized by what it holds (a popover) is given one.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
@@ -44,7 +51,7 @@ export interface TableProps extends TableName {
   foot?: React.ReactNode | undefined
 }
 
-/** A column's width: a length (`120px`, `8rem`, `12ch`) or a share of the table's (`22%`). */
+/** A column's width, its cells' padding and all: a length (`120px`, `8rem`, `12ch`) or a share of the table's (`22%`). */
 export type ColumnWidth = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic' | '%'}`
 
 /**
@@ -80,18 +87,20 @@ export interface TableRowProps {
 }
 
 /**
- * How a column is set, given on its TableHead and on each of its cells: a column of figures
- * (`numeric`) at its far end, in digits of one width so they line up, any other at its start.
+ * What a column is, said on its TableHead and on each of its cells: a column of figures
+ * (`numeric`) stands at its far end, in digits of one width so they line up, any other at its
+ * start; one its rows can be read without (`secondary`) gives its room to the others where the
+ * table is narrow.
  */
 interface TableColumn {
   /** The column holds figures. */
   numeric?: boolean | undefined
   /**
-   * Where the column stands in a layout, as any component's `className` says where it sits:
-   * left out where the table's frame is narrow (`@max-lg:hidden`). Never how it looks, which is
-   * the style's, nor its width, which is its head's `width`.
+   * The rows can be read without the column, so it is left out where the table is narrower than
+   * 32rem, to assistive technology too. Never the first, which names its row, nor one a cell
+   * spans with others (`colSpan`).
    */
-  className?: string | undefined
+  secondary?: boolean | undefined
 }
 
 /** How the rows stand by a column: the values rising, falling, or in no order of its. */

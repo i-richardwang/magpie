@@ -318,12 +318,35 @@
  *
  * Laid out by their widths, every column given none keeps the least, and what a row's cells
  * hold is laid out in its column and never widens it, so that least width is the columns' alone.
+ *
+ * The first and the last column shown stand as far in from the table's sides as it says
+ * (--table-edge). Where it is narrower than 32rem its secondary columns are left out.
  */
 @utility table-columns {
   --column-least: 8ic;
 
   @media (hover: none) {
     --column-least: 12ic;
+  }
+
+  & > * > tr > :is(th, td) {
+    &:first-child {
+      padding-inline-start: var(--table-edge);
+    }
+
+    &:last-child {
+      padding-inline-end: var(--table-edge);
+    }
+
+    @container (width < 32rem) {
+      &[data-secondary] {
+        display: none;
+      }
+
+      &:nth-last-child(1 of :not([data-secondary])) {
+        padding-inline-end: var(--table-edge);
+      }
+    }
   }
 
   &:not(:has(> thead > tr > th[data-width])) {
@@ -352,6 +375,19 @@
     & > thead > tr > th:not([data-width]) > * {
       min-width: var(--column-least);
     }
+  }
+}
+
+/*
+ * What stands at the foot of a list, a table's foot or a Pagination under any list: under a line
+ * across it, 12px over and under, and as far in as the outer cells of the table it foots
+ * (--table-edge), 12px under any other list. A Pagination given as a table's foot stands in the
+ * table's own, which has drawn all that.
+ */
+@utility list-foot {
+  &:not(:where(.list-foot *)) {
+    padding: --spacing(3) var(--table-edge, --spacing(3));
+    border-block-start: 1px solid var(--color-line);
   }
 }
 
@@ -621,11 +657,14 @@
 /*
  * Content arriving, one item after another: it rises into its place and fades in, each a
  * beat after the one before (--stagger-i, from 0), as Laper's lists do. The beat stops
- * growing after a dozen, so a long list is never waited on.
+ * growing after a dozen, so a long list is never waited on. An item rises once, not again as
+ * its list is put in another order (data-arrived, contract/arrival.ts).
  */
 @utility rise {
-  animation: rise var(--duration-enter) var(--ease-settle) backwards;
-  animation-delay: calc(min(var(--stagger-i, 0), 12) * var(--duration-beat));
+  &:not([data-arrived]) {
+    animation: rise var(--duration-enter) var(--ease-settle) backwards;
+    animation-delay: calc(min(var(--stagger-i, 0), 12) * var(--duration-beat));
+  }
 }
 
 @keyframes rise {

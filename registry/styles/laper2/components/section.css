@@ -114,9 +114,12 @@
   }
 }
 
-/* A figure, 16px in from the plaque's edges. */
+/*
+ * A figure, as far in from the plaque's edges as a row's words are from its sides
+ * (ruled-row.css), so the head and the rows of a titled group in it stand in line with it.
+ */
 .laper2-section-figure {
-  --frame-inset: 16px;
+  --frame-inset: 20px;
 
   padding: var(--frame-inset);
 }

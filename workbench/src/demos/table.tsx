@@ -50,7 +50,7 @@ const REPORTS: Report[] = Array.from({ length: 87 }, (_, index) => ({
 
 const sizeOf = (megabytes: number) => `${megabytes.toFixed(1)} MB`
 
-/** The secondary columns' widths: the report's name fills the rest, so no page or order moves a column. */
+/** The other columns' widths: the report's name fills the rest, so no page or order moves a column. */
 const WIDTHS = { owner: '11rem', state: '8rem', readers: '7rem', size: '7rem' } as const
 
 function ReportsHead({ ui }: { ui: Style }) {
@@ -286,6 +286,45 @@ function Loads({ ui }: { ui: Style }) {
   )
 }
 
+/** The reports in a card, a few to a page, which can be read without their owner and size. */
+function Pared({ ui }: { ui: Style }) {
+  const paged = usePagedRows(REPORTS, 5)
+  return (
+    <ui.Section title="Reports" content="table" actions={<ui.Button size="sm">New report</ui.Button>}>
+      <ui.Table
+        aria-label="Reports"
+        head={
+          <>
+            <ui.TableHead>Report</ui.TableHead>
+            <ui.TableHead secondary width="7.5rem">
+              Owner
+            </ui.TableHead>
+            <ui.TableHead numeric width="6rem">
+              Readers
+            </ui.TableHead>
+            <ui.TableHead numeric secondary width="6.5rem">
+              Size
+            </ui.TableHead>
+          </>
+        }
+        empty="No reports"
+        foot={<ui.Pagination {...paged.pagination} />}
+      >
+        {paged.rows.map((report) => (
+          <ui.TableRow key={report.id}>
+            <ui.TableCell>{report.name}</ui.TableCell>
+            <ui.TableCell secondary>{report.owner}</ui.TableCell>
+            <ui.TableCell numeric>{report.readers.toLocaleString('en')}</ui.TableCell>
+            <ui.TableCell numeric secondary>
+              {sizeOf(report.sizeMb)}
+            </ui.TableCell>
+          </ui.TableRow>
+        ))}
+      </ui.Table>
+    </ui.Section>
+  )
+}
+
 const LONG = [
   {
     id: 1,
@@ -444,8 +483,18 @@ export default function TableDemo({ ui }: { ui: Style }) {
       </Case>
       <Case
         layout="wide"
+        title="Secondary columns"
+        note="The owner and the size are secondary: a table narrower than 32rem leaves them out, so the name keeps its room on a phone, and the readers, then the last column, end where the size did, and where the foot does. The widths given leave the name its room in 32rem, so a table wide enough for every column never scrolls."
+      >
+        <Pared ui={ui} />
+        <div className="max-w-sm">
+          <Pared ui={ui} />
+        </div>
+      </Case>
+      <Case
+        layout="wide"
         title="Many columns in a narrow frame"
-        note="Seven columns in a card a phone wide: the secondary columns keep their widths, the name keeps eight characters at least (twelve where nothing can hover), and the table scrolls inside the card. Each row opens its report, the whole row the link."
+        note="Seven columns in a card a phone wide: the other columns keep their widths, the name keeps eight characters at least (twelve where nothing can hover), and the table scrolls inside the card. Each row opens its report, the whole row the link."
       >
         <div className="max-w-sm">
           <ui.Section title="Reports" content="table">

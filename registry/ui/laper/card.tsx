@@ -81,8 +81,8 @@ function CardSheet(props: {
 }) {
   return (
     <li
+      {...useArrival()}
       aria-hidden={props.hidden ? true : undefined}
-      style={useArrival()}
       className="rise group/card relative flex min-h-[calc(var(--container-paper)*1.41421)] w-paper flex-col has-[[data-card-link]]:transition-transform has-[[data-card-link]]:duration-(--duration-quick) has-[[data-card-link]]:ease-out has-[[data-card-link]]:motion-safe:hover:scale-[1.02] has-[[data-card-link]]:motion-safe:active:scale-[0.98]"
     >
       <div aria-hidden="true" className={`${SHEET} ${SHEETS[0]}`} />

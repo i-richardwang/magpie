@@ -33,6 +33,9 @@ const AT = Date.UTC(2026, 5, 1, 9)
 /** The tallest a window is grown to shoot a page whole: Chromium shoots nothing taller. */
 const TALLEST = 16_000
 
+/** What Chromium may keep of what it draws, in MB: past its own least, it leaves parts of a tall page undrawn in a shot. */
+const ROOM_TO_DRAW = '--force-gpu-mem-available-mb=4096'
+
 /**
  * The most pixels a shot may change by and be taken as drawn the same: now and then Chromium
  * draws the odd pixel at the edge of a glyph or a layer visibly otherwise from one run to the
@@ -133,9 +136,11 @@ async function serve(root: string, work: string) {
 
 /**
  * A page shot whole: shown in its window, then the window grown until what scrolls the page
- * (the largest box in the page's main part that scrolls up and down; the document itself, which
- * a full shot takes whole, where none does) holds all of it, so the shot is of the page and not
- * of the window. Growing it is given up on as soon as it brings no more of the page in.
+ * (the box in the page's main part that holds the most, shown or scrolled past, of those that
+ * scroll up and down; the document itself, which a full shot takes whole, where none does)
+ * holds all of it, so the shot is of the page and not of the window. A long table on the page
+ * scrolls too, and shows more at once than the page does. Growing the window is given up on as
+ * soon as it brings no more of the page in.
  */
 async function shoot(page: Page, side: Side, shot: Shot) {
   await page.setViewportSize(shot.viewport)
@@ -147,9 +152,9 @@ async function shoot(page: Page, side: Side, shot: Shot) {
       const scrollers = [...document.querySelectorAll('main, main *')].filter((element) =>
         ['auto', 'scroll'].includes(getComputedStyle(element).overflowY),
       )
-      const area = (element: Element) => element.clientWidth * element.clientHeight
+      const holds = (element: Element) => element.clientWidth * element.scrollHeight
       const scroller = scrollers.reduce<Element | null>(
-        (most, each) => (!most || area(each) > area(most) ? each : most),
+        (most, each) => (!most || holds(each) > holds(most) ? each : most),
         null,
       )
       return scroller ? scroller.scrollHeight - scroller.clientHeight : 0
@@ -426,7 +431,7 @@ try {
   )) as [Side, Side]
   const out = options.values.out ? resolve(options.values.out) : await mkdtemp(join(tmpdir(), 'magpie-changes-'))
   await mkdir(join(out, 'shots'), { recursive: true })
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({ args: [ROOM_TO_DRAW] })
   undo.push(() => browser.close())
   const styles = [...new Set(sides.flatMap((side) => side.styles))].sort()
   const runs = await Promise.all(

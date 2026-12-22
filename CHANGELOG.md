@@ -7,6 +7,41 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## Unreleased
+
+A table says which of its columns the rows can be read without, and leaves them out itself where
+it is narrow, so the last one shown still ends in line with the card.
+
+What an installed app meets, and what it changes for it:
+
+- A `TableHead` and a `TableCell` take `secondary`, in place of `className`: a table narrower than
+  32rem leaves the column out. An app that hid a column by a class (`@max-lg:hidden`) gives its
+  head and its cells `secondary` instead. By a class, the cell at the row's end was still the
+  hidden one, so the column shown last stood nearer the card's edge than its header does. The
+  table measures itself, 32rem of its own width whatever holds it, so it lends no width to a box
+  sized by what it holds: a table alone in a wren Popover is given one by the app.
+- A laper table directly in a frame of rows stands its outer columns as far in as the card's
+  rows by itself, where the Section used to reach into it: a Table in a box of the app's own
+  inside a Section's card keeps 12px at its sides, as laper2's does.
+- Rows put in another order stay in sight: a laper2 table's rows, and laper's Cards and
+  PaneItems, rise as they arrive and not again as they are sorted.
+- A laper2 Section's `figure` stands 20px in from the card's edges, in line with a row's words
+  and with the head of a Section inside it, where it stood 16px in.
+- A laper2 Checkbox with words, in a card's row or a table's cell, takes the room of its words
+  alone: the 4px its ring stands clear by hangs out of it, so its words are level with a fact's
+  name, where they stood 4px lower, and end where the row's other values do.
+- laper's skeleton of a table draws no rule under its last row, and the ring of a column's name
+  that sorts stands clear of the name.
+- A laper2 column is as wide as its `width` says, its cells' padding and all, as in the other
+  styles, where it was 24px wider, or more at the table's sides: an app that counted on that
+  gives more. The name of a column of figures ends where they do, its arrow before it.
+- A table's `foot` in a Section's card is as far in as its columns: 24px in laper, where it was
+  12px, and 16px in wren, where it touched the card's edges. laper draws its line and its room
+  itself, so a total given as words stands as a Pagination does, whose steps end the row on a
+  line of their own too. A `foot` that shows nothing (`false`) draws no empty band.
+- A laper2 Skeleton shows on a plaque's darker foot, and the ring of a Checkbox with words
+  stands clear of the box.
+
 ## 0.7.0 — 2026-12-21
 
 A Section sees to what an app used to wrap its content for: what it holds fades while it is read

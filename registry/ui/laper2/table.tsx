@@ -2,7 +2,8 @@ import { Button as BaseButton } from '@base-ui/react/button'
 import { clsx } from 'clsx'
 import { ArrowDown } from 'lucide-react'
 
-import { hasNoChildren } from '../contract/content'
+import { ARRIVES } from '../contract/arrival'
+import { hasContent, hasNoChildren } from '../contract/content'
 import { frame } from '../contract/frame'
 import type {
   TableCellProps,
@@ -26,8 +27,8 @@ import { Truncate, TruncateTrigger } from './truncate'
 // over a seam. Its rows are a frame of rows (docs/contract.md, Frames), so what a cell holds
 // draws no frame of its own. Its columns are laid out from what they hold until one is given its
 // width (a TableHead's `width`), and then by the widths given, as Laper's sheets are by their
-// columns'; a cell's words longer than their column are cut, and shown whole on demand
-// (Truncate).
+// columns'; a `secondary` one is left out where the table is narrow. A cell's words longer than
+// their column are cut, and shown whole on demand (Truncate).
 
 /**
  * The contract's Table. With no rows it says `empty` under the column names, centred as Laper's
@@ -68,7 +69,7 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
           <tbody>{children}</tbody>
         </table>
       </ScrollArea>
-      {foot != null && <div className="laper2-table-foot">{foot}</div>}
+      {hasContent(foot) && <div className="laper2-table-foot">{foot}</div>}
     </div>
   )
 }
@@ -89,13 +90,16 @@ export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
 }
 
 /**
- * The contract's TableRow, rising into place as Laper's rows do as they arrive, and showing its
- * cells' cut words whole, as a link may stretch its hit area over it (TruncateTrigger).
+ * The contract's TableRow, rising into place as Laper's rows do as they arrive, once (ARRIVES),
+ * and showing its cells' cut words whole, as a link may stretch its hit area over it
+ * (TruncateTrigger).
  */
 export function TableRow({ children }: TableRowProps) {
   return (
     <TruncateTrigger wraps>
-      <tr className="laper2-table-row">{children}</tr>
+      <tr {...ARRIVES} className="laper2-table-row">
+        {children}
+      </tr>
     </TruncateTrigger>
   )
 }
@@ -103,11 +107,12 @@ export function TableRow({ children }: TableRowProps) {
 /**
  * The contract's TableHead: Laper's column name, 12px medium grey. A column sorted by, or to sort
  * by, says so (`aria-sort`), and its name is a button across the whole head that asks for the
- * next order, lighter until the pointer is on it, with Laper's arrow after the name: unseen until
- * the pointer is on the head, and in the brand while the rows are sorted by the column, pointing
- * down while they rise and up while they fall, as Laper's sheets point it.
+ * next order, lighter until the pointer is on it, with Laper's arrow after the name, or before it
+ * over figures, which the name ends in line with: unseen until the pointer is on the head, and in
+ * the brand while the rows are sorted by the column, pointing down while they rise and up while
+ * they fall, as Laper's sheets point it.
  */
-export function TableHead({ numeric = false, className, width, children, sort, onSort }: TableHeadProps) {
+export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   const order = sort ?? 'none'
   const name = (
@@ -120,8 +125,9 @@ export function TableHead({ numeric = false, className, width, children, sort, o
     <th
       scope="col"
       aria-sort={sortable ? order : undefined}
+      data-secondary={secondary || undefined}
       {...columnWidthProps(width)}
-      className={clsx('laper2-table-cell', numeric && 'laper2-table-cell-numeric', className)}
+      className={clsx('laper2-table-cell', numeric && 'laper2-table-cell-numeric')}
     >
       {onSort ? (
         <TruncateTrigger wraps>
@@ -146,9 +152,13 @@ function SortArrow({ sort }: { sort: TableSort }) {
 }
 
 /** The contract's TableCell: what it holds, a line of text, centred on its row; words alone are a Truncate's. */
-export function TableCell({ numeric = false, className, colSpan, children }: TableCellProps) {
+export function TableCell({ numeric = false, secondary = false, colSpan, children }: TableCellProps) {
   return (
-    <td colSpan={colSpan} className={clsx('laper2-table-cell', numeric && 'laper2-table-cell-numeric', className)}>
+    <td
+      colSpan={colSpan}
+      data-secondary={secondary || undefined}
+      className={clsx('laper2-table-cell', numeric && 'laper2-table-cell-numeric')}
+    >
       <div>{isWords(children) ? <Truncate>{children}</Truncate> : children}</div>
     </td>
   )

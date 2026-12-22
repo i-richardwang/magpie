@@ -24,6 +24,9 @@
  * box by what it holds (calc-size), the name's column (the first) alone keeps the least. Laid
  * out by their widths, every column given none keeps it. A column's name keeps the same least
  * inside the padding its head sets it in.
+ *
+ * Where the table is narrower than 32rem its secondary columns are left out (`data-secondary`),
+ * and the last one shown stands at its edge.
  */
 
 /* Registered, so it is a length where the table sets it, in the table's type, and passed on as one. */
@@ -47,6 +50,7 @@
   --laper2-table-rise: 240ms;
   --laper2-table-beat: 30ms;
 
+  container: laper2-table / inline-size;
   box-sizing: border-box;
   min-width: 0;
   font-family: var(--font-sans);
@@ -102,19 +106,42 @@
   }
 }
 
+/*
+ * A cell. The first and the last its row shows stand as far in as the table's edge, and take the
+ * row's top corners, which only the column names' row has.
+ */
 .laper2-table-cell {
+  --laper2-table-cell-start: var(--laper2-table-padding-inline);
+  --laper2-table-cell-end: var(--laper2-table-padding-inline);
+
   overflow: hidden;
-  padding-inline: var(--laper2-table-padding-inline);
+  padding-inline: var(--laper2-table-cell-start) var(--laper2-table-cell-end);
   text-align: start;
   white-space: nowrap;
   vertical-align: middle;
 
   &:first-child {
-    padding-inline-start: var(--laper2-table-edge);
+    --laper2-table-cell-start: var(--laper2-table-edge);
+
+    border-start-start-radius: inherit;
   }
 
   &:last-child {
-    padding-inline-end: var(--laper2-table-edge);
+    --laper2-table-cell-end: var(--laper2-table-edge);
+
+    border-start-end-radius: inherit;
+  }
+
+  @container laper2-table (width < 32rem) {
+    &[data-secondary] {
+      display: none;
+    }
+
+    &:nth-last-child(1 of :not([data-secondary])) {
+      --laper2-table-cell-end: var(--laper2-table-edge);
+
+      border-start-end-radius: inherit;
+    }
   }
 }
 
@@ -124,12 +151,12 @@
 
 /*
  * The column names: 12px, medium, in the secondary ink, in a row 32px tall over its rule, each
- * starting where the cells under it start, padded as its cells are so a column is as wide as it
- * is given whether it sorts or not.
+ * starting where the cells under it start, padded as its cells are, so a column is as wide as it
+ * is given, its padding and all, whether it sorts or not.
  */
 .laper2-table-grid > thead > tr > .laper2-table-cell {
-  box-sizing: content-box;
-  height: 32px;
+  box-sizing: border-box;
+  height: calc(32px + 1px);
   padding-block: 0;
   font-size: var(--text-caption);
   font-weight: 500;
@@ -137,14 +164,6 @@
   color: var(--color-ink-2);
   border-block-end: 1px solid var(--laper2-table-rule);
   box-shadow: 0 1px 0 0 var(--laper2-table-rule-light);
-
-  &:first-child {
-    border-start-start-radius: inherit;
-  }
-
-  &:last-child {
-    border-start-end-radius: inherit;
-  }
 }
 
 /*
@@ -181,24 +200,30 @@
 /*
  * A row rises 4px into place as it arrives, over 240ms, each a beat of 30ms after the one above
  * it, up to the twelfth, as Laper's rows come in; where the browser cannot count a row's place,
- * all rise at once. It is what a way in stretched over it covers (a RowLink's, a RowButton's:
- * its cells hold nothing positioned of their own, so its hit area is the row's), and it is
- * washed under the pointer, the way in lighting nothing of its own; while the way in has the
- * keyboard, the row is the anchor its ScrollArea rings it by (below). Where the browser cannot
- * place a box by another (anchor positioning), the row rings itself, whole, inside its edge at
- * its own corners, raised over the area's shade. A name in a cell that opens its detail (a
- * TextLink) stays in the cell's ink, the column being a list of names, and is underlined under
- * the pointer to say it can be followed.
+ * all rise at once. It rises once, not again as the rows are put in another order
+ * (`data-arrived`, contract/arrival.ts).
+ *
+ * It is what a way in stretched over it covers (a RowLink's, a RowButton's: its cells hold
+ * nothing positioned of their own, so its hit area is the row's), and it is washed under the
+ * pointer, the way in lighting nothing of its own; while the way in has the keyboard, the row is
+ * the anchor its ScrollArea rings it by (below). Where the browser cannot place a box by another
+ * (anchor positioning), the row rings itself, whole, inside its edge at its own corners, raised
+ * over the area's shade. A name in a cell that opens its detail (a TextLink) stays in the cell's
+ * ink, the column being a list of names, and is underlined under the pointer to say it can be
+ * followed.
  */
 .laper2-table-row {
   --laper2-text-link-ink: currentColor;
   --laper2-text-link-hover-line: underline;
 
   position: relative;
-  animation: laper2-table-row-rise var(--laper2-table-rise) var(--ease-glide) backwards;
 
-  @supports (animation-delay: calc(sibling-index() * 1ms)) {
-    animation-delay: calc(min(sibling-index() - 1, 12) * var(--laper2-table-beat));
+  &:not([data-arrived]) {
+    animation: laper2-table-row-rise var(--laper2-table-rise) var(--ease-glide) backwards;
+
+    @supports (animation-delay: calc(sibling-index() * 1ms)) {
+      animation-delay: calc(min(sibling-index() - 1, 12) * var(--laper2-table-beat));
+    }
   }
 
   @media (hover: hover) {
@@ -285,11 +310,12 @@
 }
 
 /*
- * A column's name and Laper's arrow after it, 4px on, in a box across the head, 12px in, at the
- * column's end where its cells stand at their end (a column of figures). A column that sorts has
- * it as its button, laid over the whole head, the head's padding its own, as Laper's is: lighter
- * until the pointer is on it, then in the ink on the wash, its arrow showing; ringed 2px inside
- * the head in the brand while it has the keyboard, at the head's own corners.
+ * A column's name and Laper's arrow after it, 4px on, in a box across the head, 12px in; over
+ * figures, at the column's end as they are, the arrow before the name, so the name ends where
+ * they do whether the arrow shows or not. A column that sorts has it as its button, laid over
+ * the whole head, the head's padding its own, as Laper's is: lighter until the pointer is on it,
+ * then in the ink on the wash, its arrow showing; ringed 2px inside the head in the brand while
+ * it has the keyboard, at the head's own corners.
  */
 .laper2-table-head {
   /* How far it reaches over the head's padding, and pads its words in again: a sorting head's own padding. */
@@ -312,18 +338,19 @@
   padding-inline: var(--laper2-table-head-start) var(--laper2-table-head-end);
 
   .laper2-table-cell-numeric > & {
-    justify-content: flex-end;
+    flex-direction: row-reverse;
   }
 }
 
 .laper2-table-sort {
-  --laper2-table-head-start: var(--laper2-table-padding-inline);
-  --laper2-table-head-end: var(--laper2-table-padding-inline);
+  --laper2-table-head-start: var(--laper2-table-cell-start);
+  --laper2-table-head-end: var(--laper2-table-cell-end);
 
   height: 32px;
   margin-block: 0;
   padding-block: 0;
   border: 0;
+  border-radius: inherit;
   font: inherit;
   color: var(--laper2-ink-muted);
   text-align: inherit;
@@ -334,18 +361,6 @@
   transition:
     background-color var(--laper2-table-fade) var(--ease-out),
     color var(--laper2-table-fade) var(--ease-out);
-
-  .laper2-table-cell:first-child > & {
-    --laper2-table-head-start: var(--laper2-table-edge);
-
-    border-start-start-radius: inherit;
-  }
-
-  .laper2-table-cell:last-child > & {
-    --laper2-table-head-end: var(--laper2-table-edge);
-
-    border-start-end-radius: inherit;
-  }
 
   @media (hover: hover) {
     &:hover {

@@ -252,7 +252,7 @@ again, so the numbers skip.
 | D23 | Form Save | Always pressable | Disabled (faded, D12) until the form has changed and every required field is filled | Saving nothing is never offered |
 | D24 | Card | Opens its script; fans its sheets and grows under the pointer | A Card whose title is a CardLink moves as Laper's does; one that opens nothing stays still, the same sheets, no hover | A card that opens nothing must not move as if it did |
 | D27 | Page width | Content runs the panel's full width, cards from the start | Header and content one column at most 1024px (`--container-page`), centred in a wider panel | Charts, heatmaps and figure rows lose their shape stretched across a wide screen |
-| D28 | Pagination on a narrow card | The row never wraps: it shares the table's least width (620px) and scrolls sideways with it, so on a phone the controls are off screen | The controls go under the count, and the row stays outside what scrolls | The way to the next page must be in view without scrolling for it |
+| D28 | Pagination on a narrow card | The row never wraps: it shares the table's least width (620px) and scrolls sideways with it, so on a phone the controls are off screen | The controls go under the count, the steps at the row's end still, and the row stays outside what scrolls | The way to the next page must be in view without scrolling for it |
 | D30 | Caret in a moving field | Measured as focus arrives, then only at each turn of the blink (500ms), so in a field an animation carries the bar stays where the field was for up to half a second | Drawn every frame while a CSS transition or animation of what holds the field runs | The bar is seen off the text it marks, in every popup that opens with its search in it |
 | D31 | Shortcut keys | The command palette's field names Cmd on every platform | Cmd on a Mac, Ctrl elsewhere | The key named is the key to press |
 | D32 | Command palette on a phone | Centred, 2rem narrower than the screen, its foot naming keys | Fills the screen, without the foot naming keys | A phone has no keys to name |
@@ -351,6 +351,8 @@ again, so the numbers skip.
 | D132 | A SplitPage's side panel header, beside the main panel | In the page's gutter, 20px out from its entries | At its entries' 12px, its actions ending where they do | It heads the column they make |
 | D133 | Sidebar, folding | Its rows, search and account card take their folded layout as the fold begins and tween their width on a curve of their own, so their icons leap to the column's middle and slide back | Every key goes straight from where it stands open to where it stands folded, on the column's one tween; the words and the logo fade as the column cuts them off, and are gone once it has folded | Laper bug: what moves goes back on itself |
 | D134 | What a Section holds while it is read again | A page being read draws skeletons; nothing was found marking what is read again in place | Faded to 60% until the new answer comes, 150ms late and over 300ms, and back at once | As D33: what is shown is seen to be on its way out, and a quick answer does not flicker |
+| D135 | A table while it loads | A rule under every row of its loading sheet, the last too | None under the last, as under the table's | At a card's foot the rule ran along the card's edge, and went as the rows came |
+| D136 | The ring of a column's name that sorts | None of its own (D3) | 3px clear of the name, inside the head, where a control's ring hugs its edge | The button has no edge: hugging it, the ring touched the first letter |
 
 ## Verifying parity
 

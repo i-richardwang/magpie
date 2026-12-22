@@ -2,7 +2,7 @@ import { Button as BaseButton } from '@base-ui/react/button'
 import { clsx } from 'clsx'
 import { ArrowDownFromLine, ArrowUpDown, ArrowUpToLine } from 'lucide-react'
 
-import { hasNoChildren } from '../contract/content'
+import { hasContent, hasNoChildren } from '../contract/content'
 import { frame } from '../contract/frame'
 import type {
   TableCellProps,
@@ -23,8 +23,9 @@ import { Truncate, TruncateTrigger } from './truncate'
 // with more past it, its columns' words falling where they may; the foot stands under the
 // rows, at the end. Its rows are a frame of rows (docs/contract.md, Frames), so what a cell
 // holds draws no frame of its own. Its columns are laid out from what they hold until one is
-// given its width (a TableHead's `width`), and then by the widths given; a cell's words longer
-// than their column are cut, and shown whole on demand (Truncate).
+// given its width (a TableHead's `width`), and then by the widths given; a `secondary` one is
+// left out where the table is narrow. A cell's words longer than their column are cut, and shown
+// whole on demand (Truncate).
 
 /**
  * The contract's Table. With no rows it is `empty`, centred under the column names, which are
@@ -66,7 +67,7 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
           <tbody>{children}</tbody>
         </table>
       </ScrollArea>
-      {foot != null && <div className="wren-table-foot">{foot}</div>}
+      {hasContent(foot) && <div className="wren-table-foot">{foot}</div>}
     </div>
   )
 }
@@ -102,7 +103,7 @@ export function TableRow({ children }: TableRowProps) {
  * sorted. The square is filled while the rows are sorted by the column and under the pointer,
  * and the whole name is the button that asks for the next order.
  */
-export function TableHead({ numeric = false, className, width, children, sort, onSort }: TableHeadProps) {
+export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   const order = sort ?? 'none'
   const name = (
@@ -115,8 +116,9 @@ export function TableHead({ numeric = false, className, width, children, sort, o
     <th
       scope="col"
       aria-sort={sortable ? order : undefined}
+      data-secondary={secondary || undefined}
       {...columnWidthProps(width)}
-      className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}
+      className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric')}
     >
       {!sortable ? (
         <Truncate>{children}</Truncate>
@@ -146,9 +148,13 @@ function Sorter({ sort }: { sort: TableSort }) {
 }
 
 /** The contract's TableCell: what it holds, a line of text, centred on its row; words alone are a Truncate's. */
-export function TableCell({ numeric = false, className, colSpan, children }: TableCellProps) {
+export function TableCell({ numeric = false, secondary = false, colSpan, children }: TableCellProps) {
   return (
-    <td colSpan={colSpan} className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric', className)}>
+    <td
+      colSpan={colSpan}
+      data-secondary={secondary || undefined}
+      className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric')}
+    >
       <div>{isWords(children) ? <Truncate>{children}</Truncate> : children}</div>
     </td>
   )
