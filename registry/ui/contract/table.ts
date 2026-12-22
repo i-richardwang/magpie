@@ -1,4 +1,4 @@
-import { Children } from 'react'
+import { Children, useCallback, useLayoutEffect, useRef } from 'react'
 
 // A table of rows read across several columns, in every style. Base UI has no table, so it is
 // the page's own table elements, dressed: to a screen reader it is a table, its first row the
@@ -17,7 +17,8 @@ import { Children } from 'react'
 // TableHead). Then every column keeps the width given it, so the columns stand still from page
 // to page and order to order, whatever the rows hold; the columns given none share what is
 // left, each at least eight characters wide (twelve where nothing can hover, and a name wraps
-// whole), and the table scrolls sideways where its frame is narrower than all that, rather than
+// whole) or the `least` its TableHead says, where what it holds needs more (a rank before a
+// name), and the table scrolls sideways where its frame is narrower than all that, rather than
 // squeeze them. A cell's words longer than their column are cut short and shown whole on
 // demand, as a Truncate's are: a cell of words is drawn as one, and words among other things in
 // a cell are given one by its caller. A table that is paged or sorted gives the other columns (a
@@ -25,12 +26,12 @@ import { Children } from 'react'
 // description) to fill; a short table of a few rows, given none, is laid out as its words are.
 // Its skeleton, given the same column names, keeps the same columns.
 //
-// A column its rows can be read without is `secondary`: it is left out where the table is
-// narrower than 32rem, so the others keep their room there, and the last one still shown ends
-// where the table's last column does. A width is the column's whole, its cells' padding and all,
-// so widths that leave the name its room in 32rem never have a table that shows every column
-// scroll. The table is as wide as what holds it and lends that no width of its own, so a box
-// sized by what it holds (a popover) is given one.
+// A column its rows can be read without is `secondary`: it is left out where the table has no
+// room for all its columns at the widths given them, so the others keep theirs, and the last one
+// still shown ends where the table's last column does. So a table scrolls only where it has no
+// room for the columns it cannot be read without, whatever widths its owner gives; one that is
+// read across them all (a figure for each of many things) marks none, and scrolls. A width is
+// the column's whole, its cells' padding and all.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
@@ -51,8 +52,11 @@ export interface TableProps extends TableName {
   foot?: React.ReactNode | undefined
 }
 
-/** A column's width, its cells' padding and all: a length (`120px`, `8rem`, `12ch`) or a share of the table's (`22%`). */
-export type ColumnWidth = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic' | '%'}`
+/** A length a column is measured in (`120px`, `8rem`, `12ch`). */
+export type ColumnLength = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic'}`
+
+/** A column's width, its cells' padding and all: a length or a share of the table's (`22%`). */
+export type ColumnWidth = ColumnLength | `${number}%`
 
 /**
  * How many placeholder rows a TableSkeleton holds at most: a screen's worth, which is also all
@@ -90,15 +94,15 @@ export interface TableRowProps {
  * What a column is, said on its TableHead and on each of its cells: a column of figures
  * (`numeric`) stands at its far end, in digits of one width so they line up, any other at its
  * start; one its rows can be read without (`secondary`) gives its room to the others where the
- * table is narrow.
+ * table has none for them all.
  */
 interface TableColumn {
   /** The column holds figures. */
   numeric?: boolean | undefined
   /**
-   * The rows can be read without the column, so it is left out where the table is narrower than
-   * 32rem, to assistive technology too. Never the first, which names its row, nor one a cell
-   * spans with others (`colSpan`).
+   * The rows can be read without the column, so it is left out where the table has no room for
+   * all its columns, to assistive technology too. Never the first, which names its row, nor one
+   * a cell spans with others (`colSpan`).
    */
   secondary?: boolean | undefined
 }
@@ -114,6 +118,13 @@ export interface TableHeadProps extends TableColumn {
    * laid out by the widths given, those given none sharing what is left.
    */
   width?: ColumnWidth | undefined
+  /**
+   * The least room the column keeps for what its cells hold, where that is more than the eight
+   * characters a column keeps unasked: a rank before a name, a line under it. For a column given
+   * no `width`, which takes what the others leave: where the table has no room for this much, it
+   * leaves its secondary columns out, and scrolls once it has none of those to leave.
+   */
+  least?: ColumnLength | undefined
   /** How the rows are sorted by this column, said on its header; `none` where they are sorted by another. */
   sort?: TableSort | undefined
   /**
@@ -123,9 +134,85 @@ export interface TableHeadProps extends TableColumn {
   onSort?: (() => void) | undefined
 }
 
-/** What a TableHead given a `width` puts on its header: the width, and the mark a style lays the table out by. */
-export const columnWidthProps = (width: ColumnWidth | undefined) =>
-  width === undefined ? {} : { style: { width }, 'data-width': '' }
+/**
+ * What a TableHead puts on its header for the room its column is given: its `width`, and the
+ * mark a style lays the table out by; or, given none, its `least`, in the custom property the
+ * style keeps a column's least width in (`property`), and the mark of a column that says its own.
+ */
+export function columnRoomProps({ width, least }: Pick<TableHeadProps, 'width' | 'least'>, property: `--${string}`) {
+  if (width !== undefined) return { style: { width }, 'data-width': '' }
+  if (least !== undefined) return { style: { [property]: least } as React.CSSProperties, 'data-least': '' }
+  return {}
+}
+
+/** The mark on a table while it has no room for all its columns. */
+const NARROW = 'data-narrow'
+
+/** What a table scrolls sideways in: the nearest element round it that scrolls across. */
+function scrollerOf(table: HTMLElement) {
+  for (let parent = table.parentElement; parent; parent = parent.parentElement) {
+    const { overflowX } = getComputedStyle(parent)
+    if (overflowX === 'auto' || overflowX === 'scroll') return parent
+  }
+  return null
+}
+
+/**
+ * Whether a table laid out with every column has room for them all in what scrolls it: none runs
+ * past its edge, and none given a share of the table (`22%`) is narrower than that share, as the
+ * browser makes one where the others' widths leave it less. A pixel's rounding is not less.
+ */
+function hasRoom(table: HTMLTableElement, scroller: HTMLElement) {
+  if (scroller.scrollWidth - scroller.clientWidth > 1) return false
+  const whole = table.getBoundingClientRect().width
+  return [...(table.tHead?.rows[0]?.cells ?? [])].every((name) => {
+    const share = name.style.width.endsWith('%') ? Number.parseFloat(name.style.width) / 100 : 0
+    return name.getBoundingClientRect().width > whole * share - 1
+  })
+}
+
+/** Marks a table while it has no room for all its columns. One with none to leave out is never asked. */
+function mark(table: HTMLTableElement) {
+  const scroller = scrollerOf(table)
+  table.removeAttribute(NARROW)
+  if (scroller && table.querySelector(':scope > thead > tr > [data-secondary]'))
+    table.toggleAttribute(NARROW, !hasRoom(table, scroller))
+}
+
+/**
+ * Marks the table the returned ref is put on (`data-narrow`) while what scrolls it has no room
+ * for all its columns, where its style leaves the `secondary` ones out.
+ *
+ * It is measured with the mark taken off, so what the mark changes cannot change whether the
+ * table carries it: the answer is the same however often it is asked, so its columns neither
+ * flicker nor stay out past need. It is asked before the table is painted, first and each time
+ * it is drawn again, with other columns or other rows; and as it or what scrolls it changes size
+ * (the window narrowing, the type arriving), on the frame after: the mark changes sizes the
+ * browser is reporting just then, which it would take for a loop.
+ */
+export function useColumnRoom() {
+  const drawn = useRef<HTMLTableElement | null>(null)
+  useLayoutEffect(() => {
+    if (drawn.current) mark(drawn.current)
+  })
+  return useCallback((table: HTMLTableElement | null) => {
+    drawn.current = table
+    if (!table) return
+    let frame = 0
+    const resized = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => mark(table))
+    })
+    resized.observe(table)
+    const scroller = scrollerOf(table)
+    if (scroller) resized.observe(scroller)
+    return () => {
+      drawn.current = null
+      resized.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+}
 
 /** Whether what a cell holds is words alone (text, figures), which it draws as a Truncate's. */
 export function isWords(children: React.ReactNode) {

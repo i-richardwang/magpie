@@ -1,9 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { layOut } from '../../../testing/page'
+import { layOut, watchSizes } from '../../../testing/page'
+import { nextFrame } from '../../../testing/queries'
 import { EACH_STYLE } from '../../../testing/styles'
 import type { Style } from './components'
 import { usePagedRows } from './pagination'
@@ -245,6 +246,43 @@ describe.each(EACH_STYLE)(
       ])
     })
 
+    test('gives a column the least it is given, where it is given no width', () => {
+      const { container } = render(
+        <Table
+          aria-label="Plants"
+          empty="No plants yet"
+          head={
+            <>
+              <TableHead least="13rem">Plant</TableHead>
+              <TableHead width="120px" least="13rem">
+                Count
+              </TableHead>
+              <TableHead>Note</TableHead>
+            </>
+          }
+        >
+          <TableRow>
+            <TableCell>Fern</TableCell>
+            <TableCell>12</TableCell>
+            <TableCell>Shade</TableCell>
+          </TableRow>
+        </Table>,
+      )
+      const asked = [...container.querySelectorAll('th')].map((header) => ({
+        // The one custom property on the header is the style's own for a column's least width.
+        least: [...header.style]
+          .filter((name) => name.startsWith('--'))
+          .map((name) => header.style.getPropertyValue(name)),
+        marked: header.hasAttribute('data-least'),
+        width: header.style.width,
+      }))
+      expect(asked).toEqual([
+        { least: ['13rem'], marked: true, width: '' },
+        { least: [], marked: false, width: '120px' },
+        { least: [], marked: false, width: '' },
+      ])
+    })
+
     test('marks the cells of a secondary column, and its head, for its style to leave out', () => {
       const pared = (
         <>
@@ -262,6 +300,116 @@ describe.each(EACH_STYLE)(
       )
       const marked = [...container.querySelectorAll('th, td')].map((cell) => cell.hasAttribute('data-secondary'))
       expect(marked).toEqual([false, true, false, true])
+    })
+
+    describe('marked while it has no room for all its columns', () => {
+      /** How far the table runs in what scrolls it, 200 wide, laid out with every column and with the mark. */
+      let runs = { whole: 200, marked: 200 }
+
+      /** What scrolls the table changes size, as the window narrows or widens, and is laid out again. */
+      let resize: () => void
+
+      beforeEach(() => {
+        ;({ resized: resize } = watchSizes())
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+          return this.querySelector('table')?.hasAttribute('data-narrow') ? runs.marked : runs.whole
+        })
+      })
+
+      /** A table whose rows can be read without their note; given `share`, the note's column is that much of the table. */
+      const renderPared = (share?: `${number}%`) =>
+        render(
+          <Table
+            aria-label="Plants"
+            head={
+              <>
+                <TableHead>Plant</TableHead>
+                <TableHead secondary={share === undefined} width={share}>
+                  Note
+                </TableHead>
+                {share && <TableHead secondary>Light</TableHead>}
+              </>
+            }
+            empty="No plants yet"
+          >
+            <TableRow>
+              <TableCell>Fern</TableCell>
+              <TableCell secondary={share === undefined}>Shade</TableCell>
+              {share && <TableCell secondary>Low</TableCell>}
+            </TableRow>
+          </Table>,
+        )
+
+      const marked = () => screen.getByRole('table', { name: 'Plants' }).hasAttribute('data-narrow')
+
+      test('is not marked where its columns fit', () => {
+        runs = { whole: 200, marked: 200 }
+        renderPared()
+        expect(marked()).toBe(false)
+      })
+
+      test('is not marked for a pixel of rounding', () => {
+        runs = { whole: 201, marked: 201 }
+        renderPared()
+        expect(marked()).toBe(false)
+      })
+
+      test('stays marked where the mark makes its columns fit, however often it is asked', async () => {
+        // Laid out with every column, the table runs past what scrolls it; marked, the style leaves one out and it fits.
+        runs = { whole: 320, marked: 200 }
+        renderPared()
+        expect(marked()).toBe(true)
+        for (const _ of [1, 2]) {
+          resize()
+          await nextFrame()
+          expect(marked()).toBe(true)
+        }
+      })
+
+      test('is not marked while it has no column to leave out, though it runs past what scrolls it', () => {
+        runs = { whole: 320, marked: 320 }
+        renderTable(PLANTS)
+        expect(marked()).toBe(false)
+      })
+
+      test('is asked again a frame after it changes size', async () => {
+        runs = { whole: 200, marked: 200 }
+        renderPared()
+        runs = { whole: 320, marked: 200 }
+        resize()
+        expect(marked()).toBe(false)
+        await nextFrame()
+        expect(marked()).toBe(true)
+        runs = { whole: 200, marked: 200 }
+        resize()
+        await nextFrame()
+        expect(marked()).toBe(false)
+      })
+
+      test('is asked again as it is drawn with other rows', () => {
+        runs = { whole: 200, marked: 200 }
+        const { rerender } = renderPared()
+        runs = { whole: 320, marked: 200 }
+        rerender(
+          <Table aria-label="Plants" head={<TableHead secondary>Note</TableHead>} empty="No plants yet">
+            <TableRow>
+              <TableCell secondary>A longer note</TableCell>
+            </TableRow>
+          </Table>,
+        )
+        expect(marked()).toBe(true)
+      })
+
+      test('is marked where a column given a share of the table is left less than it', () => {
+        runs = { whole: 200, marked: 200 }
+        // With every column, the browser leaves the column given half of the table's 200 only 60 of it.
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+          return new DOMRect(0, 0, this instanceof HTMLTableElement ? 200 : 60, 0)
+        })
+        renderPared('50%')
+        expect(marked()).toBe(true)
+      })
     })
 
     test('is passed over by the keyboard while it fits its frame', async () => {

@@ -13,7 +13,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS } from '../contract/table'
+import { columnRoomProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
 
@@ -27,7 +27,8 @@ import { Truncate, TruncateTrigger } from './truncate'
 // over a seam. Its rows are a frame of rows (docs/contract.md, Frames), so what a cell holds
 // draws no frame of its own. Its columns are laid out from what they hold until one is given its
 // width (a TableHead's `width`), and then by the widths given, as Laper's sheets are by their
-// columns'; a `secondary` one is left out where the table is narrow. A cell's words longer than
+// columns'; a `secondary` one is left out where the table has no room for them all
+// (useColumnRoom). A cell's words longer than
 // their column are cut, and shown whole on demand (Truncate).
 
 /**
@@ -43,12 +44,13 @@ export function Table(props: TableProps) {
 /** The table, on a root given `root` besides. */
 function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
   const { root, head, empty, foot, children, ...name } = props
+  const columns = useColumnRoom()
   if (hasNoChildren(children)) {
     return (
       <div {...root} className="laper2-table">
         <div className="laper2-table-names">
           <div tabIndex={-1} className="laper2-table-names-row">
-            <table aria-hidden="true" inert className="laper2-table-grid">
+            <table ref={columns} aria-hidden="true" inert className="laper2-table-grid">
               <thead>
                 <tr>{head}</tr>
               </thead>
@@ -62,7 +64,7 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
   return (
     <div {...root} className="laper2-table">
       <ScrollArea orientation="horizontal" className="laper2-table-scroll">
-        <table {...name} {...frame('rows')} className="laper2-table-grid">
+        <table ref={columns} {...name} {...frame('rows')} className="laper2-table-grid">
           <thead>
             <tr>{head}</tr>
           </thead>
@@ -112,7 +114,15 @@ export function TableRow({ children }: TableRowProps) {
  * the brand while the rows are sorted by the column, pointing down while they rise and up while
  * they fall, as Laper's sheets point it.
  */
-export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
+export function TableHead({
+  numeric = false,
+  secondary = false,
+  width,
+  least,
+  children,
+  sort,
+  onSort,
+}: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   const order = sort ?? 'none'
   const name = (
@@ -126,7 +136,7 @@ export function TableHead({ numeric = false, secondary = false, width, children,
       scope="col"
       aria-sort={sortable ? order : undefined}
       data-secondary={secondary || undefined}
-      {...columnWidthProps(width)}
+      {...columnRoomProps({ width, least }, '--laper2-table-column-least')}
       className={clsx('laper2-table-cell', numeric && 'laper2-table-cell-numeric')}
     >
       {onSort ? (

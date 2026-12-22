@@ -308,8 +308,9 @@
  * TableHead's, data-width). Then they keep the widths given, whatever the rows of a page or an
  * order hold, and those given none share the rest. A column with no width of its own keeps a
  * least width (--column-least): eight characters, room to read a name by, or twelve where
- * nothing can hover and a name wraps whole, room for a few of its words a line. Where the frame
- * is narrower than all that, the table scrolls sideways rather than squeeze them.
+ * nothing can hover and a name wraps whole, room for a few of its words a line; or what its own
+ * head says (data-least), whichever way the table is laid out. Where the frame is narrower than
+ * all that, the table scrolls sideways rather than squeeze them.
  *
  * Laid out from what they hold, each column keeps that least, or all it holds where that is
  * less: a short name and a figure keep their own widths, and a field, which has no width of its
@@ -320,7 +321,8 @@
  * hold is laid out in its column and never widens it, so that least width is the columns' alone.
  *
  * The first and the last column shown stand as far in from the table's sides as it says
- * (--table-edge). Where it is narrower than 32rem its secondary columns are left out.
+ * (--table-edge). Marked as having no room for all its columns (data-narrow, useColumnRoom),
+ * it leaves the secondary ones out.
  */
 @utility table-columns {
   --column-least: 8ic;
@@ -337,15 +339,15 @@
     &:last-child {
       padding-inline-end: var(--table-edge);
     }
+  }
 
-    @container (width < 32rem) {
-      &[data-secondary] {
-        display: none;
-      }
+  &[data-narrow] > * > tr > :is(th, td) {
+    &[data-secondary] {
+      display: none;
+    }
 
-      &:nth-last-child(1 of :not([data-secondary])) {
-        padding-inline-end: var(--table-edge);
-      }
+    &:nth-last-child(1 of :not([data-secondary])) {
+      padding-inline-end: var(--table-edge);
     }
   }
 
@@ -360,6 +362,10 @@
       & > thead > tr > th:first-child > * {
         min-width: var(--column-least);
       }
+    }
+
+    & > thead > tr > th:where([data-least]) > * {
+      min-width: var(--column-least);
     }
   }
 

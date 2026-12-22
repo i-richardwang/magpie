@@ -1,6 +1,6 @@
 // The laper2 style's lock, written by Magpie's build: the release it is of, and the SHA-256 of each file it installs, by its place under the app's src/.
 
-export const VERSION = '0.8.0'
+export const VERSION = '0.9.0'
 
 export const LOCK: Record<string, string> = {
   'components/ui/contract/action.ts': '1f99dbb1a557102c06f6a84ada9ecdc8cdfc0375514351d4589abcc9ccedb058',
@@ -79,7 +79,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/stored.ts': 'ae9fef3406dbbf973626b4b9c3c9f5e8767b4ba2f75b2f6104ea17d4f8deb47e',
   'components/ui/contract/style.ts': '88110a90c3917facb09a11f3e053532738975ab966bee67617118fd4b84b9b25',
   'components/ui/contract/switch.ts': '5244dc431123fb999315a955866cb75d0b3ef85a0ae5a17149c964b81a80b59f',
-  'components/ui/contract/table.ts': 'a6926f23afc09f58b28ff6cc22820eb0d69bfd3ff537edf56a86137a5dd6bb34',
+  'components/ui/contract/table.ts': '34599a3097640b5a2c214da72b39931a64aa4961a831bcc3fb96d14999da4ab9',
   'components/ui/contract/tabs.tsx': '26f90fe53eeb749095b525a3459caf212c6e8fa48f5b829ae12ee0cee05ca39d',
   'components/ui/contract/tag.ts': 'ce28fe5764a4eb10dde293b82e4bf71ffd8bed9a6fb703fec9dcda0352ec406f',
   'components/ui/contract/text-link.ts': 'b2e8aa897caca8d360eaa0c5853102ef8e11d5b6b5d559b35cd084efdeb89a63',
@@ -155,7 +155,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/laper2/statistic.tsx': '41aef8dfaa1cb5e5098db21c82c71c4e0ca274c6716928bd26bf820afbbd7035',
   'components/ui/laper2/status.tsx': 'e1978854b8929bfae2cc3fa4d890720fe27b0b324336e44e09c09a03245383e4',
   'components/ui/laper2/switch.tsx': 'cc7cb085f69a32eef5001c75c3a25b732bfb50863026b83d6ae4538282c2ea46',
-  'components/ui/laper2/table.tsx': '6ac6f60621da128109b29982dcafc85eb7d2fe8085d19affae67de7a8934beb5',
+  'components/ui/laper2/table.tsx': 'd288a81d4beb89c41c1ecdd24096aed5180e906da27a17538f6b3f23ee17010c',
   'components/ui/laper2/tabs.tsx': 'e82ffb94114612b3891a50e93a00839fafd8708b264d5fc33856078e17990869',
   'components/ui/laper2/tag.tsx': '757a2a76fe33a65fb7a4eb62a567cd9a8168a0924932de3e7883820e3786b28e',
   'components/ui/laper2/text-link.tsx': '2b0280437ee7f0b208c3e4c04ee96fd8cfe2f4fd2b87ac0cd74dbfb27cc3c859',
@@ -221,7 +221,7 @@ export const LOCK: Record<string, string> = {
   'styles/laper2/components/statistic.css': '4d74ec3bcbc10ec475bdb2e8e131ffcf6a80cad266faf488407d1fefa8b48a78',
   'styles/laper2/components/status.css': 'ad2d45d0394e0163eb6772a9dac3a82fa9173d4b78512e79b4f3966dbe9fee79',
   'styles/laper2/components/switch.css': 'c27cf742a94c56bdc3ccef5d3c3f4f7d9438843904a3a957831f4866f803ea12',
-  'styles/laper2/components/table.css': '9451d1fcad9f121bc8e044be535105d01a29ad9a5b74291d9869089545f74538',
+  'styles/laper2/components/table.css': '4a49b68622252623340b260d6c4ffef883aed93dbe26b471206ccda90bef87d2',
   'styles/laper2/components/tabs.css': '6704b4e2e0a8320211b907844351832d2cfc59d523dcb18548f648d004325e55',
   'styles/laper2/components/tag.css': '95ec65f78f25b2dd468b9d09945c1b3a1f349992c5504c36a2d5aea2ca9b928a',
   'styles/laper2/components/text-link.css': '409ec3df183dc2587810b1dcacbde290fbae81baf534a40d759b95b19531a5da',
