@@ -216,7 +216,7 @@ export const LOCK: Record<string, string> = {
   'styles/laper2/components/shell.css': '2816bcf9268873e8242a78b99286d73321d7f0aebe45db760b989a6c0229a9e1',
   'styles/laper2/components/skeleton.css': '2d30fac83a0e4a2300dad6773c9f65f6f17b5f4f7bea5ce52fa164d371e5fedb',
   'styles/laper2/components/spinner.css': '98126a9f6c82efac652e8e92c2a5df89e0de0a4c378d3b381514e09a0264fbc7',
-  'styles/laper2/components/split-page.css': '19141f5c2efdb9c370fd320b0b3b71dc0bfabcf71ecdd960d2890b6b64ab9de8',
+  'styles/laper2/components/split-page.css': 'ebe45daefd6964d8cf12658e945468ec6859db1075d698d89e7bd212241a6a0d',
   'styles/laper2/components/statistic.css': '4d74ec3bcbc10ec475bdb2e8e131ffcf6a80cad266faf488407d1fefa8b48a78',
   'styles/laper2/components/status.css': 'ad2d45d0394e0163eb6772a9dac3a82fa9173d4b78512e79b4f3966dbe9fee79',
   'styles/laper2/components/switch.css': 'c27cf742a94c56bdc3ccef5d3c3f4f7d9438843904a3a957831f4866f803ea12',

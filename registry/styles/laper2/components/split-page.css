@@ -113,12 +113,11 @@
  * On a frame narrower than 1024px: the side ticket under the main card, as wide, and the page
  * scrolling them. The main card is as tall as what it holds and never shorter than the page, as
  * a Page's chassis is, so the ticket comes whole after it and never as an edge at the page's
- * foot; the ticket is as tall as what it holds. The side one is not resized.
+ * foot; the ticket is as tall as what it holds. The side one is not resized. The page's ring
+ * stands round it on the desk, where the cards it scrolls do not cover it.
  */
 @container laper2-shell (width < 1024px) {
   .laper2-split-cards {
-    --focus-ring-offset: calc(-1 * var(--focus-ring-width));
-
     overflow-y: auto;
     flex-direction: column;
 
