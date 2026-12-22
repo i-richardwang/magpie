@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-busy",
+    "@magpie-cromma/contract-button",
+    "@magpie-cromma/contract-content",
+    "@magpie-cromma/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/button.tsx",
+      "content": "import { Button as BaseButton } from '@base-ui/react/button'\nimport { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport { useBusyName } from '../contract/busy'\nimport type {\n  ButtonSize,\n  ButtonVariant,\n  ButtonLinkProps as ContractLinkProps,\n  ButtonProps as ContractProps,\n} from '../contract/button'\nimport { hasContent } from '../contract/content'\nimport { Spinner } from './spinner'\n\n// Buttons, as CrommaCode's keys, drawn by styles/cromma/parts/button.css: the secondary its plain\n// key, the primary the same key in the ink, danger's the plain one with its words in red, the ghost\n// bare words on a round light under the pointer.\n\nconst VARIANTS: Record<ButtonVariant, string> = {\n  primary: 'cromma-button-primary',\n  secondary: 'cromma-button-secondary',\n  ghost: 'cromma-button-ghost',\n  danger: 'cromma-button-danger',\n}\n\n/** The contract's sizes, and CrommaCode's `pill`, 32px high, which stands in a pane's head. */\ntype Size = ButtonSize | 'pill'\n\nconst SIZES: Record<Size, string> = {\n  sm: 'cromma-button-sm',\n  md: 'cromma-button-md',\n  lg: 'cromma-button-lg',\n  pill: 'cromma-button-pill',\n}\n\n/** What a button holds, which sets its padding: words alone, an icon before or after them, or an icon alone. */\nconst CONTENT = {\n  words: 'cromma-button-words',\n  start: 'cromma-button-icon-start',\n  end: 'cromma-button-icon-end',\n  alone: 'cromma-button-icon-only',\n}\n\nconst look = (variant: ButtonVariant = 'secondary', size: Size = 'md', content: keyof typeof CONTENT = 'words') =>\n  clsx('cromma-button', SIZES[size], VARIANTS[variant], CONTENT[content])\n\n/**\n * The bare icon key's classes, for a button that is Base UI's own part and not a Button (a\n * toolbar's), which its own class sizes (`--cromma-button-square`, `--cromma-button-icon-size`).\n * Its icon goes in a `BUTTON_ICON` box.\n */\nexport const GLYPH_BUTTON = 'cromma-button cromma-button-glyph'\n\n/** The box an icon is drawn in, at its button's icon size. */\nexport const BUTTON_ICON = 'cromma-button-icon'\n\nexport type ButtonProps = Omit<ContractProps, 'size'> & {\n  /** `md` unless given. */\n  size?: Size | undefined\n  /** The side of the words the icon is on: `start` unless given. */\n  iconPosition?: 'start' | 'end' | undefined\n}\n\n/**\n * Loading, it keeps its size, the loader in its icon's place, or over its words where it has no\n * icon. Disabled, it lies flat and faint, and stays where focus and the pointer reach it, so a\n * tooltip on it still shows.\n */\nexport function Button(props: ButtonProps) {\n  const {\n    variant,\n    size,\n    icon,\n    iconPosition = 'start',\n    loading = false,\n    disabled = false,\n    className,\n    children,\n    ...rest\n  } = props\n  const busy = useBusyName(loading, rest)\n  const labelled = hasContent(children)\n  const content = icon ? (labelled ? iconPosition : 'alone') : 'words'\n  return (\n    <BaseButton\n      {...rest}\n      {...busy.button}\n      disabled={disabled || loading}\n      focusableWhenDisabled\n      data-loading={loading || undefined}\n      className={clsx(look(variant, size, content), className)}\n    >\n      {icon ? (\n        <span className={BUTTON_ICON}>{loading ? <Spinner /> : icon}</span>\n      ) : (\n        loading && (\n          <span className=\"cromma-button-busy\">\n            <Spinner />\n          </span>\n        )\n      )}\n      {labelled && (\n        <span {...busy.label} className=\"cromma-button-label\">\n          {children}\n        </span>\n      )}\n      {busy.status && <span className=\"sr-only\" {...busy.status} />}\n    </BaseButton>\n  )\n}\n\nexport type ButtonLinkProps = Omit<ContractLinkProps, 'size'> & {\n  /** `md` unless given. */\n  size?: Size | undefined\n}\n\n/** A link in a Button's looks and sizes: an `<a>`, or the router's link drawn in its place (`render`). */\nexport function ButtonLink(props: ButtonLinkProps) {\n  const { variant, size, render, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>({ className: look(variant, size) }, rest),\n  })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

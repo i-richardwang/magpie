@@ -7,6 +7,20 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## 0.10.0 — 2026-12-22
+
+A fourth style, `cromma`, copies CrommaCode's desktop app, version 1.0.59 (`docs/cromma.md`): every
+component of the contract, in its neutral greys, its lit keys and its squircles, light and dark.
+Beyond the contract it has CrommaCode's own pieces: the pill key of a pane's head, the quiet
+Select of its composer, its board's chips and the torn `Ticket` a session is listed on. An app
+installs it as it does any style, from `public/r/cromma/`, and names it on its root
+(`data-style="cromma"`); `docs/contract.md` says what it does of its own within the contract.
+
+What an installed app meets: at rest nothing changes in how `laper`, `laper2` and `wren` are drawn.
+A row that scrolls to keep its chosen item in view, a Page's sub-pages or a Segmented's options,
+now does so in the frame its width changes in: as a sidebar opened beside it, the item ran past the
+row's end and came back.
+
 ## 0.9.0 — 2026-12-21
 
 A table leaves its secondary columns out wherever it has no room for all its columns, and nowhere

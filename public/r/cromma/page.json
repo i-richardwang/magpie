@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-current",
+    "@magpie-cromma/contract-page",
+    "@magpie-cromma/contract-scrolling-row",
+    "@magpie-cromma/pane",
+    "@magpie-cromma/track",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/page.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\nimport { useRef } from 'react'\n\nimport { currentPageProps } from '../contract/current'\nimport type { PageLinkProps, PageProps } from '../contract/page'\nimport { useScrollingRow } from '../contract/scrolling-row'\nimport { PANE, PaneScroll } from './pane'\nimport { TRACK_ITEM, TrackThumb, TrackWords, trackClass, trackRowClass, useThumb } from './track'\nimport { TruncateTrigger } from './truncate'\n\n// A page, drawn by styles/cromma/components/page.css as a pane of CrommaCode's window (pane.tsx): its\n// head as the chat's, the title at its start and the controls at its end, and what the page\n// holds scrolling under it. Its sub-pages stand on the head's second line, in the groove a\n// panel's views are chosen in (parts/track.css).\n\n/**\n * The sub-pages, their line a navigation landmark and the track's row the links, the thumb\n * under the one whose link says it is in view (`aria-current`), which is scrolled into view where\n * they are more than the row shows, as is a link the keyboard reaches.\n */\nfunction Subpages({ title, children }: { title: string; children: React.ReactNode }) {\n  const row = useRef<HTMLDivElement>(null)\n  const thumb = useThumb(row, 'aria-current')\n  const scrolling = useScrollingRow(row, 'aria-current')\n  return (\n    <nav aria-label={title} className=\"cromma-page-subpages\">\n      <div className={trackClass('sm')}>\n        <div ref={row} {...thumb} {...scrolling} className={trackRowClass('scrolls')}>\n          <TrackThumb />\n          {children}\n        </div>\n      </div>\n    </nav>\n  )\n}\n\nexport function Page(props: PageProps) {\n  const { title, status, actions, subpages, children } = props\n  return (\n    <div className={clsx(PANE, 'cromma-page')}>\n      <PaneScroll\n        heading=\"h1\"\n        title={title}\n        status={status}\n        actions={actions}\n        more={subpages && <Subpages title={title}>{subpages}</Subpages>}\n      >\n        <div className=\"cromma-page-content\">{children}</div>\n      </PaneScroll>\n    </div>\n  )\n}\n\n/**\n * A sub-page, an item of the track: an `<a>`, or the router's link through `render`. Its name is\n * cut where it is wider than the track lets it be, and shown whole on demand.\n */\nexport function PageLink(props: PageLinkProps) {\n  return (\n    <TruncateTrigger>\n      <Link {...props} />\n    </TruncateTrigger>\n  )\n}\n\n/** The link itself, given what the TruncateTrigger round it hands it. */\nfunction Link(props: PageLinkProps) {\n  const { current, render, children, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>(\n      { className: TRACK_ITEM, children: <TrackWords>{children}</TrackWords> },\n      currentPageProps(current),\n      rest,\n    ),\n  })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/page.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "overlay",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/close-button",
+    "@magpie-cromma/contract-overlay",
+    "@magpie-cromma/contract-section",
+    "@magpie-cromma/scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/overlay.tsx",
+      "content": "import { Drawer as BaseDrawer } from '@base-ui/react/drawer'\nimport { clsx } from 'clsx'\n\nimport type { OverlayBodyProps, OverlayFooterProps, OverlayHeaderParts, OverlayProps } from '../contract/overlay'\nimport { useDismissibleParts } from '../contract/overlay'\nimport { OUTLINE_START, SectionOutline } from '../contract/section'\nimport { CloseButton } from './close-button'\nimport { ScrollArea } from './scroll-area'\n\n// What a Dialog, a Sheet and a Drawer hold alike, drawn by styles/cromma/parts/overlay.css as\n// CrommaCode's dialogs are: a card with its title and close key on one line, the body that scrolls,\n// and the foot under a hairline; and the card a Sheet and a Drawer are, on an edge of the screen.\n\n/**\n * The close key at the end of the title's line, which does nothing while the card is busy, then\n * the title and the line under it. The key comes first, so Tab reaches it first.\n */\nexport function OverlayHeader(props: {\n  parts: OverlayHeaderParts\n  title: React.ReactNode\n  description?: React.ReactNode | undefined\n  busy: boolean\n}) {\n  const { parts, title, description, busy } = props\n  return (\n    <>\n      <div className=\"cromma-overlay-close\">\n        <parts.Close disabled={busy} render={<CloseButton />} />\n      </div>\n      <div className=\"cromma-overlay-header\">\n        <parts.Title className=\"cromma-overlay-title\">{title}</parts.Title>\n        {description && <parts.Description className=\"cromma-overlay-description\">{description}</parts.Description>}\n      </div>\n    </>\n  )\n}\n\n/**\n * What a card shows: cromma's ScrollArea, which takes the height the card has left and scrolls\n * inside it, reached by the keyboard while it does. The titles of the Sections in it start the\n * outline again, beside the card's own.\n */\nexport function OverlayBody({ children }: OverlayBodyProps) {\n  return (\n    <ScrollArea className=\"cromma-overlay-body\">\n      <div className=\"cromma-overlay-body-content\">\n        <SectionOutline value={OUTLINE_START}>{children}</SectionOutline>\n      </div>\n    </ScrollArea>\n  )\n}\n\n/** A card's foot, under its hairline: the caller's buttons, at its end. */\nexport function OverlayFooter({ children }: OverlayFooterProps) {\n  return <div className=\"cromma-overlay-footer\">{children}</div>\n}\n\n/**\n * A modal card on an edge of the screen, a Sheet's and a Drawer's, over the scrim, its class\n * (`className`) saying where it stands and how it moves. Escape, the close key, a press outside\n * and a swipe towards its edge each ask to close, unless it is busy, when a swipe lets the card\n * spring back; a press outside does not under `disablePointerDismissal`. The header stays outside\n * Base UI's Content, so a drag that starts on it moves the card, while text in the body can still\n * be selected.\n */\nexport function EdgePanel(props: OverlayProps & { edge: 'left' | 'right' | 'down'; className: string }) {\n  const { title, description, busy = false, edge, className, children } = props\n  const { root, outside, popup } = useDismissibleParts(props)\n  return (\n    <BaseDrawer.Root {...root} swipeDirection={edge}>\n      <BaseDrawer.Portal>\n        <BaseDrawer.Backdrop className=\"cromma-overlay-backdrop\" />\n        <BaseDrawer.Viewport {...outside} className=\"cromma-overlay-viewport\">\n          <BaseDrawer.Popup {...popup} className={clsx('cromma-overlay-card cromma-overlay-edge', className)}>\n            <OverlayHeader parts={BaseDrawer} title={title} description={description} busy={busy} />\n            <BaseDrawer.Content className=\"cromma-overlay-content\">{children}</BaseDrawer.Content>\n          </BaseDrawer.Popup>\n        </BaseDrawer.Viewport>\n      </BaseDrawer.Portal>\n    </BaseDrawer.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/overlay.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

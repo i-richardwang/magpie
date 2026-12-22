@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-components",
+  "registryDependencies": [
+    "@magpie-cromma/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/components.ts",
+      "content": "import type { ComponentType } from 'react'\n\n// Each installed component module contributes its public props and, where needed, a generic call signature.\n// The loader sees the installed contract without importing any component implementation or props module.\n// biome-ignore lint/suspicious/noEmptyInterface: component modules augment this interface\nexport interface Contract {}\n// biome-ignore lint/suspicious/noEmptyInterface: generic components contribute their call signatures\nexport interface GenericComponents {}\n\n/** Shared component types exposed by a style. */\nexport type Style = GenericComponents & {\n  [Name in Exclude<keyof Contract, keyof GenericComponents>]: ComponentType<Contract[Name]>\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/components.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

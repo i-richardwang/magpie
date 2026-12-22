@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-context-menu",
+    "@magpie-cromma/menu"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/context-menu.tsx",
+      "content": "import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu'\n\nimport type { ContextMenuProps } from '../contract/context-menu'\nimport { useContextMenuParts } from '../contract/context-menu'\nimport { MenuRows } from './menu'\n\n// The actions on a thing, opened at the pointer by a right click, as CrommaCode opens a session's:\n// a Menu's card and rows (menu.tsx, styles/cromma/parts/menu.css), at least 240px wide, its corner\n// at the pointer (styles/cromma/components/context-menu.css). Opened by its keys, it stands 4px\n// under what had the focus, at its start.\n\n/**\n * Opens `menu` at the pointer on a right click over `children`, or by what has the focus there on\n * its keys; `children` are laid out as if it were not there.\n */\nexport function ContextMenu(props: ContextMenuProps) {\n  const { menu, children, disabled, open, onOpenChange } = props\n  const { root, trigger, positioner, popup } = useContextMenuParts(onOpenChange)\n  return (\n    <BaseContextMenu.Root disabled={disabled} open={open} {...root}>\n      <BaseContextMenu.Trigger className=\"cromma-context-menu-area\" {...trigger}>\n        {children}\n      </BaseContextMenu.Trigger>\n      <BaseContextMenu.Portal>\n        <BaseContextMenu.Positioner\n          side=\"right\"\n          align=\"start\"\n          sideOffset={'anchor' in positioner ? 4 : 0}\n          alignOffset={0}\n          className=\"cromma-menu-positioner\"\n          {...positioner}\n        >\n          <BaseContextMenu.Popup {...popup} className=\"cromma-menu-surface cromma-menu cromma-context-menu\">\n            <MenuRows>{menu}</MenuRows>\n          </BaseContextMenu.Popup>\n        </BaseContextMenu.Positioner>\n      </BaseContextMenu.Portal>\n    </BaseContextMenu.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/context-menu.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-checkbox",
+    "@magpie-cromma/contract-content",
+    "@magpie-cromma/glyphs"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/checkbox.tsx",
+      "content": "import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'\nimport { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'\n\nimport type { CheckboxGroupProps, CheckboxProps } from '../contract/checkbox'\nimport { useLabelledByChildren } from '../contract/content'\nimport { Glyph, TickGlyph } from './glyphs'\n\n// A box to tick, drawn by styles/cromma/parts/choice.css and checkbox.css: a small square key that\n// turns to the brand's as it is ticked, or, mixed, holds a dash. With words beside it, a label\n// holds the two, so a press on either ticks the box, and the words name it outright, even inside\n// a field or a group whose own label names the whole.\n\nexport function Checkbox(props: CheckboxProps) {\n  const { children, ...rest } = props\n  const { labelled, control, words } = useLabelledByChildren(children)\n  const box = (\n    <BaseCheckbox.Root {...control} {...rest} className=\"cromma-choice-control cromma-checkbox\">\n      <BaseCheckbox.Indicator\n        className=\"cromma-checkbox-indicator\"\n        render={(indicator, { indeterminate }) => (\n          <span {...indicator}>{indeterminate ? <Glyph d=\"M7 12h10\" /> : <TickGlyph />}</span>\n        )}\n      />\n    </BaseCheckbox.Root>\n  )\n  if (!labelled) return box\n  return (\n    // biome-ignore lint/a11y/noLabelWithoutControl: the box inside is the control, named by the words through aria-labelledby\n    <label className=\"cromma-choice-label\">\n      {box}\n      <span {...words} className=\"cromma-choice-text\">\n        {children}\n      </span>\n    </label>\n  )\n}\n\n/** Holds which boxes inside are ticked; how they are laid out is the caller's. */\nexport function CheckboxGroup(props: CheckboxGroupProps) {\n  return <BaseCheckboxGroup {...props} />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/checkbox.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

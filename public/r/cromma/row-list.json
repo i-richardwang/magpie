@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "row-list",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-row-list",
+    "@magpie-cromma/section",
+    "@magpie-cromma/setting-row"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/row-list.tsx",
+      "content": "import { Button as BaseButton } from '@base-ui/react/button'\nimport { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport type { RowButtonProps, RowLinkProps, RowListProps, RowListSkeletonProps, RowProps } from '../contract/row-list'\nimport { RowListRoot } from '../contract/row-list'\nimport { SectionEmpty } from './section'\nimport { keepsOwnSize } from './setting-row'\n\n// The rows of a list, drawn by styles/cromma/components/row-list.css as CrommaCode's settings rows are\n// (ruled-row.css), ruled by the card's hairline. A fact's name leads its row and what it is ends\n// it, a step quieter; a control stands at the row's end as a SettingRow's does, in one\n// column, or at its own size where it is inline and given no `width`. A row that opens what it\n// stands for lights as a table's does.\n\n/** With no rows, it says `empty` where they would start, or is not drawn. */\nexport function RowList(props: RowListProps) {\n  return <RowListRoot {...props} className=\"cromma-row-list\" Empty={SectionEmpty} />\n}\n\n/** What the row holds, as a fact (its name, then what it is) or as it is given, with the control at its end. */\nexport function Row(props: RowProps) {\n  const { label, control, width, inline = false, children } = props\n  const fact = label !== undefined\n  const ownSize = fact || keepsOwnSize(inline, width)\n  return (\n    <li\n      className={clsx(\n        'cromma-ruled-row cromma-row',\n        fact && 'cromma-row-fact',\n        control && (ownSize ? 'cromma-ruled-row-own' : 'cromma-ruled-row-stacks'),\n      )}\n    >\n      {fact ? (\n        <>\n          <span className=\"cromma-row-label\">\n            <span className=\"cromma-row-name\">{label}</span>\n          </span>\n          <span className=\"cromma-row-value\">{children}</span>\n        </>\n      ) : (\n        <div className=\"cromma-row-content\">{children}</div>\n      )}\n      {control && <div className=\"cromma-ruled-row-end cromma-row-end\">{control}</div>}\n    </li>\n  )\n}\n\n/** The list while its rows are read: `rows` rows laid out as a Row is, each holding the skeletons in `children`. */\nexport function RowListSkeleton(props: RowListSkeletonProps) {\n  const { rows, ...row } = props\n  return (\n    <ul aria-hidden=\"true\" className=\"cromma-row-list\">\n      {Array.from({ length: rows }, (_, index) => (\n        // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move\n        <Row key={index} {...row} />\n      ))}\n    </ul>\n  )\n}\n\n/** The way into what a row opens: a button whose hit area is the whole row, which lights under the pointer and is ringed while it has the keyboard. */\nexport function RowButton(props: RowButtonProps) {\n  return <BaseButton {...props} className=\"cromma-row-target\" />\n}\n\n/** The way to the page a row stands for: a link whose hit area is the whole row, or a Table's whole row. */\nexport function RowLink(props: RowLinkProps) {\n  const { render, ...rest } = props\n  return useRender({ defaultTagName: 'a', render, props: mergeProps<'a'>({ className: 'cromma-row-target' }, rest) })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/row-list.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

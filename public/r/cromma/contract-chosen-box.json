@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-chosen-box",
+  "registryDependencies": [
+    "@magpie-cromma/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/chosen-box.ts",
+      "content": "import { useEffectEvent, useLayoutEffect, useState } from 'react'\n\n// The chosen item of a row, followed: for what a style draws under it and slides to the next one\n// chosen (a segmented control's thumb, a toggle's mark), and for a row that scrolls to keep it in\n// view (scrolling-row.ts).\n\n/**\n * Tells `told` the item in `row` that carries the attribute `mark` (`data-checked`,\n * `data-pressed`, `aria-current`), null where none does or `mark` is null: as the row is first\n * laid out, as the row or the item changes size, before that is painted, and as the mark moves\n * to another item, which a router's links do without the row drawing again.\n */\nexport function useChosen(\n  row: React.RefObject<HTMLElement | null>,\n  mark: string | null,\n  told: (item: HTMLElement | null, row: HTMLElement | null) => void,\n) {\n  const tell = useEffectEvent(told)\n  useLayoutEffect(() => {\n    const within = row.current\n    if (!within || mark === null) {\n      tell(null, within)\n      return\n    }\n    let item: HTMLElement | null = null\n    const resized = new ResizeObserver(() => tell(item, within))\n    const find = () => {\n      const chosen = within.querySelector<HTMLElement>(`:scope > [${mark}]`)\n      if (chosen !== item) {\n        if (item) resized.unobserve(item)\n        if (chosen) resized.observe(chosen)\n        item = chosen\n      }\n      tell(item, within)\n    }\n    find()\n    resized.observe(within)\n    const moved = new MutationObserver(find)\n    moved.observe(within, { subtree: true, childList: true, attributeFilter: [mark] })\n    return () => {\n      resized.disconnect()\n      moved.disconnect()\n    }\n  }, [row, mark])\n}\n\n/**\n * The box of the item in `row` that carries `mark`, as `place` reads it from the item and\n * the row, kept current as useChosen tells of it. None while no item carries it, or `mark` is\n * null; so it is none on the server and before the first layout, where a style draws the chosen\n * item as it stands alone.\n */\nexport function useChosenBox<Box>(\n  row: React.RefObject<HTMLElement | null>,\n  mark: string | null,\n  place: (item: HTMLElement, row: HTMLElement) => Box,\n): Box | null {\n  const [box, setBox] = useState<Box | null>(null)\n  useChosen(row, mark, (item, within) => setBox(item && within ? place(item, within) : null))\n  return box\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/chosen-box.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

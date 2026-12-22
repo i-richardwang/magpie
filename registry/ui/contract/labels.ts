@@ -103,9 +103,13 @@ export interface Labels {
   paletteSelect: string
   paletteClose: string
 
-  // Said by laper2 and wren.
+  // Said by every style but laper.
   /** The edge a panel is made wider or narrower by, the sidebar or a side panel, given the panel's name. */
   resizePanel: (panel: string) => string
+
+  // Said by cromma and wren.
+  /** One size in the choice of how many rows a page holds, where nothing beside it says what the number counts. */
+  pageSizeOption: (size: number) => string
 
   // Said by wren alone.
   /** What the button to one page is called, given its number. */
@@ -113,8 +117,6 @@ export interface Labels {
   /** What a step over several pages at once is called, back or on, given how many it skips. */
   previousPages: (pages: number) => string
   nextPages: (pages: number) => string
-  /** One size in the choice of how many rows a page holds, where nothing beside it says what the number counts. */
-  pageSizeOption: (size: number) => string
   /** The trail of places that leads to the page one is on, as a landmark. */
   breadcrumb: string
   /** Beside a form's Save while what is typed differs from what was saved, and the way back to what was saved. */

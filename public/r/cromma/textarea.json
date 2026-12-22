@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-textarea"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/textarea.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\nimport { clsx } from 'clsx'\n\nimport type { TextareaProps } from '../contract/textarea'\nimport { splitTextareaProps } from '../contract/textarea'\n\n// Text of several lines: the textarea is itself the input's shell (styles/cromma/parts/input.css),\n// drawn for several lines by styles/cromma/components/textarea.css.\n\nexport function Textarea(props: TextareaProps) {\n  const { control, textarea, className } = splitTextareaProps(props)\n  return (\n    // Base UI's field control, rendered as a textarea, so the field around it names, describes and judges it.\n    <BaseField.Control\n      {...control}\n      className={clsx('cromma-input cromma-textarea', className)}\n      render={<textarea {...textarea} />}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/textarea.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pane",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/pane.tsx",
+      "content": "import { useLayoutEffect, useRef } from 'react'\n\nimport { ScrollArea } from './scroll-area'\n\n// The pane, what CrommaCode's window is made of, drawn by styles/cromma/parts/pane.css: a flat rounded\n// sheet on the canvas. The sidebar is one (`PANE`), and a Page and each panel of a SplitPage is\n// one with a head (`PaneScroll`), its title at the start and its controls at the end, which\n// stays at the pane's top while what the pane holds scrolls under it, veiled as it passes.\n\n/** The sheet, a column of what it holds. */\nexport const PANE = 'cromma-pane'\n\n/**\n * What fills a pane with a head: one scroller, holding the head, then what the pane holds, in\n * `children`. `more` stands on a line of its own at the head's foot: a page's sub-pages.\n */\nexport function PaneScroll(props: {\n  /** What the title is: the page's, or a panel's beside it. */\n  heading: 'h1' | 'h2'\n  title: string\n  /** The title's id, for what it names. */\n  titleId?: string | undefined\n  /** The state beside the title: a Tag, a Status. */\n  status?: React.ReactNode | undefined\n  /** The controls at the head's end. */\n  actions?: React.ReactNode | undefined\n  more?: React.ReactNode | undefined\n  children: React.ReactNode\n}) {\n  const { heading: Heading, title, titleId, status, actions, more, children } = props\n  const column = useHeadHeight()\n  return (\n    <ScrollArea scrollRestoration className=\"cromma-pane-scroll\">\n      <div ref={column} className=\"cromma-pane-column\">\n        <header className=\"cromma-pane-head\">\n          <div className=\"cromma-pane-heading\">\n            <Heading id={titleId} data-title={title} className=\"cromma-pane-title\">\n              {title}\n            </Heading>\n            {status && <div className=\"cromma-pane-status\">{status}</div>}\n          </div>\n          {actions && <div className=\"cromma-pane-actions\">{actions}</div>}\n          {more}\n        </header>\n        {children}\n      </div>\n    </ScrollArea>\n  )\n}\n\n/**\n * Tells the scroller how tall the head over it is (`--cromma-pane-head-height`), which goes by its\n * lines, so what the keyboard reaches is scrolled clear of it. Its ref goes on the column whose\n * first child the head is.\n */\nfunction useHeadHeight() {\n  const column = useRef<HTMLDivElement>(null)\n  useLayoutEffect(() => {\n    const head = column.current?.firstElementChild\n    const pane = column.current?.closest<HTMLElement>('.cromma-pane-scroll')\n    if (!(head instanceof HTMLElement) || !pane) return\n    const size = new ResizeObserver(() => {\n      pane.style.setProperty('--cromma-pane-head-height', `${head.offsetHeight}px`)\n    })\n    size.observe(head)\n    return () => size.disconnect()\n  }, [])\n  return column\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/pane.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

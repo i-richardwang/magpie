@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/skeleton.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { SkeletonProps } from '../contract/skeleton'\n\nconst SHAPES = {\n  text: 'cromma-skeleton-text',\n  round: 'cromma-skeleton-round',\n}\n\n/**\n * The contract's Skeleton, drawn by styles/cromma/components/skeleton.css as the placeholders of\n * CrommaCode's board: as wide as what holds it and 1em tall unless `className` sizes it. cromma's\n * own: `shape`, the corners of what it stands for, a line of words (`text`, unless given) or what\n * is fully round, a tag or a dot (`round`).\n */\nexport function Skeleton(props: SkeletonProps & { shape?: keyof typeof SHAPES | undefined }) {\n  const { shape = 'text', className } = props\n  return <span aria-hidden=\"true\" className={clsx('cromma-skeleton', SHAPES[shape], className)} />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/skeleton.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

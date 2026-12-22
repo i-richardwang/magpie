@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination-links",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-pagination-links",
+    "@magpie-cromma/pagination"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/pagination-links.tsx",
+      "content": "import type { PaginationLinksProps } from '../contract/pagination-links'\nimport { StepLink } from '../contract/pagination-links'\nimport { PaginationRow } from './pagination'\n\n/** The contract's PaginationLinks: Pagination's row (pagination.tsx), its steps links. */\nexport function PaginationLinks(props: PaginationLinksProps) {\n  const { page, pageSize, total, className } = props\n  return (\n    <PaginationRow\n      page={page}\n      pageSize={pageSize}\n      total={total}\n      label={props['aria-label']}\n      className={className}\n      step={({ page: to, disabled, look }) => <StepLink links={props} page={to} disabled={disabled} {...look} />}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/pagination-links.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

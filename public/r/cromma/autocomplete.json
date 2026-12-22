@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "autocomplete",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-autocomplete",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-search",
+    "@magpie-cromma/input",
+    "@magpie-cromma/listbox",
+    "@magpie-cromma/popup-area",
+    "@magpie-cromma/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/autocomplete.tsx",
+      "content": "import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'\nimport { clsx } from 'clsx'\nimport { useId } from 'react'\n\nimport type { AutocompleteOption, AutocompleteProps } from '../contract/autocomplete'\nimport { AutocompleteRoot } from '../contract/autocomplete'\nimport { useLabels } from '../contract/labels'\nimport { SearchStatus } from '../contract/search'\nimport { InputStack } from './input'\nimport { OptionWords } from './listbox'\nimport { PopupArea } from './popup-area'\nimport { Spinner } from './spinner'\n\n// A line of text with suggestions under it: the field in the input's shell\n// (styles/cromma/parts/input.css), and under it the list a Select opens (listbox.css), with\n// styles/cromma/components/autocomplete.css, headed where it is given a heading, each suggestion\n// led by its icon and with its line under it where it has them. A press on the field opens it\n// where there is something to show, its first suggestion lit; a spinner stands at the field's\n// end while the suggestions are on their way, as at the end of a SearchInput.\n\nexport function Autocomplete(props: AutocompleteProps) {\n  const { options, searching = false, empty, heading, placeholder, 'aria-label': label, className, ...root } = props\n  const labels = useLabels()\n  const headingId = useId()\n  return (\n    <AutocompleteRoot options={options} searching={searching} empty={empty} {...root}>\n      <BaseAutocomplete.InputGroup className={clsx('cromma-input', className)}>\n        <InputStack placeholder={placeholder}>\n          <BaseAutocomplete.Input aria-label={label} placeholder={placeholder} className=\"cromma-input-control\" />\n        </InputStack>\n        {searching && (\n          <span className=\"cromma-autocomplete-end\">\n            <Spinner size=\"sm\" />\n          </span>\n        )}\n      </BaseAutocomplete.InputGroup>\n      <BaseAutocomplete.Portal>\n        <BaseAutocomplete.Positioner sideOffset={5} align=\"start\" className=\"cromma-listbox-positioner\">\n          <BaseAutocomplete.Popup className=\"cromma-menu-surface cromma-listbox\">\n            <BaseAutocomplete.Status className=\"sr-only\">\n              <SearchStatus searching={searching} found={options.length} />\n            </BaseAutocomplete.Status>\n            {heading && (\n              <p id={headingId} className=\"cromma-autocomplete-heading\">\n                {heading}\n              </p>\n            )}\n            <BaseAutocomplete.Empty className=\"cromma-listbox-empty\">\n              {/* The status says it is searching; this line shows it, where nothing is listed yet. */}\n              {searching ? <span aria-hidden=\"true\">{labels.searching}</span> : empty}\n            </BaseAutocomplete.Empty>\n            <PopupArea>\n              <BaseAutocomplete.List\n                aria-labelledby={heading && headingId}\n                aria-busy={searching || undefined}\n                className=\"cromma-listbox-list\"\n              >\n                {(option: AutocompleteOption) => (\n                  <BaseAutocomplete.Item key={option.value} value={option} className=\"cromma-listbox-item\">\n                    {option.icon && (\n                      <span aria-hidden=\"true\" className=\"cromma-autocomplete-icon\">\n                        {option.icon}\n                      </span>\n                    )}\n                    <OptionWords label={option.label ?? option.value} detail={option.detail} />\n                  </BaseAutocomplete.Item>\n                )}\n              </BaseAutocomplete.List>\n            </PopupArea>\n          </BaseAutocomplete.Popup>\n        </BaseAutocomplete.Positioner>\n      </BaseAutocomplete.Portal>\n    </AutocompleteRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/autocomplete.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

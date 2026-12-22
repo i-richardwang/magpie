@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "section",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/button",
+    "@magpie-cromma/contract-focus",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-section"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/section.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { CircleAlert } from 'lucide-react'\nimport { useId, useRef } from 'react'\n\nimport { useHandFocus } from '../contract/focus'\nimport { useLabels } from '../contract/labels'\nimport type { Retry, SectionContent, SectionEmptyProps, SectionProps } from '../contract/section'\nimport { SectionOutline, useSectionBody, useSectionHeading } from '../contract/section'\nimport { Button } from './button'\n\n// A section, drawn by styles/cromma/components/section.css as a group of CrommaCode's settings: its\n// title a small label in capitals over a hairline card, with the line under it and its controls\n// at their end. What the section holds stands in a body that fills the card, the frame of what\n// it holds (docs/contract.md, Frames), which fades while that is read again; inside another\n// frame, the section is a titled group, its card let go.\n\n/** How the body holds what it holds; rows and a table, which run to its edges, need no class of their own. */\nconst CONTENT: Partial<Record<SectionContent, string>> = { figure: 'cromma-section-figure' }\n\n/** Rows run edge to edge on the card and keep their own inset; a figure is inset as far; a Table is clipped to the card's corners. */\nexport function Section(props: SectionProps) {\n  const { title, description, actions, variant, failure, children } = props\n  const titleId = useId()\n  const heading = useRef<HTMLHeadingElement>(null)\n  const { Heading, inner } = useSectionHeading()\n  const { content, body } = useSectionBody(props)\n  return (\n    <section aria-labelledby={titleId} className=\"cromma-section\">\n      <header className=\"cromma-section-header\">\n        <div className=\"cromma-section-heading\">\n          <Heading\n            ref={heading}\n            id={titleId}\n            className={clsx('cromma-section-title', variant === 'danger' && 'cromma-section-title-danger')}\n          >\n            {title}\n          </Heading>\n          {description && <p className=\"cromma-section-description\">{description}</p>}\n        </div>\n        {actions && <div className=\"cromma-section-actions\">{actions}</div>}\n      </header>\n      <div className=\"cromma-section-card\">\n        <div {...body} className={clsx('cromma-section-body', CONTENT[content])}>\n          {failure ? (\n            <SectionFailure {...failure} heading={heading} />\n          ) : (\n            <SectionOutline value={inner}>{children}</SectionOutline>\n          )}\n        </div>\n      </div>\n    </section>\n  )\n}\n\n/** The one quiet line the card says in place of what it does not have, where a row's words would start. */\nexport function SectionEmpty({ children }: SectionEmptyProps) {\n  return <p className=\"cromma-section-empty\">{children}</p>\n}\n\n/**\n * In place of what could not be read: that it could not be, in danger's ink after CrommaCode's mark\n * for an error, and at the line's end a small button that reads it again, at work while it does.\n * Once it is read, the button goes, and where it held the focus the section's title takes it.\n */\nfunction SectionFailure({\n  onRetry,\n  retrying,\n  heading,\n}: Retry & { heading: React.RefObject<HTMLHeadingElement | null> }) {\n  const labels = useLabels()\n  const retry = useHandFocus(heading)\n  return (\n    <div className=\"cromma-section-failure\">\n      <p className=\"cromma-section-failed\">\n        <CircleAlert aria-hidden=\"true\" strokeWidth={1.75} />\n        {labels.readFailed}\n      </p>\n      <Button ref={retry} size=\"sm\" loading={retrying} onClick={onRetry}>\n        {labels.retry}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/section.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

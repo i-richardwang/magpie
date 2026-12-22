@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-card",
+    "@magpie-cromma/contract-frame",
+    "@magpie-cromma/skeleton",
+    "@magpie-cromma/torn",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/card.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport type { CardGridProps, CardLinkProps, CardProps, CardSkeletonProps, Unavailable } from '../contract/card'\nimport { frame } from '../contract/frame'\nimport { Skeleton } from './skeleton'\nimport { TORN, TORN_PIECE, TornPieces } from './torn'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// Cards, drawn by styles/cromma/components/card.css as CrommaCode's board draws a suggestion: torn paper\n// (torn.tsx), its name over its quiet line on the first piece and what it holds on the next,\n// framed by it (docs/contract.md, Frames). The name stands on two lines at most and the quiet line\n// on one, each cut where it runs past them and shown whole on demand (Truncate).\n\n/** The cards side by side, in as many columns at least 240px wide as fit. */\nexport function CardGrid(props: CardGridProps) {\n  return (\n    <ul aria-label={props['aria-label']} className=\"cromma-card-grid\">\n      {props.children}\n    </ul>\n  )\n}\n\n/** The contract's Card. */\nexport function Card(props: CardProps) {\n  const { title, description, unavailable, children } = props\n  // Its cut words are shown whole from the whole card, which its title's link covers.\n  return (\n    <TruncateTrigger wraps>\n      <li className={clsx(TORN, 'cromma-card')}>\n        <TornPieces>\n          <div className={clsx(TORN_PIECE, 'cromma-card-heading')}>\n            <h3 className=\"cromma-card-title\">\n              <Truncate lines={2}>{title}</Truncate>\n            </h3>\n            {description && (\n              <p className=\"cromma-card-description\">\n                <Truncate>{description}</Truncate>\n              </p>\n            )}\n          </div>\n          {unavailable ? (\n            <CardUnavailable {...unavailable} />\n          ) : (\n            children && (\n              <div {...frame('inset')} className={clsx(TORN_PIECE, 'cromma-card-body')}>\n                {children}\n              </div>\n            )\n          )}\n        </TornPieces>\n      </li>\n    </TruncateTrigger>\n  )\n}\n\n/** The way to the page a card stands for, as its name: its hit area the whole card. */\nexport function CardLink(props: CardLinkProps) {\n  const { render, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>({ className: 'cromma-card-link' }, rest),\n  })\n}\n\n/** A card while it is read, torn as it will be: a bar for its name and one for its quiet line, over what its caller holds. */\nexport function CardSkeleton(props: CardSkeletonProps) {\n  return (\n    <li aria-hidden=\"true\" className={clsx(TORN, 'cromma-card')}>\n      <TornPieces>\n        <div className={clsx(TORN_PIECE, 'cromma-card-heading')}>\n          <div className=\"cromma-card-title cromma-card-skeleton-line\">\n            <Skeleton className=\"cromma-card-skeleton-title\" />\n          </div>\n          <div className=\"cromma-card-description cromma-card-skeleton-line\">\n            <Skeleton className=\"cromma-card-skeleton-description\" />\n          </div>\n        </div>\n        {props.children && <div className={clsx(TORN_PIECE, 'cromma-card-body')}>{props.children}</div>}\n      </TornPieces>\n    </li>\n  )\n}\n\n/** In place of what it cannot show, on its second piece: what is wrong, quietly, and the way to put it right at the line's end, over the card's link. */\nfunction CardUnavailable({ reason, action }: Unavailable) {\n  return (\n    <div className={clsx(TORN_PIECE, 'cromma-card-body cromma-card-unavailable')}>\n      <p className=\"cromma-card-reason\">{reason}</p>\n      {action}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/card.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

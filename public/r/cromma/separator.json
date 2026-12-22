@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-separator"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/separator.tsx",
+      "content": "import { Separator as BaseSeparator } from '@base-ui/react/separator'\nimport { clsx } from 'clsx'\n\nimport type { SeparatorProps } from '../contract/separator'\n\n/**\n * A line between content, CrommaCode's hairline (styles/cromma/components/separator.css), across or\n * upright, solid or dashed. Words in a line across stand in its middle.\n */\nexport function Separator(props: SeparatorProps) {\n  const { orientation = 'horizontal', dashed = false, children, className } = props\n  if (orientation === 'horizontal' && children != null) {\n    // The lines either side are drawn only: the words alone are read.\n    const line = <span aria-hidden=\"true\" className=\"cromma-separator-line\" />\n    return (\n      <div className={clsx('cromma-separator-labelled', dashed && 'cromma-separator-dashed', className)}>\n        {line}\n        <span className=\"cromma-separator-text\">{children}</span>\n        {line}\n      </div>\n    )\n  }\n  return (\n    <BaseSeparator\n      orientation={orientation}\n      className={clsx(\n        'cromma-separator',\n        `cromma-separator-${orientation}`,\n        dashed && 'cromma-separator-dashed',\n        className,\n      )}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/separator.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

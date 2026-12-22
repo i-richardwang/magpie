@@ -14,6 +14,7 @@ written against the contract, so its pages are drawn by whichever style it insta
 | `laper` | A 1:1 copy of Laper's logged-in app as it looked before its redesign of late 2026 (`docs/laper.md` is its standard) |
 | `laper2` | A 1:1 copy of Laper's logged-in app since that redesign: warm stone, squircle corners, surfaces with a material to them (`docs/laper2.md` is its standard) |
 | `wren` | A quiet, neutral style: a near-black brand, system typefaces, springs under a press (`docs/wren.md` is its standard) |
+| `cromma` | A 1:1 copy of the desktop app CrommaCode, 1.0.59: neutral greys, floating panes, keys lit from above, torn-paper cards, one neon pink for what is live (`docs/cromma.md` is its standard) |
 
 ## Installing into an app
 
@@ -119,8 +120,8 @@ fixture/                   an app before it installs Magpie, written against the
 scripts/fixture.ts         checks standalone helpers, a Button-only runtime index and full style installs in clean apps
 scripts/places.ts          where what is built lands in an app, which both scripts read
 workbench/                 every component of the contract on a page of its own, drawn by any style
-scripts/ownership.ts       holds wren's and laper2's sheets and modules to who draws what (docs/wren.md,
-                           docs/laper2.md), for the build
+scripts/ownership.ts       holds wren's, laper2's and cromma's sheets and modules to who draws what
+                           (docs/wren.md, "Stylesheets"), for the build
 scripts/geometry.ts        walks every page of the workbench in Chromium, every style, two widths, light and
                            dark: no words out of their box, no neighbours over each other, no row squashed
                            in place of scrolling (probe.ts), no hover that looks chosen (looks.ts); in light,
@@ -147,8 +148,8 @@ bun run compare     # every page shot on main and here; a report of what changed
 ```
 
 A primitive may import adjacent primitives, the shared contract and packages. The build
-checks those boundaries, and in wren and laper2 who draws what (`scripts/ownership.ts`), and
-builds every style's registry in a temporary directory before replacing the locks and
+checks those boundaries, and in wren, laper2 and cromma who draws what (`scripts/ownership.ts`),
+and builds every style's registry in a temporary directory before replacing the locks and
 `public/r`. Commit these outputs with their source changes. CI rebuilds them and checks for
 differences. Apps install the same pinned Base UI version used by the primitives.
 

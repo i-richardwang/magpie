@@ -11,10 +11,14 @@ let layOut: () => void
 /** The row changes size, as the window narrows or widens, and is laid out again. */
 let resize: () => void
 
+/** How wide every row is. */
+let rowWidth: number
+
 beforeEach(() => {
   ;({ laidOut: layOut, resized: resize } = watchSizes())
-  // Every row is 200 wide; jsdom lays nothing out, so this stands in for the style.
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+  // jsdom lays nothing out, so this stands in for the style.
+  rowWidth = 200
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => rowWidth)
 })
 
 /** A row of two items, marked while they are more than it shows. */
@@ -137,7 +141,7 @@ describe('an item brought into view in a row that scrolls', () => {
     // The row stands at the window's start; an item where the row's scroll has moved it.
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const row = screen.getByTestId('row')
-      if (this === row) return new DOMRect(0, 0, 200, 32)
+      if (this === row) return new DOMRect(0, 0, rowWidth, 32)
       const at = Number((this as HTMLElement).dataset.at)
       return new DOMRect(at - row.scrollLeft, 0, Number((this as HTMLElement).dataset.width), 32)
     })
@@ -153,6 +157,14 @@ describe('an item brought into view in a row that scrolls', () => {
     render(<Along items={[FIRST, { at: 300, width: 160 }]} chosen={1} />)
     // Its middle at 380 is brought to 100: it stands 20 in from either end, not 30 in from one.
     expect(scrolled()).toBe(280)
+  })
+
+  test('is kept there as the row narrows, before the row is painted narrower', () => {
+    render(<Along items={[FIRST, { at: 300, width: 100 }]} chosen={1} />)
+    rowWidth = 180
+    // Not waiting on React to draw again, which it may do a frame later.
+    resize()
+    expect(scrolled()).toBe(250)
   })
 
   test('reached by the keyboard is brought into view as the chosen one is', () => {

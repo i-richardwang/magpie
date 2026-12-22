@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-kbd",
+    "@magpie-cromma/contract-placement",
+    "@magpie-cromma/contract-tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/tooltip.tsx",
+      "content": "import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'\n\nimport { keyShortcuts, useKeys } from '../contract/kbd'\nimport type { Side } from '../contract/placement'\nimport type { TooltipProps } from '../contract/tooltip'\nimport { useTooltipParts } from '../contract/tooltip'\n\n// A short label, drawn by styles/cromma/components/tooltip.css as CrommaCode's: a small plain\n// card in the ink, its words in the ground's colour, 6px off what it describes. A shortcut follows\n// the words, fainter. It opens once the pointer has rested on what it describes for 600ms, or as\n// the keys bring the focus there, not on a focus given back.\n\n/**\n * How long the pointer rests before it opens, and lingers after leaving before it goes: not at\n * all. Each trigger is given both (a Truncate's too), as Base UI takes them from the trigger.\n */\nexport const TOOLTIP_DELAYS = { delay: 600, closeDelay: 0 }\n\n/**\n * The element it describes is Base UI's trigger, drawn as that element (`render`), so it keeps\n * its own role, name and behaviour and gains only what opens the tooltip. A tooltip opened\n * within 300ms of another closing skips the wait (UiProvider's Tooltip.Provider).\n */\nexport function Tooltip(props: TooltipProps) {\n  const { content, side = 'top', keys, children } = props\n  const { root } = useTooltipParts()\n  return (\n    <BaseTooltip.Root {...root}>\n      <BaseTooltip.Trigger {...TOOLTIP_DELAYS} aria-keyshortcuts={keys && keyShortcuts(keys)} render={children} />\n      <TooltipCard side={side}>\n        {content}\n        {keys && <Shortcut keys={keys} />}\n      </TooltipCard>\n    </BaseTooltip.Root>\n  )\n}\n\n/** The keys that do what the element does, named as a Kbd names them, without its cap. */\nfunction Shortcut({ keys }: { keys: readonly string[] }) {\n  const { spoken } = useKeys(keys)\n  return <span className=\"cromma-tooltip-keys\">{spoken}</span>\n}\n\n/**\n * The card a tooltip shows, and a Truncate's words whole: on `side` of what it describes, or of\n * `anchor` where that is not all of it (the words cut in a row), and on the opposite side\n * wherever the window ends too soon.\n */\nexport function TooltipCard(props: {\n  side?: Side | undefined\n  anchor?: BaseTooltip.Positioner.Props['anchor']\n  children: React.ReactNode\n}) {\n  const { side = 'top', anchor, children } = props\n  return (\n    <BaseTooltip.Portal>\n      <BaseTooltip.Positioner side={side} anchor={anchor} sideOffset={6} className=\"cromma-tooltip-positioner\">\n        <BaseTooltip.Popup className=\"cromma-tooltip\">{children}</BaseTooltip.Popup>\n      </BaseTooltip.Positioner>\n    </BaseTooltip.Portal>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/tooltip.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

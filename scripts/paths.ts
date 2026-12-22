@@ -52,6 +52,11 @@ const LEAP_LEAST = 12
  */
 const LEAP_TIMES = 3
 /**
+ * A step shorter than this is a halt, in px: a row that scrolls holds what it shows at its end while
+ * its width changes, within a pixel, as it scrolls by whole ones.
+ */
+const HALT = 1
+/**
  * How many times as long as the next a frame is that frames were dropped in, whose step is not
  * judged a leap: an ease-out's first frames run together are as fast as one.
  */
@@ -115,7 +120,7 @@ function faultsOnAxis(axis: Axis, values: readonly number[], clocks: readonly nu
   let leap: Extract<Fault, { how: 'leap' }> | null = null
   for (let at = 0; at + 1 < steps.length; at++) {
     const [step, next] = [steps[at]!, steps[at + 1]!]
-    if (Math.abs(step) <= LEAP_LEAST || Math.sign(next) !== Math.sign(step)) continue
+    if (Math.abs(step) <= LEAP_LEAST || Math.abs(next) < HALT || Math.sign(next) !== Math.sign(step)) continue
     // It glides on the same way past the next frame, far enough to be seen: a leap, not a jump to
     // where it rests, nor a halt, as at the edge of what cuts it off or at its widest.
     if ((values.at(-1)! - values[at + 2]!) * Math.sign(step) <= LEAP_LEAST) continue

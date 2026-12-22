@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-overlay",
+    "@magpie-cromma/contract-popover",
+    "@magpie-cromma/popup-align",
+    "@magpie-cromma/popup-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/popover.tsx",
+      "content": "import { Popover as BasePopover } from '@base-ui/react/popover'\nimport { useRef } from 'react'\n\nimport { usePopupParts } from '../contract/overlay'\nimport type { PopoverProps } from '../contract/popover'\nimport { PopupAlign } from './popup-align'\nimport { PopupArea } from './popup-area'\n\n// What a press opens beside its trigger, drawn by styles/cromma/components/popover.css as\n// CrommaCode's sound settings are: a menu's card, 4px off its trigger and in line with its end\n// nearer the window's side, with a hairline over the buttons its parts end in.\n\n/**\n * The trigger is Base UI's, drawn as the caller's button (`render`), so it keeps its own role\n * and name and gains `aria-expanded` and the `data-pressed` mark a Button reads to stay\n * pressed while the popover is open.\n */\nexport function Popover(props: PopoverProps) {\n  const { trigger, children, 'aria-label': name, side = 'bottom', align, open, onOpenChange } = props\n  const { root, popup } = usePopupParts(onOpenChange)\n  const key = useRef<HTMLButtonElement>(null)\n  return (\n    <BasePopover.Root open={open} {...root}>\n      <BasePopover.Trigger ref={key} render={trigger} />\n      <BasePopover.Portal>\n        <PopupAlign box={key}>\n          {(nearer) => (\n            <BasePopover.Positioner\n              side={side}\n              align={align ?? nearer}\n              sideOffset={4}\n              className=\"cromma-menu-positioner\"\n            >\n              <BasePopover.Popup {...popup} aria-label={name} className=\"cromma-menu-surface cromma-popover\">\n                <PopupArea>\n                  <div className=\"cromma-popover-parts\">{children}</div>\n                </PopupArea>\n              </BasePopover.Popup>\n            </BasePopover.Positioner>\n          )}\n        </PopupAlign>\n      </BasePopover.Portal>\n    </BasePopover.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/popover.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

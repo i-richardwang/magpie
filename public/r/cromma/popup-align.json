@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popup-align",
+  "registryDependencies": [
+    "@magpie-cromma/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/popup-align.ts",
+      "content": "import { useState } from 'react'\n\n/**\n * Which end of its key (`box`) a card wider than it stands in line with, a Select's list or a\n * Popover: the one nearer the window's side, so the card opens towards the room. Read as the card\n * mounts, by what stands in its portal.\n */\nexport function PopupAlign(props: {\n  box: React.RefObject<HTMLElement | null>\n  children: (align: 'start' | 'end') => React.ReactNode\n}) {\n  const [align] = useState<'start' | 'end'>(() => {\n    const box = props.box.current\n    if (!box) return 'start'\n    const { left, right } = box.getBoundingClientRect()\n    const past = left + right > window.innerWidth\n    return past === (getComputedStyle(box).direction === 'ltr') ? 'end' : 'start'\n  })\n  return props.children(align)\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/popup-align.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

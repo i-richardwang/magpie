@@ -1,6 +1,6 @@
 // The laper style's lock, written by Magpie's build: the release it is of, and the SHA-256 of each file it installs, by its place under the app's src/.
 
-export const VERSION = '0.9.0'
+export const VERSION = '0.10.0'
 
 export const LOCK: Record<string, string> = {
   'components/ui/contract/action.ts': '1f99dbb1a557102c06f6a84ada9ecdc8cdfc0375514351d4589abcc9ccedb058',
@@ -13,7 +13,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/calendar.ts': 'bd98d4f8508849bcc5d6bcd46ff11769961d8fb0df8c1e73d0f7cbb2ee819db9',
   'components/ui/contract/card.ts': '70e311ca6677adccafa6a3cb6f9f3c5a120ed2d1300f15dc600dcee914bc1578',
   'components/ui/contract/checkbox.ts': '6570bf4a150c4cae8a31a018d626693bd445c05441e0ddb3f3a6590c3db13d31',
-  'components/ui/contract/chosen-box.ts': 'e4272e3ada57b43dbee811ddac66cd6ca2e776036a9d11ac008f8b69bc634330',
+  'components/ui/contract/chosen-box.ts': '34904e18b5e24c201497d26d8e4817941b6f9e156bb57048441b8d79119ee69a',
   'components/ui/contract/clearable.ts': '457bce52a510bad4ff654644cb7e033f7da2e00ee888a27b80a6557014a8a558',
   'components/ui/contract/color.ts': 'fd8c0dd2506471d94e995644b7fef38ead1f692105b57bcd090cddae41c97685',
   'components/ui/contract/combobox.tsx': 'cb21a5b65847ee286bbf00a172a29076c5d2c9b4a28235d906c67c2f6656c15b',
@@ -39,7 +39,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/input.ts': '33c353c1dc01e97d450a05689a381df405d9ca29cfdb1be463e562475f4f067f',
   'components/ui/contract/kbd.ts': '4e449bc6357e5cddb119a018dce8b70c86c9c03298943ed3fd85d1b7ece783fd',
   'components/ui/contract/labels-zh.ts': '5aefdc7f5b13962ff4ef44c94c2ee1eeef62a129a2960fe2d65384857ba231b9',
-  'components/ui/contract/labels.ts': '1fc81d61399d148d27f64e748a7cb0e96482837da11c354091c9a5507effb548',
+  'components/ui/contract/labels.ts': '3182e2e41c09892c4cfc9e4703133150487ea1fa4ec67321b6cecc2396e589fd',
   'components/ui/contract/legend.ts': 'da2afdfbec84629a5d0c1033f1712ae1c790bf222d78194c5c0e0a66b7a6f46b',
   'components/ui/contract/menu.ts': '9cc26310e5b72fd6643d376ccdecdc7e2086d0535f02f8e4f8acf3d4fb46ba03',
   'components/ui/contract/meter.ts': 'd7203c6ac9b7166fd70e462b963ca551b73a1e8140efc7350b64dc779e30245f',
@@ -60,7 +60,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/resize-edge.ts': '02ff8d453f471707611f98d4a27ec7f4c4e5bdc56b58c36fb0e7a69c583b0748',
   'components/ui/contract/row-list.tsx': '1cb030acc8652ee6d0d7344ad0af80273acc2141ade9f250b4f074028987ba70',
   'components/ui/contract/scroll-area.ts': '4528ff113ac4d92d5f0002ad579d6bc8d0b12e91287b19980556f73f573c89ab',
-  'components/ui/contract/scrolling-row.ts': '9bd53f922ed8ad23bad45de721bc390f2589b0ac866a78aeb78c28de0c7daf48',
+  'components/ui/contract/scrolling-row.ts': '2aa2883fed755f5141c4a5bc97c16d07cd93ed55290cea154f0631e0051fc354',
   'components/ui/contract/search.ts': '4825d8f7eaeab626139e74e10dcccad3e9855359922d228f94a8c2831e8530e6',
   'components/ui/contract/section.ts': '72cfa9d5736862e6631f7ae294ec7a169ccfe8f804de98004072b6d34f3b3314',
   'components/ui/contract/segmented.ts': '9b798b22fd4336b306c30b7c6ea1ee34dbb5e09a43e07d6e811eff5b5a6b49fc',

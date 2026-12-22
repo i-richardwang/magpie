@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-pagination",
+    "@magpie-cromma/glyphs",
+    "@magpie-cromma/select",
+    "@magpie-cromma/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/pagination.tsx",
+      "content": "import { Button } from '@base-ui/react/button'\nimport { clsx } from 'clsx'\n\nimport { useLabels } from '../contract/labels'\nimport type { PaginationComponent, PaginationProps } from '../contract/pagination'\nimport { pageSizeChoice, pagesOf, rowsInView } from '../contract/pagination'\nimport { ChevronLeftGlyph, ChevronRightGlyph } from './glyphs'\nimport { Select } from './select'\nimport { Tooltip } from './tooltip'\n\n// The pages of a list, drawn by styles/cromma/components/pagination.css as CrommaCode's usage page\n// steps through its days: which rows are shown out of how many, then, where the reader picks it,\n// how many a page holds, and at the row's end the page in view out of how many there are, and a\n// bare chevron to either side of it, named in a tooltip.\n//\n// A list that is all here pages in place (Pagination). A list read a page at a time, its page in\n// its address, steps by links (PaginationLinks, in pagination-links.tsx), drawn by the same row.\n\n/**\n * The row at the list's foot. The count is said politely as the page changes. `step` draws the way\n * to `page`, a button's or a link's, as an element that takes a tooltip's props; on a single page\n * there is none.\n */\nexport function PaginationRow(props: {\n  page: number\n  pageSize: number\n  total: number\n  label: string | undefined\n  className: string | undefined\n  sizeChoice?: React.ReactNode | undefined\n  step: (step: { page: number; disabled: boolean; look: StepLook }) => React.ReactElement<Record<string, unknown>>\n}) {\n  const labels = useLabels()\n  const { pageSize, total, label, className, sizeChoice, step } = props\n  const { page, last } = pagesOf(props)\n  const { from, to } = rowsInView(page, pageSize, total)\n  const way = (to: number, name: string, glyph: React.ReactNode) => (\n    <Tooltip content={name}>\n      {step({\n        page: to,\n        disabled: to < 1 || to > last,\n        look: { 'aria-label': name, className: 'cromma-pagination-step', children: glyph },\n      })}\n    </Tooltip>\n  )\n  return (\n    <div className={clsx('cromma-pagination', className)}>\n      <span\n        aria-live=\"polite\"\n        aria-atomic=\"true\"\n        data-widest={labels.rowsShown(total, total, total)}\n        className=\"cromma-pagination-figures\"\n      >\n        <span>{labels.rowsShown(from, to, total)}</span>\n      </span>\n      {sizeChoice}\n      {last > 1 && (\n        <nav aria-label={label ?? labels.pagination} className=\"cromma-pagination-steps\">\n          <span data-widest={`${last} / ${last}`} className=\"cromma-pagination-figures\">\n            <span aria-current=\"page\" className=\"cromma-pagination-page\">\n              {page}\n            </span>\n            {` / ${last}`}\n          </span>\n          {way(page - 1, labels.previousPage, <ChevronLeftGlyph />)}\n          {way(page + 1, labels.nextPage, <ChevronRightGlyph />)}\n        </nav>\n      )}\n    </div>\n  )\n}\n\n/** What every step is drawn with, a button or a link: its name, its class and its chevron. */\nexport interface StepLook {\n  'aria-label': string\n  className: string\n  children: React.ReactNode\n}\n\n/**\n * The contract's Pagination: the foot of a list shown a page at a time, which pages in place. A\n * step with nowhere to go keeps the focus it has, so the keys that paged to an end can page back\n * from it. Where it is given `onPageSizeChange`, the reader chooses how many rows a page holds.\n */\nexport const Pagination: PaginationComponent = <Size extends number>(props: PaginationProps<Size>) => {\n  const labels = useLabels()\n  const { page, pageSize, total, onPageChange, className } = props\n  const sizeChoice = pageSizeChoice(props, labels.pageSizeOption)\n  return (\n    <PaginationRow\n      page={page}\n      pageSize={pageSize}\n      total={total}\n      label={props['aria-label']}\n      className={className}\n      sizeChoice={sizeChoice && <Select aria-label={labels.pageSize} variant=\"quiet\" {...sizeChoice} />}\n      step={({ page: to, disabled, look }) => (\n        <Button {...look} disabled={disabled} focusableWhenDisabled onClick={() => onPageChange(to)} />\n      )}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/pagination.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "listbox",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/listbox.tsx",
+      "content": "// The list of options a field opens, drawn by styles/cromma/parts/listbox.css. A Select, a Combobox\n// and an Autocomplete each make theirs of their own Base UI parts and wear its classes; an\n// option whose label has a line under it is the same in the two that have them.\n\n/** An option's words: its label, and the line under it where it has one. */\nexport function OptionWords({ label, detail }: { label: React.ReactNode; detail: React.ReactNode }) {\n  const words = <span className=\"cromma-listbox-item-label\">{label}</span>\n  if (!detail) return words\n  return (\n    <span className=\"cromma-listbox-item-text\">\n      {words}\n      <span className=\"cromma-listbox-item-detail\">{detail}</span>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/listbox.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

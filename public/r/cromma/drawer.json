@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-drawer",
+    "@magpie-cromma/overlay"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/drawer.tsx",
+      "content": "import type { DrawerProps } from '../contract/drawer'\nimport { EdgePanel, OverlayBody, OverlayFooter } from './overlay'\n\n// Drawers, drawn by styles/cromma/components/drawer.css: a dialog's card (overlay.tsx) slid up\n// from below the window.\n\n/** A modal card at the bottom of the window, which a swipe down asks to close. */\nexport function Drawer(props: DrawerProps) {\n  return <EdgePanel {...props} edge=\"down\" className=\"cromma-drawer\" />\n}\n\n/** What a drawer shows, the card's body: it scrolls once the card has risen as high as it goes. */\nexport const DrawerBody = OverlayBody\n\n/** The drawer's foot, the card's: the caller's buttons, at its end. */\nexport const DrawerFooter = OverlayFooter\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/drawer.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

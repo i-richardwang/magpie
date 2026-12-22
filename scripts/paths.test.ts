@@ -70,6 +70,16 @@ describe('faultsOf', () => {
     expect(faultsOf(clocks, across([168, 130, 75.5, 37.6, 35.5, 34.5, 33.9, 33.5, 33]))).toEqual([])
   })
 
+  test('passes a halt within a pixel, as a row that scrolls holds at its end while it widens', () => {
+    const xs = [907.16, 895, 894.78, 894.84, 891.44, 871, 859.91, 853.33, 849.2]
+    expect(faultsOf(frames(9), across(xs))).toEqual([])
+  })
+
+  test('finds a leap to where it glides on from slowly at first', () => {
+    const faults = faultsOf(frames(7), across([0, 30, 31.5, 36, 48, 66, 80]))
+    expect(faults).toEqual([{ how: 'leap', axis: 'x', by: 30, in: 17, times: 20 }])
+  })
+
   test('passes a box that grows with what holds it until it is its widest, within a frame', () => {
     const clocks = [0, 33, 50, 67, 83, 100]
     const boxes = [530, 547.5, 607.2, 623.6, 623.6, 623.6].map((width): Box => [0, 0, width, 30])

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-color",
+    "@magpie-cromma/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/color.tsx",
+      "content": "import { Radio } from '@base-ui/react/radio'\nimport { RadioGroup } from '@base-ui/react/radio-group'\nimport { clsx } from 'clsx'\n\nimport type { ColorPickerProps, SwatchProps } from '../contract/color'\nimport { Tooltip } from './tooltip'\n\n// Colours, drawn by styles/cromma/components/color.css: the mark beside a name, as the usage page\n// marks its models, and the circles a colour is chosen from, each named in a tooltip.\n\n/** The colour something is drawn in, as a dot before its name. */\nexport function Swatch({ color, size = 'sm' }: SwatchProps) {\n  return (\n    <span\n      aria-hidden=\"true\"\n      className={clsx('cromma-swatch', size === 'md' && 'cromma-swatch-md')}\n      style={{ backgroundColor: color }}\n    />\n  )\n}\n\n/** One of a palette's colours, all of them seen at once, the chosen one ringed. */\nexport function ColorPicker<Value extends string>(props: ColorPickerProps<Value>) {\n  const { 'aria-label': label, options, value, onValueChange } = props\n  return (\n    <RadioGroup<Value> aria-label={label} value={value} onValueChange={onValueChange} className=\"cromma-color-picker\">\n      {options.map((option) => (\n        <Tooltip key={option.value} content={option.label}>\n          <Radio.Root<Value> value={option.value} aria-label={option.label} className=\"cromma-color-option\">\n            <span className=\"cromma-color-dot\" style={{ backgroundColor: option.color }} />\n          </Radio.Root>\n        </Tooltip>\n      ))}\n    </RadioGroup>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/color.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

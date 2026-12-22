@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-status",
+    "@magpie-cromma/tooltip",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/status.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { StatusProps } from '../contract/status'\nimport { Tooltip } from './tooltip'\nimport { Truncate } from './truncate'\n\n// How something stands, drawn by styles/cromma/components/status.css as CrommaCode says it beside a\n// page's title (\"Running\"): a small dot in the tone's colour, then the words, cut short where they\n// run past their room and shown whole on demand (Truncate); or the dot alone, whose name shows in\n// a tooltip.\n\n/** The contract's Status: a `<span>` that passes on what a `<span>` takes, so it can open a Tooltip. */\nexport function Status(props: StatusProps) {\n  const { tone, icon, className, children, ...rest } = props\n  if (children === undefined) {\n    return (\n      <Tooltip content={rest['aria-label']}>\n        <span {...rest} role=\"img\" className={clsx('cromma-status-mark', `cromma-status-${tone}`, className)} />\n      </Tooltip>\n    )\n  }\n  return (\n    <span {...rest} className={clsx('cromma-status', `cromma-status-${tone}`, className)}>\n      <span aria-hidden=\"true\" className=\"cromma-status-icon\">\n        {icon ?? <span className=\"cromma-status-dot\" />}\n      </span>\n      <span className=\"cromma-status-words\">\n        <Truncate>{children}</Truncate>\n      </span>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/status.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-scrolling-row",
+    "@magpie-cromma/contract-segmented",
+    "@magpie-cromma/track",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/segmented.tsx",
+      "content": "import { Radio } from '@base-ui/react/radio'\nimport { RadioGroup } from '@base-ui/react/radio-group'\nimport { clsx } from 'clsx'\nimport { useRef } from 'react'\n\nimport { useScrollingRow } from '../contract/scrolling-row'\nimport type { SegmentedProps as ContractProps } from '../contract/segmented'\nimport { TRACK_ICON, TRACK_ITEM, TrackLabel, TrackThumb, trackClass, trackRowClass, useThumb } from './track'\nimport { TruncateTrigger } from './truncate'\n\n// A choice of a few, as CrommaCode's settings offer one: drawn on the groove\n// (styles/cromma/parts/track.css), with what is its own in styles/cromma/components/segmented.css,\n// the chosen option on the thumb that slides to the next choice. Until the thumb has been\n// measured (on the server, and before the first layout) the chosen option draws the plate\n// itself, so nothing is ever drawn unchosen. A track is never wider than what holds it: its\n// options share it, an option's label longer than its share cut and shown whole on demand\n// (Truncate), but never below about five characters; past that the options scroll sideways,\n// each with its whole label (cut only where it is wider than the row), the chosen one and the\n// one the keyboard reaches brought into view.\n\n/** The contract's Segmented, in CrommaCode's two sizes. */\nexport type SegmentedProps<Value extends string = string> = ContractProps<Value> & {\n  /** `md`, 28px, unless given, as in CrommaCode's settings; `sm`, 24px, as beside its board's small keys. */\n  size?: 'sm' | 'md' | undefined\n}\n\nexport function Segmented<Value extends string>(props: SegmentedProps<Value>) {\n  const { 'aria-label': label, value, onValueChange, options, block = false, size = 'md', className } = props\n  const row = useRef<HTMLDivElement>(null)\n  const thumb = useThumb(row, 'data-checked')\n  const scrolling = useScrollingRow(row, 'data-checked')\n\n  return (\n    <div className={clsx(trackClass(size), block && 'cromma-segmented-block', className)}>\n      <RadioGroup<Value>\n        ref={row}\n        {...thumb}\n        {...scrolling}\n        aria-label={label}\n        value={value}\n        onValueChange={onValueChange}\n        className={trackRowClass(block ? 'equal' : 'shares')}\n      >\n        <TrackThumb />\n        {options.map((option) => (\n          <TruncateTrigger key={option.value}>\n            <Radio.Root<Value> value={option.value} disabled={option.disabled} className={TRACK_ITEM}>\n              {option.icon && <span className={TRACK_ICON}>{option.icon}</span>}\n              <TrackLabel>{option.label}</TrackLabel>\n            </Radio.Root>\n          </TruncateTrigger>\n        ))}\n      </RadioGroup>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/segmented.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

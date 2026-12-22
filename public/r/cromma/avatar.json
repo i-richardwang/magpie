@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-avatar"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/avatar.tsx",
+      "content": "import { Avatar as BaseAvatar } from '@base-ui/react/avatar'\nimport { clsx } from 'clsx'\n\nimport type { AvatarProps } from '../contract/avatar'\n\n/** The hues a tile is filled in, the chart's own, in its order. */\nconst HUES = ['var(--color-chart-1)', 'var(--color-chart-2)', 'var(--color-chart-3)', 'var(--color-chart-4)']\n\n/** The hue of a name: the same for the same name, wherever it is drawn. */\nfunction hueOf(name: string) {\n  let sum = 0\n  for (const char of name) sum = (sum * 31 + (char.codePointAt(0) ?? 0)) >>> 0\n  return HUES[sum % HUES.length]\n}\n\n/**\n * The contract's Avatar, drawn by styles/cromma/components/avatar.css as CrommaCode draws whoever\n * has no picture: a tile in a hue of the name's own, with the name's first letter on it. What it\n * is given in place of the letter is held in the same tile. Its height is what holds it sets\n * (`--cromma-avatar-size`), or a line's mark; `size=\"lg\"`, cromma's own, is the tile CrommaCode's\n * profile page opens with.\n */\nexport function Avatar(props: AvatarProps & { size?: 'md' | 'lg' | undefined }) {\n  const { name, size = 'md', className, children } = props\n  const written = name.trim()\n  const given = children !== undefined\n  return (\n    <BaseAvatar.Root\n      aria-hidden=\"true\"\n      style={given ? undefined : ({ '--cromma-avatar-ground': hueOf(written) } as React.CSSProperties)}\n      className={clsx('cromma-avatar', size === 'lg' && 'cromma-avatar-lg', className)}\n    >\n      {given ? (\n        children\n      ) : (\n        <BaseAvatar.Fallback className=\"cromma-avatar-letter\">\n          {Array.from(written)[0]?.toUpperCase()}\n        </BaseAvatar.Fallback>\n      )}\n    </BaseAvatar.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/avatar.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-switch"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/switch.tsx",
+      "content": "import { Switch as BaseSwitch } from '@base-ui/react/switch'\n\nimport type { SwitchProps } from '../contract/switch'\n\n// An on/off setting, drawn by styles/cromma/components/switch.css as CrommaCode's slide switch: a\n// sunken track, grey, or pink where it is on, and a key sliding to its end.\n\nexport function Switch(props: SwitchProps) {\n  return (\n    <BaseSwitch.Root {...props} className=\"cromma-switch\">\n      <BaseSwitch.Thumb className=\"cromma-switch-thumb\" />\n    </BaseSwitch.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/switch.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

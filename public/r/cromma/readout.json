@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "readout",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-readout"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/readout.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { useLayoutEffect, useRef, useState } from 'react'\n\nimport { useLabels } from '../contract/labels'\nimport type { ReadoutProps } from '../contract/readout'\n\n/** How far off the point it stands. */\nconst GAP = 8\n\n/**\n * The contract's Readout, drawn by styles/cromma/components/readout.css as a small CrommaCode\n * popup over a drawing: a heading, a row to each series as its chart's legend names it, and with\n * `total` their sum under a line. It is laid in the nearest positioned ancestor, centred over the\n * point and kept inside its sides; where there is no room above, it stands under the mark\n * (`below`), or keeps to the top. It is at each new point at once, and fades as it comes and goes,\n * still saying what it said.\n */\nexport function Readout(props: ReadoutProps) {\n  const labels = useLabels()\n  const { open, anchor, title, rows, total } = props\n  const { x, y, below } = anchor\n  const card = useRef<HTMLDivElement>(null)\n  const [present, setPresent] = useState(open)\n  if (open && !present) setPresent(true)\n\n  // Measured at every render: what it says decides how large it is, and so where it stands.\n  useLayoutEffect(() => {\n    const element = card.current\n    const box = element?.offsetParent\n    if (!element || !(box instanceof HTMLElement)) return\n    const { offsetWidth: width, offsetHeight: height } = element\n    const over = y - GAP - height\n    const under = below === undefined ? 0 : y + below + GAP\n    element.style.left = `${Math.max(0, Math.min(x - width / 2, box.clientWidth - width))}px`\n    element.style.top = `${over >= 0 ? over : under}px`\n  })\n\n  useLayoutEffect(() => {\n    if (open || !present) return\n    let reopened = false\n    const fading = card.current?.getAnimations?.() ?? []\n    Promise.allSettled(fading.map((fade) => fade.finished)).then(() => {\n      if (!reopened) setPresent(false)\n    })\n    return () => {\n      reopened = true\n    }\n  }, [open, present])\n\n  if (!present) return null\n  return (\n    <div ref={card} data-closed={open ? undefined : ''} className=\"cromma-readout\">\n      <div className=\"cromma-readout-title\">{title}</div>\n      {rows.map((row) => (\n        <div key={row.id} className={clsx('cromma-readout-row', row.dimmed && 'cromma-readout-row-dimmed')}>\n          {row.color && <span className=\"cromma-readout-dot\" style={{ background: row.color }} />}\n          <span>{row.label}</span>\n          <span className=\"cromma-readout-value\">{row.value}</span>\n        </div>\n      ))}\n      {total !== undefined && (\n        <div className=\"cromma-readout-row cromma-readout-total\">\n          <span>{labels.total}</span>\n          <span className=\"cromma-readout-value\">{total}</span>\n        </div>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/readout.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

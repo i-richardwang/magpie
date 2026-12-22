@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button",
+  "dependencies": [
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-copy",
+    "@magpie-cromma/contract-copy-button",
+    "@magpie-cromma/glyphs",
+    "@magpie-cromma/icon-button"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/copy-button.tsx",
+      "content": "import { Copy } from 'lucide-react'\n\nimport { useCopy } from '../contract/copy'\nimport type { CopyButtonProps } from '../contract/copy-button'\nimport { TickGlyph } from './glyphs'\nimport { IconButton } from './icon-button'\n\n// A button that copies: a small IconButton whose copy mark gives way to a tick while the copy is\n// fresh (styles/cromma/components/copy-button.css).\n\n/**\n * Named by what it copies (\"Copy API key\"), which shows in its tooltip; the toast says it was\n * copied, and the tick is seen, not said.\n */\nexport function CopyButton(props: CopyButtonProps) {\n  const { value, label, onClick, ...rest } = props\n  const { name, control } = useCopy(value, label, onClick)\n  return (\n    <IconButton\n      {...rest}\n      {...control}\n      size=\"sm\"\n      label={name}\n      icon={\n        <span className=\"cromma-copy-button-marks\">\n          <span className=\"cromma-copy-button-copy\">\n            <Copy strokeWidth={1.75} />\n          </span>\n          <span className=\"cromma-copy-button-done\">\n            <TickGlyph />\n          </span>\n        </span>\n      }\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/copy-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
