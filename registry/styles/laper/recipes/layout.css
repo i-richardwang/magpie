@@ -379,6 +379,19 @@
 }
 
 /*
+ * What stands at the foot of a list, a table's foot or a Pagination under any list: under a line
+ * across it, 12px over and under, and as far in as the outer cells of the table it foots
+ * (--table-edge), 12px under any other list. A Pagination given as a table's foot stands in the
+ * table's own, which has drawn all that.
+ */
+@utility list-foot {
+  &:not(:where(.list-foot *)) {
+    padding: --spacing(3) var(--table-edge, --spacing(3));
+    border-block-start: 1px solid var(--color-line);
+  }
+}
+
+/*
  * A sidebar page's icon giving way to a chevron under the pointer, as Laper's NavButton does
  * (framer variants lve, cve, uve): the icon shrinks, tilts and slides out on the exit (150ms,
  * easeOut) as the chevron slides in on the enter (200ms, settle) and draws itself out from its

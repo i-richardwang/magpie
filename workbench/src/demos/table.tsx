@@ -286,8 +286,9 @@ function Loads({ ui }: { ui: Style }) {
   )
 }
 
-/** The reports in a card, whose owner and size it can be read without. */
+/** The reports in a card, a few to a page, which can be read without their owner and size. */
 function Pared({ ui }: { ui: Style }) {
+  const paged = usePagedRows(REPORTS, 5)
   return (
     <ui.Section title="Reports" content="table" actions={<ui.Button size="sm">New report</ui.Button>}>
       <ui.Table
@@ -295,20 +296,21 @@ function Pared({ ui }: { ui: Style }) {
         head={
           <>
             <ui.TableHead>Report</ui.TableHead>
-            <ui.TableHead secondary width={WIDTHS.owner}>
+            <ui.TableHead secondary width="7.5rem">
               Owner
             </ui.TableHead>
-            <ui.TableHead numeric width={WIDTHS.readers}>
+            <ui.TableHead numeric width="6rem">
               Readers
             </ui.TableHead>
-            <ui.TableHead numeric secondary width={WIDTHS.size}>
+            <ui.TableHead numeric secondary width="6.5rem">
               Size
             </ui.TableHead>
           </>
         }
         empty="No reports"
+        foot={<ui.Pagination {...paged.pagination} />}
       >
-        {REPORTS.slice(0, 4).map((report) => (
+        {paged.rows.map((report) => (
           <ui.TableRow key={report.id}>
             <ui.TableCell>{report.name}</ui.TableCell>
             <ui.TableCell secondary>{report.owner}</ui.TableCell>
@@ -482,7 +484,7 @@ export default function TableDemo({ ui }: { ui: Style }) {
       <Case
         layout="wide"
         title="Secondary columns"
-        note="The owner and the size are secondary: a table narrower than 32rem leaves them out, so the name keeps its room on a phone, and the readers, then the last column, end where the size did."
+        note="The owner and the size are secondary: a table narrower than 32rem leaves them out, so the name keeps its room on a phone, and the readers, then the last column, end where the size did, and where the foot does. The widths given leave the name its room in 32rem, so a table wide enough for every column never scrolls."
       >
         <Pared ui={ui} />
         <div className="max-w-sm">

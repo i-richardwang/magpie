@@ -86,6 +86,12 @@ describe.each(EACH_STYLE)(
       expect(screen.getByText('2 plants in all')).toBeTruthy()
     })
 
+    test('has no foot where there is nothing to show in one', () => {
+      const parts = (foot?: React.ReactNode) => renderTable(PLANTS, foot).container.firstElementChild!.childElementCount
+      expect(parts('2 plants in all')).toBe(parts() + 1)
+      expect(parts(false)).toBe(parts())
+    })
+
     test('shows every row it is given, with nothing to page through', () => {
       const many = Array.from({ length: 30 }, (_, index) => ({ name: `Plant ${index + 1}`, count: index }))
       renderTable(many)

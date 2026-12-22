@@ -7,8 +7,12 @@
  */
 
 .laper2-skeleton {
-  /* Laper's --accent, a step lighter than the muted grey on a dark page. */
-  --laper2-skeleton-ground: var(--color-accent);
+  /*
+   * Laper's --accent, a step lighter than the muted grey on a dark page. On a light one it is the
+   * ink at 3.5% over the page's ground, and is laid as that, so it shows as well on a plaque,
+   * which is darker than the grey itself at its foot.
+   */
+  --laper2-skeleton-ground: light-dark(color-mix(in srgb, var(--color-ink) 3.5%, transparent), var(--color-accent));
   --laper2-skeleton-light: light-dark(
     color-mix(in srgb, var(--color-ink) 8%, transparent),
     color-mix(in srgb, var(--color-ink) 5%, transparent)

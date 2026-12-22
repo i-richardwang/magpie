@@ -2,7 +2,7 @@ import { Button as BaseButton } from '@base-ui/react/button'
 import { clsx } from 'clsx'
 import { ArrowDownFromLine, ArrowUpDown, ArrowUpToLine } from 'lucide-react'
 
-import { hasNoChildren } from '../contract/content'
+import { hasContent, hasNoChildren } from '../contract/content'
 import { frame } from '../contract/frame'
 import type {
   TableCellProps,
@@ -67,7 +67,7 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
           <tbody>{children}</tbody>
         </table>
       </ScrollArea>
-      {foot != null && <div className="wren-table-foot">{foot}</div>}
+      {hasContent(foot) && <div className="wren-table-foot">{foot}</div>}
     </div>
   )
 }

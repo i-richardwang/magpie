@@ -32,6 +32,15 @@ What an installed app meets, and what it changes for it:
   name, where they stood 4px lower, and end where the row's other values do.
 - laper's skeleton of a table draws no rule under its last row, and the ring of a column's name
   that sorts stands clear of the name.
+- A laper2 column is as wide as its `width` says, its cells' padding and all, as in the other
+  styles, where it was 24px wider, or more at the table's sides: an app that counted on that
+  gives more. The name of a column of figures ends where they do, its arrow before it.
+- A table's `foot` in a Section's card is as far in as its columns: 24px in laper, where it was
+  12px, and 16px in wren, where it touched the card's edges. laper draws its line and its room
+  itself, so a total given as words stands as a Pagination does, whose steps end the row on a
+  line of their own too. A `foot` that shows nothing (`false`) draws no empty band.
+- A laper2 Skeleton shows on a plaque's darker foot, and the ring of a Checkbox with words
+  stands clear of the box.
 
 ## 0.7.0 — 2026-12-21
 

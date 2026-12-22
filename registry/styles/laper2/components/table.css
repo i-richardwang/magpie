@@ -151,12 +151,12 @@
 
 /*
  * The column names: 12px, medium, in the secondary ink, in a row 32px tall over its rule, each
- * starting where the cells under it start, padded as its cells are so a column is as wide as it
- * is given whether it sorts or not.
+ * starting where the cells under it start, padded as its cells are, so a column is as wide as it
+ * is given, its padding and all, whether it sorts or not.
  */
 .laper2-table-grid > thead > tr > .laper2-table-cell {
-  box-sizing: content-box;
-  height: 32px;
+  box-sizing: border-box;
+  height: calc(32px + 1px);
   padding-block: 0;
   font-size: var(--text-caption);
   font-weight: 500;
@@ -310,11 +310,12 @@
 }
 
 /*
- * A column's name and Laper's arrow after it, 4px on, in a box across the head, 12px in, at the
- * column's end where its cells stand at their end (a column of figures). A column that sorts has
- * it as its button, laid over the whole head, the head's padding its own, as Laper's is: lighter
- * until the pointer is on it, then in the ink on the wash, its arrow showing; ringed 2px inside
- * the head in the brand while it has the keyboard, at the head's own corners.
+ * A column's name and Laper's arrow after it, 4px on, in a box across the head, 12px in; over
+ * figures, at the column's end as they are, the arrow before the name, so the name ends where
+ * they do whether the arrow shows or not. A column that sorts has it as its button, laid over
+ * the whole head, the head's padding its own, as Laper's is: lighter until the pointer is on it,
+ * then in the ink on the wash, its arrow showing; ringed 2px inside the head in the brand while
+ * it has the keyboard, at the head's own corners.
  */
 .laper2-table-head {
   /* How far it reaches over the head's padding, and pads its words in again: a sorting head's own padding. */
@@ -337,7 +338,7 @@
   padding-inline: var(--laper2-table-head-start) var(--laper2-table-head-end);
 
   .laper2-table-cell-numeric > & {
-    justify-content: flex-end;
+    flex-direction: row-reverse;
   }
 }
 

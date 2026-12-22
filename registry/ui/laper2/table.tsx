@@ -3,7 +3,7 @@ import { clsx } from 'clsx'
 import { ArrowDown } from 'lucide-react'
 
 import { ARRIVES } from '../contract/arrival'
-import { hasNoChildren } from '../contract/content'
+import { hasContent, hasNoChildren } from '../contract/content'
 import { frame } from '../contract/frame'
 import type {
   TableCellProps,
@@ -69,7 +69,7 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
           <tbody>{children}</tbody>
         </table>
       </ScrollArea>
-      {foot != null && <div className="laper2-table-foot">{foot}</div>}
+      {hasContent(foot) && <div className="laper2-table-foot">{foot}</div>}
     </div>
   )
 }
@@ -107,9 +107,10 @@ export function TableRow({ children }: TableRowProps) {
 /**
  * The contract's TableHead: Laper's column name, 12px medium grey. A column sorted by, or to sort
  * by, says so (`aria-sort`), and its name is a button across the whole head that asks for the
- * next order, lighter until the pointer is on it, with Laper's arrow after the name: unseen until
- * the pointer is on the head, and in the brand while the rows are sorted by the column, pointing
- * down while they rise and up while they fall, as Laper's sheets point it.
+ * next order, lighter until the pointer is on it, with Laper's arrow after the name, or before it
+ * over figures, which the name ends in line with: unseen until the pointer is on the head, and in
+ * the brand while the rows are sorted by the column, pointing down while they rise and up while
+ * they fall, as Laper's sheets point it.
  */
 export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })

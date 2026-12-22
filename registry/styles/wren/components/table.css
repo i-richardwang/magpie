@@ -320,7 +320,11 @@
   }
 }
 
-/* Under the last row's rule, 16px down: a total, or the controls that page the list, at the end. */
+/*
+ * Under the last row's rule, 16px down: a total, or the controls that page the list, at the end.
+ * In a frame of rows (a Section's card) it is as far in from the frame's sides as the cells are,
+ * and 16px over its foot.
+ */
 .wren-table-foot {
   display: flex;
   flex-wrap: wrap;
@@ -328,6 +332,10 @@
   align-items: center;
   justify-content: flex-end;
   padding-block-start: 16px;
+
+  :where([data-frame='rows']) > .wren-table > & {
+    padding: 16px var(--wren-table-padding-inline);
+  }
 }
 
 /*

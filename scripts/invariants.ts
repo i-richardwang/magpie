@@ -207,7 +207,7 @@ export const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
-    name: 'The last column a table shows ends as far in from its card as its first starts, whichever are left out',
+    name: 'The last column a table shows, and its foot, end as far in from its card as its first column starts',
     demos: [{ page: 'table', title: 'Secondary columns' }],
     async check(demo) {
       const tables = await demo.locator('table').evaluateAll((all) =>
@@ -216,8 +216,10 @@ export const INVARIANTS: readonly Invariant[] = [
           const rows = [...table.querySelectorAll('tr')].map((row) =>
             [...row.children].filter((cell) => cell.getClientRects().length > 0),
           )
+          const steps = table.closest('section')!.querySelector('nav')!.getBoundingClientRect()
           return {
             narrow: card.width < 512,
+            foot: card.right - steps.right,
             leftOut: table.querySelectorAll('thead th').length - rows[0]!.length,
             ends: rows.map((cells) => {
               const [first, last] = [cells[0]!, cells.at(-1)!]
@@ -231,11 +233,13 @@ export const INVARIANTS: readonly Invariant[] = [
           }
         }),
       )
-      return tables.flatMap(({ narrow, leftOut, ends }, index) => {
+      return tables.flatMap(({ narrow, foot, leftOut, ends }, index) => {
         const what = `table ${index + 1} of ${tables.length}, in a ${narrow ? 'narrow' : 'wide'} card,`
         if (narrow !== leftOut > 0) return [`${what} leaves out ${leftOut} columns`]
         const uneven = ends.find(({ start, end }) => Math.abs(start - end) > EXACT)
-        return uneven ? [`${what} starts ${px(uneven.start)} in and ends ${px(uneven.end)} in`] : []
+        if (uneven) return [`${what} starts ${px(uneven.start)} in and ends ${px(uneven.end)} in`]
+        const { start } = ends[0]!
+        return Math.abs(foot - start) > EXACT ? [`${what} starts ${px(start)} in and its foot ends ${px(foot)} in`] : []
       })
     },
   },

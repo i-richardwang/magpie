@@ -1,6 +1,7 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { Children, isValidElement } from 'react'
 
+import { hasContent } from '../contract/content'
 import { frame } from '../contract/frame'
 import { useSteadyHeight } from '../contract/steady-height'
 import type {
@@ -43,11 +44,12 @@ import { Truncate, TruncateTrigger } from './truncate'
 // as far in as a card's rows and header do (`--table-edge`). A cell's words longer than its
 // column are cut, and shown whole on demand (Truncate).
 //
-// Pages: it shows every row it is given, over the `foot` it is given, which for a long list is
-// the Pagination its owner pages it by (usePagedRows), or a list's PaginationLinks, under a
-// line (D55). Rows of another page, shorter than the one before it, or none, leave their place
-// as tall as it was (useSteadyHeight), the foot where it was under it, so paging at the foot of
-// a page neither pulls the page up under the viewer nor moves the way to the next page.
+// Pages: it shows every row it is given, over the `foot` it is given, under a line and as far in
+// as the outer columns (list-foot), which for a long list is the Pagination its owner pages it by
+// (usePagedRows), or a list's PaginationLinks (D55). Rows of another page, shorter than the one
+// before it, or none, leave their place as tall as it was (useSteadyHeight), the foot where it
+// was under it, so paging at the foot of a page neither pulls the page up under the viewer nor
+// moves the way to the next page.
 
 /** A row's line: the border at half, as Laper's sheets rule theirs; none under the last. */
 const ROW_LINE = 'border-b border-line-faint last:border-b-0'
@@ -91,7 +93,7 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
           empty
         )}
       </div>
-      {rows.length > 0 && foot}
+      {rows.length > 0 && hasContent(foot) && <div className="list-foot text-caption text-ink-2">{foot}</div>}
     </div>
   )
 }

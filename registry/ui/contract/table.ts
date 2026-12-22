@@ -27,8 +27,10 @@ import { Children } from 'react'
 //
 // A column its rows can be read without is `secondary`: it is left out where the table is
 // narrower than 32rem, so the others keep their room there, and the last one still shown ends
-// where the table's last column does. The table is as wide as what holds it and lends that no
-// width of its own, so a box sized by what it holds (a popover) is given one.
+// where the table's last column does. A width is the column's whole, its cells' padding and all,
+// so widths that leave the name its room in 32rem never have a table that shows every column
+// scroll. The table is as wide as what holds it and lends that no width of its own, so a box
+// sized by what it holds (a popover) is given one.
 
 /** A name for the table, where it needs one of its own: what a screen reader calls it. */
 interface TableName {
@@ -49,7 +51,7 @@ export interface TableProps extends TableName {
   foot?: React.ReactNode | undefined
 }
 
-/** A column's width: a length (`120px`, `8rem`, `12ch`) or a share of the table's (`22%`). */
+/** A column's width, its cells' padding and all: a length (`120px`, `8rem`, `12ch`) or a share of the table's (`22%`). */
 export type ColumnWidth = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic' | '%'}`
 
 /**
