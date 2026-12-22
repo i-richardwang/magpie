@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-progress"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/progress.tsx",
+      "content": "import { Progress as BaseProgress } from '@base-ui/react/progress'\nimport { clsx } from 'clsx'\n\nimport type { ProgressProps, ProgressSize } from '../contract/progress'\n\nconst SIZES: Record<ProgressSize, string> = {\n  sm: 'cromma-progress-sm',\n  md: 'cromma-progress-md',\n}\n\n/**\n * How far a task has got, drawn by styles/cromma/parts/progress.css as CrommaCode's usage page\n * draws a bar, filled in the blue its charts start from. It draws the ratio only; the count is\n * written beside it by the caller.\n */\nexport function Progress(props: ProgressProps) {\n  const { size = 'md', className, ...rest } = props\n  return (\n    <BaseProgress.Root {...rest} className={clsx('cromma-progress', SIZES[size], className)}>\n      <BaseProgress.Track className=\"cromma-progress-track\">\n        <BaseProgress.Indicator className=\"cromma-progress-indicator\" />\n      </BaseProgress.Track>\n    </BaseProgress.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/progress.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

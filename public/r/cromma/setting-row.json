@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "setting-row",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-field",
+    "@magpie-cromma/contract-setting-row"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/setting-row.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\nimport { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'\nimport { clsx } from 'clsx'\n\nimport { FieldLabel, fieldRootProps } from '../contract/field'\nimport type { FieldGroupProps, SettingRowProps, SettingWidth } from '../contract/setting-row'\nimport { SettingError } from '../contract/setting-row'\n\n// A setting, drawn by styles/cromma/components/setting-row.css as a row of CrommaCode's settings:\n// its name with the hint under it at the start, and at the end the control, in the column its\n// selects and segments stand in or, where it is small, at its own size.\n\n/**\n * Whether a row keeps its control at the control's own size at its end, in a SettingRow and a\n * Row alike: an inline control given no width does; any other stands in the one column,\n * whatever its `width`.\n */\nexport const keepsOwnSize = (inline: boolean, width: SettingWidth | undefined) => inline && width === undefined\n\n/**\n * A press on the label focuses the control without pressing it (FieldLabel). On a phone the name\n * stands over the control's column; a control at its own size stays beside it.\n */\nexport function SettingRow(props: SettingRowProps) {\n  const { label, hint, missing, width, inline = false, children, ...rest } = props\n  return (\n    <BaseField.Root\n      {...fieldRootProps(rest)}\n      className={clsx(\n        'cromma-ruled-row cromma-setting-row',\n        keepsOwnSize(inline, width) ? 'cromma-ruled-row-own cromma-setting-row-inline' : 'cromma-ruled-row-stacks',\n      )}\n    >\n      <div className=\"cromma-setting-row-words\">\n        <FieldLabel className=\"cromma-field-label cromma-setting-row-name\">{label}</FieldLabel>\n        {hint && (\n          <BaseField.Description className=\"cromma-field-hint cromma-setting-row-hint\">{hint}</BaseField.Description>\n        )}\n      </div>\n      <div className=\"cromma-ruled-row-end cromma-setting-row-control\">\n        <div className=\"cromma-setting-row-held\">{children}</div>\n        <SettingError error={props.error} missing={missing} className=\"cromma-field-error cromma-setting-row-error\" />\n      </div>\n    </BaseField.Root>\n  )\n}\n\n/** Settings saved together, each ruled from the one before it; disabled, every control in it is. */\nexport function FieldGroup(props: FieldGroupProps) {\n  return (\n    <BaseFieldset.Root disabled={props.disabled} className=\"cromma-setting-row-group\">\n      {props.children}\n    </BaseFieldset.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/setting-row.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

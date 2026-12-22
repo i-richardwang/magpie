@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "clear-button",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-clearable",
+    "@magpie-cromma/glyphs"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/clear-button.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport { useClearButtonProps } from '../contract/clearable'\nimport { CrossGlyph } from './glyphs'\n\n// The button that empties a field, drawn by styles/cromma/parts/clear-button.css as the cross at\n// the end of CrommaCode's search: a Select's and a Combobox's before the chevron, a SearchInput's at\n// its end. Where it stands is its wearer's to say.\n\nexport interface ClearButtonProps {\n  /** What a press does, where what it is drawn on does not empty its field itself. */\n  onClear?: (() => void) | undefined\n  /**\n   * What it is drawn on, where the field's own part is the button that empties it (a Combobox's\n   * Clear); a `<button>` unless given.\n   */\n  render?: useRender.RenderProp | undefined\n  className?: string | undefined\n}\n\n/** The cross that empties a field, for a pointer, as the contract's clear button is. */\nexport function ClearButton(props: ClearButtonProps) {\n  const { onClear, render, className } = props\n  const clearButton = useClearButtonProps()\n  return useRender({\n    defaultTagName: 'button',\n    render,\n    props: mergeProps<'button'>(clearButton, {\n      type: 'button',\n      onClick: onClear,\n      className: clsx('cromma-clear-button', className),\n      children: <CrossGlyph />,\n    }),\n  })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/clear-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

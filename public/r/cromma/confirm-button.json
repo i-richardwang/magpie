@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-button",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/button",
+    "@magpie-cromma/contract-confirm-button",
+    "@magpie-cromma/dialog"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/confirm-button.tsx",
+      "content": "import type { ConfirmButtonProps } from '../contract/confirm-button'\nimport { useConfirmButton } from '../contract/confirm-button'\nimport { Button } from './button'\nimport { ConfirmDialog } from './dialog'\n\n/**\n * An action that cannot be undone: a danger Button, which asks first in a ConfirmDialog, the\n * question `label`'s and the action `confirmLabel`. While the action runs (`loading`) the button\n * is at work as a Button is.\n */\nexport function ConfirmButton(props: ConfirmButtonProps) {\n  const { button, dialog } = useConfirmButton(props)\n  return (\n    <>\n      <Button {...button} />\n      <ConfirmDialog {...dialog} />\n    </>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/confirm-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

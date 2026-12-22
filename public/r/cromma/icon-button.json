@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/button",
+    "@magpie-cromma/contract-busy",
+    "@magpie-cromma/contract-icon-button",
+    "@magpie-cromma/spinner",
+    "@magpie-cromma/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/icon-button.tsx",
+      "content": "import { Button as BaseButton } from '@base-ui/react/button'\nimport { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport { useBusyName } from '../contract/busy'\nimport type { IconButtonLinkProps, IconButtonProps, IconButtonSize } from '../contract/icon-button'\nimport { BUTTON_ICON, GLYPH_BUTTON } from './button'\nimport { Spinner } from './spinner'\nimport { Tooltip } from './tooltip'\n\n// A button shown as an icon alone, drawn by styles/cromma/components/icon-button.css: CrommaCode's\n// bare icon key (parts/button.css), a circle that lights under the pointer, its name in a tooltip.\n\nconst SIZES: Record<IconButtonSize, string> = {\n  sm: 'cromma-icon-button-sm',\n  md: 'cromma-icon-button-md',\n  lg: 'cromma-icon-button-lg',\n}\n\nconst look = (size: IconButtonSize) => clsx(GLYPH_BUTTON, SIZES[size])\n\n/**\n * Disabled or loading, it stays where focus and the pointer reach it, so its tooltip still shows;\n * loading, the loader stands in the icon's place. A toggle that is on (`pressed`) stands on the\n * current place's fill, as CrommaCode's rail marks where one is.\n */\nexport function IconButton(props: IconButtonProps) {\n  const { label, icon, size = 'md', side, keys, loading = false, pressed, disabled = false, className, ...rest } = props\n  const busy = useBusyName(loading, { ...rest, 'aria-label': label })\n  return (\n    <Tooltip content={label} side={side} keys={keys}>\n      <BaseButton\n        {...rest}\n        {...busy.button}\n        aria-label={label}\n        aria-pressed={pressed}\n        disabled={disabled || loading}\n        focusableWhenDisabled\n        data-loading={loading || undefined}\n        className={clsx(look(size), className)}\n      >\n        <span className={BUTTON_ICON}>{loading ? <Spinner /> : icon}</span>\n        {busy.status && <span className=\"sr-only\" {...busy.status} />}\n      </BaseButton>\n    </Tooltip>\n  )\n}\n\n/**\n * A link in an IconButton's look: an `<a>`, or the router's link drawn in its place (`render`),\n * named in the same tooltip.\n */\nexport function IconButtonLink(props: IconButtonLinkProps) {\n  const { label, icon, size = 'md', side, keys, className, render, ...rest } = props\n  const link = useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>(\n      {\n        'aria-label': label,\n        className: clsx(look(size), className),\n        children: <span className={BUTTON_ICON}>{icon}</span>,\n      },\n      rest,\n    ),\n  })\n  return (\n    <Tooltip content={label} side={side} keys={keys}>\n      {link}\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/icon-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toolbar",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/button",
+    "@magpie-cromma/contract-toolbar",
+    "@magpie-cromma/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/toolbar.tsx",
+      "content": "import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'\nimport { clsx } from 'clsx'\n\nimport type { ToolbarButtonProps, ToolbarProps } from '../contract/toolbar'\nimport { BUTTON_ICON, GLYPH_BUTTON } from './button'\nimport { Tooltip } from './tooltip'\n\n// The few controls floating over a drawing, drawn by styles/cromma/components/toolbar.css as the\n// strip CrommaCode floats over its map: a round band in a thin edge, each control a bare icon key\n// named in a tooltip under it. Base UI's Toolbar gives it one stop for Tab and the arrow keys\n// between its buttons.\n\nexport function Toolbar(props: ToolbarProps) {\n  const { className, ...rest } = props\n  return <BaseToolbar.Root {...rest} className={clsx('cromma-toolbar', className)} />\n}\n\n/**\n * One of its buttons, drawn as an IconButton of the middle size, its name in a tooltip under it\n * with its keys. Disabled, it stays in reach of the arrow keys.\n */\nexport function ToolbarButton(props: ToolbarButtonProps) {\n  const { label, icon, keys, ...rest } = props\n  return (\n    <Tooltip content={label} side=\"bottom\" keys={keys}>\n      <BaseToolbar.Button {...rest} aria-label={label} className={clsx(GLYPH_BUTTON, 'cromma-toolbar-button')}>\n        <span className={BUTTON_ICON}>{icon}</span>\n      </BaseToolbar.Button>\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/toolbar.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

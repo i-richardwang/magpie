@@ -121,7 +121,7 @@ export default function ColorDemo({ ui }: { ui: Style }) {
       <Case title="Colour picker, nine colours">
         <Picker ui={ui} options={NINE} initial="teal" />
       </Case>
-      <Case title="Colour picker, seven colours" note="Pale and dark colours, each ticked so the tick reads on it.">
+      <Case title="Colour picker, seven colours" note="Pale and dark colours, the chosen one's mark plain on each.">
         <Picker ui={ui} options={SEVEN} initial="sand" />
       </Case>
     </>

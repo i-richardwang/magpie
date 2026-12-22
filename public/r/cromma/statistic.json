@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "statistic",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-content",
+    "@magpie-cromma/contract-statistic",
+    "@magpie-cromma/skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/statistic.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport { hasContent } from '../contract/content'\nimport type { StatisticGridProps, StatisticProps } from '../contract/statistic'\nimport { StatisticGridRoot } from '../contract/statistic'\nimport { Skeleton } from './skeleton'\n\n/**\n * A figure a reader comes for, drawn by styles/cromma/components/statistic.css as CrommaCode's usage\n * page sets its own: the name over the figure, what it counts small and grey after it, and under\n * them how far it moved, in its tone's ink, and a word on it. While the figure is read, a Skeleton\n * fills its line.\n */\nexport function Statistic(props: StatisticProps) {\n  const { label, value, unit, change, changeTone = 'neutral', hint, size = 'md' } = props\n  const read = value !== null\n  const noted = Boolean(change) || hasContent(hint)\n  return (\n    <div className={clsx('cromma-statistic', `cromma-statistic-${size}`)}>\n      {hasContent(label) && <span className=\"cromma-statistic-label\">{label}</span>}\n      <span className=\"cromma-statistic-value\">\n        {read ? (\n          <>\n            <span>{value}</span>\n            {unit && <span className=\"cromma-statistic-unit\">{unit}</span>}\n          </>\n        ) : (\n          <Skeleton className=\"cromma-statistic-skeleton\" />\n        )}\n      </span>\n      {/* While the figure is read, these hold their room unseen and unread, so their arriving moves nothing. */}\n      {noted && (\n        <span\n          aria-hidden={read ? undefined : true}\n          className={clsx('cromma-statistic-notes', !read && 'cromma-statistic-held')}\n        >\n          {change && <span className={`cromma-statistic-change-${changeTone}`}>{change}</span>}\n          {hasContent(hint) && <span>{hint}</span>}\n        </span>\n      )}\n    </div>\n  )\n}\n\n/**\n * Figures side by side, as many to a line as are 160px wide at least: tiles let into the page, or,\n * inside a frame, columns parted by hairlines, as CrommaCode sets the totals under a chart.\n */\nexport function StatisticGrid(props: StatisticGridProps) {\n  return <StatisticGridRoot {...props} className=\"cromma-statistic-grid\" />\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/statistic.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

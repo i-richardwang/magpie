@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "split-page",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-resize-edge",
+    "@magpie-cromma/contract-split-page",
+    "@magpie-cromma/pane",
+    "@magpie-cromma/resize-edge"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/split-page.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { useId, useState } from 'react'\n\nimport { useLabels } from '../contract/labels'\nimport type { PanelBounds } from '../contract/resize-edge'\nimport { widthWithin } from '../contract/resize-edge'\nimport type { PanelEmptyProps, SplitPageProps } from '../contract/split-page'\nimport { setSidePanelWidth, useSidePanelWidth } from '../contract/split-page'\nimport { PANE, PaneScroll } from './pane'\nimport { ResizeEdge } from './resize-edge'\n\n// A page in two panels, drawn by styles/cromma/components/split-page.css as CrommaCode sets a panel\n// beside the chat: two panes on the canvas, 6px apart, each with its head and scrolling by\n// itself. The side one is made wider or narrower by the gap before it, and keeps the width it was\n// made for the next visit (setSidePanelWidth). On a frame too narrow for both, the side one\n// stands under the main one, and is not resized.\n\n/** How wide the side panel may be made, and how wide it is until it is made otherwise: as the sidebar. */\nconst WIDTH: PanelBounds = { min: 220, max: 520, initial: 264 }\n\nexport function SplitPage(props: SplitPageProps) {\n  const { main, side } = props\n  const labels = useLabels()\n  const made = useSidePanelWidth()\n  const width = widthWithin(WIDTH, made)\n  const [resizing, setResizing] = useState(false)\n  const mainTitle = useId()\n  const sideTitle = useId()\n  const sidePane = useId()\n  return (\n    <div className=\"cromma-split-page\" data-resizing={resizing || undefined}>\n      <div className=\"cromma-split-page-panes\">\n        <section aria-labelledby={mainTitle} className={clsx(PANE, 'cromma-split-page-main')}>\n          <PaneScroll heading=\"h1\" title={main.title} titleId={mainTitle} actions={main.actions}>\n            <div className=\"cromma-split-page-content\">{main.children}</div>\n          </PaneScroll>\n        </section>\n        <div\n          data-made={made !== null || undefined}\n          className=\"cromma-split-page-side\"\n          style={{ '--cromma-split-page-side-width': `${width}px` } as React.CSSProperties}\n        >\n          <ResizeEdge\n            label={labels.resizePanel(side.title)}\n            controls={sidePane}\n            made={made}\n            bounds={WIDTH}\n            heldIn\n            grows=\"start\"\n            onResize={setSidePanelWidth}\n            onResizing={setResizing}\n            className=\"cromma-split-page-edge\"\n          />\n          <section id={sidePane} aria-labelledby={sideTitle} className={clsx(PANE, 'cromma-split-page-side-pane')}>\n            <PaneScroll heading=\"h2\" title={side.title} titleId={sideTitle} actions={side.actions}>\n              <div className=\"cromma-split-page-side-content\">{side.children}</div>\n            </PaneScroll>\n          </section>\n        </div>\n      </div>\n    </div>\n  )\n}\n\n/** What a panel says while it has nothing: one line in the secondary ink, in the panel's middle. */\nexport function PanelEmpty({ children }: PanelEmptyProps) {\n  return <p className=\"cromma-split-page-empty\">{children}</p>\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/split-page.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

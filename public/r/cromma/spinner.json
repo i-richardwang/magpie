@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-spinner",
+    "@magpie-cromma/glyphs"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/spinner.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { SpinnerProps, SpinnerSize } from '../contract/spinner'\nimport { SpinnerRoot } from '../contract/spinner'\nimport { Glyph } from './glyphs'\n\nconst SIZES: Record<SpinnerSize, string> = {\n  sm: 'cromma-spinner-sm',\n  md: 'cromma-spinner-md',\n  lg: 'cromma-spinner-lg',\n}\n\n/**\n * Work under way, drawn by styles/cromma/components/spinner.css as CrommaCode's loader (\"Starting\n * Claude Code…\"): eight short rays, turning, in the ink of what holds it. A Button and an\n * IconButton show it in their icon's place.\n */\nexport function Spinner({ size = 'md', 'aria-label': label }: SpinnerProps) {\n  return (\n    <SpinnerRoot aria-label={label} className=\"cromma-spinner-named\">\n      <span aria-hidden=\"true\" className={clsx('cromma-spinner', SIZES[size])}>\n        <Glyph d=\"M12 2v4m4.2 1.8 2.9-2.9M18 12h4m-5.8 4.2 2.9 2.9M12 18v4m-7.1-2.9 2.9-2.9M2 12h4M4.9 4.9l2.9 2.9\" />\n      </span>\n    </SpinnerRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/spinner.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

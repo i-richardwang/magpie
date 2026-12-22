@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-toast",
+    "@magpie-cromma/glyphs"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/toast.tsx",
+      "content": "import { Toast as BaseToast } from '@base-ui/react/toast'\n\nimport { useLabels } from '../contract/labels'\nimport type { ToastTone } from '../contract/toast'\nimport { ToastRoot } from '../contract/toast'\nimport { CrossGlyph, Glyph, TickGlyph } from './glyphs'\n\n// Toasts, drawn by styles/cromma/components/toast.css as CrommaCode's: a card at the window's bottom\n// right with a raised disc at its start, its title over what it says, and a round close key in a\n// ring at its end. Several stand one above another, the newest at the bottom.\n\n/** Each tone's mark: a tick, and CrommaCode's sign for an error. */\nconst MARKS: Record<ToastTone, React.ReactNode> = {\n  success: <TickGlyph />,\n  danger: <Glyph d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v4.5M12 16v.01\" />,\n}\n\n/** Where toasts are shown, around everything that raises one. */\nexport function ToastProvider({ children }: { children: React.ReactNode }) {\n  const labels = useLabels()\n  return (\n    <ToastRoot>\n      {children}\n      <BaseToast.Portal>\n        <BaseToast.Viewport aria-label={labels.notifications} className=\"cromma-toast-viewport\">\n          <ToastStack />\n        </BaseToast.Viewport>\n      </BaseToast.Portal>\n    </ToastRoot>\n  )\n}\n\nfunction ToastStack() {\n  const { toasts } = BaseToast.useToastManager()\n  return toasts.map((item) => <ToastCard key={item.id} item={item} />)\n}\n\nfunction ToastCard({ item }: { item: BaseToast.Root.ToastObject }) {\n  const labels = useLabels()\n  return (\n    <BaseToast.Root toast={item} className=\"cromma-toast\">\n      <BaseToast.Content className=\"cromma-toast-content\">\n        <span aria-hidden=\"true\" className=\"cromma-toast-mark\">\n          {MARKS[(item.type ?? 'success') as ToastTone]}\n        </span>\n        <div className=\"cromma-toast-words\">\n          <BaseToast.Title className=\"cromma-toast-title\" />\n          <BaseToast.Description className=\"cromma-toast-description\" />\n        </div>\n        <BaseToast.Close aria-label={labels.close} className=\"cromma-toast-close\">\n          <CrossGlyph />\n        </BaseToast.Close>\n      </BaseToast.Content>\n    </BaseToast.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/toast.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

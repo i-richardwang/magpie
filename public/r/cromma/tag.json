@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tag",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-tag",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/tag.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport type { TagProps } from '../contract/tag'\nimport { Truncate } from './truncate'\n\n// A short word beside a name, drawn by styles/cromma/components/tag.css as CrommaCode's are: a plain\n// one on the quiet fill with small corners (\"Not installed\"), one with a tone in a round wash of it\n// (\"Active\"). Words longer than its room are cut short, and shown whole on demand (Truncate).\n\n/** The contract's Tag: a `<span>` that passes on what a `<span>` takes. */\nexport function Tag(props: TagProps) {\n  const { tone = 'neutral', icon, className, children, ...rest } = props\n  return (\n    <span {...rest} className={clsx('cromma-tag', `cromma-tag-${tone}`, className)}>\n      {icon && (\n        <span aria-hidden=\"true\" className=\"cromma-tag-icon\">\n          {icon}\n        </span>\n      )}\n      <span className=\"cromma-tag-words\">\n        <Truncate>{children}</Truncate>\n      </span>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/tag.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

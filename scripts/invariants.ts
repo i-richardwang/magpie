@@ -105,9 +105,14 @@ export const INVARIANTS: readonly Invariant[] = [
     name: 'A Button and an IconButton keep their box as they start and stop work',
     demos: [
       // laper's button shows its spinner before its words, as Laper's does (docs/laper.md).
-      { page: 'button', title: 'Loading in each look and size, with an icon and without', styles: ['laper2', 'wren'] },
+      {
+        page: 'button',
+        title: 'Loading in each look and size, with an icon and without',
+        styles: ['cromma', 'laper2', 'wren'],
+      },
       { page: 'icon-button', title: 'Loading' },
-      { page: 'button-looks', title: 'Dashed, and the icon after the words' },
+      { page: 'button-looks', title: 'Dashed, and the icon after the words', styles: ['laper2', 'wren'] },
+      { page: 'button-looks', title: 'In each size', styles: ['cromma'] },
     ],
     async check(demo) {
       const buttons = demo.getByRole('button')

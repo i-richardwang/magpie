@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meter",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-meter"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/meter.tsx",
+      "content": "import { Meter as BaseMeter } from '@base-ui/react/meter'\nimport { clsx } from 'clsx'\n\nimport type { MeterProps, MeterSize, MeterTone } from '../contract/meter'\n\nconst SIZES: Record<MeterSize, string> = {\n  sm: 'cromma-progress-sm',\n  md: 'cromma-progress-md',\n}\n\nconst TONES: Record<MeterTone, string> = {\n  success: 'cromma-meter-success',\n  warning: 'cromma-meter-warning',\n  danger: 'cromma-meter-danger',\n}\n\n/**\n * A measurement within a known range, as the bars of CrommaCode's usage page\n * (styles/cromma/parts/progress.css), filled in the blue its charts start from, or in the hue of\n * the tone it is given (styles/cromma/components/meter.css).\n */\nexport function Meter(props: MeterProps) {\n  const { size = 'md', tone, className, ...rest } = props\n  return (\n    <BaseMeter.Root {...rest} className={clsx('cromma-progress', SIZES[size], tone && TONES[tone], className)}>\n      <BaseMeter.Track className=\"cromma-progress-track\">\n        <BaseMeter.Indicator className=\"cromma-progress-indicator\" />\n      </BaseMeter.Track>\n    </BaseMeter.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/meter.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

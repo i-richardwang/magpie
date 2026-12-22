@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-field"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/field.tsx",
+      "content": "import { Field as BaseField } from '@base-ui/react/field'\nimport { clsx } from 'clsx'\n\nimport type { FieldProps } from '../contract/field'\nimport { FieldError, FieldLabel, fieldRootProps } from '../contract/field'\n\n// A labelled control, drawn by styles/cromma/parts/field.css as CrommaCode's forms stack one: a\n// small label, the control under it, then the hint, and what is wrong with it under that.\n\n/**\n * The error the caller gives is shown and read out while it stands; without one, the field\n * shows what its own checks find (the browser's constraints, `validate`) as the control is\n * left, unless told to check at another time, or what the form it is in was told about it by\n * its `name`. A press on the label focuses the control without pressing it (FieldLabel).\n */\nexport function Field(props: FieldProps) {\n  const { label, hint, className, children, ...rest } = props\n  return (\n    <BaseField.Root {...fieldRootProps(rest)} className={clsx('cromma-field', className)}>\n      <FieldLabel className=\"cromma-field-label\">{label}</FieldLabel>\n      {children}\n      {hint && <BaseField.Description className=\"cromma-field-hint\">{hint}</BaseField.Description>}\n      <FieldError error={props.error} className=\"cromma-field-error\" />\n    </BaseField.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

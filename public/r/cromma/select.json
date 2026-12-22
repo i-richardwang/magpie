@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "select",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-select",
+    "@magpie-cromma/glyphs",
+    "@magpie-cromma/popup-align",
+    "@magpie-cromma/popup-area",
+    "@magpie-cromma/trigger",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/select.tsx",
+      "content": "import { Select as BaseSelect } from '@base-ui/react/select'\nimport { clsx } from 'clsx'\nimport { useRef } from 'react'\n\nimport type { SelectProps as ContractProps, SelectValue } from '../contract/select'\nimport { selectKey } from '../contract/select'\nimport { ChevronDownGlyph, TickGlyph } from './glyphs'\nimport { PopupAlign } from './popup-align'\nimport { PopupArea } from './popup-area'\nimport { triggerBox } from './trigger'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// One choice from a list, as CrommaCode's settings offer one: the key a choice is shown on\n// (styles/cromma/parts/trigger.css), and under it the list (listbox.css and\n// styles/cromma/components/select.css), the chosen option standing on the light, ticked at its\n// end.\n\n/** The contract's Select, with what only cromma's takes. */\nexport type SelectProps<Value extends SelectValue = string> = ContractProps<Value> & {\n  /**\n   * `key` unless given. `quiet` is the choice in words alone, as wide as they are, lit under the\n   * pointer and while its list is open: among other quiet controls, as in CrommaCode's composer.\n   * It has one size, its own.\n   */\n  variant?: 'key' | 'quiet' | undefined\n}\n\n/** A choice from a short list. Space, Enter and the arrow keys open it. */\nexport function Select<Value extends SelectValue = string>(props: SelectProps<Value>) {\n  const {\n    options,\n    value,\n    defaultValue,\n    onValueChange,\n    disabled = false,\n    placeholder,\n    'aria-label': label,\n    name,\n    size = 'md',\n    variant = 'key',\n    className,\n  } = props\n  const look = variant === 'quiet' ? 'quiet' : size\n  const small = look !== 'md'\n  const box = useRef<HTMLSpanElement>(null)\n\n  return (\n    <span ref={box} className={clsx(triggerBox(look), className)}>\n      <BaseSelect.Root<Value>\n        items={options}\n        value={value}\n        defaultValue={defaultValue}\n        // Base UI reports null only for an option whose value is null, so what it reports is a Value.\n        onValueChange={(next) => onValueChange?.(next as Value)}\n        disabled={disabled}\n        name={name}\n      >\n        <TruncateTrigger>\n          <BaseSelect.Trigger aria-label={label} className=\"cromma-trigger-control\">\n            <span className=\"cromma-trigger-value\">\n              <Truncate>\n                <BaseSelect.Value placeholder={placeholder} />\n              </Truncate>\n            </span>\n            <BaseSelect.Icon className=\"cromma-trigger-chevron\">\n              <ChevronDownGlyph />\n            </BaseSelect.Icon>\n          </BaseSelect.Trigger>\n        </TruncateTrigger>\n        <BaseSelect.Portal>\n          <PopupAlign box={box}>\n            {(align) => (\n              <BaseSelect.Positioner\n                side=\"bottom\"\n                align={align}\n                sideOffset={5}\n                alignItemWithTrigger={false}\n                className=\"cromma-listbox-positioner\"\n              >\n                <BaseSelect.Popup\n                  className={clsx(\n                    'cromma-menu-surface cromma-listbox cromma-select-popup',\n                    small && 'cromma-select-popup-small',\n                  )}\n                >\n                  <PopupArea>\n                    <BaseSelect.List className={clsx('cromma-listbox-list', small && 'cromma-select-list-small')}>\n                      {options.map((option) => (\n                        <BaseSelect.Item\n                          key={selectKey(option.value)}\n                          value={option.value}\n                          disabled={option.disabled}\n                          className=\"cromma-listbox-item cromma-select-item\"\n                        >\n                          <BaseSelect.ItemText className=\"cromma-listbox-item-label\">\n                            {option.label}\n                          </BaseSelect.ItemText>\n                          <BaseSelect.ItemIndicator className=\"cromma-listbox-item-tick\">\n                            <TickGlyph />\n                          </BaseSelect.ItemIndicator>\n                        </BaseSelect.Item>\n                      ))}\n                    </BaseSelect.List>\n                  </PopupArea>\n                </BaseSelect.Popup>\n              </BaseSelect.Positioner>\n            )}\n          </PopupAlign>\n        </BaseSelect.Portal>\n      </BaseSelect.Root>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/select.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

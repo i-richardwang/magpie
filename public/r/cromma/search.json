@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/clear-button",
+    "@magpie-cromma/contract-search",
+    "@magpie-cromma/contract-typing",
+    "@magpie-cromma/glyphs",
+    "@magpie-cromma/input",
+    "@magpie-cromma/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/search.tsx",
+      "content": "import { Input as BaseInput } from '@base-ui/react/input'\nimport { clsx } from 'clsx'\n\nimport type { SearchInputProps } from '../contract/search'\nimport { clearOnEscape } from '../contract/search'\nimport { useCommittedText } from '../contract/typing'\nimport { ClearButton } from './clear-button'\nimport { SearchGlyph } from './glyphs'\nimport { InputStack } from './input'\nimport { Spinner } from './spinner'\n\n// A page's search of what it lists, as the one over CrommaCode's board, drawn by\n// styles/cromma/components/search.css in the input's shell (styles/cromma/parts/input.css): the\n// glass before what is typed, and at its end the cross that empties it once something is typed, or\n// a loader in its place while the list follows. The end keeps its room while nothing stands there,\n// so what is typed keeps its room as they come and go. A word composed through an input method\n// reaches its caller once it is committed.\n\nexport function SearchInput(props: SearchInputProps) {\n  const { value, onValueChange, searching = false, className, ...rest } = props\n  const text = useCommittedText(value, onValueChange)\n  const clear = () => onValueChange('')\n  return (\n    <div className={clsx('cromma-input cromma-search', className)}>\n      <span className=\"cromma-search-glass\">\n        <SearchGlyph />\n      </span>\n      <InputStack placeholder={rest.placeholder}>\n        <BaseInput\n          {...rest}\n          {...text}\n          type=\"search\"\n          enterKeyHint=\"search\"\n          onKeyDown={clearOnEscape(value, clear)}\n          className=\"cromma-input-control cromma-search-control\"\n        />\n      </InputStack>\n      <span className=\"cromma-search-end\">\n        {searching ? (\n          <Spinner size=\"sm\" />\n        ) : (\n          // The keyboard empties the field with Escape.\n          value !== '' && <ClearButton onClear={clear} />\n        )}\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/search.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

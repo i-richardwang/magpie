@@ -98,8 +98,8 @@ export function AppFrame({
 /**
  * The app's frame round a page with its sidebar out of the way, for a page that lays panels
  * side by side where it has room (a SplitPage), which the examples' boxes, narrower than a
- * window, leave none for beside a sidebar where a style goes by the page's width (wren's; laper's
- * and laper2's go by the frame's, the box's here): the shell, sized by `className`, and in the
+ * window, leave none for beside a sidebar where a style goes by the page's width (wren's; the
+ * others go by the frame's, the box's here): the shell, sized by `className`, and in the
  * sidebar's place a strip as wide as the inset every style keeps round the page (8px), so the
  * page stands as far in from the window's start as from its other edges. On a narrow window,
  * where the shell would show a bar over the page, the strip takes no room.

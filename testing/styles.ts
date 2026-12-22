@@ -19,6 +19,11 @@ interface Resized {
  */
 export const EACH_RESIZING_STYLE: [keyof typeof STYLES, Style, Resized][] = [
   [
+    'cromma',
+    STYLES.cromma,
+    { sidebar: { min: 220, max: 520, initial: 264 }, side: { min: 220, max: 520, initial: 264 } },
+  ],
+  [
     'laper2',
     STYLES.laper2,
     { sidebar: { min: 208, max: 324, initial: 224 }, side: { min: 240, max: 400, initial: 264 } },

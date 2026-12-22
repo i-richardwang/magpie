@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/button",
+    "@magpie-cromma/contract-dialog",
+    "@magpie-cromma/contract-form",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-overlay",
+    "@magpie-cromma/overlay"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/dialog.tsx",
+      "content": "import { AlertDialog } from '@base-ui/react/alert-dialog'\nimport { Dialog as BaseDialog } from '@base-ui/react/dialog'\nimport { clsx } from 'clsx'\nimport { useRef } from 'react'\n\nimport type { ConfirmDialogProps, DialogProps, DialogSize } from '../contract/dialog'\nimport { DraftsScope, useDialogParts } from '../contract/dialog'\nimport type { DialogFormProps } from '../contract/form'\nimport { DialogFormRoot } from '../contract/form'\nimport { useLabels } from '../contract/labels'\nimport { useOverlayParts } from '../contract/overlay'\nimport { Button } from './button'\nimport { OverlayBody, OverlayFooter, OverlayHeader } from './overlay'\n\n// Dialogs, drawn by styles/cromma/components/dialog.css: the card CrommaCode's dialogs are\n// (overlay.tsx), in the middle of the window over the scrim.\n\nconst SIZES: Record<DialogSize, string | undefined> = {\n  md: undefined,\n  lg: 'cromma-dialog-lg',\n}\n\n/**\n * A modal over the page, 380px wide, 600px at `lg`. Escape, the close key and a press outside ask\n * to close, unless it is busy; a press outside does not while busy, under\n * `disablePointerDismissal` or while it holds a DialogForm.\n */\nexport function Dialog(props: DialogProps) {\n  const { title, description, size = 'md', busy = false, children } = props\n  const { root, outside, popup, drafts } = useDialogParts(props)\n  return (\n    <BaseDialog.Root {...root}>\n      <BaseDialog.Portal>\n        <BaseDialog.Backdrop className=\"cromma-overlay-backdrop\" />\n        <BaseDialog.Viewport {...outside} className=\"cromma-overlay-viewport cromma-dialog-viewport\">\n          <BaseDialog.Popup {...popup} className={clsx('cromma-overlay-card cromma-dialog', SIZES[size])}>\n            <OverlayHeader parts={BaseDialog} title={title} description={description} busy={busy} />\n            <DraftsScope {...drafts}>{children}</DraftsScope>\n          </BaseDialog.Popup>\n        </BaseDialog.Viewport>\n      </BaseDialog.Portal>\n    </BaseDialog.Root>\n  )\n}\n\n/** What a dialog shows, the card's body: it takes the height the card has left, and scrolls inside it. */\nexport const DialogBody = OverlayBody\n\n/** The dialog's foot, the card's: the caller's buttons, at its end. */\nexport const DialogFooter = OverlayFooter\n\n/**\n * A dialog's form, its body and its foot (DialogFormFooter, form.tsx), laid in the card as\n * they are without one, so the body still scrolls between the head and the foot.\n */\nexport function DialogForm(props: DialogFormProps) {\n  return <DialogFormRoot {...props} className=\"cromma-overlay-content\" />\n}\n\n/**\n * A confirm, a dialog's card holding the question and what will happen, then Cancel and the\n * action in its foot, its only buttons: it has no close key. Cancel has the focus as it opens.\n * Escape answers it as Cancel does; a press outside never does. While busy the action spins and\n * nothing answers it.\n */\nexport function ConfirmDialog(props: ConfirmDialogProps) {\n  const labels = useLabels()\n  const { busy = false, title, description, confirmLabel, onConfirm, variant = 'primary' } = props\n  const { root, outside, popup } = useOverlayParts(props)\n  const cancel = useRef<HTMLButtonElement>(null)\n  return (\n    <AlertDialog.Root {...root}>\n      <AlertDialog.Portal>\n        <AlertDialog.Backdrop className=\"cromma-overlay-backdrop\" />\n        <AlertDialog.Viewport {...outside} className=\"cromma-overlay-viewport cromma-dialog-viewport\">\n          <AlertDialog.Popup {...popup} initialFocus={cancel} className=\"cromma-overlay-card cromma-dialog\">\n            <div className=\"cromma-overlay-header cromma-dialog-confirm-header\">\n              <AlertDialog.Title className=\"cromma-overlay-title\">{title}</AlertDialog.Title>\n              {description && (\n                <AlertDialog.Description className=\"cromma-overlay-description\">{description}</AlertDialog.Description>\n              )}\n            </div>\n            <OverlayFooter>\n              <AlertDialog.Close ref={cancel} disabled={busy} render={<Button />}>\n                {labels.cancel}\n              </AlertDialog.Close>\n              <Button variant={variant} loading={busy} onClick={onConfirm}>\n                {confirmLabel}\n              </Button>\n            </OverlayFooter>\n          </AlertDialog.Popup>\n        </AlertDialog.Viewport>\n      </AlertDialog.Portal>\n    </AlertDialog.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/dialog.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

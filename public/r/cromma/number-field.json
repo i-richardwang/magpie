@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-field",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-labels",
+    "@magpie-cromma/contract-number-field",
+    "@magpie-cromma/input"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/number-field.tsx",
+      "content": "import { NumberField as BaseNumberField } from '@base-ui/react/number-field'\nimport { clsx } from 'clsx'\nimport { useState } from 'react'\n\nimport { useLabels } from '../contract/labels'\nimport type { NumberFieldProps } from '../contract/number-field'\nimport { useNumberFieldProps } from '../contract/number-field'\nimport { InputStack } from './input'\n\n// A number typed or stepped, drawn by styles/cromma/components/number-field.css as the stepper of\n// CrommaCode's type sizes: the figure between a round key that takes a step down and one that takes\n// a step up. The keys answer the pointer; the keyboard steps from the figure with the arrow keys,\n// as Base UI has it.\n\nexport function NumberField(props: NumberFieldProps) {\n  const { input, root } = useNumberFieldProps(props)\n  const labels = useLabels()\n  // Whether the figure has the caret from a press on a key beside it, and no key pressed since.\n  const [stepped, setStepped] = useState(false)\n  return (\n    <BaseNumberField.Root {...root} className={clsx('cromma-number-field', root.className)}>\n      <BaseNumberField.Group\n        data-stepped={stepped || undefined}\n        className=\"cromma-number-field-row\"\n        onPointerDown={({ target, currentTarget }) => {\n          const onKey = target instanceof Element && target.closest('button') !== null\n          setStepped(onKey && currentTarget.contains(document.activeElement))\n        }}\n        onKeyDownCapture={() => setStepped(false)}\n        onBlur={() => setStepped(false)}\n      >\n        <BaseNumberField.Decrement aria-label={labels.decrease} className=\"cromma-number-field-step\">\n          −\n        </BaseNumberField.Decrement>\n        <span className=\"cromma-input cromma-number-field-box\">\n          <InputStack placeholder={input.placeholder}>\n            <BaseNumberField.Input {...input} className=\"cromma-input-control cromma-number-field-control\" />\n          </InputStack>\n        </span>\n        <BaseNumberField.Increment aria-label={labels.increase} className=\"cromma-number-field-step\">\n          +\n        </BaseNumberField.Increment>\n      </BaseNumberField.Group>\n    </BaseNumberField.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/number-field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

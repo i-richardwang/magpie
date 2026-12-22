@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect } from 'react'
+import { useCallback, useLayoutEffect } from 'react'
 
-import { useChosenBox } from './chosen-box'
+import { useChosen } from './chosen-box'
 import { focusIntoView } from './focus'
 
 // A row of items that scrolls sideways where they are more than it shows, in every style: a
@@ -10,17 +10,18 @@ import { focusIntoView } from './focus'
 /**
  * What a row that scrolls sideways takes, its item carrying `mark` (`data-checked`,
  * `data-active`, `aria-current`) the chosen one, or `mark` null where none is chosen alone (a
- * group of toggles). The chosen item is brought into view as the row is first drawn and as the
- * choice moves, by scrolling the row alone (scrollWithin), so the page round it stays where it
- * is; the item the keyboard reaches is brought into view in the row the same way, and the page
+ * group of toggles). The chosen item is brought into view as the row is first drawn, as the
+ * choice moves and as the row or the item changes size (the window narrowing, a sidebar opening
+ * beside it, its type arriving), by scrolling the row alone (scrollWithin), so the page round it
+ * stays where it is; the item the keyboard reaches is brought into view in the row the same way, and the page
  * is scrolled to it as well. The row is marked while it scrolls (useOverflowMark).
  */
 export function useScrollingRow(row: React.RefObject<HTMLElement | null>, mark: string | null) {
-  const chosen = useChosenBox(row, mark, placed)
+  // Marked first, as the mark may change how wide the items are.
   useOverflowMark(row)
-  useEffect(() => {
-    if (chosen && row.current) scrollWithin(row.current, chosen.item)
-  }, [row, chosen])
+  useChosen(row, mark, (item, within) => {
+    if (item && within) scrollWithin(within, item)
+  })
   // The page is scrolled to the item as the keyboard reaches it (focusIntoView); the row, as for the chosen one.
   const onFocus = useCallback(
     (event: React.FocusEvent) => {
@@ -76,12 +77,6 @@ function useOverflowMark(row: React.RefObject<HTMLElement | null>) {
     }
   }, [row])
 }
-
-/**
- * The chosen item, read afresh each time it or the row changes size (its type arriving, the
- * window narrowing), so it is brought back into view wherever that has moved it.
- */
-const placed = (item: HTMLElement) => ({ item })
 
 /**
  * Scrolls `row` to bring `item` into view. Where the item fits the room its scroll padding

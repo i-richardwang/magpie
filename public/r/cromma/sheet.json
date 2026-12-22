@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-sheet",
+    "@magpie-cromma/overlay"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/sheet.tsx",
+      "content": "import type { SheetProps } from '../contract/sheet'\nimport { EdgePanel, OverlayBody, OverlayFooter } from './overlay'\n\n// Sheets, drawn by styles/cromma/components/sheet.css: a dialog's card (overlay.tsx) the window's\n// height, slid in from its side.\n\n/** A modal card at the window's `side`, which a swipe towards that edge asks to close. */\nexport function Sheet(props: SheetProps) {\n  const { side = 'right', ...rest } = props\n  return <EdgePanel {...rest} edge={side} className=\"cromma-sheet\" />\n}\n\n/** What a sheet shows, the card's body: it takes the height the card has left, and scrolls inside it. */\nexport const SheetBody = OverlayBody\n\n/** The sheet's foot, the card's: the caller's buttons, at its end. */\nexport const SheetFooter = OverlayFooter\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/sheet.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

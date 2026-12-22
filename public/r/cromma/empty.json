@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-content",
+    "@magpie-cromma/contract-empty"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/empty.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport { hasContent } from '../contract/content'\nimport type { EmptyProps } from '../contract/empty'\n\n/**\n * The contract's Empty, drawn by styles/cromma/components/empty.css as CrommaCode says a panel has\n * nothing in it: the caller's icon, large and faint, over the title a step under the ink, the\n * line under it in grey, and the way forward under them all, in the middle of the height it is given,\n * which it grows past rather than let them run out of it.\n */\nexport function Empty(props: EmptyProps) {\n  const { icon, title, description, className, children } = props\n  return (\n    <div className={clsx('cromma-empty', className)}>\n      {hasContent(icon) && (\n        <span aria-hidden=\"true\" className=\"cromma-empty-icon\">\n          {icon}\n        </span>\n      )}\n      <p className=\"cromma-empty-title\">{title}</p>\n      {hasContent(description) && <p className=\"cromma-empty-description\">{description}</p>}\n      {hasContent(children) && <div className=\"cromma-empty-action\">{children}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/empty.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

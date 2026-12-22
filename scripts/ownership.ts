@@ -1,5 +1,5 @@
-// Who draws each element of a style that draws its components from sheets (wren, laper2), its
-// classes named for it (`wren-tabs-tab`). A component's module and its sheet share a name
+// Who draws each element of a style that draws its components from sheets (wren, laper2, cromma),
+// its classes named for it (`wren-tabs-tab`). A component's module and its sheet share a name
 // (`ui/wren/tabs.tsx`, `styles/wren/components/tabs.css`); a drawing more than one component
 // wears is a part (`styles/wren/parts/track.css`), which its wearers extend and which a module
 // of the same name may hand them (`ui/wren/track.tsx`). The entry imports the parts into a

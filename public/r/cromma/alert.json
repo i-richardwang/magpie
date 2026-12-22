@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-alert",
+    "@magpie-cromma/contract-content",
+    "@magpie-cromma/contract-tone"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/alert.tsx",
+      "content": "import { clsx } from 'clsx'\nimport type { LucideIcon } from 'lucide-react'\nimport { CircleAlert, CircleCheck, Info } from 'lucide-react'\n\nimport type { AlertProps } from '../contract/alert'\nimport { hasContent } from '../contract/content'\nimport type { Tone } from '../contract/tone'\n\n// A notice in the page, drawn by styles/cromma/components/alert.css as the strip CrommaCode says its\n// work in over the message field (\"Starting Claude Code…\"), in each tone's colour: a flat wash of\n// it, the mark and the title in it, and the way forward at its end.\n\n// What is wrong and what to watch wear CrommaCode's one mark for an error.\nconst MARKS = {\n  neutral: Info,\n  info: Info,\n  success: CircleCheck,\n  warning: CircleAlert,\n  danger: CircleAlert,\n} satisfies Record<Tone, LucideIcon>\n\n/** The contract's Alert. */\nexport function Alert(props: AlertProps) {\n  const { tone = 'info', title, description, role, className, children } = props\n  const Mark = MARKS[tone]\n  return (\n    <div role={role} className={clsx('cromma-alert', `cromma-alert-${tone}`, className)}>\n      <span aria-hidden=\"true\" className=\"cromma-alert-mark\">\n        <Mark strokeWidth={1.75} />\n      </span>\n      <div className=\"cromma-alert-content\">\n        <div className=\"cromma-alert-title\">{title}</div>\n        {hasContent(description) && <div className=\"cromma-alert-description\">{description}</div>}\n      </div>\n      {hasContent(children) && <div className=\"cromma-alert-action\">{children}</div>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/alert.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

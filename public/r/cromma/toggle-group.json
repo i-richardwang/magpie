@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-scrolling-row",
+    "@magpie-cromma/contract-toggle-group",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/toggle-group.tsx",
+      "content": "import { Toggle as BaseToggle } from '@base-ui/react/toggle'\nimport { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'\nimport { clsx } from 'clsx'\nimport { useRef } from 'react'\n\nimport { useScrollingRow } from '../contract/scrolling-row'\nimport type { ToggleGroupProps as ContractGroupProps, ToggleProps } from '../contract/toggle-group'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// A few toggles side by side, drawn by styles/cromma/components/toggle-group.css: `pills`, flat\n// and round, as CrommaCode's statistics are grouped by one; `chips`, squarer and edged, as its\n// suggestion board is filtered by them. The toggles stand in a row that scrolls sideways where\n// they are more than it shows, fading at an end with more past it, and no toggle is wider than\n// the row: its words are cut there, and shown whole on demand.\n\nconst VARIANTS = {\n  pills: 'cromma-toggle-group-pills',\n  chips: 'cromma-toggle-group-chips',\n}\n\n/** The contract's ToggleGroup, in one of cromma's two looks. */\nexport type ToggleGroupProps<Value extends string = string> = ContractGroupProps<Value> & {\n  /** `pills` unless given. */\n  variant?: keyof typeof VARIANTS | undefined\n}\n\n/**\n * A toggle the keyboard reaches is brought into view, as the browser does not scroll one already\n * partly in sight (useScrollingRow); a pressed one is left where it is, under the pointer.\n */\nexport function ToggleGroup<Value extends string>(props: ToggleGroupProps<Value>) {\n  const { variant = 'pills', multiple = false, className, ...rest } = props\n  const row = useRef<HTMLDivElement>(null)\n  const scrolling = useScrollingRow(row, null)\n  return (\n    <BaseToggleGroup<Value>\n      ref={row}\n      {...rest}\n      multiple={multiple}\n      {...scrolling}\n      className={clsx('cromma-toggle-group', VARIANTS[variant], className)}\n    />\n  )\n}\n\nexport function Toggle<Value extends string>(props: ToggleProps<Value>) {\n  const { value, label, icon, disabled } = props\n  return (\n    <TruncateTrigger>\n      <BaseToggle<Value> value={value} disabled={disabled} className=\"cromma-toggle\">\n        {icon && (\n          <span aria-hidden=\"true\" className=\"cromma-toggle-icon\">\n            {icon}\n          </span>\n        )}\n        <span className=\"cromma-toggle-words\">\n          <Truncate>{label}</Truncate>\n        </span>\n      </BaseToggle>\n    </TruncateTrigger>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/toggle-group.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trigger",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/trigger.ts",
+      "content": "import { clsx } from 'clsx'\n\n// The key a choice is shown on and opened from, drawn by styles/cromma/parts/trigger.css: a box\n// holding the control, which shows the choice and a chevron at its end, and the clear button\n// laid over the control's end. A Select, a Combobox and a DatePicker wear it.\n\nconst LOOKS = {\n  /** A pill lit from above, 36px, as in CrommaCode's settings. */\n  md: 'cromma-trigger-md',\n  /** A key of the same face, 24px, its words small, as over CrommaCode's board. */\n  sm: 'cromma-trigger-sm',\n  /** Words alone, lit as a pill under the pointer and while open, as CrommaCode's composer names its model. */\n  quiet: 'cromma-trigger-quiet',\n}\n\nexport type TriggerLook = keyof typeof LOOKS\n\n/** The classes of the box, in a look; `clearable` where a clear button stands before the chevron. */\nexport const triggerBox = (look: TriggerLook, clearable = false) =>\n  clsx('cromma-trigger', LOOKS[look], clearable && 'cromma-trigger-clearable')\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/trigger.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-area",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-placement",
+    "@magpie-cromma/contract-scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/scroll-area.tsx",
+      "content": "import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'\nimport { clsx } from 'clsx'\n\nimport type { Orientation } from '../contract/placement'\nimport type { ScrollAreaProps } from '../contract/scroll-area'\nimport { useScrollViewport } from '../contract/scroll-area'\n\n// Where content scrolls inside the page, drawn by styles/cromma/parts/scroll-area.css: the\n// browser's own scrolling under CrommaCode's thin bar, unseen until the pointer is over the area\n// or it scrolls. Scrolling down, its content is let narrow below its widest line, rather than\n// taking Base UI's `fit-content`: something wide that cannot break (a `<pre>`) would otherwise\n// widen the area past what holds it. Scrolling across, its content keeps Base UI's\n// `fit-content`, the width it scrolls through, and the area casts a shade over it from a side\n// with more past it, whatever it is given, its words falling where they may; down, it fades so\n// where it is given `fade`. Where it shades or fades, what the keyboard reaches in it is brought\n// whole into view, clear of either, as the browser does not scroll what is already partly in\n// sight.\n\nconst CONTENT_WIDTH = { vertical: { minWidth: 0 }, horizontal: undefined }\n\n/** The contract's ScrollArea. */\nexport function ScrollArea(props: ScrollAreaProps) {\n  const { orientation = 'vertical', fade = false, className, children } = props\n  // Across, it is always shaded at its sides; down, it fades only as `fade` asks.\n  const fades = orientation === 'vertical' && fade\n  return (\n    <Scroller\n      orientation={orientation}\n      viewport={{ ...useScrollViewport(props), className: clsx(fades && 'cromma-scroll-area-fade') }}\n      className={className}\n    >\n      {children}\n    </Scroller>\n  )\n}\n\n/** The area as it is drawn, what scrolls in it (`viewport`) taking what its wearer gives it. */\nexport function Scroller(props: {\n  orientation?: Orientation | undefined\n  viewport: BaseScrollArea.Viewport.Props & { className?: string | undefined }\n  className?: string | undefined\n  children: React.ReactNode\n}) {\n  const { orientation = 'vertical', viewport, className, children } = props\n  return (\n    <BaseScrollArea.Root\n      className={clsx('cromma-scroll-area', orientation === 'horizontal' && 'cromma-scroll-area-across', className)}\n    >\n      <BaseScrollArea.Viewport {...viewport} className={clsx('cromma-scroll-area-viewport', viewport.className)}>\n        <BaseScrollArea.Content style={CONTENT_WIDTH[orientation]} className=\"cromma-scroll-area-content\">\n          {children}\n        </BaseScrollArea.Content>\n      </BaseScrollArea.Viewport>\n      <BaseScrollArea.Scrollbar orientation={orientation} className=\"cromma-scroll-area-scrollbar\">\n        <BaseScrollArea.Thumb className=\"cromma-scroll-area-thumb\" />\n      </BaseScrollArea.Scrollbar>\n    </BaseScrollArea.Root>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/scroll-area.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

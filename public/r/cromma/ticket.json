@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ticket",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-content",
+    "@magpie-cromma/torn",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/ticket.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\nimport { clsx } from 'clsx'\n\nimport { hasContent } from '../contract/content'\nimport { TORN, TORN_PIECE, TornPieces } from './torn'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// A ticket, drawn by styles/cromma/components/ticket.css as CrommaCode lists a session: torn paper\n// (torn.tsx) whose first piece is a striped band in a colour of the caller's, with an icon on\n// a tile, the name and a short figure, over the pieces the caller gives it (TicketPiece), such as\n// a row of figures (TicketFigures).\n\nexport interface TicketProps {\n  /** What it stands for, its heading; a TicketLink where it opens that. Cut where it runs past the band, and shown whole on demand. */\n  title: React.ReactNode\n  /** What it is a ticket of: an icon, on a tile at the band's start, in the band's colour. */\n  icon?: React.ReactNode | undefined\n  /** A short figure at the band's end: its place, a count. */\n  figure?: React.ReactNode | undefined\n  /** The band's colour, any CSS colour a white name reads on; CrommaCode's coral unless given. */\n  color?: string | undefined\n  /** Where it sits in a layout, never how it looks. */\n  className?: string | undefined\n  /** TicketPieces, each torn from the one before it. */\n  children?: React.ReactNode | undefined\n}\n\nexport function Ticket(props: TicketProps) {\n  const { title, icon, figure, color, className, children } = props\n  // Its cut name is shown whole from the whole ticket, which its title's link covers.\n  return (\n    <TruncateTrigger wraps>\n      <article\n        style={color === undefined ? undefined : ({ '--cromma-ticket-color': color } as React.CSSProperties)}\n        className={clsx(TORN, 'cromma-ticket', className)}\n      >\n        <TornPieces>\n          <div className={clsx(TORN_PIECE, 'cromma-ticket-head')}>\n            <div className=\"cromma-ticket-band\">\n              {hasContent(icon) && (\n                <span aria-hidden=\"true\" className=\"cromma-ticket-icon\">\n                  {icon}\n                </span>\n              )}\n              <h3 className=\"cromma-ticket-title\">\n                <Truncate>{title}</Truncate>\n              </h3>\n              {hasContent(figure) && <span className=\"cromma-ticket-figure\">{figure}</span>}\n            </div>\n          </div>\n          {children}\n        </TornPieces>\n      </article>\n    </TruncateTrigger>\n  )\n}\n\n/** The way to what a ticket stands for, as its title: an `<a>`, or the router's link through `render`, its hit area the whole ticket. */\nexport function TicketLink(\n  props: Omit<useRender.ComponentProps<'a'>, 'className' | 'style' | 'children'> & { children: React.ReactNode },\n) {\n  const { render, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>({ className: 'cromma-ticket-link' }, rest),\n  })\n}\n\n/** A piece of a ticket under its band. */\nexport function TicketPiece({ children }: { children: React.ReactNode }) {\n  return <div className={clsx(TORN_PIECE, 'cromma-ticket-piece')}>{children}</div>\n}\n\n/** One of a ticket's figures: what it counts, its icon, and how many. */\nexport interface TicketFigure {\n  /** What it counts, which a screen reader hears before the figure. */\n  label: string\n  icon: React.ReactNode\n  value: React.ReactNode\n}\n\n/** A piece of a ticket holding its figures, each in a box as wide as the others. */\nexport function TicketFigures({ figures }: { figures: ReadonlyArray<TicketFigure> }) {\n  return (\n    <TicketPiece>\n      <dl className=\"cromma-ticket-figures\">\n        {figures.map(({ label, icon, value }) => (\n          <div key={label} className=\"cromma-ticket-count\">\n            <dt className=\"cromma-ticket-count-icon\">\n              <span aria-hidden=\"true\">{icon}</span>\n              <span className=\"sr-only\">{label}</span>\n            </dt>\n            <dd className=\"cromma-ticket-count-value\">{value}</dd>\n          </div>\n        ))}\n      </dl>\n    </TicketPiece>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/ticket.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

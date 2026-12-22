@@ -303,9 +303,17 @@ export function installProbe() {
   /** An element's padding box, inside its edges and scrollbars, where it is in the window. */
   function paddingBox(element: Element): Box {
     const rect = element.getBoundingClientRect()
+    const style = getComputedStyle(element)
     const left = rect.left + element.clientLeft
     const top = rect.top + element.clientTop
-    return { left, top, right: left + element.clientWidth, bottom: top + element.clientHeight }
+    // The browser gives what is inside in whole pixels: the end is the edge's own where that is what was rounded.
+    const end = (rounded: number, edge: number) => (Math.abs(rounded - edge) < 1 ? edge : rounded)
+    return {
+      left,
+      top,
+      right: end(left + element.clientWidth, rect.right - Number.parseFloat(style.borderRightWidth)),
+      bottom: end(top + element.clientHeight, rect.bottom - Number.parseFloat(style.borderBottomWidth)),
+    }
   }
 
   /** Where an element cuts off what it holds along one axis, and whether it has more to scroll through along it. */

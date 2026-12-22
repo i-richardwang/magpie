@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popup-area",
+  "dependencies": [
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/popup-area.tsx",
+      "content": "import { clsx } from 'clsx'\n\nimport { Scroller } from './scroll-area'\n\n// Where what a popup's card holds scrolls once it outgrows the card (a Menu's rows, a Select's\n// options, a Popover's parts), drawn by styles/cromma/parts/popup-area.css. The keys that move\n// through what it holds bring each into view, so the area itself is no stop for Tab.\n\n/** The area, filling the card (menu.css). `ref` is on what scrolls. */\nexport function PopupArea(props: {\n  ref?: React.Ref<HTMLDivElement> | undefined\n  className?: string | undefined\n  children: React.ReactNode\n}) {\n  return (\n    <Scroller viewport={{ ref: props.ref, tabIndex: -1 }} className={clsx('cromma-popup-area', props.className)}>\n      {props.children}\n    </Scroller>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/popup-area.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

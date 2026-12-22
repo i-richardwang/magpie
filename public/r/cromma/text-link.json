@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-link",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-text-link"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/text-link.tsx",
+      "content": "import { mergeProps } from '@base-ui/react/merge-props'\nimport { useRender } from '@base-ui/react/use-render'\n\nimport type { TextLinkProps } from '../contract/text-link'\n\n/**\n * A link in what is read, drawn by styles/cromma/components/text-link.css as CrommaCode sets one in\n * a reply: in a blue of its own over a thin line, in the type around it.\n */\nexport function TextLink(props: TextLinkProps) {\n  const { render, ...rest } = props\n  return useRender({\n    defaultTagName: 'a',\n    render,\n    props: mergeProps<'a'>({ className: 'cromma-text-link' }, rest),\n  })\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/text-link.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

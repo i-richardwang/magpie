@@ -4,6 +4,7 @@
  */
 @import 'tailwindcss' source(none);
 @import '../../registry/styles/contract/roles.css';
+@import '../../registry/styles/cromma/index.css';
 @import '../../registry/styles/laper/index.css';
 @import '../../registry/styles/laper2/index.css';
 @import '../../registry/styles/wren/index.css';

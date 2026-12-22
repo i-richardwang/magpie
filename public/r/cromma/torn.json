@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "torn",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/torn.tsx",
+      "content": "import { Children, Fragment } from 'react'\n\n// Torn paper, what CrommaCode's cards are, drawn by styles/cromma/parts/torn.css: a sheet (`TORN`) torn\n// across into pieces (`TORN_PIECE`), a tear between each and the next (`TornPieces`).\n\n/** The sheet, whose children are its pieces, set in it by TornPieces. */\nexport const TORN = 'cromma-torn'\n\n/** A piece of it, with what it holds. */\nexport const TORN_PIECE = 'cromma-torn-piece'\n\n/** The pieces, top to bottom, each torn from the one before it; one there is nothing in leaves no tear. */\nexport function TornPieces({ children }: { children: React.ReactNode }) {\n  return Children.toArray(children).map((piece, index) => (\n    // biome-ignore lint/suspicious/noArrayIndexKey: a piece is its place on the sheet\n    <Fragment key={index}>\n      {index > 0 && <span aria-hidden=\"true\" className=\"cromma-torn-tear\" />}\n      {piece}\n    </Fragment>\n  ))\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/torn.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-field",
+  "dependencies": [
+    "clsx@^2",
+    "lucide-react@^1"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/button",
+    "@magpie-cromma/contract-copy",
+    "@magpie-cromma/contract-copy-field",
+    "@magpie-cromma/contract-truncate",
+    "@magpie-cromma/tooltip",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/copy-field.tsx",
+      "content": "import { clsx } from 'clsx'\nimport { Copy } from 'lucide-react'\nimport { useId } from 'react'\n\nimport { useCopy } from '../contract/copy'\nimport type { CopyFieldProps } from '../contract/copy-field'\nimport { TruncateRoot } from '../contract/truncate'\nimport { Button } from './button'\nimport { TOOLTIP_DELAYS, TooltipCard } from './tooltip'\nimport { Truncate } from './truncate'\n\n// A value to take elsewhere rather than type, drawn by styles/cromma/components/copy-field.css: a\n// pill Button as wide as the value, up to 448px and never wider than the place a page gives it,\n// the whole of it the button that copies, a copy mark at its end.\n\n/**\n * How a value is shown on the key. A link is shown without its scheme or a closing slash, the way\n * to it a step under the ink and what tells it apart (what follows its last `/` or `=`) in the\n * ink. Anything else is shown whole, in the ink.\n */\nfunction shownValue(value: string): { lead: string; mark: string } {\n  if (!/^https?:\\/\\//.test(value)) return { lead: '', mark: value }\n  const shown = value.replace(/^https?:\\/\\//, '').replace(/\\/$/, '')\n  const cut = Math.max(shown.lastIndexOf('/'), shown.lastIndexOf('=')) + 1\n  return { lead: shown.slice(0, cut), mark: shown.slice(cut) }\n}\n\n/**\n * The value is cut short where it does not fit and shown whole on demand, in a tooltip. A link\n * gives way first in the way to it, cut at its end, so what tells it apart stays in view. A toast says\n * that it was copied. The button is named for the copy (\"Copy Install command\") and described by the whole\n * value, so a screen reader hears both.\n */\nexport function CopyField({ label, value, className }: CopyFieldProps) {\n  const { name, control } = useCopy(value, label)\n  const valueId = useId()\n  const { lead, mark } = shownValue(value)\n  // Where the key shows the value whole, it is what describes the button; else the value is said in full out of sight.\n  const whole = lead + mark === value\n  return (\n    <span className={clsx('cromma-copy-field', className)}>\n      <TruncateRoot\n        {...TOOLTIP_DELAYS}\n        wraps\n        card={(_cut, anchor) => (\n          <TooltipCard anchor={anchor}>\n            {lead}\n            {mark}\n          </TooltipCard>\n        )}\n      >\n        <Button\n          {...control}\n          variant=\"secondary\"\n          size=\"pill\"\n          icon={<Copy strokeWidth={1.75} />}\n          iconPosition=\"end\"\n          aria-label={name}\n          aria-describedby={valueId}\n          className=\"cromma-copy-field-key\"\n        >\n          <span id={whole ? valueId : undefined} className=\"cromma-copy-field-value\">\n            {lead ? (\n              <>\n                <span className=\"cromma-copy-field-lead\">\n                  <Truncate>{lead}</Truncate>\n                </span>\n                <span className=\"cromma-copy-field-mark\">\n                  <Truncate>{mark}</Truncate>\n                </span>\n              </>\n            ) : (\n              <Truncate>{mark}</Truncate>\n            )}\n          </span>\n          {!whole && (\n            <span id={valueId} className=\"sr-only\">\n              {value}\n            </span>\n          )}\n        </Button>\n      </TruncateRoot>\n    </span>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/copy-field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

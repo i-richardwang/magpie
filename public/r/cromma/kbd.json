@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-kbd"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/kbd.tsx",
+      "content": "import type { KbdProps } from '../contract/kbd'\nimport { useKeys } from '../contract/kbd'\n\n/**\n * Keys to press, drawn by styles/cromma/components/kbd.css as CrommaCode lists a shortcut: the keys'\n * names joined by \"+\" in one cap, which is also how a screen reader hears them.\n */\nexport function Kbd({ keys }: KbdProps) {\n  const { spoken } = useKeys(keys)\n  return <kbd className=\"cromma-kbd\">{spoken}</kbd>\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/kbd.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

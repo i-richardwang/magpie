@@ -393,12 +393,16 @@ function installWatch() {
  */
 const WATCH = 700
 
-/** The window pages are pressed in. */
-const DESKTOP: Viewport = { width: 1440, height: 900 }
+/**
+ * The window pages are pressed in, wide enough that a demo is as wide with the workbench's sidebar
+ * folded as open: the workbench's folds with a demo's own, and a demo is the window it is shown in,
+ * which does not change its width as its sidebar folds.
+ */
+const DESKTOP: Viewport = { width: 1600, height: 900 }
 
 /**
- * The widths the sidebar is folded and opened at: one where laper and laper2 draw it beside the
- * page (from 768px) and wren does not, one just past wren's 992px, and two desktops'.
+ * The widths the sidebar is folded and opened at: one where every style but wren draws it beside
+ * the page (from 768px), one just past wren's 992px, and two desktops'.
  */
 const FOLD_WIDTHS = [820, 997, 1280, 1440]
 

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "legend",
+  "dependencies": [
+    "@base-ui/react@1.9.0",
+    "clsx@^2"
+  ],
+  "registryDependencies": [
+    "@magpie-cromma/lock",
+    "@magpie-cromma/styles",
+    "@magpie-cromma/contract-content",
+    "@magpie-cromma/contract-legend",
+    "@magpie-cromma/truncate"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/cromma/legend.tsx",
+      "content": "import { Toggle } from '@base-ui/react/toggle'\nimport { clsx } from 'clsx'\n\nimport { hasContent } from '../contract/content'\nimport type { LegendItemProps, LegendProps } from '../contract/legend'\nimport { Truncate, TruncateTrigger } from './truncate'\n\n// The contract's Legend, drawn by styles/cromma/components/legend.css as CrommaCode's usage page\n// names what its charts draw: a dot, a name and its figure on a line, or, where a figure has a word\n// of its own (`detail`), a bar in the series' colour beside the name over the two.\n\n/**\n * The contract's Legend: the entries under one another beside a chart, or in a row that wraps over\n * or under one.\n */\nexport function Legend({ 'aria-label': label, orientation = 'vertical', children }: LegendProps) {\n  return (\n    <ul aria-label={label} className={clsx('cromma-legend', `cromma-legend-${orientation}`)}>\n      {children}\n    </ul>\n  )\n}\n\n/**\n * An entry of the legend. A name longer than its room is cut, and shown whole on demand\n * (Truncate). One that picks its series out is Base UI's Toggle; while one is pressed, the\n * others are faded.\n */\nexport function LegendItem(props: LegendItemProps) {\n  const { color, label, value, detail, pressed = false, onPressedChange } = props\n  const detailed = hasContent(detail)\n  const look = clsx('cromma-legend-item', detailed && 'cromma-legend-item-detailed')\n  const entry = (\n    <>\n      <span aria-hidden=\"true\" className=\"cromma-legend-mark\" style={{ background: color }} />\n      <span className=\"cromma-legend-name\">\n        <Truncate>{label}</Truncate>\n      </span>\n      {hasContent(value) && <span className=\"cromma-legend-value\">{value}</span>}\n      {detailed && <span className=\"cromma-legend-detail\">{detail}</span>}\n    </>\n  )\n  return (\n    <li className=\"cromma-legend-entry\">\n      {onPressedChange ? (\n        <TruncateTrigger wraps>\n          <Toggle pressed={pressed} onPressedChange={onPressedChange} className={clsx(look, 'cromma-legend-toggle')}>\n            {entry}\n          </Toggle>\n        </TruncateTrigger>\n      ) : (\n        <span className={look}>{entry}</span>\n      )}\n    </li>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/cromma/legend.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
