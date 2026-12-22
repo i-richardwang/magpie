@@ -9,9 +9,10 @@
  * `data-width`): then they keep the widths given, whatever the rows of a page or an order hold,
  * and those given none share the rest. A column with no width of its own keeps a least width
  * (`--wren-table-column-least`): eight characters, room to read a name by, or twelve where
- * nothing can hover and a name wraps whole, room for a few of its words a line. Where what holds
- * the table is narrower than all that, it scrolls rather than squeeze them. What a cell holds
- * stays in its column, its words cut there (truncate.css).
+ * nothing can hover and a name wraps whole, room for a few of its words a line; or what its own
+ * head says (`data-least`), whichever way the table is laid out. Where what holds the table is
+ * narrower than all that, it scrolls rather than squeeze them. What a cell holds stays in its
+ * column, its words cut there (truncate.css).
  *
  * Laid out from what they hold, each column keeps that least, or all it holds where that is
  * less: a short name and a figure keep their own widths, and a field, which has no width of its
@@ -60,6 +61,10 @@
       & > thead > tr > .wren-table-cell:first-child > * {
         min-width: var(--wren-table-column-least);
       }
+    }
+
+    & > thead > tr > .wren-table-cell:where([data-least]) > * {
+      min-width: var(--wren-table-column-least);
     }
   }
 

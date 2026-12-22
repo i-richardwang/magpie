@@ -246,6 +246,43 @@ describe.each(EACH_STYLE)(
       ])
     })
 
+    test('gives a column the least it is given, where it is given no width', () => {
+      const { container } = render(
+        <Table
+          aria-label="Plants"
+          empty="No plants yet"
+          head={
+            <>
+              <TableHead least="13rem">Plant</TableHead>
+              <TableHead width="120px" least="13rem">
+                Count
+              </TableHead>
+              <TableHead>Note</TableHead>
+            </>
+          }
+        >
+          <TableRow>
+            <TableCell>Fern</TableCell>
+            <TableCell>12</TableCell>
+            <TableCell>Shade</TableCell>
+          </TableRow>
+        </Table>,
+      )
+      const asked = [...container.querySelectorAll('th')].map((header) => ({
+        // The one custom property on the header is the style's own for a column's least width.
+        least: [...header.style]
+          .filter((name) => name.startsWith('--'))
+          .map((name) => header.style.getPropertyValue(name)),
+        marked: header.hasAttribute('data-least'),
+        width: header.style.width,
+      }))
+      expect(asked).toEqual([
+        { least: ['13rem'], marked: true, width: '' },
+        { least: [], marked: false, width: '120px' },
+        { least: [], marked: false, width: '' },
+      ])
+    })
+
     test('marks the cells of a secondary column, and its head, for its style to leave out', () => {
       const pared = (
         <>

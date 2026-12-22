@@ -325,6 +325,45 @@ function Pared({ ui }: { ui: Style }) {
   )
 }
 
+/** The reports by their readers, each one's place before its name: the name's column says the least it keeps. */
+function Ranked({ ui }: { ui: Style }) {
+  const ranked = REPORTS.toSorted((one, other) => other.readers - one.readers).slice(0, 4)
+  return (
+    <ui.Section title="Most read" content="table">
+      <ui.Table
+        aria-label="Reports by their readers"
+        head={
+          <>
+            <ui.TableHead least="14rem">Report</ui.TableHead>
+            <ui.TableHead secondary width="7.5rem">
+              Owner
+            </ui.TableHead>
+            <ui.TableHead numeric width="6rem">
+              Readers
+            </ui.TableHead>
+          </>
+        }
+        empty="No reports"
+      >
+        {ranked.map((report, index) => (
+          <ui.TableRow key={report.id}>
+            <ui.TableCell>
+              <span className="flex min-w-0 items-center gap-3">
+                <span className="w-8 shrink-0">
+                  <ui.Tag>{index + 1}</ui.Tag>
+                </span>
+                <ui.Truncate>{report.name}</ui.Truncate>
+              </span>
+            </ui.TableCell>
+            <ui.TableCell secondary>{report.owner}</ui.TableCell>
+            <ui.TableCell numeric>{report.readers.toLocaleString('en')}</ui.TableCell>
+          </ui.TableRow>
+        ))}
+      </ui.Table>
+    </ui.Section>
+  )
+}
+
 const LONG = [
   {
     id: 1,
@@ -492,6 +531,19 @@ export default function TableDemo({ ui }: { ui: Style }) {
         </div>
         <div className="max-w-sm">
           <Pared ui={ui} />
+        </div>
+      </Case>
+      <Case
+        layout="wide"
+        title="A column that says its least"
+        note="The name stands after its place, so its column says the least it keeps: fourteen rem, where a column keeps eight characters unasked. The second card has no room for that beside the owner, so the owner is left out; the third has none for it beside the readers either, so it scrolls, the name kept whole."
+      >
+        <Ranked ui={ui} />
+        <div className="max-w-md">
+          <Ranked ui={ui} />
+        </div>
+        <div className="max-w-72">
+          <Ranked ui={ui} />
         </div>
       </Case>
       <Case

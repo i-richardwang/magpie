@@ -10,9 +10,17 @@ MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ## 0.9.0 — 2026-12-21
 
 A table leaves its secondary columns out wherever it has no room for all its columns, and nowhere
-else: one that shows every column never scrolls, whatever widths it is given.
+else: one that shows every column never scrolls, whatever widths it is given. A column that takes
+what the others leave can say the least it keeps.
 
 What an installed app meets, and what it changes for it:
+
+- `TableHead` takes `least`, a length, on a column given no `width`: the least room the column
+  keeps for what its cells hold, where that is more than the eight characters a column keeps
+  unasked (a rank before a name, a line under it). Where the table has no room for it, it leaves
+  its secondary columns out, and scrolls once it has none to leave. An app that gave such a
+  name a `width` to keep it readable, and so stopped it from filling a wide table, gives it
+  `least` instead.
 
 - A `secondary` column is left out where the table has no room for all its columns at the widths
   given them, as the table finds by measuring itself, where it was left out below 32rem whatever

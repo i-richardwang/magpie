@@ -252,6 +252,36 @@ export const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
+    name: 'A column that says its least keeps that much for what its cells hold, whatever its table has room for',
+    demos: [{ page: 'table', title: 'A column that says its least' }],
+    async check(demo) {
+      const tables = await demo.locator('table').evaluateAll((all) =>
+        all.map((table) => {
+          const head = table.querySelector<HTMLElement>('th[data-least]')!
+          // The length it asks, as the browser reads it where it is asked.
+          const asked = document.createElement('div')
+          asked.style.width = head.style.getPropertyValue([...head.style].find((name) => name.startsWith('--'))!)
+          head.append(asked)
+          const least = asked.getBoundingClientRect().width
+          asked.remove()
+          const cell = table.querySelector('tbody td')!
+          const { paddingLeft, paddingRight } = getComputedStyle(cell)
+          return {
+            least,
+            held: cell.getBoundingClientRect().width - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight),
+          }
+        }),
+      )
+      return tables.flatMap(({ least, held }, index) =>
+        held < least - EXACT
+          ? [
+              `table ${index + 1} of ${tables.length} keeps ${px(held)} for what its cells hold, of the ${px(least)} asked`,
+            ]
+          : [],
+      )
+    },
+  },
+  {
     name: 'The rows of a table stay in sight as they are put in another order',
     demos: [{ page: 'table', title: 'Sorted by a column' }],
     async check(demo, page) {

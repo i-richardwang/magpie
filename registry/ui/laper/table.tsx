@@ -12,7 +12,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
+import { columnRoomProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
 import { ChevronBigDownIcon, ChevronBigUpIcon } from './icons'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
@@ -139,14 +139,22 @@ export function TableRow({ children }: TableRowProps) {
  * brand, the other in the grey at half. The button is as wide as the column's words may be, with
  * no edge of its own, so its ring stands 3px clear of them, inside the head.
  */
-export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
+export function TableHead({
+  numeric = false,
+  secondary = false,
+  width,
+  least,
+  children,
+  sort,
+  onSort,
+}: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   return (
     <th
       scope="col"
       aria-sort={sortable ? (sort ?? 'none') : undefined}
       data-secondary={secondary || undefined}
-      {...columnWidthProps(width)}
+      {...columnRoomProps({ width, least }, '--column-least')}
       className={`h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'}`}
     >
       {sortable && onSort ? (

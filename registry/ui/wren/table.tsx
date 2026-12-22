@@ -12,7 +12,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
+import { columnRoomProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
 
@@ -104,7 +104,15 @@ export function TableRow({ children }: TableRowProps) {
  * sorted. The square is filled while the rows are sorted by the column and under the pointer,
  * and the whole name is the button that asks for the next order.
  */
-export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
+export function TableHead({
+  numeric = false,
+  secondary = false,
+  width,
+  least,
+  children,
+  sort,
+  onSort,
+}: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   const order = sort ?? 'none'
   const name = (
@@ -118,7 +126,7 @@ export function TableHead({ numeric = false, secondary = false, width, children,
       scope="col"
       aria-sort={sortable ? order : undefined}
       data-secondary={secondary || undefined}
-      {...columnWidthProps(width)}
+      {...columnRoomProps({ width, least }, '--wren-table-column-least')}
       className={clsx('wren-table-cell', numeric && 'wren-table-cell-numeric')}
     >
       {!sortable ? (

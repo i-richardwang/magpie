@@ -308,8 +308,9 @@
  * TableHead's, data-width). Then they keep the widths given, whatever the rows of a page or an
  * order hold, and those given none share the rest. A column with no width of its own keeps a
  * least width (--column-least): eight characters, room to read a name by, or twelve where
- * nothing can hover and a name wraps whole, room for a few of its words a line. Where the frame
- * is narrower than all that, the table scrolls sideways rather than squeeze them.
+ * nothing can hover and a name wraps whole, room for a few of its words a line; or what its own
+ * head says (data-least), whichever way the table is laid out. Where the frame is narrower than
+ * all that, the table scrolls sideways rather than squeeze them.
  *
  * Laid out from what they hold, each column keeps that least, or all it holds where that is
  * less: a short name and a figure keep their own widths, and a field, which has no width of its
@@ -361,6 +362,10 @@
       & > thead > tr > th:first-child > * {
         min-width: var(--column-least);
       }
+    }
+
+    & > thead > tr > th:where([data-least]) > * {
+      min-width: var(--column-least);
     }
   }
 

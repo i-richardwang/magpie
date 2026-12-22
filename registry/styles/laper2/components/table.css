@@ -14,9 +14,10 @@
  * and those given none share the rest. A column with no width of its own keeps a least width
  * (`--laper2-table-column-least`): eight characters of the rows' type, room to read a name by, or
  * twelve where nothing can hover and a name wraps whole, room for a few of its words a line. It
- * is measured once, on the table, so the column names' smaller type keeps the same room. Where
- * what holds the table is narrower than all that, it scrolls rather than squeeze them. What a
- * cell holds stays in its column, its words cut there (truncate.css).
+ * is measured once, on the table, so the column names' smaller type keeps the same room. A
+ * column whose own head says its least (`data-least`) keeps that, whichever way the table is
+ * laid out. Where what holds the table is narrower than all that, it scrolls rather than squeeze
+ * them. What a cell holds stays in its column, its words cut there (truncate.css).
  *
  * Laid out from what they hold, each column keeps that least, or all it holds where that is
  * less: a short name and a figure keep their own widths, and a field, which has no width of its
@@ -86,6 +87,10 @@
       & > thead > tr > .laper2-table-cell:first-child > :where(.laper2-table-head) {
         min-width: var(--laper2-table-head-least);
       }
+    }
+
+    & > thead > tr > .laper2-table-cell:where([data-least]) > :where(.laper2-table-head) {
+      min-width: var(--laper2-table-head-least);
     }
   }
 

@@ -13,7 +13,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
+import { columnRoomProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
 
@@ -114,7 +114,15 @@ export function TableRow({ children }: TableRowProps) {
  * the brand while the rows are sorted by the column, pointing down while they rise and up while
  * they fall, as Laper's sheets point it.
  */
-export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
+export function TableHead({
+  numeric = false,
+  secondary = false,
+  width,
+  least,
+  children,
+  sort,
+  onSort,
+}: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   const order = sort ?? 'none'
   const name = (
@@ -128,7 +136,7 @@ export function TableHead({ numeric = false, secondary = false, width, children,
       scope="col"
       aria-sort={sortable ? order : undefined}
       data-secondary={secondary || undefined}
-      {...columnWidthProps(width)}
+      {...columnRoomProps({ width, least }, '--laper2-table-column-least')}
       className={clsx('laper2-table-cell', numeric && 'laper2-table-cell-numeric')}
     >
       {onSort ? (

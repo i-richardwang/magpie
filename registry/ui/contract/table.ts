@@ -17,7 +17,8 @@ import { Children, useCallback, useLayoutEffect, useRef } from 'react'
 // TableHead). Then every column keeps the width given it, so the columns stand still from page
 // to page and order to order, whatever the rows hold; the columns given none share what is
 // left, each at least eight characters wide (twelve where nothing can hover, and a name wraps
-// whole), and the table scrolls sideways where its frame is narrower than all that, rather than
+// whole) or the `least` its TableHead says, where what it holds needs more (a rank before a
+// name), and the table scrolls sideways where its frame is narrower than all that, rather than
 // squeeze them. A cell's words longer than their column are cut short and shown whole on
 // demand, as a Truncate's are: a cell of words is drawn as one, and words among other things in
 // a cell are given one by its caller. A table that is paged or sorted gives the other columns (a
@@ -51,8 +52,11 @@ export interface TableProps extends TableName {
   foot?: React.ReactNode | undefined
 }
 
-/** A column's width, its cells' padding and all: a length (`120px`, `8rem`, `12ch`) or a share of the table's (`22%`). */
-export type ColumnWidth = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic' | '%'}`
+/** A length a column is measured in (`120px`, `8rem`, `12ch`). */
+export type ColumnLength = `${number}${'px' | 'rem' | 'em' | 'ch' | 'ic'}`
+
+/** A column's width, its cells' padding and all: a length or a share of the table's (`22%`). */
+export type ColumnWidth = ColumnLength | `${number}%`
 
 /**
  * How many placeholder rows a TableSkeleton holds at most: a screen's worth, which is also all
@@ -114,6 +118,13 @@ export interface TableHeadProps extends TableColumn {
    * laid out by the widths given, those given none sharing what is left.
    */
   width?: ColumnWidth | undefined
+  /**
+   * The least room the column keeps for what its cells hold, where that is more than the eight
+   * characters a column keeps unasked: a rank before a name, a line under it. For a column given
+   * no `width`, which takes what the others leave: where the table has no room for this much, it
+   * leaves its secondary columns out, and scrolls once it has none of those to leave.
+   */
+  least?: ColumnLength | undefined
   /** How the rows are sorted by this column, said on its header; `none` where they are sorted by another. */
   sort?: TableSort | undefined
   /**
@@ -123,9 +134,16 @@ export interface TableHeadProps extends TableColumn {
   onSort?: (() => void) | undefined
 }
 
-/** What a TableHead given a `width` puts on its header: the width, and the mark a style lays the table out by. */
-export const columnWidthProps = (width: ColumnWidth | undefined) =>
-  width === undefined ? {} : { style: { width }, 'data-width': '' }
+/**
+ * What a TableHead puts on its header for the room its column is given: its `width`, and the
+ * mark a style lays the table out by; or, given none, its `least`, in the custom property the
+ * style keeps a column's least width in (`property`), and the mark of a column that says its own.
+ */
+export function columnRoomProps({ width, least }: Pick<TableHeadProps, 'width' | 'least'>, property: `--${string}`) {
+  if (width !== undefined) return { style: { width }, 'data-width': '' }
+  if (least !== undefined) return { style: { [property]: least } as React.CSSProperties, 'data-least': '' }
+  return {}
+}
 
 /** The mark on a table while it has no room for all its columns. */
 const NARROW = 'data-narrow'
