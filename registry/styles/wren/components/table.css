@@ -19,8 +19,8 @@
  * box by what it holds (calc-size), the name's column (the first) alone keeps the least. Laid
  * out by their widths, every column given none keeps it.
  *
- * Where the table is narrower than 32rem its secondary columns are left out (`data-secondary`),
- * and the last one shown stands at its edge.
+ * Marked as having no room for all its columns (`data-narrow`, useColumnRoom), the table leaves
+ * the secondary ones out (`data-secondary`), and the last one shown stands at its edge.
  *
  * A cell paints `--wren-table-cell-bg`, so a row's light and the header's ground are one
  * property of the cell.
@@ -32,7 +32,6 @@
   /* The rules, the fill's strongest step on a light page and a step fainter on a dark one. */
   --wren-table-rule: light-dark(var(--color-fill), var(--color-fill-secondary));
 
-  container: wren-table / inline-size;
   box-sizing: border-box;
   min-width: 0;
   font-family: var(--font-sans);
@@ -90,10 +89,8 @@
   vertical-align: middle;
   background: var(--wren-table-cell-bg);
 
-  @container wren-table (width < 32rem) {
-    &[data-secondary] {
-      display: none;
-    }
+  :where(.wren-table-grid[data-narrow]) > * > tr > &[data-secondary] {
+    display: none;
   }
 }
 
@@ -126,10 +123,8 @@
     border-start-end-radius: inherit;
   }
 
-  @container wren-table (width < 32rem) {
-    &:nth-last-child(1 of :not([data-secondary])) {
-      border-start-end-radius: inherit;
-    }
+  :where(.wren-table-grid[data-narrow]) > * > tr > &:nth-last-child(1 of :not([data-secondary])) {
+    border-start-end-radius: inherit;
   }
 }
 

@@ -320,7 +320,8 @@
  * hold is laid out in its column and never widens it, so that least width is the columns' alone.
  *
  * The first and the last column shown stand as far in from the table's sides as it says
- * (--table-edge). Where it is narrower than 32rem its secondary columns are left out.
+ * (--table-edge). Marked as having no room for all its columns (data-narrow, useColumnRoom),
+ * it leaves the secondary ones out.
  */
 @utility table-columns {
   --column-least: 8ic;
@@ -337,15 +338,15 @@
     &:last-child {
       padding-inline-end: var(--table-edge);
     }
+  }
 
-    @container (width < 32rem) {
-      &[data-secondary] {
-        display: none;
-      }
+  &[data-narrow] > * > tr > :is(th, td) {
+    &[data-secondary] {
+      display: none;
+    }
 
-      &:nth-last-child(1 of :not([data-secondary])) {
-        padding-inline-end: var(--table-edge);
-      }
+    &:nth-last-child(1 of :not([data-secondary])) {
+      padding-inline-end: var(--table-edge);
     }
   }
 

@@ -12,7 +12,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS } from '../contract/table'
+import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
 import { ChevronBigDownIcon, ChevronBigUpIcon } from './icons'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
@@ -40,9 +40,9 @@ import { Truncate, TruncateTrigger } from './truncate'
 // Columns (table-columns): the table lays itself out from what its cells hold, until a column is
 // given its width (a TableHead's `width`): then the columns keep the widths given, as Laper's
 // sheets lay out by the widths their columns name, and those given none share the rest. A
-// `secondary` one is left out where the table is narrow. In a frame of rows the outer ones stand
-// as far in as a card's rows and header do (`--table-edge`). A cell's words longer than its
-// column are cut, and shown whole on demand (Truncate).
+// `secondary` one is left out where the table has no room for them all (useColumnRoom). In a
+// frame of rows the outer ones stand as far in as a card's rows and header do (`--table-edge`).
+// A cell's words longer than its column are cut, and shown whole on demand (Truncate).
 //
 // Pages: it shows every row it is given, over the `foot` it is given, under a line and as far in
 // as the outer columns (list-foot), which for a long list is the Pagination its owner pages it by
@@ -66,15 +66,17 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
   // The rows of another page lead with another row.
   const first = rows[0]
   const steady = useSteadyHeight<HTMLDivElement>(isValidElement(first) ? first.key : null)
+  const columns = useColumnRoom()
   return (
     <div
       {...root}
-      className="@container [--table-edge:--spacing(3)] on-rows:[--table-edge:--spacing(6)] on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]"
+      className="[--table-edge:--spacing(3)] on-rows:[--table-edge:--spacing(6)] on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]"
     >
       <div ref={steady} className="rounded-t-[inherit] last:rounded-b-[inherit] data-room:rounded-b-none">
         {rows.length > 0 ? (
           <ScrollArea orientation="horizontal" className="ring-row-in-view rounded-[inherit]">
             <table
+              ref={columns}
               {...name}
               {...frame('rows')}
               className="table-columns w-full rounded-b-[inherit] text-body whitespace-nowrap"

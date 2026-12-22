@@ -7,6 +7,30 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## 0.9.0 — 2026-12-21
+
+A table leaves its secondary columns out wherever it has no room for all its columns, and nowhere
+else: one that shows every column never scrolls, whatever widths it is given.
+
+What an installed app meets, and what it changes for it:
+
+- A `secondary` column is left out where the table has no room for all its columns at the widths
+  given them, as the table finds by measuring itself, where it was left out below 32rem whatever
+  the columns took. A table whose columns need more than 32rem showed them all from there and
+  scrolled until it had the room: it now shows the ones it cannot be read without until it has
+  room for all. One whose columns fit a narrower table shows them there. An app's widths no
+  longer have to leave the name its room in 32rem, and it changes nothing.
+- A column given a share of the table (`40%`) keeps that share before a secondary column is
+  shown beside it, where the browser took the room for the others out of it.
+- The mark says a table would sooner lose the column than scroll. A table read across all its
+  columns, wider than any window (a figure for each of many things), marks none of them, and
+  scrolls: one marked there is now left out wherever the table scrolls, where it was only below
+  32rem.
+- A table lends its width to a box sized by what it holds again: an app that gave a Popover a
+  width for the sake of the table in it takes that away.
+- A page drawn on the server shows every column until it is live in the browser, where the table
+  first measures itself.
+
 ## 0.8.0 — 2026-12-21
 
 A table says which of its columns the rows can be read without, and leaves them out itself where

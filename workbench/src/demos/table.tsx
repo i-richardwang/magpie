@@ -484,9 +484,12 @@ export default function TableDemo({ ui }: { ui: Style }) {
       <Case
         layout="wide"
         title="Secondary columns"
-        note="The owner and the size are secondary: a table narrower than 32rem leaves them out, so the name keeps its room on a phone, and the readers, then the last column, end where the size did, and where the foot does. The widths given leave the name its room in 32rem, so a table wide enough for every column never scrolls."
+        note="The owner and the size are secondary: a table with no room for every column leaves them out, so the name keeps its room, and the readers, then the last column, end where the size did, and where the foot does. So a table that shows every column never scrolls, whatever widths it is given: the second card is a little narrower than the four columns need, the third a phone wide."
       >
         <Pared ui={ui} />
+        <div className="max-w-md">
+          <Pared ui={ui} />
+        </div>
         <div className="max-w-sm">
           <Pared ui={ui} />
         </div>

@@ -207,7 +207,7 @@ export const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
-    name: 'The last column a table shows, and its foot, end as far in from its card as its first column starts',
+    name: 'A table leaves its secondary columns out only where it has no room for them all, and the last column it shows, and its foot, end as far in from its card as its first column starts',
     demos: [{ page: 'table', title: 'Secondary columns' }],
     async check(demo) {
       const tables = await demo.locator('table').evaluateAll((all) =>
@@ -217,8 +217,15 @@ export const INVARIANTS: readonly Invariant[] = [
             [...row.children].filter((cell) => cell.getClientRects().length > 0),
           )
           const steps = table.closest('section')!.querySelector('nav')!.getBoundingClientRect()
+          // How far the table runs past what scrolls it with every column, the mark it carries taken off for the asking.
+          let scroller = table.parentElement!
+          while (!['auto', 'scroll'].includes(getComputedStyle(scroller).overflowX)) scroller = scroller.parentElement!
+          const marked = table.hasAttribute('data-narrow')
+          table.removeAttribute('data-narrow')
+          const past = scroller.scrollWidth - scroller.clientWidth
+          table.toggleAttribute('data-narrow', marked)
           return {
-            narrow: card.width < 512,
+            past,
             foot: card.right - steps.right,
             leftOut: table.querySelectorAll('thead th').length - rows[0]!.length,
             ends: rows.map((cells) => {
@@ -233,9 +240,10 @@ export const INVARIANTS: readonly Invariant[] = [
           }
         }),
       )
-      return tables.flatMap(({ narrow, foot, leftOut, ends }, index) => {
-        const what = `table ${index + 1} of ${tables.length}, in a ${narrow ? 'narrow' : 'wide'} card,`
-        if (narrow !== leftOut > 0) return [`${what} leaves out ${leftOut} columns`]
+      return tables.flatMap(({ past, foot, leftOut, ends }, index) => {
+        const short = past > 1
+        const what = `table ${index + 1} of ${tables.length}, ${short ? `${px(past)} short of room for every column` : 'with room for every column'},`
+        if (short !== leftOut > 0) return [`${what} leaves out ${leftOut} columns`]
         const uneven = ends.find(({ start, end }) => Math.abs(start - end) > EXACT)
         if (uneven) return [`${what} starts ${px(uneven.start)} in and ends ${px(uneven.end)} in`]
         const { start } = ends[0]!

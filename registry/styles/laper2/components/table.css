@@ -25,8 +25,8 @@
  * out by their widths, every column given none keeps it. A column's name keeps the same least
  * inside the padding its head sets it in.
  *
- * Where the table is narrower than 32rem its secondary columns are left out (`data-secondary`),
- * and the last one shown stands at its edge.
+ * Marked as having no room for all its columns (`data-narrow`, useColumnRoom), the table leaves
+ * the secondary ones out (`data-secondary`), and the last one shown stands at its edge.
  */
 
 /* Registered, so it is a length where the table sets it, in the table's type, and passed on as one. */
@@ -50,7 +50,6 @@
   --laper2-table-rise: 240ms;
   --laper2-table-beat: 30ms;
 
-  container: laper2-table / inline-size;
   box-sizing: border-box;
   min-width: 0;
   font-family: var(--font-sans);
@@ -132,7 +131,7 @@
     border-start-end-radius: inherit;
   }
 
-  @container laper2-table (width < 32rem) {
+  :where(.laper2-table-grid[data-narrow]) > * > tr > & {
     &[data-secondary] {
       display: none;
     }

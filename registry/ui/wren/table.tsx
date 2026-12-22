@@ -12,7 +12,7 @@ import type {
   TableSkeletonProps,
   TableSort,
 } from '../contract/table'
-import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS } from '../contract/table'
+import { columnWidthProps, isSortable, isWords, OUT_OF_REACH, SKELETON_ROWS, useColumnRoom } from '../contract/table'
 import { ScrollArea } from './scroll-area'
 import { Truncate, TruncateTrigger } from './truncate'
 
@@ -24,8 +24,8 @@ import { Truncate, TruncateTrigger } from './truncate'
 // rows, at the end. Its rows are a frame of rows (docs/contract.md, Frames), so what a cell
 // holds draws no frame of its own. Its columns are laid out from what they hold until one is
 // given its width (a TableHead's `width`), and then by the widths given; a `secondary` one is
-// left out where the table is narrow. A cell's words longer than their column are cut, and shown
-// whole on demand (Truncate).
+// left out where the table has no room for them all (useColumnRoom). A cell's words longer than
+// their column are cut, and shown whole on demand (Truncate).
 
 /**
  * The contract's Table. With no rows it is `empty`, centred under the column names, which are
@@ -41,12 +41,13 @@ export function Table(props: TableProps) {
 /** The table, on a root given `root` besides. */
 function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
   const { root, head, empty, foot, children, ...name } = props
+  const columns = useColumnRoom()
   if (hasNoChildren(children)) {
     return (
       <div {...root} className="wren-table">
         <div className="wren-table-names">
           <div tabIndex={-1} className="wren-table-names-row">
-            <table aria-hidden="true" inert className="wren-table-grid">
+            <table ref={columns} aria-hidden="true" inert className="wren-table-grid">
               <thead>
                 <tr>{head}</tr>
               </thead>
@@ -60,7 +61,7 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
   return (
     <div {...root} className="wren-table">
       <ScrollArea orientation="horizontal" className="wren-table-scroll">
-        <table {...name} {...frame('rows')} className="wren-table-grid">
+        <table ref={columns} {...name} {...frame('rows')} className="wren-table-grid">
           <thead>
             <tr>{head}</tr>
           </thead>
