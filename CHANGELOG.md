@@ -7,7 +7,7 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
-## Unreleased
+## 0.8.0 — 2026-12-21
 
 A table says which of its columns the rows can be read without, and leaves them out itself where
 it is narrow, so the last one shown still ends in line with the card.
