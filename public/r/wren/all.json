@@ -6,6 +6,7 @@
     "@magpie-wren/styles",
     "@magpie-wren/contract-action",
     "@magpie-wren/contract-alert",
+    "@magpie-wren/contract-arrival",
     "@magpie-wren/contract-autocomplete",
     "@magpie-wren/contract-avatar",
     "@magpie-wren/contract-busy",

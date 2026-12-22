@@ -351,6 +351,8 @@ again, so the numbers skip.
 | D132 | A SplitPage's side panel header, beside the main panel | In the page's gutter, 20px out from its entries | At its entries' 12px, its actions ending where they do | It heads the column they make |
 | D133 | Sidebar, folding | Its rows, search and account card take their folded layout as the fold begins and tween their width on a curve of their own, so their icons leap to the column's middle and slide back | Every key goes straight from where it stands open to where it stands folded, on the column's one tween; the words and the logo fade as the column cuts them off, and are gone once it has folded | Laper bug: what moves goes back on itself |
 | D134 | What a Section holds while it is read again | A page being read draws skeletons; nothing was found marking what is read again in place | Faded to 60% until the new answer comes, 150ms late and over 300ms, and back at once | As D33: what is shown is seen to be on its way out, and a quick answer does not flicker |
+| D135 | A table while it loads | A rule under every row of its loading sheet, the last too | None under the last, as under the table's | At a card's foot the rule ran along the card's edge, and went as the rows came |
+| D136 | The ring of a column's name that sorts | None of its own (D3) | 3px clear of the name, inside the head, where a control's ring hugs its edge | The button has no edge: hugging it, the ring touched the first letter |
 
 ## Verifying parity
 

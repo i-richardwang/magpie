@@ -26,13 +26,12 @@ const BODY =
 
 /**
  * How it holds it: rows edge to edge, a figure inset p-6 (Laper's settings-row rhythm), or a
- * Table, clipped to the card's corners as it scrolls sideways, its first and last columns inset
- * as far as the card's rows and header are.
+ * Table, clipped to the card's corners as it scrolls sideways.
  */
 const CONTENT: Record<SectionContent, string> = {
   rows: '',
   figure: '[--frame-inset:--spacing(6)] p-(--frame-inset)',
-  table: 'overflow-hidden [&_:is(th,td):first-child]:pl-6 [&_:is(th,td):last-child]:pr-6',
+  table: 'overflow-hidden',
 }
 
 /**

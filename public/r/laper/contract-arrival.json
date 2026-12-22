@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contract-arrival",
+  "registryDependencies": [
+    "@magpie-laper/lock"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/contract/arrival.ts",
+      "content": "// An item of a list that rises into its place as it arrives does so once. Put in another order,\n// the items there already are taken out of the page and put back by React, and the browser runs\n// an animation again on what is put back; so an item is marked once it has arrived\n// (`data-arrived`), and its style animates only one that is not.\n\n/** What an item that arrives is given: the mark that it has, as its own animation ends. */\nexport const ARRIVES = {\n  onAnimationEnd(event: React.AnimationEvent<HTMLElement>) {\n    // Not as an animation of what it holds, or of a pseudo-element of its own, ends.\n    if (event.target !== event.currentTarget || event.pseudoElement) return\n    event.currentTarget.toggleAttribute('data-arrived', true)\n  },\n}\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/contract/arrival.ts"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -239,25 +239,23 @@ describe.each(EACH_STYLE)(
       ])
     })
 
-    test('places a column by the class given its head and each of its cells', () => {
-      const placed = (
+    test('marks the cells of a secondary column, and its head, for its style to leave out', () => {
+      const pared = (
         <>
           <TableHead>Plant</TableHead>
-          <TableHead className="@max-lg:hidden">Note</TableHead>
+          <TableHead secondary>Note</TableHead>
         </>
       )
       const { container } = render(
-        <Table aria-label="Plants" head={placed} empty="No plants yet">
+        <Table aria-label="Plants" head={pared} empty="No plants yet">
           <TableRow>
             <TableCell>Fern</TableCell>
-            <TableCell className="@max-lg:hidden">Shade</TableCell>
+            <TableCell secondary>Shade</TableCell>
           </TableRow>
         </Table>,
       )
-      const placedCells = [...container.querySelectorAll('th, td')].map((cell) =>
-        cell.classList.contains('@max-lg:hidden'),
-      )
-      expect(placedCells).toEqual([false, true, false, true])
+      const marked = [...container.querySelectorAll('th, td')].map((cell) => cell.hasAttribute('data-secondary'))
+      expect(marked).toEqual([false, true, false, true])
     })
 
     test('is passed over by the keyboard while it fits its frame', async () => {

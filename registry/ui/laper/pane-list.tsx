@@ -41,7 +41,7 @@ export function PaneItem(props: PaneItemProps & PaneRank) {
   return (
     <TruncateTrigger wraps>
       <li
-        style={useArrival()}
+        {...useArrival()}
         className="rise relative isolate border-b border-line-soft px-[var(--pane-inset,--spacing(3))] py-4 transition-colors duration-(--duration-fast) ease-standard before:absolute before:inset-1 before:-z-10 before:rounded-lg hover:bg-hover-faint has-[a[aria-current=page]]:before:bg-selected has-[h3>a:focus-visible]:before:outline-2 has-[h3>a:focus-visible]:before:-outline-offset-2 has-[h3>a:focus-visible]:before:outline-ring"
       >
         <div className="flex items-center gap-3">

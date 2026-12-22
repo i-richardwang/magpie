@@ -36,10 +36,12 @@ import { Truncate, TruncateTrigger } from './truncate'
 // square. At the frame's head, what scrolls it takes the top ones the same way, for the ring it
 // draws round itself.
 //
-// Widths: the table lays itself out from what its cells hold, until a column is given its width
-// (a TableHead's `width`): then the columns keep the widths given, as Laper's sheets lay out by
-// the widths their columns name, and those given none share the rest (table-columns). A cell's
-// words longer than its column are cut, and shown whole on demand (Truncate).
+// Columns (table-columns): the table lays itself out from what its cells hold, until a column is
+// given its width (a TableHead's `width`): then the columns keep the widths given, as Laper's
+// sheets lay out by the widths their columns name, and those given none share the rest. A
+// `secondary` one is left out where the table is narrow. In a frame of rows the outer ones stand
+// as far in as a card's rows and header do (`--table-edge`). A cell's words longer than its
+// column are cut, and shown whole on demand (Truncate).
 //
 // Pages: it shows every row it is given, over the `foot` it is given, which for a long list is
 // the Pagination its owner pages it by (usePagedRows), or a list's PaginationLinks, under a
@@ -63,7 +65,10 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
   const first = rows[0]
   const steady = useSteadyHeight<HTMLDivElement>(isValidElement(first) ? first.key : null)
   return (
-    <div {...root} className="on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]">
+    <div
+      {...root}
+      className="@container [--table-edge:--spacing(3)] on-rows:[--table-edge:--spacing(6)] on-rows:first:rounded-t-[inherit] on-rows:last:rounded-b-[inherit]"
+    >
       <div ref={steady} className="rounded-t-[inherit] last:rounded-b-[inherit] data-room:rounded-b-none">
         {rows.length > 0 ? (
           <ScrollArea orientation="horizontal" className="ring-row-in-view rounded-[inherit]">
@@ -93,15 +98,15 @@ function Drawn(props: TableProps & { root?: typeof OUT_OF_REACH }) {
 
 /**
  * The contract's TableSkeleton: its column names in place over `rows` rows, at most
- * `SKELETON_ROWS`, out of reach (`OUT_OF_REACH`). Its rows are ruled as the table's, the last as
- * well, and do not light under the pointer, as Laper's loading sheet's do not.
+ * `SKELETON_ROWS`, out of reach (`OUT_OF_REACH`). Its rows are ruled as the table's are, none
+ * under the last (D135), and do not light under the pointer, as Laper's loading sheet's do not.
  */
 export function TableSkeleton({ head, rows, children }: TableSkeletonProps) {
   return (
     <Drawn root={OUT_OF_REACH} head={head} empty={null}>
       {Array.from({ length: Math.min(rows, SKELETON_ROWS) }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a skeleton's entries are places, not items; they never move
-        <tr key={index} className="border-b border-line-faint">
+        <tr key={index} className={ROW_LINE}>
           {children}
         </tr>
       ))}
@@ -127,22 +132,24 @@ export function TableRow({ children }: TableRowProps) {
  * A column's name, in the table's first row: Laper's 13px medium grey, 32px tall. A column
  * sorted by, or to sort by, says so (`aria-sort`), its name a button inking under the pointer
  * with Laper's two chevrons 2px after it, stacked, 10px: the one of the order in force in the
- * brand, the other in the grey at half.
+ * brand, the other in the grey at half. The button is as wide as the column's words may be, with
+ * no edge of its own, so its ring stands 3px clear of them, inside the head.
  */
-export function TableHead({ numeric = false, className = '', width, children, sort, onSort }: TableHeadProps) {
+export function TableHead({ numeric = false, secondary = false, width, children, sort, onSort }: TableHeadProps) {
   const sortable = isSortable({ sort, onSort })
   return (
     <th
       scope="col"
       aria-sort={sortable ? (sort ?? 'none') : undefined}
+      data-secondary={secondary || undefined}
       {...columnWidthProps(width)}
-      className={`own:h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'} ${className}`}
+      className={`h-8 px-3 align-middle font-medium text-ink-2 ${numeric ? 'text-right' : 'text-left'}`}
     >
       {sortable && onSort ? (
         <TruncateTrigger wraps>
           <BaseButton
             onClick={onSort}
-            className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium transition-colors duration-(--duration-fast) ease-standard select-none hover:text-ink ${numeric ? 'justify-end' : ''}`}
+            className={`flex w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-sm font-medium [--ring-offset:3px] transition-colors duration-(--duration-fast) ease-standard select-none hover:text-ink ${numeric ? 'justify-end' : ''}`}
           >
             <Truncate>{children}</Truncate>
             <SortMarks sort={sort ?? 'none'} />
@@ -174,11 +181,12 @@ function SortMarks({ sort }: { sort: TableSort }) {
  * the column is cut at its edge. Words that wrap whole where nothing can hover keep 12px from the
  * rules over and under them, so a row holds two lines in its 64px and grows past it by its lines.
  */
-export function TableCell({ numeric = false, className = '', colSpan, children }: TableCellProps) {
+export function TableCell({ numeric = false, secondary = false, colSpan, children }: TableCellProps) {
   return (
     <td
       colSpan={colSpan}
-      className={`own:h-16 overflow-hidden px-3 py-3 align-middle text-ink-2 tabular-nums first:font-medium first:text-ink ${numeric ? 'text-right' : 'text-left'} ${className}`}
+      data-secondary={secondary || undefined}
+      className={`h-16 overflow-hidden px-3 py-3 align-middle text-ink-2 tabular-nums first:font-medium first:text-ink ${numeric ? 'text-right' : 'text-left'}`}
     >
       <div>{isWords(children) ? <Truncate>{children}</Truncate> : children}</div>
     </td>

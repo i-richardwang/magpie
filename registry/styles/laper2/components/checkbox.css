@@ -34,12 +34,21 @@
 
 /*
  * The row, padded 4px above, below and after the words, as Laper's is, so its ring stands clear
- * of them; the ring is the box's, drawn round the row in its place.
+ * of them; the ring is the box's, drawn round the row in its place. In a frame of rows (a row of
+ * a card, a table's cell: docs/contract.md, Frames) that room hangs out of the row, so its words
+ * are level with the name beside them and end where the others at the frame's side do.
  */
 .laper2-checkbox-label {
-  padding-block: 4px;
-  padding-inline-end: 4px;
+  --laper2-checkbox-room: 4px;
+
+  padding-block: var(--laper2-checkbox-room);
+  padding-inline-end: var(--laper2-checkbox-room);
   border-radius: var(--radius-sm);
+
+  &:where([data-frame='rows'] *) {
+    margin-block: calc(-1 * var(--laper2-checkbox-room));
+    margin-inline-end: calc(-1 * var(--laper2-checkbox-room));
+  }
 
   &:has(> .laper2-checkbox:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

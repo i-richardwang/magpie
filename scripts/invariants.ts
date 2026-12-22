@@ -207,6 +207,52 @@ export const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
+    name: 'The last column a table shows ends as far in from its card as its first starts, whichever are left out',
+    demos: [{ page: 'table', title: 'Secondary columns' }],
+    async check(demo) {
+      const tables = await demo.locator('table').evaluateAll((all) =>
+        all.map((table) => {
+          const card = table.parentElement!.closest('[data-frame]')!.getBoundingClientRect()
+          const rows = [...table.querySelectorAll('tr')].map((row) =>
+            [...row.children].filter((cell) => cell.getClientRects().length > 0),
+          )
+          return {
+            narrow: card.width < 512,
+            leftOut: table.querySelectorAll('thead th').length - rows[0]!.length,
+            ends: rows.map((cells) => {
+              const [first, last] = [cells[0]!, cells.at(-1)!]
+              const start = Number.parseFloat(getComputedStyle(first).paddingLeft)
+              const end = Number.parseFloat(getComputedStyle(last).paddingRight)
+              return {
+                start: first.getBoundingClientRect().left + start - card.left,
+                end: card.right - last.getBoundingClientRect().right + end,
+              }
+            }),
+          }
+        }),
+      )
+      return tables.flatMap(({ narrow, leftOut, ends }, index) => {
+        const what = `table ${index + 1} of ${tables.length}, in a ${narrow ? 'narrow' : 'wide'} card,`
+        if (narrow !== leftOut > 0) return [`${what} leaves out ${leftOut} columns`]
+        const uneven = ends.find(({ start, end }) => Math.abs(start - end) > EXACT)
+        return uneven ? [`${what} starts ${px(uneven.start)} in and ends ${px(uneven.end)} in`] : []
+      })
+    },
+  },
+  {
+    name: 'The rows of a table stay in sight as they are put in another order',
+    demos: [{ page: 'table', title: 'Sorted by a column' }],
+    async check(demo, page) {
+      await settle(page)
+      const rows = demo.locator('tbody > tr')
+      const before = await namesOf(rows)
+      await demo.getByRole('button', { name: 'Report' }).press('Enter')
+      const arriving = await rows.evaluateAll((all) => all.filter((row) => row.getAnimations().length > 0).length)
+      if ((await namesOf(rows)).join() === before.join()) return ['pressing a column name sorted nothing']
+      return arriving > 0 ? [`${arriving} of ${before.length} rows arrive again`] : []
+    },
+  },
+  {
     name: 'A field in a row keeps its name where it stands as an error comes',
     demos: [
       { page: 'field-in-a-row', title: 'Required and left empty' },
