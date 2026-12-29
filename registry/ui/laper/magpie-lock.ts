@@ -1,6 +1,6 @@
 // The laper style's lock, written by Magpie's build: the release it is of, and the SHA-256 of each file it installs, by its place under the app's src/.
 
-export const VERSION = '0.10.0'
+export const VERSION = '0.10.1'
 
 export const LOCK: Record<string, string> = {
   'components/ui/contract/action.ts': '1f99dbb1a557102c06f6a84ada9ecdc8cdfc0375514351d4589abcc9ccedb058',
@@ -43,7 +43,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/legend.ts': 'da2afdfbec84629a5d0c1033f1712ae1c790bf222d78194c5c0e0a66b7a6f46b',
   'components/ui/contract/menu.ts': '9cc26310e5b72fd6643d376ccdecdc7e2086d0535f02f8e4f8acf3d4fb46ba03',
   'components/ui/contract/meter.ts': 'd7203c6ac9b7166fd70e462b963ca551b73a1e8140efc7350b64dc779e30245f',
-  'components/ui/contract/motion.ts': '440d824248c4373c7ef6606276ce9d02d0af14d25f802f9301755d637a2fa0be',
+  'components/ui/contract/motion.ts': '0fd07913d38014f16bb5c0049737556da91e70edea3624c4a0b769454c2272ea',
   'components/ui/contract/number-field.ts': 'b0139232d29c1426e2a056743fd458f5c132a34ed26691752bd965cfe00e4e95',
   'components/ui/contract/overlay.ts': '6bf9c1b852a8baf52639f5644be015c44841d35ac7fe82c65b7b74e0a95f07c5',
   'components/ui/contract/page.ts': '461252b734aab06d831938ae56a36354ed023ed54d16583e04be1d018e9a049e',
@@ -56,7 +56,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/progress.ts': '2160a8be36512091fd423190d6e6fb6b8ad419ec9d600c906f43fcf35f601e25',
   'components/ui/contract/provider.tsx': 'fbe94bdd9ec174be01b94d99208f2a45b2f55d11c05798a1156e8d70671dee86',
   'components/ui/contract/radio.ts': 'fe1f69ca7db6b8a93bf827caaeaa6f2354d589652fc1340eae7e5f7fa2e0f516',
-  'components/ui/contract/readout.ts': '261f460755ffefaa5ea75936110bf50fd103f0b782a130710cc969d0b3cdae29',
+  'components/ui/contract/readout.ts': 'cc99eb072e0c63942502238f0f24b20764a956573f8adc2955215eee1931765f',
   'components/ui/contract/resize-edge.ts': '02ff8d453f471707611f98d4a27ec7f4c4e5bdc56b58c36fb0e7a69c583b0748',
   'components/ui/contract/row-list.tsx': '1cb030acc8652ee6d0d7344ad0af80273acc2141ade9f250b4f074028987ba70',
   'components/ui/contract/scroll-area.ts': '4528ff113ac4d92d5f0002ad579d6bc8d0b12e91287b19980556f73f573c89ab',
@@ -127,7 +127,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/laper/meter.tsx': '123ce27703361c2ab9be2f1f0784440249b5d8c52f009e4b793305f0afcb3f1f',
   'components/ui/laper/number-field.tsx': '2bac853402a5b9a04f372d74b87188399aaea2159361b597576e1fd6e8ee51c4',
   'components/ui/laper/overlay.tsx': '7b8172ad3eb7d3ef48d32a1fd068f22d92990789b9867ceff5248cbf1bec0999',
-  'components/ui/laper/page.tsx': 'ef8e9d41a3d41b4ce5096dc0a8206b7f50d661573ffef035b7a5be2b3acc0da5',
+  'components/ui/laper/page.tsx': '395aac28aaa104b8bd7951f07a4958a218ca514964a6810045a8f16b53061d5d',
   'components/ui/laper/pagination-links.tsx': '2c3aa2fc73401dce4f5948cfbb7e8c62fd1bcefb5954ab4aead1a898410f0c9d',
   'components/ui/laper/pagination.tsx': '45ed4c70a38e984801e051c0011e0db5777a7ea992c3f981fb6a765eadd796c6',
   'components/ui/laper/pane-list.tsx': '4111d8c672a8040aefda647d49001113ace07daf01ad05f64e06effb4d4c6486',
@@ -138,7 +138,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/laper/progress.tsx': '9fd38e4967d9e0f448862785c12b0f96feec09c8573186bfdb79561776e7b419',
   'components/ui/laper/provider.tsx': 'dfea9eee1577a238d7e9e9670cc7225ce1afc1cd4e482232fa6daad7141ab4b7',
   'components/ui/laper/radio.tsx': 'e061fd16200d90880371eda1657ebd6346dba674d1d1c4365f39f9a110cfa220',
-  'components/ui/laper/readout.tsx': '1c898a31516f640095aade1a76aaaed866c5f706861491aacb6cf39b889081fa',
+  'components/ui/laper/readout.tsx': '80af01970bb4dd4034e3d5a3ebbb02a8457049b6249b89fa0fb42a5a06ea285c',
   'components/ui/laper/rolling-figure.tsx': '698aacf6b714feccbf24b991788cd8e925626738d82a7ce29b3b25972c6437cd',
   'components/ui/laper/row-list.tsx': 'e8c4c84d8e070713a9fd0e9b89c7866d6f9be5f99856af97af96662dae6f9f9b',
   'components/ui/laper/ruler.tsx': '5f9a24f59598553bb8158dcc324be4fc4ebfb66d5cc0b95ee21e702d324e7115',
@@ -153,7 +153,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/laper/shell.tsx': '309828bfa119e339037d4f9b2cb1440beba1dfaf6a5ef9c80c8a310e66bc6be7',
   'components/ui/laper/skeleton.tsx': 'accb801666fd279f5594c41acaabe241025668265fa7bde875f486308f0debd3',
   'components/ui/laper/spinner.tsx': '4bea3fc5cae4ca679882856e6b570541ce53dc839a9ce3001ae4f941cf55829f',
-  'components/ui/laper/split-page.tsx': '07964eb259786b822778ea95db77c9186815ecc2246ea00444526c88fcdfd092',
+  'components/ui/laper/split-page.tsx': 'a51283f8a633d61740e786c96cb68f2a6b5a56725e4ed0e1c5c4cd0ba066dc65',
   'components/ui/laper/statistic.tsx': 'd560d589515abed1ad21674cfe245104e10ed9751defcd466de6cdc54f624ae9',
   'components/ui/laper/status.tsx': '1e75a1dfd5e344d4e60ff0dfeb5a7d77eae6235e12e6623c88e3beda9c6bddc0',
   'components/ui/laper/switch.tsx': '56ef0926f107eb40b68defd98d068a3b009c68dba53138d0419d9867d3ea5128',
@@ -175,7 +175,7 @@ export const LOCK: Record<string, string> = {
   'styles/laper/recipes/button.css': '6a4da61f9c831de2832c2da731020246f1b9af5719659ceb9319eaf5dfd86452',
   'styles/laper/recipes/data.css': '1c613d0511c3dbb5e915c6e67a3241c821bdf83592f4a14cff76941ab8849d0d',
   'styles/laper/recipes/field.css': '09768548479bb7825d913365d60583b1ee77f4aa0c5ef9c3e5d5cea6737a6037',
-  'styles/laper/recipes/layout.css': '0b19acf0c86d4d72afd4f70b4475cc0e8d26042ca1788ef4910ace306c211158',
+  'styles/laper/recipes/layout.css': '57e740bce591142540dedd864c5e29966564e66d28318ccd0919738d64264caa',
   'styles/laper/recipes/overlay.css': 'b72c8b6f60ce3e49832888ac985d5f8185f8040812dd3fb947fd211b9c437a69',
   'styles/laper/recipes/popup.css': '194bc03085924413f72be058a935231063c37b6eec012a3d48a96ef2c9d9a12f',
   'styles/laper/tokens.css': 'c979583791bb42bf4ff02a4cf473fad2dfb7663f0971b8b3760f3e938a8142c9',

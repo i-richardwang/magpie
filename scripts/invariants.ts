@@ -74,6 +74,43 @@ function moves(what: string, before: Rect, then: Rect, when: string, keys: reado
 
 export const INVARIANTS: readonly Invariant[] = [
   {
+    name: "A full page column moves as one while its form's footer still spans the panel",
+    demos: [{ page: 'form', title: 'Nothing changed', styles: ['laper'] }],
+    async check(demo) {
+      // Give the panel the room a desktop sidebar leaves it, even in the phone workbench.
+      const samples = await demo.locator('form').evaluate((form) => {
+        const panel = form.closest('main')!
+        const header = panel.querySelector('header')!
+        const column = form.parentElement!
+        const footer = form.lastElementChild!
+        return [1200, 1368, 640].map((width) => {
+          panel.style.width = `${width}px`
+          const head = header.getBoundingClientRect()
+          const body = column.getBoundingClientRect()
+          const fields = form.getBoundingClientRect()
+          const foot = footer.getBoundingClientRect()
+          return {
+            width,
+            column: body.width,
+            inset: fields.left - head.left - Number.parseFloat(getComputedStyle(header).paddingLeft),
+            centre: (fields.left + fields.right - head.left - head.right) / 2,
+            start: foot.left - head.left,
+            end: head.right - foot.right,
+          }
+        })
+      })
+      const problems = samples.flatMap(({ width, column, ...gaps }) =>
+        Object.entries(gaps)
+          .filter(([, gap]) => Math.abs(gap) > 0.1)
+          .map(([edge, gap]) => `at ${width}px, ${edge} out by ${px(gap)}`),
+      )
+      const [open, folded, narrow] = samples
+      if (open!.column !== folded!.column) problems.push('the full column changes width with the panel')
+      if (narrow!.column >= open!.column) problems.push('the column does not narrow with the panel')
+      return problems
+    },
+  },
+  {
     name: 'A Segmented as wide as its block, narrowed past its labels, scrolls with each option as wide as its row shows',
     demos: [{ page: 'segmented', title: 'Long labels in a narrow space' }],
     async check(demo, page) {

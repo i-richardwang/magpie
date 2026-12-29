@@ -79,3 +79,27 @@ describe('usePointerReadout', () => {
     expect(screen.getByText('nothing / left')).toBeTruthy()
   })
 })
+
+function Grid({ days }: { days: string[] }) {
+  const { shown, handlers } = usePointerReadout(
+    () => 'Saturday',
+    (day) => days.includes(day),
+  )
+  return (
+    <div data-testid="grid" {...handlers}>
+      {shown ?? 'nothing'}
+    </div>
+  )
+}
+
+test('a touch on a point that leaves the drawing never reappears when the point returns', () => {
+  const { rerender } = render(<Grid days={['Friday', 'Saturday']} />)
+  const grid = screen.getByTestId('grid')
+  fireEvent.pointerDown(grid, { pointerType: 'touch' })
+  rerender(<Grid days={['Saturday', 'Sunday']} />)
+  expect(grid.textContent).toBe('Saturday')
+  rerender(<Grid days={['Sunday']} />)
+  expect(grid.textContent).toBe('nothing')
+  rerender(<Grid days={['Saturday']} />)
+  expect(grid.textContent).toBe('nothing')
+})

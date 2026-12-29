@@ -7,6 +7,18 @@ naming its tag in `components.json` and installing again:
 MAGPIE_TOKEN=$(gh auth token) bunx shadcn add @magpie-laper/all --overwrite
 ```
 
+## 0.10.1 — 2026-12-29
+
+In `laper`, folding the sidebar can move a page's column as a whole once it has reached its
+full width. The panel clips its corners once, so a page with charts and other layers has less
+to redraw as the panel changes width. A narrower column still fits the room it has, and a
+form's pinned footer still spans the panel.
+
+A drawing can give `usePointerReadout` a predicate to drop a point that is gone. In `laper`,
+a Readout can locate its mark again on resize with an anchor function, and keeps its last
+words for the fade when given only `open={false}`. `useReducedMotion` follows the preference
+as it changes. Apps need no changes.
+
 ## 0.10.0 — 2026-12-22
 
 A fourth style, `cromma`, copies CrommaCode's desktop app, version 1.0.59 (`docs/cromma.md`): every
