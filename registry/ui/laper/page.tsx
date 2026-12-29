@@ -12,7 +12,7 @@ import { Truncate, TruncateTrigger } from './truncate'
  * A page in the panel, as Laper's MainPageLayout: its title, the state it is in beside it,
  * and its actions (pills, segments) in one row, at least 56px tall (py-3 round its 32px
  * pills), a line, and the content scrolling beneath, header and content one column
- * (page-body). Actions sit at the row's end; where they do not all fit beside the title
+ * (page-header and page-body). Actions sit at the row's end; where they do not all fit beside the title
  * (PanelHeader), they wrap onto lines of their own under it, still at the end, so every one
  * stays in view; a title longer than its row wraps, as Laper's does, and the state goes under
  * it where the two do not fit side by side. A page with sub-pages sets their list in a 200px
@@ -60,11 +60,11 @@ function Subpages({ title, children }: { title: string; children: React.ReactNod
 
 /**
  * The panel a page is drawn in, on the canvas beside the sidebar; on a phone, the page itself.
- * The container its header's gutter is measured against (page-body).
+ * The container its header's gutter is measured against (page-header).
  */
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <section className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page md:rounded-xl md:border md:border-line-faint md:bg-panel">
+    <section className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden contain-layout bg-page md:rounded-xl md:border md:border-line-faint md:bg-panel">
       {children}
     </section>
   )
@@ -72,8 +72,9 @@ function Panel({ children }: { children: React.ReactNode }) {
 
 /**
  * Where a panel's content scrolls, a Page's or a SplitPage's: the container its gutter is
- * measured against (page-body). It is the panel's foot, so it takes the panel's bottom corners,
- * and its ring runs inside them; `className` squares one where something else stands there.
+ * measured against (page-body). The root keeps the panel's bottom corners for the focus ring.
+ * The panel already clips there, so the viewport can scroll in a plain rectangle without a
+ * second moving mask over the same content.
  */
 export function PanelScroll({
   children,
@@ -83,7 +84,10 @@ export function PanelScroll({
   className?: string | undefined
 }) {
   return (
-    <ScrollArea scrollRestoration className={`@container own:min-w-0 flex-1 rounded-b-[inherit] ${className}`}>
+    <ScrollArea
+      scrollRestoration
+      className={`@container own:min-w-0 flex-1 rounded-b-[inherit] [&>.scroll-room]:rounded-none ${className}`}
+    >
       {children}
     </ScrollArea>
   )
@@ -104,8 +108,8 @@ function PanelHeader(props: {
 }) {
   return (
     <>
-      {/* Inset by the gutter its content keeps (page-body). */}
-      <header className="page-body flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 py-3">
+      {/* Inset by the gutter its content keeps. */}
+      <header className="page-header flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <div data-title={props.title} className={`grow basis-[min-content] ${TITLE_FLOOR}`}>
           <div className="flex min-h-8 flex-wrap items-center gap-x-2.5 gap-y-1">
             <h1 className="text-title leading-tight wrap-anywhere">{props.title}</h1>

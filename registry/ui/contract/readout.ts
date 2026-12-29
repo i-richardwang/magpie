@@ -47,22 +47,32 @@ export interface ReadoutProps {
 interface Reading<T> {
   shown: T | null
   last: T | null
+  pinned: boolean
 }
 
 /** Reads `shown` next, keeping the last thing read where it is nothing. */
 const reads =
-  <T>(shown: T | null) =>
-  (was: Reading<T>): Reading<T> => ({ shown, last: shown ?? was.last })
+  <T>(shown: T | null, pinned = false) =>
+  (was: Reading<T>): Reading<T> => ({ shown, last: shown ?? was.last, pinned })
 
 /**
  * What a drawing reads out, and the handlers to spread on it. A mouse reads out what is under
  * it while it is over the drawing. A finger reads out what it taps or drags across, and leaves
  * it up after it lifts, until it taps outside the drawing or turns to scrolling the page.
  * `read` says what the pointer is on, null for nothing. `last` is the last thing read, kept
- * after the pointer leaves, so a readout can go still saying it.
+ * after the pointer leaves, so a readout can go still saying it. Pass `valid` to forget a
+ * point as soon as it leaves the drawing, even if its key later comes back. A tap pins the
+ * point across resizes. A stationary mouse no longer points at it when the drawing moves.
  */
-export function usePointerReadout<T>(read: (event: React.PointerEvent<Element>) => T | null) {
-  const [{ shown, last }, setReading] = useState<Reading<T>>({ shown: null, last: null })
+export function usePointerReadout<T>(
+  read: (event: React.PointerEvent<Element>) => T | null,
+  valid?: (point: T) => boolean,
+) {
+  const empty = { shown: null, last: null, pinned: false }
+  const [reading, setReading] = useState<Reading<T>>(empty)
+  const expired = reading.last !== null && valid && !valid(reading.last)
+  if (expired) setReading(empty)
+  const { shown, last, pinned } = expired ? empty : reading
   const drawing = useRef<Element | null>(null)
   const up = shown !== null
 
@@ -75,9 +85,32 @@ export function usePointerReadout<T>(read: (event: React.PointerEvent<Element>) 
     return () => document.removeEventListener('pointerdown', away)
   }, [up])
 
+  useEffect(() => {
+    const element = drawing.current
+    if (!up || pinned || !element) return
+    const original = element.getBoundingClientRect()
+    const moved = () => {
+      const box = element.getBoundingClientRect()
+      if (
+        box.width !== original.width ||
+        box.height !== original.height ||
+        box.x !== original.x ||
+        box.y !== original.y
+      )
+        setReading(reads<T>(null))
+    }
+    const observer = new ResizeObserver(moved)
+    observer.observe(element)
+    window.addEventListener('scroll', moved, true)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', moved, true)
+    }
+  }, [up, pinned])
+
   const point = (event: React.PointerEvent<Element>) => {
     drawing.current = event.currentTarget
-    setReading(reads(read(event)))
+    setReading(reads(read(event), event.pointerType === 'touch'))
   }
   return {
     shown,

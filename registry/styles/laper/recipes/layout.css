@@ -61,8 +61,8 @@
  * its header, the area its content scrolls in for the content, one width unless sub-pages
  * take a column of it. The gutter is a registered length, worked out where page-gutter sets
  * it, so a footer pinned at the foot of a page reaches the page's edges through it and
- * --page-foot. page-body keeps what it holds in the gutter; page-gutter only works it out, for
- * what stands in the page's column at an inset of its own choosing (a SplitPage's side panel).
+ * --page-foot. A header runs edge to edge (including a SplitPage's line) and insets its words
+ * by that gutter. The body centres the column itself.
  */
 @property --gutter {
   syntax: '<length>';
@@ -85,9 +85,28 @@
   }
 }
 
-@utility page-body {
+@utility page-header {
   @apply page-gutter;
   padding-inline: var(--gutter);
+}
+
+/*
+ * Once the column is full, folding the sidebar only moves it. Keep its padding and width
+ * steady so the browser can reuse the drawing, and leave the extra space outside the box.
+ * The footer reaches through both the padding and that space using the full --gutter.
+ */
+@utility page-body {
+  @apply page-gutter;
+  inline-size: 100%;
+  max-inline-size: calc(var(--container-page) + 2 * var(--gutter-min));
+  margin-inline: auto;
+  padding-inline: var(--gutter-min);
+
+  @variant md {
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+  }
 }
 
 /* The sidebar folded to its icons (D14): data-sidebar on <html>, set before the page paints and remembered. */

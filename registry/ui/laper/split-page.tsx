@@ -38,7 +38,7 @@ export function SplitPage(props: SplitPageProps) {
  * too, 20px out from its entries (D132).
  */
 const INSET = {
-  main: { panel: '', header: 'page-body' },
+  main: { panel: '', header: 'page-header' },
   side: {
     panel: 'page-gutter [--pane-inset:var(--gutter)] @5xl/shell:[--pane-inset:--spacing(3)]',
     header: 'px-(--pane-inset)',
@@ -62,7 +62,7 @@ function SplitPanel({ pane, place }: { pane: SplitPane; place: 'main' | 'side' }
     <section
       aria-labelledby={titleId}
       data-pane={place}
-      className={`group/pane @container flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-faint bg-panel ${INSET[place].panel}`}
+      className={`group/pane @container flex h-full min-h-0 min-w-0 flex-col overflow-hidden contain-layout rounded-xl border border-line-faint bg-panel ${INSET[place].panel}`}
     >
       <header
         className={`${INSET[place].header} flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-[6px]`}

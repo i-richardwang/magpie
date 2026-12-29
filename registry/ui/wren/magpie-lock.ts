@@ -1,6 +1,6 @@
 // The wren style's lock, written by Magpie's build: the release it is of, and the SHA-256 of each file it installs, by its place under the app's src/.
 
-export const VERSION = '0.10.0'
+export const VERSION = '0.10.1'
 
 export const LOCK: Record<string, string> = {
   'components/ui/contract/action.ts': '1f99dbb1a557102c06f6a84ada9ecdc8cdfc0375514351d4589abcc9ccedb058',
@@ -43,7 +43,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/legend.ts': 'da2afdfbec84629a5d0c1033f1712ae1c790bf222d78194c5c0e0a66b7a6f46b',
   'components/ui/contract/menu.ts': '9cc26310e5b72fd6643d376ccdecdc7e2086d0535f02f8e4f8acf3d4fb46ba03',
   'components/ui/contract/meter.ts': 'd7203c6ac9b7166fd70e462b963ca551b73a1e8140efc7350b64dc779e30245f',
-  'components/ui/contract/motion.ts': '440d824248c4373c7ef6606276ce9d02d0af14d25f802f9301755d637a2fa0be',
+  'components/ui/contract/motion.ts': '0fd07913d38014f16bb5c0049737556da91e70edea3624c4a0b769454c2272ea',
   'components/ui/contract/number-field.ts': 'b0139232d29c1426e2a056743fd458f5c132a34ed26691752bd965cfe00e4e95',
   'components/ui/contract/overlay.ts': '6bf9c1b852a8baf52639f5644be015c44841d35ac7fe82c65b7b74e0a95f07c5',
   'components/ui/contract/page.ts': '461252b734aab06d831938ae56a36354ed023ed54d16583e04be1d018e9a049e',
@@ -56,7 +56,7 @@ export const LOCK: Record<string, string> = {
   'components/ui/contract/progress.ts': '2160a8be36512091fd423190d6e6fb6b8ad419ec9d600c906f43fcf35f601e25',
   'components/ui/contract/provider.tsx': 'fbe94bdd9ec174be01b94d99208f2a45b2f55d11c05798a1156e8d70671dee86',
   'components/ui/contract/radio.ts': 'fe1f69ca7db6b8a93bf827caaeaa6f2354d589652fc1340eae7e5f7fa2e0f516',
-  'components/ui/contract/readout.ts': '261f460755ffefaa5ea75936110bf50fd103f0b782a130710cc969d0b3cdae29',
+  'components/ui/contract/readout.ts': 'cc99eb072e0c63942502238f0f24b20764a956573f8adc2955215eee1931765f',
   'components/ui/contract/resize-edge.ts': '02ff8d453f471707611f98d4a27ec7f4c4e5bdc56b58c36fb0e7a69c583b0748',
   'components/ui/contract/row-list.tsx': '1cb030acc8652ee6d0d7344ad0af80273acc2141ade9f250b4f074028987ba70',
   'components/ui/contract/scroll-area.ts': '4528ff113ac4d92d5f0002ad579d6bc8d0b12e91287b19980556f73f573c89ab',
